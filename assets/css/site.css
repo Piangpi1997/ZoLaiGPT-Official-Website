@@ -442,3 +442,47 @@ a.card:hover,.card--link:hover{border-color:var(--line-strong);transform:transla
   body{background:#fff;color:#000}
   .prose,.prose *{color:#000!important}
 }
+
+/* ---------- Light theme (Dec 2026): no dark gradients ---------- */
+::selection{background:rgb(109 60 245 / .2);color:var(--text)}
+.gridlines,.spotlight,.linefield{display:none}
+.aurora{opacity:.28}
+.btn:hover{border-color:var(--line-strong);background:var(--surface-2)}
+.btn--primary{color:#fff;box-shadow:0 10px 28px -12px rgb(109 60 245 / .55)}
+.btn--primary:hover{color:#fff;box-shadow:0 16px 36px -12px rgb(109 60 245 / .7)}
+.btn--light{background:var(--text);color:#fff}
+.btn--light:hover{background:#262a3f;color:#fff}
+.text-link:hover{color:var(--violet)}
+.announcement{background:linear-gradient(90deg,rgb(109 60 245 / .08),rgb(59 108 240 / .06),rgb(239 106 28 / .06))}
+.hero__meta div{background:rgb(255 255 255 / .9)}
+.card,.guide-card,.mock-chat{background:#fff;box-shadow:var(--shadow-1)}
+.card::before{display:none}
+.lang-card[aria-pressed="true"]{border-color:rgb(109 60 245 / .45);background:linear-gradient(160deg,rgb(109 60 245 / .08),#fff)}
+.cta-band{background:radial-gradient(ellipse at 15% 0%,rgb(109 60 245 / .1),transparent 55%),radial-gradient(ellipse at 100% 100%,rgb(239 106 28 / .08),transparent 50%),#fff}
+.site-footer{background:#fff}
+.filter[aria-pressed="true"]{background:var(--text);color:#fff}
+.quick-chat{background:#fff}
+.lang-select select option{background:#fff;color:var(--text)}
+@media (max-width:900px){.site-nav{background:rgb(255 255 255 / .98)}}
+
+/* Language switch: Eng · Myan · Zom */
+.lang-seg{display:inline-flex;gap:2px;padding:3px;border-radius:var(--radius-pill);background:var(--surface-2);border:1px solid var(--line)}
+.lang-seg button{min-height:34px;padding:0 .75rem;border:0;border-radius:var(--radius-pill);background:transparent;color:var(--muted);font:600 .82rem/1 var(--font-body);cursor:pointer;transition:background var(--dur-1),color var(--dur-1),box-shadow var(--dur-1)}
+.lang-seg button:hover{color:var(--text)}
+.lang-seg button[aria-pressed="true"]{background:#fff;color:var(--text);box-shadow:0 1px 3px rgb(15 18 40 / .14),0 0 0 1px rgb(15 18 40 / .04)}
+.lang-seg button:focus-visible{outline:none;box-shadow:var(--ring)}
+
+/* Download button: the main call to action */
+.btn-download{position:relative;display:inline-flex;align-items:center;gap:.85rem;padding:.6rem 1.25rem .6rem .6rem;border-radius:22px;background:linear-gradient(135deg,#7a4dff 0%,#6d3cf5 45%,#3b6cf0 100%);color:#fff;text-decoration:none;box-shadow:0 14px 36px -14px rgb(109 60 245 / .75),inset 0 1px 0 rgb(255 255 255 / .35);overflow:hidden;isolation:isolate;transition:transform .25s var(--ease-out),box-shadow .25s}
+.btn-download::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(115deg,transparent 30%,rgb(255 255 255 / .38) 45%,transparent 60%);transform:translateX(-120%);animation:dl-shine 3.4s ease-in-out infinite}
+@keyframes dl-shine{0%,55%{transform:translateX(-120%)}100%{transform:translateX(120%)}}
+.btn-download:hover{transform:translateY(-2px);box-shadow:0 20px 44px -14px rgb(109 60 245 / .9),inset 0 1px 0 rgb(255 255 255 / .35);color:#fff}
+.btn-download:active{transform:translateY(0)}
+.btn-download:focus-visible{outline:none;box-shadow:var(--ring),0 14px 36px -14px rgb(109 60 245 / .75)}
+.btn-download__icon{display:grid;place-items:center;width:48px;height:48px;border-radius:15px;background:rgb(255 255 255 / .18);flex:none}
+.btn-download__icon svg{width:28px;height:28px}
+.btn-download__text{display:flex;flex-direction:column;line-height:1.2;text-align:left}
+.btn-download__text small{font-size:.74rem;font-weight:500;opacity:.88;letter-spacing:.01em}
+.btn-download__text strong{font-size:1.1rem;font-weight:700;letter-spacing:-.01em}
+.btn-download__meta{margin-left:.3rem;padding:.28rem .6rem;border-radius:var(--radius-pill);background:rgb(255 255 255 / .2);font-size:.74rem;font-weight:600;white-space:nowrap}
+@media (prefers-reduced-motion:reduce){.btn-download::after{animation:none}.btn-download{transition:none}}

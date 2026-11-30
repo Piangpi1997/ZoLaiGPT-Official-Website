@@ -1,5 +1,5 @@
-import {siteConfig} from './site-config.js?v=20261123c';
-import {initLanguages} from './i18n.js?v=20261123c';
+import {siteConfig} from './site-config.js?v=20261201a';
+import {initLanguages} from './i18n.js?v=20261201a';
 import {initQuickChat} from './quick-chat.js?v=20261123c';
 
 // Firebase Auth is optional and loaded separately: if it fails (offline,
