@@ -6,18 +6,18 @@
 <title>ZoLaiGPT</title>
 <meta name="description" content="ZoLaiGPT — AI that speaks Zomi, Burmese and English. Install it on iPhone, iPad or any phone from your browser.">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#06120e">
+<meta name="theme-color" content="#f7f7f5" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#101112" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="ZoLaiGPT">
 <link rel="apple-touch-icon" href="/app/icons/apple-touch-icon.png">
 <link rel="icon" href="/app/icons/icon-192.png">
 <link rel="manifest" href="/app/manifest.webmanifest">
-<link rel="stylesheet" href="/app/app.css?v=2">
+<link rel="stylesheet" href="/app/app.css?v=3">
 <script src="/app/vendor/marked.min.js" defer></script>
 <script src="/app/vendor/purify.min.js" defer></script>
-<script type="module" src="/app/app.js?v=2"></script>
+<script type="module" src="/app/app.js?v=3"></script>
 </head>
 <body>
 <div class="bg" aria-hidden="true"></div>
@@ -50,8 +50,8 @@
 <section id="main" class="screen main" hidden>
   <header class="top">
     <button class="icon-btn" id="menuBtn" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
-    <button class="model-btn" id="modelBtn" type="button"><span>ZoLaiGPT</span> <b id="modelName">Auto</b> <svg viewBox="0 0 24 24"><path d="M7 10l5 5 5-5"/></svg></button>
-    <button class="icon-btn" id="newBtn" aria-label="New chat"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+    <button class="model-btn" id="modelBtn" type="button"><span>Zolai GPT</span> <b id="modelName">Auto</b> <svg viewBox="0 0 24 24"><path d="M7 10l5 5 5-5"/></svg></button>
+    <button class="icon-btn" id="newBtn" aria-label="New chat"><svg viewBox="0 0 24 24"><path d="M4 7h11M4 12h9M4 17h6M16.5 14.5l3-3 1.5 1.5-3 3-2 .5z"/></svg></button>
   </header>
 
   <div id="install" class="install" hidden>
@@ -96,7 +96,7 @@
 <aside id="drawer" class="drawer" aria-hidden="true">
   <div class="drawer-head">
     <div class="logo-tile small"><img src="/app/icons/icon-192.png" alt=""></div>
-    <b>ZoLai<span class="gold">GPT</span></b>
+    <b>Zolai GPT</b>
   </div>
   <button class="row-btn" id="dNew"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span data-t="newChat">New chat</span></button>
   <button class="row-btn" id="dLive"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M5.6 5.6a9 9 0 0 0 0 12.8M18.4 5.6a9 9 0 0 1 0 12.8M8.5 8.5a5 5 0 0 0 0 7M15.5 8.5a5 5 0 0 1 0 7"/></svg><span data-t="live">Live</span></button>

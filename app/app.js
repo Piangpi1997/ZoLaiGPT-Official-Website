@@ -17,7 +17,7 @@ const firebaseConfig = {
   messagingSenderId: '84612259794',
   appId: '1:84612259794:web:7771c5c8a94b7d3006320b',
 };
-import { initFeatures, openLive, openBible, openPdf, closeView } from './features.js?v=2';
+import { initFeatures, openLive, openBible, openPdf, closeView } from './features.js?v=3';
 const auth = getAuth(initializeApp(firebaseConfig));
 
 const $ = (s) => document.querySelector(s);
@@ -181,14 +181,15 @@ async function openPlans() {
   closeDrawer();
   const body = el('div');
   body.append(el('h3', null, esc(t('Plans & credits'))));
-  openSheet(body);
+  openSheet(body, 'plans-sheet');
   if (!credits) await loadCredits();
   if (!credits) { body.append(el('p', 'muted', esc(tx('failed')))); return; }
   const c = credits, cur = c.payment?.currency || 'USD';
   const off = c.promo?.percent || 0;
   const disc = (p) => off ? Math.round(p * (100 - off)) / 100 : p;
-  body.append(el('div', 'credit-card', `<div class="n">${c.unlimited ? '∞' : (c.left ?? 0).toLocaleString()}</div><div>${esc(t('credits left'))}</div><div class="muted" style="font-size:14px;margin-top:6px">${esc((c.plan || 'free').toUpperCase())}${c.planUntil ? ' · until ' + new Date(c.planUntil).toLocaleDateString() : ''}</div>`));
-  if (c.promo) body.append(el('div', 'promo', `<b>🎄 ${esc(c.promo.label)}</b>${c.promo.until ? `<div class="muted" style="color:#f4dfe3;font-size:13px">Ends ${new Date(c.promo.until).toLocaleString()}</div>` : ''}`));
+  const planName = (c.plans || []).find((p) => p.id === c.plan)?.name || (c.plan || 'free').replace(/^./, (x) => x.toUpperCase());
+  body.append(el('div', 'credit-card', `<div><div class="n">${c.unlimited ? '∞' : (c.left ?? 0).toLocaleString()}</div><div style="font-size:19px;margin-top:4px">${esc(t('credits left'))}</div><span class="plan-pill">${esc(planName)}${c.planUntil ? ' · ' + new Date(c.planUntil).toLocaleDateString() : c.plan === 'free' ? ' · refills on the 1st' : ''}</span></div><div class="coin">🪙</div>`));
+  if (c.promo) body.append(el('div', 'promo', `<div class="gift">🎁</div><div style="font-size:24px;font-weight:700">${esc(c.promo.label.replace(/·.*$/, '').trim() || 'Sale')}</div><div class="pct">${c.promo.percent}% off 🎄</div>${c.promo.until ? `<div style="font-size:13px;color:#f4dfe3">Ends ${new Date(c.promo.until).toLocaleDateString()}</div>` : ''}`));
   let picked = null;
   const items = [...(c.plans || []).filter((p) => p.price > 0).map((p) => ({ ...p, kind: 'plan' })), ...(c.packs || []).map((p) => ({ ...p, kind: 'top-up' }))];
   const list = el('div');
@@ -232,7 +233,7 @@ async function openPlans() {
 $('#dPlans').onclick = openPlans;
 
 // ---------- Sheet & drawer ----------
-function openSheet(content) { $('#sheetBody').innerHTML = ''; $('#sheetBody').append(content); $('#sheetShade').hidden = false; requestAnimationFrame(() => $('#sheet').classList.add('open')); $('#sheet').scrollTop = 0; }
+function openSheet(content, cls = '') { $('#sheet').className = 'sheet ' + cls; $('#sheetBody').innerHTML = ''; $('#sheetBody').append(content); $('#sheetShade').hidden = false; requestAnimationFrame(() => $('#sheet').classList.add('open')); $('#sheet').scrollTop = 0; }
 function closeSheet() { $('#sheet').classList.remove('open'); $('#sheetShade').hidden = true; }
 $('#sheetShade').onclick = closeSheet;
 function openDrawer() { renderChatList(); $('#drawer').classList.add('open'); $('#drawerShade').hidden = false; }
@@ -308,7 +309,7 @@ function userNode(m) {
 }
 function botNode(m, index) {
   const n = el('div', 'msg bot');
-  n.append(el('div', 'bot-head', `<img src="/app/icons/icon-192.png" alt=""><span>ZoLaiGPT${m.model ? ' · ' + esc(m.model) : ''}</span>`));
+  n.append(el('div', 'bot-head', `<img src="/assets/brand/zolaigpt-mark-dark-512.webp" alt="">${m.model ? `<span>${esc(m.model)}</span>` : ''}`));
   const body = el('div', 'md');
   if (m.pending && !m.text) body.append(el('div', 'thinking', `<span class="dots"><span></span><span></span><span></span></span>${esc(t('Thinking…'))}`));
   else body.innerHTML = md(m.text);
@@ -395,13 +396,22 @@ let controller = null;
 const input = $('#input');
 function updateSend() {
   const b = $('#sendBtn');
-  b.classList.toggle('stop', !!controller);
-  b.innerHTML = controller ? '<svg viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2" fill="currentColor"/></svg>' : '<svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg>';
-  b.disabled = !controller && !input.value.trim() && !pending.length;
+  const voice = !controller && !input.value.trim() && !pending.length;
+  b.classList.toggle('stop', !!controller); b.classList.toggle('voice', voice);
+  b.setAttribute('aria-label', controller ? 'Stop' : voice ? 'Live' : 'Send');
+  b.innerHTML = controller ? '<svg viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2" fill="currentColor"/></svg>'
+    : voice ? '<svg viewBox="0 0 24 24"><path d="M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4"/></svg>'
+    : '<svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg>';
+  b.disabled = false;
 }
 input.addEventListener('input', () => { input.style.height = 'auto'; input.style.height = Math.min(160, input.scrollHeight) + 'px'; updateSend(); });
 input.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && matchMedia('(pointer:fine)').matches) { e.preventDefault(); $('#composer').requestSubmit(); } });
-$('#composer').onsubmit = (e) => { e.preventDefault(); if (controller) { controller.abort(); return; } send(input.value); };
+$('#composer').onsubmit = (e) => {
+  e.preventDefault();
+  if (controller) { controller.abort(); return; }
+  if (!input.value.trim() && !pending.length) { openLive(); return; }
+  send(input.value);
+};
 
 function send(text) {
   text = String(text || '').trim();

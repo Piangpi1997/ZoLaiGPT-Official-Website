@@ -41,18 +41,18 @@ export function openLive() {
         <video class="live-cam" playsinline muted hidden></video>
         <div class="live-shade"></div>
         <div class="live-top"><span class="live-dot">● LIVE</span><span class="live-state"></span></div>
-        <div class="orb-wrap"><button class="orb" aria-label="Talk"></button></div>
+        <div class="orb-wrap"><button class="orb" aria-label="Talk"><canvas width="480" height="480"></canvas></button></div>
         <div class="live-log"></div>
         <div class="live-bar">
           <button class="round cam" aria-label="Camera"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
           <button class="round flip" aria-label="Flip camera" hidden><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 14-5l2 2M20 12a8 8 0 0 1-14 5l-2-2M20 4v5h-5M4 20v-5h5"/></svg></button>
-          <button class="round mic" aria-label="Pause"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+          <button class="round mic" aria-label="Mute"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
           <button class="round end" aria-label="End"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
         </div>
       </div>`;
     const live = new Live(body);
     return () => live.stop();
-  }, 'dark');
+  }, 'live-view');
 }
 
 class Live {
@@ -66,6 +66,46 @@ class Live {
     this.ui.cam.onclick = () => this.toggleCamera();
     this.ui.flip.onclick = () => { this.facing = this.facing === 'user' ? 'environment' : 'user'; this.startCamera(); };
     this.setState('start');
+    this.level = 0; this.drawOrb();
+  }
+  // The companion orb from the Android app: a glowing ball with a face that shows its mood.
+  drawOrb() {
+    const cv = this.root.querySelector('.orb canvas'); if (!cv) return;
+    const g = cv.getContext('2d'); const W = cv.width, c = W / 2;
+    const MOOD = { start: '#F6C443', listening: '#6FC7F5', hearing: '#6FC7F5', thinking: '#C6A6EE', speaking: '#F6C443', paused: '#63C48C', idle: '#6FC7F5', sad: '#5FA8E0' };
+    const t0 = performance.now();
+    const frame = () => {
+      if (!this.root.isConnected || this.stopped) return;
+      const clock = (performance.now() - t0) / 1000;
+      const mood = this.sad ? 'sad' : this.state === 'listening' && this.camOn ? 'curious' : this.paused ? 'paused' : this.state;
+      const col = mood === 'curious' ? '#39A9C9' : MOOD[mood] || '#6FC7F5';
+      const talk = this.state === 'speaking' ? 0.35 + 0.35 * Math.abs(Math.sin(clock * 9)) : this.state === 'hearing' ? this.level : 0;
+      const r = W * 0.3 * (1 + 0.04 * Math.sin(clock * 2) + talk * 0.08);
+      g.clearRect(0, 0, W, W);
+      let grd = g.createRadialGradient(c, c, 0, c, c, r * 1.6); grd.addColorStop(0, col + '8c'); grd.addColorStop(1, col + '00');
+      g.fillStyle = grd; g.beginPath(); g.arc(c, c, r * 1.6, 0, 7); g.fill();
+      grd = g.createRadialGradient(c - r * 0.15, c - r * 0.2, 0, c, c, r * 1.12); grd.addColorStop(0, '#ffffff'); grd.addColorStop(0.35, col); grd.addColorStop(0.9, col + 'd9'); grd.addColorStop(1, col + '00');
+      g.fillStyle = grd; g.beginPath(); g.arc(c, c, r * 1.12, 0, 7); g.fill();
+      // face
+      g.strokeStyle = g.fillStyle = '#111'; g.lineCap = 'round'; g.lineWidth = r * 0.075;
+      const blink = clock % 4.2 < 0.12, eyeY = c - r * 0.18, dx = r * 0.32;
+      const look = mood === 'thinking' ? [-r * 0.08, -r * 0.08] : mood === 'curious' ? [r * 0.06 * Math.sin(clock), 0] : [0, 0];
+      for (const side of [-1, 1]) {
+        const ex = c + side * dx + look[0], ey = eyeY + look[1];
+        g.beginPath();
+        if (blink || mood === 'paused') { g.moveTo(ex - r * 0.1, ey); g.lineTo(ex + r * 0.1, ey); g.stroke(); }
+        else if (mood === 'start' || mood === 'speaking') { g.arc(ex, ey + r * 0.04, r * 0.1, Math.PI * 1.15, Math.PI * 1.85); g.stroke(); }
+        else { g.ellipse(ex, ey, r * 0.075, r * 0.1, 0, 0, 7); g.fill(); }
+      }
+      const my = c + r * 0.2; g.beginPath();
+      if (mood === 'speaking' && talk > 0.1) { g.ellipse(c, my + r * 0.04, r * 0.15, r * (0.04 + 0.12 * talk), 0, 0, 7); g.fill(); }
+      else if (mood === 'thinking') { for (let i = 0; i <= 12; i++) { const x = c - r * 0.16 + (r * 0.32 * i) / 12, y = my + r * 0.03 * Math.sin(((x - c) / r) * Math.PI * 6); i ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke(); }
+      else if (mood === 'paused') { g.moveTo(c - r * 0.1, my); g.lineTo(c + r * 0.1, my); g.stroke(); }
+      else if (mood === 'sad') { g.arc(c, my + r * 0.12, r * 0.16, Math.PI * 1.2, Math.PI * 1.8); g.stroke(); }
+      else { g.arc(c, my - r * 0.1, r * 0.2, Math.PI * 0.2, Math.PI * 0.8); g.stroke(); }
+      requestAnimationFrame(frame);
+    };
+    requestAnimationFrame(frame);
   }
   setState(s) {
     if (s !== 'paused') this.state = s;
@@ -116,7 +156,7 @@ class Live {
     let sum = 0; for (let i = 0; i < data.length; i++) sum += data[i] * data[i];
     const rms = Math.sqrt(sum / data.length);
     const ms = (data.length / this.rate) * 1000;
-    this.ui.orb.style.setProperty('--lvl', Math.min(1, rms * 12).toFixed(3));
+    this.level = this.level * 0.7 + Math.min(1, rms * 12) * 0.3;
     if (this.state !== 'listening' && this.state !== 'hearing') return;
     if (this.paused) return;
     const loud = rms > Math.max(0.018, this.floor * 3);
@@ -171,7 +211,7 @@ class Live {
     if (!this.playing && !this.queue.length) this.listen();
   }
   fail(e) {
-    this.line('ai', e.message);
+    this.line('ai', e.message); this.sad = true; setTimeout(() => { this.sad = false; }, 2500);
     if (e.credits) { this.paused = true; this.setState('paused'); A.openPlans(); return; }
     setTimeout(() => this.listen(), 1200);
   }
@@ -229,7 +269,7 @@ class Live {
     return c.toDataURL('image/jpeg', 0.8).split(',')[1];
   }
   stop() {
-    this.stopAudio(); this.stopCamera();
+    this.stopped = true; this.stopAudio(); this.stopCamera();
     this.mic?.getTracks().forEach((t) => t.stop());
     try { this.proc?.disconnect(); } catch {}
     this.ctx?.close().catch(() => {}); this.ctx = null;
