@@ -6,6 +6,15 @@
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()
   Cross-Origin-Opener-Policy: same-origin-allow-popups
 
+/app/
+  Cache-Control: no-cache
+/app/*.js
+  Cache-Control: no-cache
+/app/*.css
+  Cache-Control: no-cache
+/app/sw.js
+  Cache-Control: no-cache
+
 # The ZoLaiGPT web app may use the microphone and camera (Live), on its own pages only.
 /app/*
   ! Permissions-Policy
