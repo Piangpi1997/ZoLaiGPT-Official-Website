@@ -276,7 +276,7 @@ class Live {
   }
 }
 
-function encodeWav(chunks, inRate, outRate) {
+export function encodeWav(chunks, inRate, outRate) {
   const len = chunks.reduce((n, c) => n + c.length, 0);
   const all = new Float32Array(len); let o = 0; for (const c of chunks) { all.set(c, o); o += c.length; }
   const ratio = inRate / outRate, n = Math.floor(len / ratio);
@@ -327,7 +327,7 @@ const store = {
 };
 
 export function openBible() {
-  openView(L('Bible', 'သမ္မာကျမ်းစာ', 'Lai Siangtho'), (body) => {
+  openView('Tedim Bible', (body) => {
     let pos = store.get('zgapp-bible', { v: A.lang() === 'my' ? 'BJB' : A.lang() === 'en' ? 'KJV' : 'TDB', b: 'JHN', c: 1 });
     let picked = null;
     body.innerHTML = `

@@ -1,10 +1,10 @@
 // ZoLaiGPT web app: keeps the app shell on the device so it opens fast and
 // offline. Answers (/api/*) and sign-in always go to the network.
-const VERSION = 'zgapp-v3';
+const VERSION = 'zgapp-v4';
 const SHELL = [
-  '/app/', '/app/app.css?v=3', '/app/app.js?v=3', '/app/features.js?v=3', '/app/vendor/marked.min.js', '/app/vendor/purify.min.js',
-  '/app/icons/icon-192.png', '/app/icons/icon-512.png', '/app/icons/apple-touch-icon.png',
-  '/assets/fonts/geist-latin-wght-normal.woff2', '/assets/fonts/noto-sans-myanmar-myanmar-wght-normal.woff2',
+  '/app/', '/app/app.css?v=4', '/app/app.js?v=4', '/app/features.js?v=4', '/app/vendor/marked.min.js', '/app/vendor/purify.min.js',
+  '/app/icons/icon-192.png', '/app/icons/icon-512.png', '/app/icons/apple-touch-icon.png', '/assets/brand/zolaigpt-mark-dark-512.webp',
+  '/app/fonts/google-sans-flex.woff2', '/app/fonts/instrument-serif.woff2', '/assets/fonts/noto-sans-myanmar-myanmar-wght-normal.woff2',
 ];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(VERSION).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));

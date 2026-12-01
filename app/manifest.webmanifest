@@ -1,14 +1,14 @@
 {
-  "name": "ZoLaiGPT",
-  "short_name": "ZoLaiGPT",
+  "name": "Zolai GPT",
+  "short_name": "Zolai GPT",
   "description": "AI that speaks Zomi, Burmese and English.",
   "id": "/app/",
   "start_url": "/app/",
   "scope": "/app/",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#f7f7f5",
-  "theme_color": "#f7f7f5",
+  "background_color": "#f8f9fb",
+  "theme_color": "#f8f9fb",
   "icons": [
     { "src": "/app/icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
     { "src": "/app/icons/icon-512.png", "sizes": "512x512", "type": "image/png" },

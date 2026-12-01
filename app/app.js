@@ -1,12 +1,13 @@
-// ZoLaiGPT web app (/app/) — installable on iPhone, iPad and any phone.
-// Same Firebase account and same AI server as the Android app: requests go to
-// /api/* on this site (functions/api), which passes them to the AI server with
-// the user's own Firebase ID token. The server checks sign-in, plan and credits.
+// Zolai GPT web app (/app/) — the Android app's screens in the browser, installable
+// on iPhone, iPad and any phone. Same Firebase account and same AI server as the
+// app: requests go to /api/* on this site (functions/api), which passes them on
+// with the user's own Firebase ID token. The server checks sign-in, plan and credits.
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import {
   getAuth, onAuthStateChanged, signInWithEmailAndPassword, signInWithPopup,
   GoogleAuthProvider, signOut,
 } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+import { initFeatures, openLive, openBible, openPdf, closeView, readSSE } from './features.js?v=4';
 
 // Public web client configuration (the same as /assets/js/auth.js) — not a secret.
 const firebaseConfig = {
@@ -17,7 +18,6 @@ const firebaseConfig = {
   messagingSenderId: '84612259794',
   appId: '1:84612259794:web:7771c5c8a94b7d3006320b',
 };
-import { initFeatures, openLive, openBible, openPdf, closeView } from './features.js?v=3';
 const auth = getAuth(initializeApp(firebaseConfig));
 
 const $ = (s) => document.querySelector(s);
@@ -27,114 +27,196 @@ const store = {
   get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } },
 };
+const svg = (d, extra = '') => `<svg viewBox="0 0 24 24"${extra}>${d}</svg>`;
+const I = {
+  like: svg('<path d="M7 11v9H4v-9zM7 11l4-7a2 2 0 0 1 3 2l-1 4h5.5a2 2 0 0 1 2 2.4l-1.3 6A2 2 0 0 1 17.2 20H7"/>'),
+  dislike: svg('<path d="M17 13V4h3v9zM17 13l-4 7a2 2 0 0 1-3-2l1-4H5.5a2 2 0 0 1-2-2.4l1.3-6A2 2 0 0 1 6.8 4H17"/>'),
+  retry: svg('<path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/>'),
+  copy: svg('<rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>'),
+  share: svg('<circle cx="18" cy="5.5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="18.5" r="2.5"/><path d="M8.2 10.8l7.6-4M8.2 13.2l7.6 4"/>'),
+  listen: svg('<path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4.5" height="6.5" rx="2"/><rect x="16.5" y="14" width="4.5" height="6.5" rx="2"/>'),
+  stopListen: svg('<rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor" stroke="none"/>'),
+  download: svg('<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>'),
+  follow: svg('<path d="M6 4v8a3 3 0 0 0 3 3h10M15 11l4 4-4 4"/>'),
+  wave: svg('<path d="M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4"/>'),
+  up: svg('<path d="M12 19V5M6 11l6-6 6 6"/>'),
+  stop: svg('<rect x="7" y="7" width="10" height="10" rx="2" fill="currentColor" stroke="none"/>'),
+  check: svg('<path d="M5 12.5l4.5 4.5L19 7.5"/>'),
+  warn: svg('<path d="M12 4l9 16H3zM12 10v4M12 17.2v.3"/>', ' style="color:#e37400"'),
+  trash: svg('<path d="M5 7h14M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>'),
+  image: svg('<rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="9" cy="10" r="1.8"/><path d="M20.5 16l-5-5-9 8.5"/>'),
+  write: svg('<path d="M4 6h12M4 11h9M4 16h6"/><path d="M14.5 19.5l1-3.5 4.6-4.6a1.6 1.6 0 0 1 2.3 2.3L17.8 18.3z"/>'),
+  learn: svg('<path d="M2.5 9L12 4.5 21.5 9 12 13.5z"/><path d="M6.5 11v5c3 2.5 8 2.5 11 0v-5M21.5 9v5"/>'),
+  boost: svg('<path d="M12 3l1.6 4.4L18 9l-4.4 1.6L12 15l-1.6-4.4L6 9l4.4-1.6zM18.5 14l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8zM5.5 15l.6 1.6 1.6.6-1.6.6-.6 1.6-.6-1.6-1.6-.6 1.6-.6z"/>'),
+  trip: svg('<path d="M3 20h18M4.5 14.5l14-5.5a2 2 0 0 1 1.5 3.7L7 17.5l-3.5-1.5L4.5 13l2.5 1M9 10.5L7 5.5l2-.8 5 4"/>'),
+  auto: svg('<path d="M12 3l1.6 4.4L18 9l-4.4 1.6L12 15l-1.6-4.4L6 9l4.4-1.6z"/><path d="M18.5 14l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/>'),
+  bolt: svg('<path d="M13 3L5 13.5h6L10 21l8-10.5h-6z" fill="currentColor"/>'),
+  think: svg('<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/>'),
+  star: svg('<path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8-4.3-4.1 5.9-.8z" fill="currentColor"/>'),
+  gpt: svg('<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.5"/>'),
+  gem: svg('<path d="M6 4h12l3 5-9 11L3 9z"/><path d="M3 9h18"/>'),
+  globe: svg('<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.6 2.5 14.4 0 17M12 3.5c-2.5 2.6-2.5 14.4 0 17"/>'),
+  phone: svg('<rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 18.5h3"/>'),
+  out: svg('<path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/>'),
+  plus: svg('<path d="M12 4l1.6 4.4L18 10l-4.4 1.6L12 16l-1.6-4.4L6 10l4.4-1.6z"/>'),
+};
 
 // ---------- Language ----------
 const T = {
-  en: {},
   my: {
-    tagline: 'Zomi၊ မြန်မာ၊ English ပြောတတ်တဲ့ AI', google: 'Google နဲ့ ဝင်မယ်', or: 'သို့မဟုတ်', login: 'ဝင်မယ်',
-    gmailOnly: '@gmail.com အကောင့်ကို သုံးပါ။ အကောင့်မရှိသေးဘူးလား?', createAccount: 'အကောင့်ဖွင့်မယ်',
-    askAnything: 'Zomi၊ မြန်မာ ဒါမှမဟုတ် English နဲ့ ဘာမဆို မေးပါ', mistakes: 'Zolai GPT က AI ဖြစ်လို့ မှားနိုင်ပါတယ်။',
-    newChat: 'Chat အသစ်', live: 'Live', bible: 'သမ္မာကျမ်းစာ', pdf: 'PDF ဘာသာပြန်', plans: 'Plan နဲ့ Credits', android: 'Android app', chats: 'Chat များ', 'Ask Zolai GPT': 'Zolai GPT ကို မေးပါ',
-    Copy: 'Copy', Copied: 'Copy ပြီးပါပြီ', Share: 'မျှဝေ', Retry: 'ပြန်ကြိုးစား', Sources: 'ရင်းမြစ်များ', Delete: 'ဖျက်',
-    'Choose a model': 'Model ရွေးပါ', 'Plans & credits': 'Plan နဲ့ Credits', 'credits left': 'credits ကျန်',
-    'Needs a paid plan': 'Plan ဝယ်ရန် လို', 'How to pay': 'ငွေပေးချေနည်း', 'Send the screenshot on WhatsApp': 'Screenshot ကို WhatsApp ပို့ပါ',
-    'Signing in…': 'ဝင်နေပါတယ်…', 'Thinking…': 'စဉ်းစားနေတယ်…',
-    installIos: 'iPhone မှာ App အဖြစ် ထည့်ရန်: အောက်က <b>Share</b> {share} ကို နှိပ်ပြီး <b>Add to Home Screen</b> ကို ရွေးပါ။',
-    installBtn: 'Home screen မှာ App အဖြစ် ထည့်မယ်',
+    meet: 'Zolai GPT နဲ့ တွေ့ဆုံပါ။', companion: 'သင့်ရဲ့ Zomi AI အဖော်။', google: 'Google နဲ့ ဆက်သွားမယ်', useEmail: 'Email သုံးမယ်', login: 'ဝင်မယ်',
+    iAgree: 'ကျွန်ုပ် သဘောတူပါတယ်:', terms: 'Terms of Use', and: 'နဲ့', privacy: 'Privacy Policy', createAccount: 'အကောင့်ဖွင့်မယ်',
+    gmailOnly: 'Zolai GPT က @gmail.com အကောင့်တွေအတွက် ဖြစ်ပါတယ်။', mistakes: 'Zolai GPT က AI ဖြစ်လို့ မှားနိုင်ပါတယ်။',
+    newChat: 'Chat အသစ်', live: 'Live', bible: 'Tedim Bible', pdf: 'PDF ဘာသာပြန်', plans: 'Plan နဲ့ Credits', recent: 'မကြာသေးခင်က', settingsHelp: 'Setting နဲ့ အကူအညီ',
+    'Ask Zolai GPT': 'Zolai GPT ကို မေးပါ', 'Search for chats': 'Chat ရှာမယ်', Copied: 'Copy ပြီးပါပြီ', Delete: 'ဖျက်', Retry: 'ပြန်ကြိုးစား', sources: 'ရင်းမြစ်',
+    'Models': 'Model များ', 'Plans & credits': 'Plan နဲ့ Credits', 'credits left': 'credits ကျန်', 'How to pay': 'ငွေပေးချေနည်း',
+    'Send the screenshot on WhatsApp': 'Screenshot ကို WhatsApp ပို့ပါ', 'Signing in…': 'ဝင်နေပါတယ်…', 'Thinking…': 'စဉ်းစားနေတယ်…',
+    'Listening…': 'နားထောင်နေတယ်…', 'Language': 'ဘာသာစကား', 'Sign out': 'ထွက်မယ်', 'Install the app': 'App အဖြစ် ထည့်မယ်', 'Android app': 'Android app',
+    agreeFirst: 'အရင်ဆုံး Terms နဲ့ Privacy ကို သဘောတူကြောင်း အမှန်ခြစ်ပါ။',
+    installIos: 'App အဖြစ် ထည့်ရန်: အောက်က <b>Share</b> {share} ကို နှိပ်ပြီး <b>Add to Home Screen</b> ကို ရွေးပါ။', installBtn: 'Home screen မှာ App အဖြစ် ထည့်မယ်',
     noCredits: 'Credits ကုန်သွားပါပြီ။ Plan ဝယ် ဒါမှမဟုတ် Top-up လုပ်ပါ။', seePlans: 'Plan တွေ ကြည့်မယ်',
-    signedOut: 'Sign-in သက်တမ်းကုန်သွားလို့ ပြန်ဝင်ပေးပါ။', failed: 'အဖြေ မရပါ။ အင်တာနက် စစ်ပြီး ပြန်ကြိုးစားပါ။',
+    signedOut: 'Sign-in သက်တမ်းကုန်သွားလို့ ပြန်ဝင်ပေးပါ။', failed: 'Zolai GPT က ဒီမေးခွန်းကို မဖြေနိုင်ပါ။ ပြန်ကြိုးစားကြည့်ပါ။',
+    proOnly: 'Read aloud က Pro plan အတွက်ပါ။',
   },
   zom: {
-    tagline: 'Zomi, Kawl leh English pau thei AI', google: 'Google tawh pai suak', or: 'ahih kei leh', login: 'Lut in',
-    gmailOnly: '@gmail.com account zang in. Account na neih loh leh?', createAccount: 'Account bawl in',
-    askAnything: 'Zomi, Kawl ahih kei leh English in bang hiam dong in', mistakes: 'Zolai GPT pen AI hi a, a khial thei hi.',
-    newChat: 'Houlimna thak', live: 'Live', bible: 'Lai Siangtho', pdf: 'PDF letna', plans: 'Plan te', android: 'Android app', chats: 'Houlimna te', 'Ask Zolai GPT': 'Zolai GPT dong in',
-    Copy: 'Copy', Copied: 'Copy zo hi', Share: 'Hawmsawn', Sources: 'A bulpi te', Delete: 'Phiat',
-    'Plans & credits': 'Plan te leh credits', 'See plans': 'Plan te en in',
-    installIos: 'iPhone ah App bang in koih nadingin: a nuai a <b>Share</b> {share} nuai in <b>Add to Home Screen</b> teel in.',
-    installBtn: 'Home screen ah App bang in koih in',
+    meet: 'Zolai GPT tawh kimu in.', companion: 'Na Zomi AI lawmpa.', google: 'Google tawh pai suak', useEmail: 'Email zang', login: 'Lut in',
+    iAgree: 'Ka pom hi:', terms: 'Zatdan thukhun', and: 'leh', privacy: 'Privacy Policy', createAccount: 'Account bawl in',
+    gmailOnly: 'Zolai GPT pen @gmail.com account te adingin hi.', mistakes: 'Zolai GPT pen AI hi a, a khial thei hi.',
+    newChat: 'Houlimna thak', live: 'Live', bible: 'Tedim Bible', pdf: 'PDF letna', plans: 'Plan te', recent: 'Tu-in', settingsHelp: 'Setting leh huhna',
+    'Ask Zolai GPT': 'Zolai GPT dong in', 'Search for chats': 'Houlimna zong', Copied: 'Copy zo hi', Delete: 'Phiat', sources: 'a bulpi',
+    'Plans & credits': 'Plan te leh credits', 'Language': 'Kampau', 'Sign out': 'Paikhia',
+    installIos: 'iPhone ah App bang in koih nadingin: a nuai a <b>Share</b> {share} nuai in <b>Add to Home Screen</b> teel in.', installBtn: 'Home screen ah App bang in koih in',
+    seePlans: 'Plan te en in', proOnly: 'Aw-in sim pen Pro adingin hi.',
   },
 };
-let lang = store.get('zgapp-lang', null) || (/^my\b/i.test(navigator.language) ? 'my' : 'en');
-const t = (k) => (T[lang] && T[lang][k]) || k;
-const AI_LANG = { en: 'English', my: 'Burmese', zom: 'Zomi (Tedim)' };
-const DEFAULT_TEXT = {
-  tagline: 'AI that speaks Zomi, Burmese and English.', google: 'Continue with Google', or: 'or', login: 'Log in',
-  gmailOnly: 'Use a @gmail.com account. New here?', createAccount: 'Create an account', askAnything: 'Ask anything, in Zomi, Burmese or English',
-  mistakes: 'Zolai GPT is AI and can make mistakes.', newChat: 'New chat', live: 'Live', bible: 'Bible', pdf: 'Translate PDF', plans: 'Plans & credits', android: 'Android app', chats: 'Chats',
-  installIos: 'Add ZoLaiGPT to your iPhone: tap <b>Share</b> {share} below, then <b>Add to Home Screen</b>.', installBtn: 'Install ZoLaiGPT on this phone',
+const EN = {
+  meet: 'Meet Zolai GPT.', companion: 'Your Zomi AI companion.', google: 'Continue with Google', useEmail: 'Use email', login: 'Log in',
+  iAgree: 'I agree to the', terms: 'Terms of Use', and: 'and', privacy: 'Privacy Policy', createAccount: 'Create an account',
+  gmailOnly: 'Zolai GPT is for @gmail.com accounts.', mistakes: 'Zolai GPT is AI and can make mistakes.',
+  newChat: 'New chat', live: 'Live', bible: 'Tedim Bible', pdf: 'Translate PDF', plans: 'Plans & credits', recent: 'Recent', settingsHelp: 'Settings & help',
+  sources: 'sources', agreeFirst: 'Tick the box to agree to the Terms and Privacy Policy first.',
+  installIos: 'Add Zolai GPT to your iPhone: tap <b>Share</b> {share} below, then <b>Add to Home Screen</b>.', installBtn: 'Install Zolai GPT on this phone',
   noCredits: 'You are out of credits. Get a plan or a top-up to keep going.', seePlans: 'See plans',
-  signedOut: 'Your sign-in expired. Please sign in again.', failed: 'Could not get an answer. Check your connection and try again.',
+  signedOut: 'Your sign-in expired. Please sign in again.', failed: 'Zolai GPT could not handle that request. Try rephrasing it.',
+  proOnly: 'Read aloud is part of the Pro plan.',
 };
-const tx = (k) => (T[lang] && T[lang][k]) || DEFAULT_TEXT[k] || k;
+let lang = store.get('zgapp-lang', null) || (/^my\b/i.test(navigator.language) ? 'my' : 'en');
+const t = (k) => (T[lang] && T[lang][k]) || EN[k] || k;
+const tx = t;
+const AI_LANG = { en: 'English', my: 'Burmese', zom: 'Zomi (Tedim)' };
 function applyLang() {
   document.documentElement.lang = lang === 'my' ? 'my' : lang === 'zom' ? 'ctd' : 'en';
-  document.querySelectorAll('[data-t]').forEach((n) => { n.textContent = tx(n.dataset.t); });
+  document.querySelectorAll('[data-t]').forEach((n) => { n.textContent = t(n.dataset.t); });
   $('#input').placeholder = t('Ask Zolai GPT');
-  document.querySelectorAll('[data-lang-row]').forEach((row) => {
-    row.innerHTML = '';
-    for (const [code, label] of [['en', 'Eng'], ['my', 'Myan'], ['zom', 'Zom']]) {
-      const b = el('button', null, label); b.type = 'button'; b.setAttribute('aria-pressed', String(code === lang));
-      b.onclick = () => { lang = code; store.set('zgapp-lang', lang); applyLang(); renderSuggest(); showInstall(); };
-      row.append(b);
-    }
-  });
+  $('#chatSearch').placeholder = t('Search for chats');
+  document.querySelectorAll('[data-lang-row]').forEach(drawLangRow);
+  greet(); renderSuggest();
+}
+function drawLangRow(row) {
+  row.innerHTML = '';
+  for (const [code, label] of [['en', 'Eng'], ['my', 'Myan'], ['zom', 'Zom']]) {
+    const b = el('button', null, label); b.type = 'button'; b.setAttribute('aria-pressed', String(code === lang));
+    b.onclick = () => { lang = code; store.set('zgapp-lang', lang); applyLang(); showInstall(); };
+    row.append(b);
+  }
+}
+function greet() {
+  const first = (user?.displayName || '').split(' ')[0] || (user?.email || '').split('@')[0];
+  const name = first ? first[0].toUpperCase() + first.slice(1) : '';
+  $('#hello').textContent = lang === 'my' ? `မင်္ဂလာပါ${name ? ' ' + name : ''}၊ ဘာကူညီပေးရမလဲ?`
+    : lang === 'zom' ? `${name ? 'Hi ' + name : 'Chibai'}, bang kong panpih thei diam?`
+    : `${name ? 'Hi ' + name : 'Hi there'}, what can I help with?`;
 }
 
-// ---------- Toast ----------
 let toastTimer;
-function toast(msg) { const n = $('#toast'); n.textContent = msg; n.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => n.classList.remove('show'), 2200); }
+function toast(msg) { const n = $('#toast'); n.textContent = msg; n.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => n.classList.remove('show'), 2400); }
+
+// ---------- Welcome (orb fountain) ----------
+const ORBS = [
+  ['#6E8BFF', '#B07CFF', '<path d="M5 5h14v10H9l-4 4z" fill="#fff" stroke="none"/>'],
+  ['#FF7EB6', '#FFB86B', '<path d="M5 10v4M9 7v10M13 4v16M17 7v10M21 10v4"/>'],
+  ['#FFC542', '#FF7A59', '<path d="M6 4h11v14H7a2 2 0 0 0-2 2V5z" fill="#fff" stroke="none"/>'],
+  ['#3DD6B5', '#2F8BFF', '<path d="M4 6h9M8.5 4v2M6 6c0 4 3 7 6 8M11 6c0 3-3 7-6 8M13 20l4-9 4 9M14.5 17h5"/>'],
+  ['#FF5A8A', '#8A5CFF', '<rect x="4" y="5" width="16" height="14" rx="2" fill="#fff" stroke="none"/>'],
+  ['#63E08A', '#1FA2FF', '<circle cx="12" cy="12" r="8"/><path d="M15 9l-2 4-4 2 2-4z" fill="#fff"/>'],
+  ['#B07CFF', '#4F8BFF', '<path d="M6 5h12l3 5-9 10L3 10z" fill="#fff" stroke="none"/>'],
+  ['#FFE15A', '#FF8A3D', '<path d="M12 3l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#fff" stroke="none"/>'],
+  ['#FF8AD0', '#7ACBFF', '<path d="M9 18V6l10-2v12"/><circle cx="7" cy="18" r="2.4" fill="#fff"/><circle cx="17" cy="16" r="2.4" fill="#fff"/>'],
+];
+function drawOrbs() {
+  const box = $('#orbs'); if (box.childElementCount) return;
+  const W = innerWidth, H = innerHeight, ox = W / 2, oy = H * 0.4;
+  let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const n = W < 500 ? 34 : 46;
+  for (let i = 0; i < n; i++) {
+    const big = i < 9;
+    const size = big ? 44 + rnd() * 30 : 12 + rnd() * 24;
+    const x = 0.06 * W + rnd() * 0.88 * W, y = 0.02 * H + rnd() * (oy - 0.08 * H) * 0.95;
+    if (Math.hypot(x - ox, y - oy) < 70) continue;
+    const [c1, c2, icon] = ORBS[i % ORBS.length];
+    const o = el('div', 'orb-b', big ? `<svg viewBox="0 0 24 24">${icon}</svg>` : '');
+    o.style.cssText = `width:${size}px;height:${size}px;left:${x - size / 2}px;top:${y - size / 2}px;background:radial-gradient(circle at 32% 28%,${c1},${c2});--fx:${ox - x}px;--fy:${oy - y}px;--d:${(i * 0.04).toFixed(2)}s`;
+    box.append(o);
+  }
+}
+$('#plusBtn').onclick = () => { $('#orbs').innerHTML = ''; drawOrbs(); };
 
 // ---------- Auth ----------
 let user = null;
 async function token(force = false) { return user ? user.getIdToken(force) : ''; }
 function show(id) { for (const s of ['splash', 'login', 'main']) $('#' + s).hidden = s !== id; }
-function loginStatus(msg, err) { const s = $('#loginStatus'); s.textContent = msg || ''; s.classList.toggle('err', !!err); }
+function loginStatus(msg, ok) { const s = $('#loginStatus'); s.textContent = msg || ''; s.classList.toggle('ok', !!ok); }
 function authError(e) {
   const c = e?.code || '';
   if (c.includes('invalid-credential') || c.includes('wrong-password') || c.includes('user-not-found')) return 'Email or password is wrong.';
-  if (c.includes('popup-blocked')) return 'The sign-in window was blocked. Allow pop-ups, or log in with email and password.';
+  if (c.includes('popup-blocked')) return 'The sign-in window was blocked. Allow pop-ups, or use email.';
   if (c.includes('popup-closed')) return 'The Google window was closed before finishing.';
   if (c.includes('network')) return 'Network problem. Check your connection.';
   if (c.includes('too-many')) return 'Too many tries. Wait a few minutes.';
   return e?.message || 'Sign-in failed. Try again.';
 }
+$('#agree').checked = store.get('zgapp-agreed', false);
+function agreed() {
+  if ($('#agree').checked) { store.set('zgapp-agreed', true); return true; }
+  const a = $('.agree'); a.classList.remove('nudge'); void a.offsetWidth; a.classList.add('nudge');
+  loginStatus(t('agreeFirst')); return false;
+}
 $('#google').onclick = async () => {
-  loginStatus(t('Signing in…'));
-  try { await signInWithPopup(auth, new GoogleAuthProvider()); loginStatus(''); }
-  catch (e) { loginStatus(authError(e), true); }
+  if (!agreed()) return;
+  loginStatus(t('Signing in…'), true);
+  try { await signInWithPopup(auth, new GoogleAuthProvider()); loginStatus(''); } catch (e) { loginStatus(authError(e)); }
+};
+$('#useEmail').onclick = () => {
+  if (!agreed()) return;
+  $('#emailForm').hidden = false; $('#useEmail').hidden = true; $('#google').hidden = true; $('#email').focus();
 };
 $('#emailForm').onsubmit = async (ev) => {
   ev.preventDefault();
   const email = $('#email').value.trim(), pw = $('#password').value;
-  if (!email || !pw) return loginStatus('Enter your email and password.', true);
-  loginStatus(t('Signing in…'));
-  try { await signInWithEmailAndPassword(auth, email, pw); loginStatus(''); }
-  catch (e) { loginStatus(authError(e), true); }
+  if (!email || !pw) return loginStatus('Enter your email and password.');
+  loginStatus(t('Signing in…'), true);
+  try { await signInWithEmailAndPassword(auth, email, pw); loginStatus(''); } catch (e) { loginStatus(authError(e)); }
 };
-$('#signOut').onclick = async () => { closeDrawer(); await signOut(auth); };
 
 onAuthStateChanged(auth, (u) => {
   user = u || null;
-  if (!user) { show('login'); return; }
+  if (!user) { show('login'); requestAnimationFrame(drawOrbs); return; }
   show('main');
   const name = user.displayName || (user.email || '').split('@')[0];
-  $('#meName').textContent = name; $('#meEmail').textContent = user.email || '';
+  $('#meName').textContent = name;
   const av = $('#avatar');
   if (user.photoURL) { av.style.backgroundImage = `url("${user.photoURL.replace(/"/g, '')}")`; av.textContent = ''; } else av.textContent = (name[0] || '?').toUpperCase();
-  $('#hello').textContent = (lang === 'my' ? 'မင်္ဂလာပါ ' : lang === 'zom' ? 'Chibai ' : 'Hi ') + (user.displayName || name).split(' ')[0] + '!';
-  loadChats(); openChat(null); loadCredits(); showInstall();
+  greet(); loadChats(); openChat(null); loadCredits(); showInstall();
 });
 
 // ---------- Credits & models ----------
 let credits = null;
 const MODELS = [
-  { id: 'auto', name: 'Auto', icon: '✨', desc: { en: 'Picks the best model for each question', my: 'မေးခွန်းအလိုက် အကောင်းဆုံး model ရွေးပေး', zom: 'Dotna ading model hoih pen teel' } },
-  { id: 'fast', name: 'Fast', icon: '⚡', desc: { en: 'Everyday questions, translations', my: 'နေ့စဉ်မေးခွန်း၊ ဘာသာပြန်', zom: 'Nikhua dotna, letkhiatna' } },
-  { id: 'thinking', name: 'Thinking', icon: '🧠', desc: { en: 'Maths, code and analysis', my: 'သင်္ချာ၊ code၊ ခွဲခြမ်းစိတ်ဖြာ', zom: 'Sanzat, code leh kantelna' } },
-  { id: 'pro', name: 'Pro', icon: '✦', desc: { en: 'Study, writing and long files', my: 'စာလေ့လာ၊ စာရေး၊ ရှည်လျားတဲ့ ဖိုင်', zom: 'Laisim, laigelh leh file sau' } },
-  { id: 'gpt', name: 'GPT Pro', icon: '◎', desc: { en: 'Our most capable model', my: 'အထက်တန်းအကျဆုံး ဉာဏ်ရည်', zom: 'Model hoih pen' } },
+  { id: 'auto', name: 'Auto', icon: I.auto, desc: { en: 'Picks the best model for each question', my: 'မေးခွန်းအလိုက် အကောင်းဆုံး model ကို ရွေးပေး', zom: 'Dotna ading model hoih pen teel' } },
+  { id: 'fast', name: 'Fast', icon: I.bolt, desc: { en: 'Answers quickly', my: 'မြန်မြန် ဖြေ', zom: 'A manlang in dawng' } },
+  { id: 'thinking', name: 'Thinking', icon: I.think, badge: 'Fast plan', desc: { en: 'Solves complex problems', my: 'ခက်ခဲတဲ့ ပြဿနာ ဖြေရှင်း', zom: 'Thu haksa te suaktheih' } },
+  { id: 'pro', name: 'Pro', icon: I.star, badge: 'Pro plan', desc: { en: 'Advanced reasoning and coding', my: 'အဆင့်မြင့် စဉ်းစားခြင်းနဲ့ code', zom: 'Ngaihsutna sang leh code' } },
+  { id: 'gpt', name: 'GPT Pro', icon: I.gpt, badge: 'Pro plan', desc: { en: 'OpenAI\'s model · no web search', my: 'OpenAI model · web search မပါ', zom: 'OpenAI model · web zonna om lo' } },
 ];
 let mode = store.get('zgapp-mode', 'auto');
 function allowed(id) {
@@ -159,40 +241,48 @@ async function loadCredits() {
     $('#dCredits').textContent = credits.unlimited ? '∞' : (credits.left ?? 0).toLocaleString();
   } catch { /* offline: keep going */ }
 }
+function closeModelMenu() { $('#modelMenu').hidden = true; $('#menuShade').hidden = true; }
+$('#menuShade').onclick = closeModelMenu;
 $('#modelBtn').onclick = () => {
-  const body = el('div');
-  body.append(el('h3', null, esc(t('Choose a model'))));
-  for (const m of MODELS) {
-    const ok = allowed(m.id);
-    const b = el('button', 'opt' + (m.id === mode ? ' on' : ''),
-      `<span class="ic">${m.icon}</span><span class="tx"><b>${esc(m.name)}</b><span>${esc(m.desc[lang] || m.desc.en)}</span></span>${ok ? '' : `<span class="lock">🔒 ${esc(t('Needs a paid plan'))}</span>`}`);
-    b.onclick = () => {
-      if (!ok) { openPlans(); return; }
-      mode = m.id; store.set('zgapp-mode', mode); setModelLabel(); closeSheet();
-    };
-    body.append(b);
+  const m = $('#modelMenu');
+  if (!m.hidden) { closeModelMenu(); return; }
+  m.innerHTML = `<div class="mm-label">${esc(t('Models'))}</div>`;
+  const tabs = el('div', 'mm-tabs');
+  for (const x of MODELS) {
+    const b = el('button', x.id === mode ? 'on' : '', esc(x.name === 'GPT Pro' ? 'GPT' : x.name)); b.type = 'button';
+    b.onclick = () => pick(x); tabs.append(b);
   }
-  openSheet(body);
+  m.append(tabs);
+  for (const x of MODELS) {
+    const row = el('button', 'mm-row', `${x.icon}<span class="tx"><b>${esc(x.name)}</b>${x.badge ? `<span class="badge">${esc(x.badge)}</span>` : ''}<span class="d">${esc(x.desc[lang] || x.desc.en)}</span></span>${x.id === mode ? `<span class="check">${I.check}</span>` : ''}`);
+    row.type = 'button'; row.onclick = () => pick(x); m.append(row);
+  }
+  m.hidden = false; $('#menuShade').hidden = false;
+  function pick(x) {
+    if (!allowed(x.id)) { closeModelMenu(); openPlans(); return; }
+    mode = x.id; store.set('zgapp-mode', mode); setModelLabel(); closeModelMenu();
+  }
 };
 
-// ---------- Plans ----------
+// ---------- Plans & credits (navy, as in the app) ----------
 function money(v, cur) { const n = Number(v) || 0; return (cur === 'USD' || !cur ? '$' : cur + ' ') + (Number.isInteger(n) ? n : n.toFixed(2)); }
 async function openPlans() {
-  closeDrawer();
+  closeDrawer(); closeModelMenu();
   const body = el('div');
   body.append(el('h3', null, esc(t('Plans & credits'))));
   openSheet(body, 'plans-sheet');
   if (!credits) await loadCredits();
-  if (!credits) { body.append(el('p', 'muted', esc(tx('failed')))); return; }
+  if (!credits) { body.append(el('p', 'muted', esc(t('failed')))); return; }
   const c = credits, cur = c.payment?.currency || 'USD';
   const off = c.promo?.percent || 0;
   const disc = (p) => off ? Math.round(p * (100 - off)) / 100 : p;
   const planName = (c.plans || []).find((p) => p.id === c.plan)?.name || (c.plan || 'free').replace(/^./, (x) => x.toUpperCase());
-  body.append(el('div', 'credit-card', `<div><div class="n">${c.unlimited ? '∞' : (c.left ?? 0).toLocaleString()}</div><div style="font-size:19px;margin-top:4px">${esc(t('credits left'))}</div><span class="plan-pill">${esc(planName)}${c.planUntil ? ' · ' + new Date(c.planUntil).toLocaleDateString() : c.plan === 'free' ? ' · refills on the 1st' : ''}</span></div><div class="coin">🪙</div>`));
-  if (c.promo) body.append(el('div', 'promo', `<div class="gift">🎁</div><div style="font-size:24px;font-weight:700">${esc(c.promo.label.replace(/·.*$/, '').trim() || 'Sale')}</div><div class="pct">${c.promo.percent}% off 🎄</div>${c.promo.until ? `<div style="font-size:13px;color:#f4dfe3">Ends ${new Date(c.promo.until).toLocaleDateString()}</div>` : ''}`));
+  body.append(el('div', 'credit-card', `<div><div class="n">${c.unlimited ? '∞' : (c.left ?? 0).toLocaleString()}</div><div style="font-size:20px;margin-top:6px">${esc(t('credits left'))}</div><span class="plan-pill">${esc(planName)}${c.planUntil ? ' · ' + new Date(c.planUntil).toLocaleDateString() : c.plan === 'free' ? ' · refills on the 1st' : ''}</span></div><div class="coin">🪙</div>`));
+  if (c.promo) body.append(el('div', 'promo', `<div class="gift">🎁</div><div style="font-size:26px;line-height:34px">${esc(c.promo.label.replace(/·.*$/, '').trim() || 'Sale')}</div><div class="pct">${c.promo.percent}% off 🎄</div>${c.promo.until ? `<div style="font-size:13px;color:#f4dfe3">Ends ${new Date(c.promo.until).toLocaleDateString()}</div>` : ''}`));
   let picked = null;
   const items = [...(c.plans || []).filter((p) => p.price > 0).map((p) => ({ ...p, kind: 'plan' })), ...(c.packs || []).map((p) => ({ ...p, kind: 'top-up' }))];
   const list = el('div');
+  const buy = el('button', 'getpro');
   const draw = () => {
     list.innerHTML = '';
     for (const p of items) {
@@ -201,11 +291,12 @@ async function openPlans() {
       b.onclick = () => { picked = p; draw(); };
       list.append(b);
     }
+    buy.textContent = picked ? `Get ${picked.name} · ${money(disc(picked.price), cur)}` : '';
   };
   picked = items.find((p) => p.id === 'pro') || items[0]; draw();
   body.append(list);
   body.append(el('h3', null, esc(t('How to pay'))));
-  body.append(el('ol', 'steps', `<li>Choose a plan above.</li><li>Pay with Touch 'n Go eWallet or PayPal — scan the QR, or save it and open it in your banking app.</li><li>Send the payment screenshot on WhatsApp.</li><li>Your credits are added after the payment is checked (usually within a few hours).</li>`));
+  body.append(el('ol', 'steps', `<li>Choose a plan above.</li><li>Pay with Touch 'n Go eWallet or PayPal: scan the QR below, or save it and open it in your banking app.</li><li>Send the payment screenshot on WhatsApp. The message already has your account and plan.</li><li>Your credits are added as soon as the payment is checked (usually within a few hours).</li>`));
   const methods = [];
   if (c.payment?.tng !== false) methods.push(['Touch \'n Go', '/app/pay/tng.jpg']);
   if (c.payment?.paypal !== false) methods.push(['PayPal', '/app/pay/paypal.jpg']);
@@ -220,19 +311,21 @@ async function openPlans() {
     if (c.payment?.paypalLink) { const a = el('a', 'btn glass wide', 'Open PayPal'); a.href = c.payment.paypalLink; a.target = '_blank'; a.rel = 'noopener'; a.style.marginTop = '10px'; body.append(a); }
   }
   const wa = (c.payment?.whatsapp || '').replace(/^\+/, '');
-  const btn = el('button', 'btn green wide', '💬 ' + esc(t('Send the screenshot on WhatsApp'))); btn.style.marginTop = '14px';
-  btn.disabled = !wa;
-  btn.onclick = () => {
+  const send = () => {
     const p = picked;
-    const msg = `Hello! I paid for ZoLaiGPT.\n${p ? `${p.kind === 'plan' ? 'Plan' : 'Top-up'}: ${p.name} (${p.credits.toLocaleString()} credits) — ${money(disc(p.price), cur)}\n` : ''}My account: ${user?.email || ''}\nPayment screenshot attached.`;
+    const msg = `Hello! I paid for Zolai GPT.\n${p ? `${p.kind === 'plan' ? 'Plan' : 'Top-up'}: ${p.name} (${p.credits.toLocaleString()} credits) — ${money(disc(p.price), cur)}\n` : ''}My account: ${user?.email || ''}\nPayment screenshot attached.`;
     window.open(`https://wa.me/${wa}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
   };
+  const btn = el('button', 'btn green wide', esc(t('Send the screenshot on WhatsApp'))); btn.style.marginTop = '14px';
+  btn.disabled = !wa; btn.onclick = send;
   body.append(btn);
   if (c.payment?.note) body.append(el('p', 'muted', esc(c.payment.note)));
+  buy.onclick = () => { $('#sheet').scrollTo({ top: list.offsetTop + list.offsetHeight, behavior: 'smooth' }); };
+  body.append(buy);
 }
 $('#dPlans').onclick = openPlans;
 
-// ---------- Sheet & drawer ----------
+// ---------- Sheet, drawer, settings ----------
 function openSheet(content, cls = '') { $('#sheet').className = 'sheet ' + cls; $('#sheetBody').innerHTML = ''; $('#sheetBody').append(content); $('#sheetShade').hidden = false; requestAnimationFrame(() => $('#sheet').classList.add('open')); $('#sheet').scrollTop = 0; }
 function closeSheet() { $('#sheet').classList.remove('open'); $('#sheetShade').hidden = true; }
 $('#sheetShade').onclick = closeSheet;
@@ -241,6 +334,21 @@ function closeDrawer() { $('#drawer').classList.remove('open'); $('#drawerShade'
 $('#menuBtn').onclick = openDrawer; $('#drawerShade').onclick = closeDrawer;
 $('#newBtn').onclick = () => openChat(null);
 $('#dNew').onclick = () => { closeDrawer(); openChat(null); };
+$('#chatSearch').oninput = renderChatList;
+function openSettings() {
+  closeDrawer();
+  const b = el('div');
+  b.append(el('h3', null, esc(t('settingsHelp'))));
+  b.append(el('div', 'muted', `${esc(user?.email || '')}`));
+  const lr = el('div', 'set-row', `${I.globe}<span>${esc(t('Language'))}</span>`); const row = el('div'); row.style.marginLeft = 'auto'; drawLangRow(row); lr.append(row);
+  const plans = el('button', 'set-row', `${I.gem}<span>${esc(t('Plans & credits'))}</span><span class="r">${credits?.unlimited ? '∞' : (credits?.left ?? '')}</span>`); plans.onclick = openPlans;
+  const and = el('a', 'set-row', `${I.phone}<span>${esc(t('Android app'))}</span>`); and.href = '/apps/zolaigpt-android/';
+  const terms = el('a', 'set-row', `${I.write}<span>${esc(t('terms'))} · ${esc(t('privacy'))}</span>`); terms.href = '/terms-of-use'; terms.target = '_blank';
+  const out = el('button', 'set-row danger', `${I.out}<span>${esc(t('Sign out'))}</span>`); out.onclick = async () => { closeSheet(); await signOut(auth); };
+  b.append(lr, plans, and, terms, out);
+  openSheet(b);
+}
+$('#meBtn').onclick = openSettings; $('#moreBtn').onclick = openSettings;
 
 // ---------- Chats (kept on this device, per account) ----------
 let chats = [], current = null;
@@ -249,55 +357,57 @@ function loadChats() { chats = store.get(chatKey(), []); }
 function saveChats() {
   chats.sort((a, b) => b.updated - a.updated);
   chats = chats.filter((c) => c.messages.length).slice(0, 60);
-  // Photos are sent once; only small previews are kept. Made files live only while the page is open.
   for (const c of chats) for (const m of c.messages) { delete m.images; if (m.files) m.files = m.files.map(({ name, size }) => ({ name, size })); }
-  // Keep storage small: drop old photo previews if the device is full.
   if (!store.set(chatKey(), chats)) { for (const c of chats) for (const m of c.messages) delete m.thumbs; store.set(chatKey(), chats); }
 }
 function openChat(id) {
   current = chats.find((c) => c.id === id) || { id: 'c' + Date.now().toString(36), title: '', messages: [], updated: Date.now() };
-  renderMessages(); closeDrawer();
+  stopReading(); renderMessages(); closeDrawer();
 }
 function renderChatList() {
   const list = $('#chatList'); list.innerHTML = '';
-  for (const c of chats.filter((x) => x.messages.length)) {
+  const q = $('#chatSearch').value.trim().toLowerCase();
+  const shown = chats.filter((c) => c.messages.length && (!q || (c.title || '').toLowerCase().includes(q) || c.messages.some((m) => (m.text || '').toLowerCase().includes(q))));
+  if (!shown.length) list.append(el('div', 'empty-note', esc(q ? 'No chats match' : 'No chats yet')));
+  for (const c of shown) {
     const row = el('div', 'chat-item' + (c === current ? ' active' : ''));
     const o = el('button', 'open', esc(c.title || 'Chat')); o.onclick = () => openChat(c.id);
-    const d = el('button', 'icon-btn small', '<svg viewBox="0 0 24 24"><path d="M5 7h14M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>');
-    d.setAttribute('aria-label', t('Delete'));
+    const d = el('button', 'icon-btn small', I.trash); d.setAttribute('aria-label', t('Delete'));
     d.onclick = () => { if (!confirm(t('Delete') + '?')) return; chats = chats.filter((x) => x !== c); saveChats(); if (c === current) openChat(null); renderChatList(); };
     row.append(o, d); list.append(row);
   }
 }
 
-// ---------- Suggestions ----------
-const SUGGEST = {
-  en: [['📖', 'John 3:16'], ['🎄', 'Write a short Christmas program for our church'], ['🌐', 'Translate "God bless you" into Zomi and Burmese'], ['💡', 'Explain how AI works, simply']],
-  my: [['📖', 'ယောဟန် ၃:၁၆'], ['🎄', 'ခရစ္စမတ်ပွဲအတွက် အစီအစဉ်လေး ရေးပေးပါ'], ['🌐', '"God bless you" ကို Zomi လို ဘာသာပြန်ပေးပါ'], ['💡', 'AI ဘယ်လို အလုပ်လုပ်လဲ လွယ်လွယ် ရှင်းပြပါ']],
-  zom: [['📖', 'Johan 3:16'], ['🎄', 'Khrismas pawi ading program tawm khat gelh in'], ['🌐', '"God bless you" Kawl pau in let in'], ['💡', 'AI bangci sem ahi hiam, a baihlam in gen in']],
-};
+// ---------- Starter suggestions (the app's starter chips) ----------
+const SUGGEST = [
+  [I.write, { en: 'Write anything', my: 'တစ်ခုခု ရေးပေး', zom: 'Bang hiam gelh in' }, { en: 'Help me write ', my: 'ရေးပေးပါ: ', zom: 'Gelh dingin hong huh in: ' }],
+  [I.learn, { en: 'Help me learn', my: 'လေ့လာဖို့ ကူညီ', zom: 'Sin dingin hong huh in' }, { en: 'Help me learn about ', my: 'ဒီအကြောင်း လေ့လာဖို့ ကူညီပါ: ', zom: 'Hih thu sin dingin hong huh in: ' }],
+  [I.boost, { en: 'Boost my day', my: 'ဒီနေ့ကို အားတက်စေ', zom: 'Tuni ka ni hoihsak in' }, { en: 'Give me a few ideas to boost my day today.', my: 'ဒီနေ့ကို ပိုကောင်းစေမယ့် အကြံလေးတွေ ပေးပါ။', zom: 'Tuni ka ni a hoih nadingin ngaihsutna tawmkha hong pia in.' }],
+  [I.trip, { en: 'Plan a trip', my: 'ခရီးစဉ် စီစဉ်', zom: 'Khualzinna ngaihsun' }, { en: 'Help me plan a trip to ', my: 'ခရီးစဉ် စီစဉ်ပေးပါ: ', zom: 'Khualzin ding hong ngaihsun sak in: ' }],
+];
 function renderSuggest() {
   const s = $('#suggest'); s.innerHTML = '';
-  for (const [icon, text] of SUGGEST[lang] || SUGGEST.en) {
-    const b = el('button', null, `<span>${icon}</span><span>${esc(text)}</span>`); b.onclick = () => send(text); s.append(b);
+  for (const [icon, label, prompt] of SUGGEST) {
+    const b = el('button', null, `${icon}<span>${esc(label[lang] || label.en)}</span>`); b.type = 'button';
+    b.onclick = () => {
+      const p = prompt[lang] || prompt.en;
+      if (!/[ :]$/.test(p)) { send(p); return; }
+      input.value = p; input.focus(); input.setSelectionRange(p.length, p.length); input.dispatchEvent(new Event('input'));
+    };
+    s.append(b);
   }
 }
+function emptyState(on) { $('#empty').hidden = !on; $('#suggest').hidden = !on; }
 
 // ---------- Rendering ----------
-const ICON = {
-  copy: '<svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg>',
-  share: '<svg viewBox="0 0 24 24"><path d="M12 15V3M7 8l5-5 5 5M5 13v7h14v-7"/></svg>',
-  retry: '<svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/></svg>',
-};
 function md(text) {
   const html = window.marked ? window.marked.parse(text || '', { breaks: true, gfm: true }) : esc(text).replace(/\n/g, '<br>');
-  const clean = window.DOMPurify ? window.DOMPurify.sanitize(html) : esc(text);
-  return clean;
+  return window.DOMPurify ? window.DOMPurify.sanitize(html) : esc(text);
 }
 function scrollDown(force) { const s = $('#scroll'); if (force || s.scrollHeight - s.scrollTop - s.clientHeight < 200) s.scrollTop = s.scrollHeight; }
 function renderMessages() {
   const box = $('#msgs'); box.innerHTML = '';
-  $('#empty').hidden = !!current.messages.length;
+  emptyState(!current.messages.length);
   current.messages.forEach((m, i) => box.append(m.role === 'user' ? userNode(m) : botNode(m, i)));
   scrollDown(true);
 }
@@ -307,14 +417,17 @@ function userNode(m) {
   n.append(document.createTextNode(m.text || ''));
   return n;
 }
+const hostOf = (u) => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return ''; } };
+const fav = (h) => `https://icons.duckduckgo.com/ip3/${encodeURIComponent(h)}.ico`;
 function botNode(m, index) {
   const n = el('div', 'msg bot');
-  n.append(el('div', 'bot-head', `<img src="/assets/brand/zolaigpt-mark-dark-512.webp" alt="">${m.model ? `<span>${esc(m.model)}</span>` : ''}`));
+  const mark = el('img', 'bot-mark'); mark.src = '/assets/brand/zolaigpt-mark-dark-512.webp'; mark.alt = ''; n.append(mark);
+  if (m.model && m.model !== 'Auto') n.append(el('div', 'bot-model', esc(m.model)));
   const body = el('div', 'md');
-  if (m.pending && !m.text) body.append(el('div', 'thinking', `<span class="dots"><span></span><span></span><span></span></span>${esc(t('Thinking…'))}`));
-  else body.innerHTML = md(m.text);
+  if (m.pending && !m.text) body.append(el('div', 'thinking', `<span class="shimmer">${esc(t('Thinking…'))}</span>`));
+  else if (m.text) body.innerHTML = md(m.text);
   if (m.pending && m.text) body.classList.add('cursor');
-  n.append(body);
+  if (m.text || m.pending) n.append(body);
   if (m.files?.length) {
     const f = el('div', 'files');
     for (const file of m.files) {
@@ -324,45 +437,71 @@ function botNode(m, index) {
     n.append(f);
   }
   if (m.error) {
-    const e = el('div', 'err-box', esc(m.error));
-    if (m.errorKind === 'credits') { const b = el('button', 'btn gold', esc(tx('seePlans'))); b.onclick = openPlans; e.append(el('br'), b); }
-    else { const b = el('button', 'btn glass', esc(t('Retry'))); b.onclick = () => retry(index); e.append(el('br'), b); }
+    const e = el('div', 'err-box', `${I.warn}<div>${esc(m.error)}</div>`);
+    if (m.errorKind === 'credits') { const b = el('button', 'btn dark', esc(t('seePlans'))); b.onclick = openPlans; e.lastChild.append(el('br'), b); }
     n.append(e);
   }
-  if (m.sources?.length) {
-    const c = el('div', 'chips');
-    for (const s of m.sources.slice(0, 8)) {
-      let host = ''; try { host = new URL(s.url).hostname.replace(/^www\./, ''); } catch { continue; }
-      const a = el('a', 'chip', `<img src="https://icons.duckduckgo.com/ip3/${esc(host)}.ico" alt="" loading="lazy" onerror="this.remove()">${esc(s.title || host)}`);
-      a.href = s.url; a.target = '_blank'; a.rel = 'noopener noreferrer'; c.append(a);
-    }
-    n.append(c);
-  }
-  if (!m.pending && m.text) {
+  if (!m.pending) {
     const a = el('div', 'actions');
-    const cp = el('button', 'icon-btn', ICON.copy); cp.setAttribute('aria-label', t('Copy'));
-    cp.onclick = async () => { try { await navigator.clipboard.writeText(m.text); toast(t('Copied')); } catch { toast('Copy failed'); } };
-    a.append(cp);
-    if (navigator.share) { const sh = el('button', 'icon-btn', ICON.share); sh.setAttribute('aria-label', t('Share')); sh.onclick = () => navigator.share({ text: m.text }).catch(() => {}); a.append(sh); }
-    if (index === current.messages.length - 1) { const r = el('button', 'icon-btn', ICON.retry); r.setAttribute('aria-label', t('Retry')); r.onclick = () => retry(index); a.append(r); }
+    const btn = (icon, label, fn, on) => { const b = el('button', 'icon-btn' + (on ? ' on' : ''), icon); b.setAttribute('aria-label', label); b.title = label; b.onclick = fn; a.append(b); return b; };
+    btn(I.like, 'Good response', () => { m.vote = m.vote === 1 ? 0 : 1; saveChats(); updateAt(index); }, m.vote === 1);
+    btn(I.dislike, 'Bad response', () => { m.vote = m.vote === -1 ? 0 : -1; saveChats(); updateAt(index); }, m.vote === -1);
+    btn(I.retry, t('Retry'), () => retry(index));
+    if (m.text) {
+      btn(I.copy, 'Copy', async () => { try { await navigator.clipboard.writeText(m.text); toast(t('Copied')); } catch { toast('Copy failed'); } });
+      btn(I.share, 'Share', () => { if (navigator.share) navigator.share({ text: m.text }).catch(() => {}); else navigator.clipboard.writeText(m.text).then(() => toast(t('Copied'))); });
+      btn(reading === m ? I.stopListen : I.listen, 'Read aloud', () => readAloud(m, index), reading === m);
+      btn(I.download, 'Download', () => { const u = URL.createObjectURL(new Blob([m.text], { type: 'text/markdown' })); const x = el('a'); x.href = u; x.download = (current.title || 'answer').slice(0, 40).replace(/[^\p{L}\p{N} _-]+/gu, '') + '.md'; x.click(); setTimeout(() => URL.revokeObjectURL(u), 2000); });
+    }
+    if (m.sources?.length) {
+      const hosts = [...new Set(m.sources.map((s) => hostOf(s.url)).filter(Boolean))].slice(0, 3);
+      const chip = el('button', 'src-chip', `<span class="favs">${hosts.map((h) => `<img src="${fav(h)}" alt="" onerror="this.replaceWith(document.createElement('i'))">`).join('')}</span>${m.sources.length} ${esc(t('sources'))}`);
+      chip.onclick = () => openSources(m.sources); a.append(chip);
+    }
     n.append(a);
   }
   if (!m.pending && m.followups?.length && index === current.messages.length - 1) {
     const f = el('div', 'fu');
-    for (const q of m.followups.slice(0, 3)) { const b = el('button', null, esc(q)); b.onclick = () => send(q); f.append(b); }
+    for (const q of m.followups.slice(0, 3)) { const b = el('button', null, `${I.follow}<span>${esc(q)}</span>`); b.onclick = () => send(q); f.append(b); }
     n.append(f);
   }
   return n;
 }
-function updateLast() {
-  const box = $('#msgs'); const i = current.messages.length - 1;
-  const node = botNode(current.messages[i], i);
-  if (box.lastElementChild) box.replaceChild(node, box.lastElementChild); else box.append(node);
-  scrollDown();
+function openSources(sources) {
+  const b = el('div');
+  b.append(el('h3', null, `${sources.length} ${esc(t('sources'))}`));
+  const list = el('div', 'src-list');
+  for (const s of sources) {
+    const h = hostOf(s.url); if (!h) continue;
+    const a = el('a', null, `<img src="${fav(h)}" alt="" onerror="this.style.visibility='hidden'"><span><b>${esc(s.title || h)}</b><span>${esc(h)}</span></span>`);
+    a.href = s.url; a.target = '_blank'; a.rel = 'noopener noreferrer'; list.append(a);
+  }
+  b.append(list); openSheet(b);
+}
+function updateAt(i) {
+  const box = $('#msgs'); const node = box.children[i]; if (!node) return;
+  box.replaceChild(current.messages[i].role === 'user' ? userNode(current.messages[i]) : botNode(current.messages[i], i), node);
+}
+function updateLast() { updateAt(current.messages.length - 1); scrollDown(); }
+
+// ---------- Read aloud (Pro, like the app) ----------
+let reading = null, audio = null;
+function stopReading() { if (audio) { audio.pause(); audio = null; } const was = reading; reading = null; if (was && current) { const i = current.messages.indexOf(was); if (i >= 0) updateAt(i); } }
+async function readAloud(m, index) {
+  if (reading === m) { stopReading(); return; }
+  stopReading(); reading = m; updateAt(index);
+  try {
+    const r = await api('/tts', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text: m.text.replace(/[#*_`>|]/g, '').slice(0, 1200), readAloud: true }) });
+    if (r.status === 403) { reading = null; updateAt(index); toast(t('proOnly')); openPlans(); return; }
+    if (!r.ok) throw new Error();
+    audio = new Audio(URL.createObjectURL(await r.blob()));
+    audio.onended = () => stopReading();
+    if (reading === m) await audio.play();
+  } catch { reading = null; updateAt(index); toast(t('failed')); }
 }
 
 // ---------- Photos ----------
-let pending = []; // {data, mimeType, thumb}
+let pending = [];
 function shrink(file, max, quality) {
   return new Promise((resolve, reject) => {
     const img = new Image(); const url = URL.createObjectURL(file);
@@ -391,20 +530,55 @@ function drawAttach() {
   updateSend();
 }
 
+// ---------- Dictation (the mic in the composer) ----------
+let rec = null;
+$('#micBtn').onclick = async () => {
+  if (rec) { rec.stop(); return; }
+  let stream;
+  try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); }
+  catch { toast('Allow the microphone to dictate.'); return; }
+  const ctx = new (window.AudioContext || window.webkitAudioContext)(); await ctx.resume();
+  const src = ctx.createMediaStreamSource(stream); const proc = ctx.createScriptProcessor(4096, 1, 1);
+  const chunks = []; let quiet = 0, heard = false;
+  proc.onaudioprocess = (e) => {
+    const d = e.inputBuffer.getChannelData(0); chunks.push(new Float32Array(d));
+    let s = 0; for (const v of d) s += v * v; const loud = Math.sqrt(s / d.length) > 0.02;
+    if (loud) { heard = true; quiet = 0; } else if (heard) quiet += d.length / ctx.sampleRate;
+    if ((heard && quiet > 1.6) || chunks.length * d.length / ctx.sampleRate > 45) rec?.stop();
+  };
+  src.connect(proc); proc.connect(ctx.destination);
+  $('#micBtn').classList.add('rec'); input.placeholder = t('Listening…');
+  rec = {
+    stop: async () => {
+      rec = null; proc.disconnect(); stream.getTracks().forEach((x) => x.stop());
+      $('#micBtn').classList.remove('rec'); input.placeholder = t('Ask Zolai GPT');
+      const rate = ctx.sampleRate; ctx.close().catch(() => {});
+      if (!heard) return;
+      const { encodeWav } = await import('./features.js?v=4');
+      const form = new FormData();
+      form.append('file', new Blob([encodeWav(chunks, rate, 16000)], { type: 'audio/wav' }), 'speech.wav');
+      form.append('language', { en: 'en', my: 'my', zom: 'ctd' }[lang]);
+      try {
+        const r = await api('/transcribe', { method: 'POST', body: form });
+        const j = await r.json().catch(() => ({}));
+        if (r.status === 402) { toast(j.message || t('noCredits')); return; }
+        if (j.text) { input.value = (input.value ? input.value.trimEnd() + ' ' : '') + j.text; input.dispatchEvent(new Event('input')); input.focus(); }
+      } catch { toast(t('failed')); }
+    },
+  };
+};
+
 // ---------- Sending ----------
 let controller = null;
 const input = $('#input');
 function updateSend() {
   const b = $('#sendBtn');
-  const voice = !controller && !input.value.trim() && !pending.length;
-  b.classList.toggle('stop', !!controller); b.classList.toggle('voice', voice);
-  b.setAttribute('aria-label', controller ? 'Stop' : voice ? 'Live' : 'Send');
-  b.innerHTML = controller ? '<svg viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2" fill="currentColor"/></svg>'
-    : voice ? '<svg viewBox="0 0 24 24"><path d="M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4"/></svg>'
-    : '<svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg>';
-  b.disabled = false;
+  const empty = !input.value.trim() && !pending.length;
+  b.className = 'send' + (controller ? ' stop' : empty ? '' : ' go');
+  b.setAttribute('aria-label', controller ? 'Stop' : empty ? 'Live' : 'Send');
+  b.innerHTML = controller ? I.stop : empty ? I.wave : I.up;
 }
-input.addEventListener('input', () => { input.style.height = 'auto'; input.style.height = Math.min(160, input.scrollHeight) + 'px'; updateSend(); });
+input.addEventListener('input', () => { input.style.height = 'auto'; input.style.height = Math.min(168, input.scrollHeight) + 'px'; updateSend(); });
 input.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && matchMedia('(pointer:fine)').matches) { e.preventDefault(); $('#composer').requestSubmit(); } });
 $('#composer').onsubmit = (e) => {
   e.preventDefault();
@@ -423,7 +597,7 @@ function send(text) {
   if (!current.title) current.title = (text || 'Photo').slice(0, 60);
   if (!chats.includes(current)) chats.unshift(current);
   current.updated = Date.now();
-  $('#empty').hidden = true;
+  emptyState(false);
   $('#msgs').append(userNode(msg));
   ask();
 }
@@ -458,43 +632,29 @@ async function ask() {
     const res = await api('/chat', { method: 'POST', headers: { 'content-type': 'application/json', accept: 'text/event-stream' }, body: JSON.stringify(body), signal: controller.signal });
     if (!res.ok || !res.body) {
       const j = await res.json().catch(() => ({}));
-      if (res.status === 402) { bot.error = j.message || tx('noCredits'); bot.errorKind = 'credits'; }
-      else if (res.status === 401) bot.error = tx('signedOut');
-      else bot.error = j.message || tx('failed');
+      if (res.status === 402) { bot.error = j.message || t('noCredits'); bot.errorKind = 'credits'; }
+      else if (res.status === 401) bot.error = t('signedOut');
+      else bot.error = j.message || t('failed');
     } else {
-      const reader = res.body.getReader(); const dec = new TextDecoder(); let buf = '';
-      for (;;) {
-        const { value, done } = await reader.read();
-        if (done) break;
-        buf += dec.decode(value, { stream: true });
-        let cut;
-        while ((cut = buf.indexOf('\n\n')) >= 0) {
-          const chunk = buf.slice(0, cut); buf = buf.slice(cut + 2);
-          let event = 'message', data = '';
-          for (const line of chunk.split('\n')) {
-            if (line.startsWith('event:')) event = line.slice(6).trim();
-            else if (line.startsWith('data:')) data += line.slice(5).trim();
-          }
-          let d = {}; try { d = data ? JSON.parse(data) : {}; } catch { continue; }
-          if (event === 'text') { bot.text += d.t || ''; paint(); }
-          else if (event === 'meta') { bot.model = d.model && /bible/i.test(d.model) ? d.model : mode === 'auto' ? '' : MODELS.find((m) => m.id === mode)?.name || ''; }
-          else if (event === 'sources') { bot.sources = d.sources || []; paint(); }
-          else if (event === 'file' && d.data) {
-            const bytes = Uint8Array.from(atob(d.data), (ch) => ch.charCodeAt(0));
-            (bot.files ||= []).push({ name: d.name, size: d.size, url: URL.createObjectURL(new Blob([bytes], { type: d.mime || 'application/octet-stream' })) });
-            paint();
-          } else if (event === 'error') { bot.error = d.message || tx('failed'); }
-          else if (event === 'done') { bot.pending = false; updateLast(); }
-          else if (event === 'followups') { bot.followups = d.questions || []; updateLast(); }
-          else if (event === 'usage' && credits && Number.isFinite(d.left)) { credits.left = d.left; $('#dCredits').textContent = d.left.toLocaleString(); }
-        }
-      }
+      await readSSE(res, (event, d) => {
+        if (event === 'text') { bot.text += d.t || ''; paint(); }
+        else if (event === 'meta') { bot.model = d.model && /bible/i.test(d.model) ? d.model : mode === 'auto' ? '' : MODELS.find((m) => m.id === mode)?.name || ''; }
+        else if (event === 'sources') { bot.sources = d.sources || []; paint(); }
+        else if (event === 'file' && d.data) {
+          const bytes = Uint8Array.from(atob(d.data), (ch) => ch.charCodeAt(0));
+          (bot.files ||= []).push({ name: d.name, size: d.size, url: URL.createObjectURL(new Blob([bytes], { type: d.mime || 'application/octet-stream' })) });
+          paint();
+        } else if (event === 'error') { bot.error = d.message || t('failed'); }
+        else if (event === 'done') { bot.pending = false; updateLast(); }
+        else if (event === 'followups') { bot.followups = d.questions || []; updateLast(); }
+        else if (event === 'usage' && credits && Number.isFinite(d.left)) { credits.left = d.left; $('#dCredits').textContent = d.left.toLocaleString(); }
+      });
     }
   } catch (e) {
-    if (e?.name !== 'AbortError') bot.error = tx('failed');
+    if (e?.name !== 'AbortError') bot.error = t('failed');
   }
   bot.pending = false;
-  if (!bot.text && !bot.error && !bot.files) bot.error = tx('failed');
+  if (!bot.text && !bot.error && !bot.files) bot.error = t('failed');
   controller = null; updateSend(); updateLast();
   current.updated = Date.now();
   saveChats();
@@ -507,13 +667,13 @@ window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); defe
 const standalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 function showInstall() {
   const box = $('#install');
-  if (standalone() || store.get('zgapp-install-closed', 0) > Date.now()) { box.hidden = true; return; }
+  if (!user || standalone() || store.get('zgapp-install-closed', 0) > Date.now()) { box.hidden = true; return; }
   const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  const share = '<span class="share"><svg viewBox="0 0 24 24"><path d="M12 15V3M7 8l5-5 5 5M5 11v10h14V11"/></svg></span>';
-  if (ios) { box.querySelector('.install-text').innerHTML = tx('installIos').replace('{share}', share); box.hidden = false; }
+  const share = `<span class="share">${svg('<path d="M12 15V3M7 8l5-5 5 5M5 11v10h14V11"/>')}</span>`;
+  if (ios) { box.querySelector('.install-text').innerHTML = t('installIos').replace('{share}', share); box.hidden = false; }
   else if (deferredPrompt) {
     const tEl = box.querySelector('.install-text'); tEl.innerHTML = '';
-    const b = el('button', 'btn gold', esc(tx('installBtn'))); b.style.minHeight = '40px';
+    const b = el('button', 'btn dark', esc(t('installBtn')));
     b.onclick = async () => { deferredPrompt.prompt(); await deferredPrompt.userChoice.catch(() => {}); deferredPrompt = null; box.hidden = true; };
     tEl.append(b); box.hidden = false;
   } else box.hidden = true;
@@ -525,11 +685,11 @@ initFeatures({
   api, t, tx, lang: () => lang, toast, openPlans, el, esc, user: () => user, openSheet, closeSheet, closeView,
   ask: (text) => { if (current?.messages.length) openChat(null); send(text); },
 });
-for (const [id, fn] of [['dLive', openLive], ['dBible', openBible], ['dPdf', openPdf], ['qLive', openLive], ['qBible', openBible], ['qPdf', openPdf]]) {
-  const b = document.getElementById(id); if (b) b.onclick = () => { closeDrawer(); fn(); };
+for (const [id, fn] of [['dLive', openLive], ['dBible', openBible], ['dPdf', openPdf]]) {
+  $('#' + id).onclick = () => { closeDrawer(); fn(); };
 }
 $('#viewBack').onclick = closeView;
 
 // ---------- Start ----------
-applyLang(); renderSuggest(); setModelLabel(); updateSend();
+applyLang(); setModelLabel(); updateSend();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('/app/sw.js', { scope: '/app/' }).catch(() => {});
