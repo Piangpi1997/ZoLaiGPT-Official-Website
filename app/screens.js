@@ -18,6 +18,30 @@ const NEWS = [
 const BIBLE_NEWS = [['bible', 'Bible news', 'Lai Siangtho thu', 'ကျမ်းစာ သတင်း'], ['theology', 'Theology', 'Pasian thu sinna', 'ဓမ္မပညာ'], ['study', 'Study', 'Sinna', 'လေ့လာရေး']];
 const label = (c) => (A.lang() === 'zom' ? c[2] : A.lang() === 'my' ? c[3] : c[1]);
 const cache = new Map();
+const newsLang = () => ({ en: 'English', my: 'Burmese', zom: 'Zomi (Tedim)' }[A.lang()]);
+function newsCached(cat) {
+  const key = cat + '|' + newsLang();
+  if (cache.has(key)) return cache.get(key);
+  try { const v = JSON.parse(localStorage.getItem('zgapp-news-' + key) || 'null'); if (v && Date.now() - v.at < 3 * 864e5) { cache.set(key, v); return v; } } catch {}
+  return null;
+}
+const inflight = new Map();
+export function fetchNews(cat) {
+  const key = cat + '|' + newsLang();
+  if (inflight.has(key)) return inflight.get(key);
+  const p = (async () => {
+    const r = await A.api(`/discover?category=${encodeURIComponent(cat)}&lang=${encodeURIComponent(newsLang())}`);
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.message || A.t('failed'));
+    const v = { at: Date.now(), stories: (j.stories || []).slice(0, 30) };
+    cache.set(key, v);
+    try { localStorage.setItem('zgapp-news-' + key, JSON.stringify(v)); } catch {}
+    return v.stories;
+  })().finally(() => inflight.delete(key));
+  inflight.set(key, p); return p;
+}
+/** Warm the first tabs in the background (the app keeps news on the phone). */
+export function prefetchNews() { for (const c of ['foryou', 'top', 'myanmar', 'zomi']) { const h = newsCached(c); if (!h || Date.now() - h.at > 10 * 60e3) fetchNews(c).catch(() => {}); } }
 
 export function openDiscover(bible = false) {
   const cats = bible ? BIBLE_NEWS : NEWS;
@@ -34,16 +58,15 @@ export function openDiscover(bible = false) {
       tabs.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.k === cur));
       tabs.querySelector('.on')?.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
       if (cur === 'study') { study(list); return; }
-      const lang = { en: 'English', my: 'Burmese', zom: 'Zomi (Tedim)' }[A.lang()];
-      const key = cur + '|' + lang;
-      if (cache.has(key)) { render(cache.get(key)); return; }
-      list.innerHTML = skeleton();
+      const want = cur;
+      const hit = newsCached(cur);
+      if (hit) render(hit.stories); else list.innerHTML = skeleton();
+      // Like the app: show what is saved at once, refresh behind it.
+      if (hit && Date.now() - hit.at < 10 * 60e3) return;
       try {
-        const r = await A.api(`/discover?category=${encodeURIComponent(cur)}&lang=${encodeURIComponent(lang)}`);
-        const j = await r.json().catch(() => ({}));
-        if (!r.ok) throw new Error(j.message || A.t('failed'));
-        cache.set(key, j.stories || []); if (key === cur + '|' + lang) render(j.stories || []);
-      } catch (e) { list.innerHTML = `<div class="err-box">${esc(e.message)}</div>`; }
+        const stories = await fetchNews(cur);
+        if (want === cur && list.isConnected) render(stories);
+      } catch (e) { if (!hit && want === cur) list.innerHTML = `<div class="err-box">${esc(e.message)}</div>`; }
     }
     function render(stories) {
       if (!stories.length) { list.innerHTML = `<p class="muted" style="text-align:center;padding:40px 0">${esc(L('No stories right now.', 'သတင်း မရှိသေးပါ။', 'Thu om nai lo hi.'))}</p>`; return; }

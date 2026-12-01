@@ -8,7 +8,7 @@ import {
   GoogleAuthProvider, signOut,
 } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 import { initFeatures, openLive, openBible, openPdf, closeView, readSSE } from './features.js?v=5';
-import { initScreens, openDiscover, openPlansScreen } from './screens.js?v=5';
+import { initScreens, openDiscover, openPlansScreen, prefetchNews } from './screens.js?v=5';
 import { initMore, openProfile, openGems, openAttach, popMenu, rowSheet, gemAvatar, IC } from './more.js?v=5';
 
 // Public web client configuration (the same as /assets/js/auth.js) — not a secret.
@@ -216,7 +216,7 @@ onAuthStateChanged(auth, (u) => {
   $('#meName').textContent = name;
   const av = $('#avatar');
   if (user.photoURL) { av.style.backgroundImage = `url("${user.photoURL.replace(/"/g, '')}")`; av.textContent = ''; } else av.textContent = (name[0] || '?').toUpperCase();
-  greet(); loadChats(); openChat(null); loadCredits(); showInstall();
+  greet(); loadChats(); openChat(null); loadCredits(); showInstall(); setTimeout(() => prefetchNews(), 1500);
 });
 
 // ---------- Credits & models ----------
