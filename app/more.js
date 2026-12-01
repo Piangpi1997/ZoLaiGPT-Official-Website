@@ -184,7 +184,7 @@ export function openProfile() {
       else if (r === 'bible') { closeView(); A.openBible(); }
       else if (r === 'saved') savedInfo(draw);
       else if (r === 'privacy') window.open('/privacy-policy', '_blank');
-      else if (r === 'help') window.open('/contact/', '_blank');
+      else if (r === 'help') window.open('/guides/how-to-use-zolaigpt', '_blank');
       else if (r === 'android') location.href = '/apps/zolaigpt-android/';
       else if (r === 'about') A.toast('Zolai GPT for web · same account and AI as the Android app');
       else if (r === 'out') A.signOut();
