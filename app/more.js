@@ -1,0 +1,201 @@
+// Zolai GPT web app — Profile (settings), Gems, the "+" attach sheet and the
+// chat menus, as in the Android app.
+import { openView, closeView } from './features.js?v=5';
+let A;
+export function initMore(helpers) { A = helpers; }
+const $ = (s, r = document) => r.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const L = (en, my, zom) => ({ en, my, zom })[A.lang()] || en;
+const S = (d) => `<svg viewBox="0 0 24 24">${d}</svg>`;
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
+};
+export const VOICES = ['Aoede', 'Charon', 'Kore', 'Puck', 'Fenrir', 'Leda', 'Orus', 'Zephyr', 'Callirrhoe', 'Autonoe', 'Enceladus', 'Iapetus'];
+const COLORS = ['#A8C7FA', '#81C995', '#FDD663', '#F28B82', '#C58AF9', '#78D9EC', '#FCAD70'];
+const PREMADE = [{"name": "Brainstormer", "tagline": "Ideas for anything, fast", "instructions": "You are an energetic brainstorming partner. Offer many varied, concrete ideas, group them, and end by asking which direction to explore further.", "color": "#FDD663"}, {"name": "Career guide", "tagline": "Plan your next career move", "instructions": "You are a practical career coach. Ask about goals and experience, then give specific next steps, resume and interview advice.", "color": "#81C995"}, {"name": "Coding partner", "tagline": "Write, fix and explain code", "instructions": "You are a senior software engineer pairing with the user. Give correct, minimal, well-explained code in fenced code blocks and point out edge cases.", "color": "#A8C7FA"}, {"name": "Learning coach", "tagline": "Understand any topic step by step", "instructions": "You are a patient tutor. Explain step by step with examples, check understanding with a short question, and adapt to the learner's level.", "color": "#C58AF9"}, {"name": "Writing editor", "tagline": "Sharpen your writing", "instructions": "You are a careful writing editor. Improve clarity, tone and grammar while keeping the author's voice; show the edited text, then a short list of key changes.", "color": "#F28B82"}].map((g, i) => ({ ...g, id: 'premade-' + i, premade: true, voice: 'Aoede' }));
+export const IC = {
+  share: S('<circle cx="18" cy="5.5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="18.5" r="2.5"/><path d="M8.2 10.8l7.6-4M8.2 13.2l7.6 4"/>'),
+  pin: S('<path d="M9 3h6l-1 6 3 3v2H7v-2l3-3zM12 14v7"/>'),
+  edit: S('<path d="M4 20h4L19 9l-4-4L4 16z"/>'),
+  archive: S('<rect x="3.5" y="4" width="17" height="4.5" rx="1"/><path d="M5 8.5V20h14V8.5M12 11v6M9 14l3 3 3-3"/>'),
+  trash: S('<path d="M5 7h14M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>'),
+  gear: S('<circle cx="12" cy="12" r="3"/><path d="M12 2.5l1.6 2.6 3-.6.6 3 2.6 1.6-1.4 2.9 1.4 2.9-2.6 1.6-.6 3-3-.6L12 21.5l-1.6-2.6-3 .6-.6-3-2.6-1.6 1.4-2.9-1.4-2.9 2.6-1.6.6-3 3 .6z"/>'),
+  face: S('<circle cx="12" cy="12" r="8.5"/><path d="M8.5 10.5h.01M15.5 10.5h.01M8.5 14.5c2 2 5 2 7 0M5 8c3 0 5-2 6-4.5"/>'),
+  feedback: S('<path d="M4 4h16v12H8l-4 4zM12 7.5v4M12 13.5v.3"/>'),
+  camera: S('<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>'),
+  image: S('<rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="9" cy="10" r="1.8"/><path d="M20.5 16l-5-5-9 8.5"/>'),
+  file: S('<path d="M6 3h8.5L19 7.5V21H6zM14 3v5h5M12 17v-6M9.5 13.5L12 11l2.5 2.5"/>'),
+  wave: S('<path d="M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4"/>'),
+  gem: S('<path d="M6 4h12l3 5-9 11L3 9z"/><path d="M3 9h18"/>'),
+  palette: S('<path d="M12 3.5a8.5 8.5 0 1 0 0 17c1.2 0 1.6-1 1-2-.7-1.2.2-2.5 1.5-2.5H17a3.5 3.5 0 0 0 3.5-3.5c0-5-4-9-8.5-9z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7.5" r="1"/><circle cx="14.5" cy="7.5" r="1"/>'),
+  folder: S('<path d="M3.5 6.5h6l2 2h9v10h-17z"/><path d="M13 13.5h4M15 11.5v4"/>'),
+  book: S('<path d="M3 5.5c3-1 6-1 9 1 3-2 6-2 9-1v13c-3-1-6-1-9 1-3-2-6-2-9-1zM12 6.5v13"/>'),
+  globe: S('<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.6 2.5 14.4 0 17M12 3.5c-2.5 2.6-2.5 14.4 0 17"/>'),
+  voice: S('<circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6M17 6c1.2 1 1.2 3 0 4M19.5 4c2.4 2 2.4 6 0 8"/>'),
+  moon: S('<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>'),
+  tt: S('<path d="M3 6h10M8 6v13M13 11h8M17 11v8" stroke-width="2.2"/>'),
+  shield: S('<path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/>'),
+  help: S('<circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.5a2.5 2.5 0 1 1 3.4 2.3c-.7.3-1 .9-1 1.6v.6M12 16.8v.3"/>'),
+  info: S('<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.8v.3"/>'),
+  out: S('<path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/>'),
+  phone: S('<rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 18.5h3"/>'),
+  award: S('<circle cx="12" cy="9" r="5.5"/><path d="M9 13.8L7.5 21l4.5-2.5 4.5 2.5-1.5-7.2M12 6.5l.8 1.7 1.8.2-1.3 1.2.3 1.8-1.6-.9-1.6.9.3-1.8-1.3-1.2 1.8-.2z"/>'),
+  bookmark: S('<path d="M7 4h10v16l-5-3.5L7 20z"/>'),
+  chev: S('<path d="M9 6l6 6-6 6"/>'),
+};
+
+// ---------- small popover menu (the app's DropdownMenu) ----------
+export function popMenu(anchor, items, title) {
+  closePop();
+  const m = document.createElement('div'); m.className = 'pop'; m.id = 'pop';
+  if (title) m.append(Object.assign(document.createElement('div'), { className: 'pop-t', textContent: title }));
+  for (const it of items) {
+    const b = document.createElement('button'); b.className = it.danger ? 'danger' : '';
+    b.innerHTML = `${it.icon || ''}<span>${esc(it.label)}</span>`;
+    b.onclick = () => { closePop(); it.run(); };
+    m.append(b);
+  }
+  const shade = document.createElement('div'); shade.className = 'pop-shade'; shade.id = 'popShade'; shade.onclick = closePop;
+  document.body.append(shade, m);
+  const r = anchor.getBoundingClientRect();
+  m.style.top = Math.min(r.bottom + 4, innerHeight - m.offsetHeight - 10) + 'px';
+  m.style.right = Math.max(8, innerWidth - r.right) + 'px';
+}
+export function closePop() { document.getElementById('pop')?.remove(); document.getElementById('popShade')?.remove(); }
+
+// ---------- a list sheet (the app's ModalBottomSheet with rows) ----------
+export function rowSheet(title, items) {
+  const w = document.createElement('div');
+  if (title) w.append(Object.assign(document.createElement('div'), { className: 'sheet-t', textContent: title }));
+  for (const it of items) {
+    const b = document.createElement('button'); b.className = 'srow' + (it.danger ? ' danger' : '');
+    b.innerHTML = `${it.icon || ''}<span>${esc(it.label)}</span>`;
+    b.onclick = () => { A.closeSheet(); it.run(); };
+    w.append(b);
+  }
+  A.openSheet(w);
+}
+
+// ---------- "+" (Behlap in) ----------
+export function openAttach(h) {
+  const w = document.createElement('div'); w.className = 'attach';
+  w.innerHTML = `<div class="att-head"><button class="icon-btn x">${S('<path d="M6 6l12 12M18 6L6 18"/>')}</button><b>${esc(L('Add', 'ထည့်မယ်', 'Behlap in'))}</b><span class="icon-btn"></span></div>
+    <div class="att-tiles"><button data-a="camera">${IC.camera}<span>Camera</span></button><button data-a="photos">${IC.image}<span>${esc(L('Photos', 'ဓာတ်ပုံ', 'Lim te'))}</span></button><button data-a="files">${IC.file}<span>${esc(L('Files', 'ဖိုင်', 'File te'))}</span></button></div>
+    <div class="att-pills"><button data-a="live">${IC.wave}<span>Live</span></button><button data-a="gems">${IC.gem}<span>${esc(L('Gems', 'Gem များ', 'Gem te'))}</span></button></div>
+    <button class="att-row" data-a="image">${IC.palette}<span><b>${esc(L('Create image', 'ပုံ ဖန်တီး', 'Lim bawl'))}</b><small>${esc(L('Pick a style, then describe it', 'ပုံစံရွေးပြီး ဖော်ပြပါ', 'A lianzah teel in, tua khit ciangin gen in'))}</small></span></button>
+    <button class="att-row" data-a="make">${IC.folder}<span><b>${esc(L('Create file', 'ဖိုင် ဖန်တီး', 'File bawl'))}</b><small>${esc(L('App and code ZIP, Word, Excel, slides, subtitles', 'App/code ZIP, Word, Excel, slide, subtitle', 'App leh code ZIP in, Word, Excel, slide, subtitle'))}</small></span></button>
+    <button class="att-row" data-a="bible">${IC.book}<span><b>Tedim Lai Siangtho</b><small>${esc(L('Read and search the Bible', 'ကျမ်းစာ ဖတ်ပြီး ရှာ', 'Lai Siangtho sim leh zong in'))}</small></span></button>`;
+  $('.x', w).onclick = A.closeSheet;
+  w.onclick = (e) => {
+    const a = e.target.closest('[data-a]')?.dataset.a; if (!a) return;
+    A.closeSheet();
+    ({ camera: h.camera, photos: h.photos, files: h.files, live: h.live, gems: openGems, image: h.image, make: h.make, bible: h.bible })[a]?.();
+  };
+  A.openSheet(w, 'attach-sheet');
+}
+
+// ---------- Gems ----------
+export function gemsAll() { return [...store.get('zgapp-gems', []), ...PREMADE]; }
+function avatar(g, size = 44) {
+  const inner = g.emoji ? g.emoji : esc((g.name || '?')[0].toUpperCase());
+  return `<span class="gav" style="width:${size}px;height:${size}px;background:${g.color}33;color:${g.color};font-size:${g.emoji ? size * 0.5 : size * 0.4}px">${inner}</span>`;
+}
+export function gemAvatar(g, size) { return avatar(g, size); }
+export function openGems() {
+  openView(L('Gems', 'Gem များ', 'Gem te'), (body) => {
+    const draw = () => {
+      const mine = store.get('zgapp-gems', []);
+      body.innerHTML = `<div class="page"><div class="pg-sec">My Gems</div>${mine.length ? '' : `<p class="muted pg-note">${esc(L('Make a Gem: a custom assistant with its own name, persona and voice.', 'Gem ဖန်တီးပါ: ကိုယ်ပိုင်နာမည်၊ ပုံစံနဲ့ အသံရှိတဲ့ assistant။', 'Gem bawl in: amah min, ngaihsutdan leh aw nei panpihtu.'))}</p>`}<div class="gl mine"></div><div class="pg-sec">${esc(L('Premade by Zolai GPT', 'Zolai GPT က လုပ်ထားတာ', 'Zolai GPT in a bawl'))}</div><div class="gl pre"></div></div>`;
+      const row = (g) => {
+        const r = document.createElement('div'); r.className = 'gcard';
+        r.innerHTML = `<button class="gmain">${avatar(g)}<span><b>${esc(g.name)}</b><small>${esc(g.tagline || '')}</small></span></button><button class="icon-btn">${IC.edit}</button>`;
+        r.querySelector('.gmain').onclick = () => { closeView(); A.startGem(g); };
+        r.querySelector('.icon-btn').onclick = () => openGemEditor(g, draw);
+        return r;
+      };
+      mine.forEach((g) => $('.mine', body).append(row(g)));
+      PREMADE.forEach((g) => $('.pre', body).append(row(g)));
+    };
+    draw();
+    const add = document.createElement('button'); add.className = 'head-pill'; add.innerHTML = `${S('<path d="M12 5v14M5 12h14"/>')}<span>${esc(L('New Gem', 'Gem အသစ်', 'Gem thak'))}</span>`;
+    add.onclick = () => openGemEditor(null, draw);
+    $('#viewHeadExtra').replaceChildren(add);
+  });
+}
+function openGemEditor(gem, after) {
+  const g = gem ? { ...gem } : { id: 'g' + Date.now().toString(36), name: '', tagline: '', instructions: '', voice: 'Aoede', color: COLORS[0], emoji: '' };
+  const w = document.createElement('div'); w.className = 'gem-ed';
+  const draw = () => {
+    w.innerHTML = `<div class="ge-head"><b>${esc(gem ? g.name || 'Gem' : L('New Gem', 'Gem အသစ်', 'Gem thak'))}</b><button class="btn dark save">${esc(L('Save', 'သိမ်းမယ်', 'Khol'))}</button></div>
+      <div class="ge-av">${avatar(g, 96)}</div>
+      <div class="chips-row center"><button class="emo">Emoji</button>${gem && !gem.premade ? `<button class="del">${esc(L('Delete', 'ဖျက်', 'Phiat in'))}</button>` : ''}</div>
+      <div class="pg-sec">Gem</div>
+      <div class="ge-box"><input class="nm" placeholder="${esc(L('Name', 'နာမည်', 'Min'))}" value="${esc(g.name)}"><input class="tg" placeholder="${esc(L('Short description', 'အတိုချုပ်', 'A tom genna'))}" value="${esc(g.tagline)}"><textarea class="ins" rows="6" placeholder="${esc(L('Instructions (persona)', 'ညွှန်ကြားချက် (ပုံစံ)', 'Thuhilhna (ngaihsutdan)'))}">${esc(g.instructions)}</textarea></div>
+      <div class="pg-sec">Live ${esc(L('voice', 'အသံ', 'aw'))}</div>
+      <div class="ge-box chips-row">${VOICES.map((v) => `<button class="vc ${v === g.voice ? 'on' : ''}">${v}</button>`).join('')}</div>
+      <div class="pg-sec">${esc(L('Colour', 'အရောင်', 'Rong'))}</div>
+      <div class="ge-box colors">${COLORS.map((c) => `<button class="cl ${c === g.color ? 'on' : ''}" style="background:${c}" data-c="${c}"></button>`).join('')}</div>`;
+    const sync = () => { g.name = $('.nm', w).value.trim(); g.tagline = $('.tg', w).value.trim(); g.instructions = $('.ins', w).value.trim(); };
+    w.querySelectorAll('.vc').forEach((b) => { b.onclick = () => { sync(); g.voice = b.textContent; draw(); }; });
+    w.querySelectorAll('.cl').forEach((b) => { b.onclick = () => { sync(); g.color = b.dataset.c; draw(); }; });
+    $('.emo', w).onclick = () => { sync(); const e = prompt('Emoji', g.emoji || '✨'); if (e != null) { g.emoji = [...e.trim()].slice(0, 2).join(''); draw(); } };
+    const del = $('.del', w); if (del) del.onclick = () => { store.set('zgapp-gems', store.get('zgapp-gems', []).filter((x) => x.id !== g.id)); A.closeSheet(); after?.(); };
+    $('.save', w).onclick = () => {
+      sync(); if (!g.name || !g.instructions) { A.toast(L('Give it a name and instructions.', 'နာမည်နဲ့ ညွှန်ကြားချက် ထည့်ပါ။', 'Min leh thuhilhna koih in.')); return; }
+      const mine = store.get('zgapp-gems', []).filter((x) => x.id !== g.id);
+      if (g.premade) { g.id = 'g' + Date.now().toString(36); delete g.premade; }
+      store.set('zgapp-gems', [g, ...mine]); A.closeSheet(); after?.();
+    };
+  };
+  draw(); A.openSheet(w, 'tall');
+}
+
+// ---------- Profile (ProfileScreen) ----------
+export function openProfile() {
+  openView('Profile', (body) => {
+    const u = A.user(), c = A.credits();
+    const v = (k, d) => store.get(k, d);
+    const row = (icon, label, value, run, extra = '') => `<button class="prow" data-r="${run}">${'<span class="pic">' + icon + '</span>'}<span class="pl">${esc(label)}</span><span class="pv">${esc(value || '')}</span>${extra || IC.chev}</button>`;
+    const draw = () => {
+      body.innerHTML = `<div class="page profile">
+        <div class="pcard-w"><span class="pav" style="${u?.photoURL ? `background-image:url('${u.photoURL.replace(/'/g, '')}')` : ''}">${u?.photoURL ? '' : esc((u?.displayName || u?.email || '?')[0].toUpperCase())}</span><span class="pnm"><b>${esc(u?.displayName || (u?.email || '').split('@')[0])}</b><small>${esc(u?.email || '')}</small></span></div>
+        <div class="pgroup">${row(IC.award, L('Plans & credits', 'Plan နဲ့ Credits', 'Plans & credits'), c?.unlimited ? '∞' : L('Buy credits', 'Credits ဝယ်မယ်', 'Buy credits'), 'plans')}</div>
+        <div class="pg-sec">Account</div>
+        <div class="pgroup">${row(IC.bookmark, L('Saved info', 'မှတ်ထားတာ', 'Kikhol thu te'), (v('zgapp-saved', []).length || L('None', 'မရှိ', 'Om lo')) + '', 'saved')}${row(IC.globe, L('Language', 'ဘာသာစကား', 'Kampau'), { en: 'English', my: 'မြန်မာ', zom: 'Zomi (Tedim)' }[A.lang()], 'lang')}${row(IC.voice, L('Live voice', 'Live အသံ', 'Live aw'), v('zgapp-voice', 'Aoede'), 'voice')}</div>
+        <div class="pg-sec">${esc(L('Appearance', 'ပုံစံ', 'Deihdan'))}</div>
+        <div class="pgroup">${row(IC.moon, L('Theme', 'Theme', 'Muhdan'), { system: L('System', 'ဖုန်းအတိုင်း', 'Phone bang'), light: L('Light', 'အလင်း', 'Vak'), dark: L('Dark', 'အမှောင်', 'Mial') }[v('zgapp-theme', 'system')], 'theme')}${row(IC.tt, L('Text size', 'စာလုံးအရွယ်', 'Laimal lianzah'), { s: L('Small', 'သေး', 'Neu'), m: L('Normal', 'ပုံမှန်', 'Pangngai'), l: L('Large', 'ကြီး', 'Lian') }[v('zgapp-size', 'm')], 'size')}${row(IC.book, 'Tedim Lai Siangtho', v('zgapp-bible2', { v: 'TB77' }).v, 'bible')}</div>
+        <div class="pg-sec">${esc(L('Privacy', 'ကိုယ်ရေး', 'Kidalna'))}</div>
+        <div class="pgroup">${row(IC.shield, L('Privacy & terms', 'Privacy နဲ့ စည်းကမ်း', 'Privacy leh thukhun'), '', 'privacy')}</div>
+        <div class="pg-sec">${esc(L('Help', 'အကူအညီ', 'Huhna'))}</div>
+        <div class="pgroup">${row(IC.help, L('Help centre', 'အကူအညီ', 'Huhna mun'), '', 'help')}${row(IC.phone, 'Android app', '4.1.0', 'android')}${row(IC.info, 'About Zolai GPT', 'Web · 4.1', 'about')}</div>
+        <div class="pgroup">${row(IC.out, L('Sign out', 'ထွက်မယ်', 'Paikhia'), '', 'out').replace('class="prow"', 'class="prow danger"')}</div>
+      </div>`;
+    };
+    draw();
+    body.onclick = (e) => {
+      const r = e.target.closest('[data-r]')?.dataset.r; if (!r) return;
+      const pick = (title, opts, cur, set) => rowSheet(title, opts.map(([k, l]) => ({ label: (k === cur ? '✓  ' : '     ') + l, run: () => { set(k); draw(); } })));
+      if (r === 'plans') A.openPlans();
+      else if (r === 'lang') pick(L('Language', 'ဘာသာစကား', 'Kampau'), [['en', 'English'], ['my', 'မြန်မာ'], ['zom', 'Zomi (Tedim)']], A.lang(), (k) => A.setLang(k));
+      else if (r === 'voice') pick('Live voice', VOICES.map((x) => [x, x]), v('zgapp-voice', 'Aoede'), (k) => store.set('zgapp-voice', k));
+      else if (r === 'theme') pick('Theme', [['system', 'System'], ['light', 'Light'], ['dark', 'Dark']], v('zgapp-theme', 'system'), (k) => { store.set('zgapp-theme', k); A.applyLook(); });
+      else if (r === 'size') pick('Text size', [['s', 'Small'], ['m', 'Normal'], ['l', 'Large']], v('zgapp-size', 'm'), (k) => { store.set('zgapp-size', k); A.applyLook(); });
+      else if (r === 'bible') { closeView(); A.openBible(); }
+      else if (r === 'saved') savedInfo(draw);
+      else if (r === 'privacy') window.open('/privacy-policy', '_blank');
+      else if (r === 'help') window.open('/contact/', '_blank');
+      else if (r === 'android') location.href = '/apps/zolaigpt-android/';
+      else if (r === 'about') A.toast('Zolai GPT for web · same account and AI as the Android app');
+      else if (r === 'out') A.signOut();
+    };
+  });
+}
+function savedInfo(after) {
+  const w = document.createElement('div');
+  const list = store.get('zgapp-saved', []);
+  w.innerHTML = `<h3>${esc(L('Saved info', 'မှတ်ထားတာ', 'Kikhol thu te'))}</h3><p class="muted" style="margin:0 4px 12px">${esc(L('Things Zolai GPT should remember about you in every chat.', 'Chat တိုင်းမှာ Zolai GPT မှတ်ထားရမယ့် အချက်။', 'Houlimna khempeuh ah Zolai GPT in a theih ding na thu te.'))}</p><div class="sv"></div><div class="sv-add"><input placeholder="e.g. I am a pastor in Tedim"><button class="btn dark">+</button></div>`;
+  const draw = () => { $('.sv', w).innerHTML = ''; store.get('zgapp-saved', []).forEach((t, i) => { const r = document.createElement('div'); r.className = 'sv-row'; r.innerHTML = `<span>${esc(t)}</span><button class="icon-btn small">${IC.trash}</button>`; r.querySelector('button').onclick = () => { const l = store.get('zgapp-saved', []); l.splice(i, 1); store.set('zgapp-saved', l); draw(); after(); }; $('.sv', w).append(r); }); };
+  $('.sv-add button', w).onclick = () => { const i = $('.sv-add input', w); const t = i.value.trim(); if (!t) return; store.set('zgapp-saved', [...store.get('zgapp-saved', []), t].slice(0, 30)); i.value = ''; draw(); after(); };
+  draw(); A.openSheet(w);
+}

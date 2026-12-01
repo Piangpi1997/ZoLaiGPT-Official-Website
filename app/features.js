@@ -15,7 +15,8 @@ export function openView(title, render, cls = '') {
   const v = $('#view');
   v.className = 'view ' + cls;
   $('#viewTitle').textContent = title;
-  const body = $('#viewBody'); body.innerHTML = '';
+  const body = $('#viewBody'); body.innerHTML = ''; body.onclick = null; body.scrollTop = 0;
+  const extra = $('#viewHeadExtra'); if (extra) extra.replaceChildren();
   v.hidden = false;
   onClose = render(body) || null;
 }
@@ -40,17 +41,22 @@ export function openLive() {
       <div class="live">
         <video class="live-cam" playsinline muted hidden></video>
         <div class="live-shade"></div>
-        <div class="live-top"><span class="live-dot">● LIVE</span><span class="live-state"></span></div>
-        <div class="orb-wrap"><button class="orb" aria-label="Talk"><canvas width="480" height="480"></canvas></button></div>
+        <div class="live-glow"></div>
+        <div class="live-top"><button class="lt-btn x" aria-label="End"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><span class="live-state"></span><button class="lt-btn cc on" aria-label="Captions"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5" fill="currentColor" stroke="none"/><path d="M10 10.2a2.3 2.3 0 1 0 0 3.6M16.5 10.2a2.3 2.3 0 1 0 0 3.6" stroke="#fff"/></svg></button></div>
+        <div class="orb-wrap"><button class="orb" aria-label="Talk"><canvas width="560" height="560"></canvas></button></div>
         <div class="live-log"></div>
         <div class="live-bar">
-          <button class="round cam" aria-label="Camera"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
-          <button class="round flip" aria-label="Flip camera" hidden><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 14-5l2 2M20 12a8 8 0 0 1-14 5l-2-2M20 4v5h-5M4 20v-5h5"/></svg></button>
-          <button class="round mic" aria-label="Mute"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
-          <button class="round end" aria-label="End"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+          <button class="wavepill mic" aria-label="Mute"><span class="ticks">${'<i></i>'.repeat(15)}</span></button>
+          <button class="hang end" aria-label="End"><svg viewBox="0 0 24 24"><path d="M3 14.5c4.8-4.6 13.2-4.6 18 0l-2.4 2.3-3.4-1.6v-2.6c-2.4-.8-4.1-.8-6.4 0v2.6l-3.4 1.6z" fill="currentColor" stroke="none"/></svg></button>
+          <button class="dots more" aria-label="More"><svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="18" cy="12" r="1.6" fill="currentColor" stroke="none"/></svg></button>
+        </div>
+        <div class="live-menu" hidden>
+          <button class="cam"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span>Camera</span></button>
+          <button class="flip" hidden><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 14-5l2 2M20 12a8 8 0 0 1-14 5l-2-2M20 4v5h-5M4 20v-5h5"/></svg><span>Flip camera</span></button>
         </div>
       </div>`;
     const live = new Live(body);
+    live.begin(); // opened by a tap, so the microphone and sound may start at once (as in the app)
     return () => live.stop();
   }, 'live-view');
 }
@@ -62,8 +68,13 @@ class Live {
     this.ui = { orb: $('.orb', root), state: $('.live-state', root), log: $('.live-log', root), video: $('.live-cam', root), cam: $('.cam', root), flip: $('.flip', root), mic: $('.mic', root), end: $('.end', root) };
     this.ui.orb.onclick = () => this.tapOrb();
     this.ui.end.onclick = () => A.closeView();
+    root.querySelector('.x').onclick = () => A.closeView();
+    const menu = root.querySelector('.live-menu');
+    root.querySelector('.more').onclick = () => { menu.hidden = !menu.hidden; };
+    root.querySelector('.cc').onclick = (e) => { const on = e.currentTarget.classList.toggle('on'); this.ui.log.hidden = !on; };
+    this.ticks = [...root.querySelectorAll('.ticks i')];
     this.ui.mic.onclick = () => { this.paused = !this.paused; this.ui.mic.classList.toggle('off', this.paused); if (!this.paused && this.state === 'idle') this.listen(); this.setState(this.paused ? 'paused' : this.state); };
-    this.ui.cam.onclick = () => this.toggleCamera();
+    this.ui.cam.onclick = () => { menu.hidden = true; this.toggleCamera(); };
     this.ui.flip.onclick = () => { this.facing = this.facing === 'user' ? 'environment' : 'user'; this.startCamera(); };
     this.setState('start');
     this.level = 0; this.drawOrb();
@@ -81,6 +92,7 @@ class Live {
       const col = mood === 'curious' ? '#39A9C9' : MOOD[mood] || '#6FC7F5';
       const talk = this.state === 'speaking' ? 0.35 + 0.35 * Math.abs(Math.sin(clock * 9)) : this.state === 'hearing' ? this.level : 0;
       const r = W * 0.3 * (1 + 0.04 * Math.sin(clock * 2) + talk * 0.08);
+      if (this.ticks) this.ticks.forEach((t, i) => { const v = this.paused ? 0 : this.state === 'speaking' ? talk : this.level; t.style.height = (5 + 15 * v * Math.abs(Math.sin(clock * 7 + i * 0.9))) + 'px'; });
       g.clearRect(0, 0, W, W);
       let grd = g.createRadialGradient(c, c, 0, c, c, r * 1.6); grd.addColorStop(0, col + '8c'); grd.addColorStop(1, col + '00');
       g.fillStyle = grd; g.beginPath(); g.arc(c, c, r * 1.6, 0, 7); g.fill();
@@ -120,7 +132,7 @@ class Live {
   }
   line(who, text) {
     const d = document.createElement('div'); d.className = 'll ' + who; d.textContent = text;
-    this.ui.log.append(d); while (this.ui.log.children.length > 4) this.ui.log.firstChild.remove();
+    this.ui.log.append(d); while (this.ui.log.children.length > 2) this.ui.log.firstChild.remove();
     return d;
   }
   async tapOrb() {
@@ -144,7 +156,7 @@ class Live {
     this.greet();
   }
   greet() {
-    const hi = L("Hi! I'm listening — ask me anything.", 'မင်္ဂလာပါ! ဘာမဆို မေးလို့ရပါတယ်။', 'Chibai! Bang hiam dong thei hi.');
+    const hi = L('Hi! How can I help?', 'မင်္ဂလာပါ! ဘာကူညီပေးရမလဲ?', 'Na dam maw? Bang ka huh thei ding hiam?');
     this.line('ai', hi); this.speakAll([hi], () => this.listen());
   }
   listen() {
@@ -224,7 +236,7 @@ class Live {
   speakAll(sentences, after) { this.after = after; for (const s of sentences) this.enqueue(s); this.streamDone = true; }
   async tts(text) {
     try {
-      const r = await A.api('/tts', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text }) });
+      const r = await A.api('/tts', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text, voice: A.voice?.() }) });
       if (!r.ok) return null;
       return await this.ctx.decodeAudioData(await r.arrayBuffer());
     } catch { return null; }
@@ -318,51 +330,88 @@ export async function readSSE(res, on) {
 // =====================================================================
 // BIBLE — Tedim (TDB), Myanmar Judson (BJB) and KJV, chapter by chapter
 // =====================================================================
-const VERSIONS = [['TDB', 'Tedim'], ['BJB', 'မြန်မာ'], ['KJV', 'KJV']];
-let bookList = null;
+const VERSIONS = ['TB77', 'TDB', 'BJB', 'KJV'];
+let bookList = null, versionInfo = {};
 const bibleCache = new Map();
 const store = {
   get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
 };
+const ICON = (d) => `<svg viewBox="0 0 24 24">${d}</svg>`;
 
+// The Tedim Bible reader (BiblePages / TedimBibleScreen in the app).
 export function openBible() {
   openView('Tedim Bible', (body) => {
-    let pos = store.get('zgapp-bible', { v: A.lang() === 'my' ? 'BJB' : A.lang() === 'en' ? 'KJV' : 'TDB', b: 'JHN', c: 1 });
-    let picked = null;
+    let pos = store.get('zgapp-bible2', { v: 'TB77', b: 'JHN', c: 1 });
+    let prefs = store.get('zgapp-bible-prefs', { font: 'sans', size: 19, space: 'normal', theme: 'normal', layout: 'book' });
+    let picked = null, listening = false, audio = null;
     body.innerHTML = `
-      <div class="bible">
-        <div class="seg ver"></div>
-        <button class="book-btn"></button>
-        <div class="verses" aria-live="polite"></div>
-        <div class="bible-nav"><button class="btn glass prev">‹</button><span class="copy muted"></span><button class="btn glass next">›</button></div>
-        <div class="verse-bar" hidden><button class="btn gold askv"></button><button class="btn glass copyv"></button></div>
+      <div class="reader">
+        <header class="rd-top">
+          <button class="icon-btn back" aria-label="Back">${ICON('<path d="M19 12H5M11 6l-6 6 6 6"/>')}</button>
+          <button class="icon-btn prev" aria-label="Previous chapter">${ICON('<path d="M14 6l-6 6 6 6"/>')}</button>
+          <button class="rd-title"></button>
+          <button class="icon-btn next" aria-label="Next chapter">${ICON('<path d="M10 6l6 6-6 6"/>')}</button>
+          <button class="icon-btn search" aria-label="Search">${ICON('<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/>')}</button>
+          <button class="icon-btn more" aria-label="More">${ICON('<circle cx="6" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="18" cy="12" r="1.5" fill="currentColor" stroke="none"/>')}</button>
+          <button class="ver-pill">${ICON('<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.6 2.5 14.4 0 17M12 3.5c-2.5 2.6-2.5 14.4 0 17"/>')}<span></span></button>
+        </header>
+        <div class="rd-menu" hidden>
+          <button data-m="marks">${ICON('<path d="M7 4h10v16l-5-3.5L7 20z"/>')}<span>${L('Bookmarks', 'မှတ်ထားတာများ', 'Kikhol munte te')}</span></button>
+          <button data-m="versions">${ICON('<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.6 2.5 14.4 0 17M12 3.5c-2.5 2.6-2.5 14.4 0 17"/>')}<span>${L('Versions', 'ဗားရှင်းများ', 'Version te')}</span></button>
+          <button data-m="news">${ICON('<rect x="3.5" y="5" width="17" height="14" rx="2"/><path d="M3.5 10h17M9 10v9"/>')}<span>${L('Bible news', 'ကျမ်းစာ သတင်း', 'Lai Siangtho thu')}</span></button>
+        </div>
+        <div class="rd-scroll"><div class="rd-page"><div class="rd-label"></div><div class="rd-num serif"></div><div class="verses"></div><div class="rd-copy"></div></div></div>
+        <div class="rd-pageno"></div>
+        <div class="rd-bar">
+          <span class="rd-time">${ICON('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>')}<span></span></span>
+          <span class="rd-seg"><button class="on" data-x="read">${L('Read', 'ဖတ်', 'Sim')}</button><button data-x="listen">${L('Listen', 'နား', 'Ngai')}</button></span>
+          <button class="rd-round theme" aria-label="Theme">${ICON('<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>')}</button>
+          <button class="rd-round tt" aria-label="Text">${ICON('<path d="M3 6h10M8 6v13M13 11h8M17 11v8" stroke-width="2.4"/>')}</button>
+        </div>
+        <div class="verse-bar" hidden><button class="btn dark askv"></button><button class="btn glass copyv"></button><button class="btn glass markv"></button></div>
       </div>`;
-    const seg = $('.ver', body), verses = $('.verses', body), bookBtn = $('.book-btn', body), bar = $('.verse-bar', body);
-    for (const [id, name] of VERSIONS) {
-      const b = document.createElement('button'); b.textContent = name; b.dataset.v = id;
-      b.onclick = () => { pos.v = id; load(); }; seg.append(b);
-    }
+    const R = $('.reader', body), sc = $('.rd-scroll', body), verses = $('.verses', body), bar = $('.verse-bar', body), menu = $('.rd-menu', body);
+    $('.back', body).onclick = () => A.closeView();
     $('.prev', body).onclick = () => move(-1); $('.next', body).onclick = () => move(1);
-    bookBtn.onclick = () => pickBook();
-    $('.askv', body).textContent = '✨ ' + L('Ask ZoLaiGPT', 'ZoLaiGPT ကို မေး', 'ZoLaiGPT dong in');
+    $('.rd-title', body).onclick = pickBook;
+    $('.ver-pill', body).onclick = versionsPage;
+    $('.more', body).onclick = () => { menu.hidden = !menu.hidden; };
+    menu.onclick = (e) => { const m = e.target.closest('button')?.dataset.m; menu.hidden = true; if (m === 'marks') marks(); if (m === 'versions') versionsPage(); if (m === 'news') A.openDiscover(true); };
+    $('.search', body).onclick = search;
+    $('.theme', body).onclick = () => { prefs.theme = { normal: 'sepia', sepia: 'night', night: 'normal' }[prefs.theme]; apply(); };
+    $('.tt', body).onclick = settings;
+    body.querySelectorAll('.rd-seg button').forEach((b) => { b.onclick = () => { body.querySelectorAll('.rd-seg button').forEach((x) => x.classList.toggle('on', x === b)); if (b.dataset.x === 'listen') listen(); else stopListen(); }; });
+    $('.askv', body).textContent = '✨ ' + L('Ask', 'မေးမယ်', 'Dong');
     $('.copyv', body).textContent = L('Copy', 'Copy', 'Copy');
-    const refOf = () => `${nameOf(pos.b)} ${pos.c}:${picked + 1}`;
-    $('.askv', body).onclick = () => {
-      const text = verses.querySelector(`[data-n="${picked}"] .vt`)?.textContent || '';
-      A.closeView();
-      A.ask(L(`Explain ${refOf()}: "${text}"`, `${refOf()} ကို ရှင်းပြပါ: "${text}"`, `${refOf()} hilhcian in: "${text}"`));
-    };
-    $('.copyv', body).onclick = async () => {
-      const text = verses.querySelector(`[data-n="${picked}"] .vt`)?.textContent || '';
-      try { await navigator.clipboard.writeText(`${text} — ${refOf()} (${pos.v})`); A.toast(L('Copied', 'Copy ပြီးပါပြီ', 'Copy zo hi')); } catch {}
-    };
-    const nameOf = (code) => { const b = bookList?.find((x) => x.code === code); return b ? (pos.v === 'TDB' ? b.zo : b.en) : code; };
+    $('.markv', body).textContent = L('Save', 'မှတ်မယ်', 'Khol');
+    const name = (code) => { const b = bookList?.find((x) => x.code === code); return b ? (pos.v === 'TB77' || pos.v === 'TDB' ? b.zo : b.en) : code; };
+    const ref = (i) => `${name(pos.b)} ${pos.c}:${i + 1}`;
+    const vtext = (i) => verses.querySelector(`[data-n="${i}"] .vt`)?.textContent || '';
+    $('.askv', body).onclick = () => { const t = vtext(picked); A.closeView(); A.ask(L(`Explain ${ref(picked)}: "${t}"`, `${ref(picked)} ကို ရှင်းပြပါ: "${t}"`, `${ref(picked)} hilhcian in: "${t}"`)); };
+    $('.copyv', body).onclick = async () => { try { await navigator.clipboard.writeText(`${vtext(picked)} — ${ref(picked)} (${pos.v})`); A.toast(L('Copied', 'Copy ပြီးပါပြီ', 'Copy zo hi')); } catch {} };
+    $('.markv', body).onclick = () => { const m = store.get('zgapp-marks', []); m.unshift({ v: pos.v, b: pos.b, c: pos.c, n: picked, t: vtext(picked).slice(0, 140), r: ref(picked) }); store.set('zgapp-marks', m.slice(0, 200)); A.toast(L('Saved', 'မှတ်ပြီးပါပြီ', 'Kikhol zo')); };
+
+    function apply() {
+      store.set('zgapp-bible-prefs', prefs);
+      R.dataset.theme = prefs.theme; R.dataset.layout = prefs.layout;
+      R.style.setProperty('--rsize', prefs.size + 'px');
+      R.style.setProperty('--rline', { tight: 1.55, normal: 1.9, loose: 2.25 }[prefs.space]);
+      R.classList.toggle('serif-text', prefs.font === 'serif');
+      pageNo();
+    }
+    function pageNo() {
+      const p = $('.rd-pageno', body);
+      if (prefs.layout !== 'book') { p.textContent = ''; return; }
+      const w = sc.clientWidth || 1, n = Math.max(1, Math.round(sc.scrollWidth / w)), i = Math.round(sc.scrollLeft / w) + 1;
+      p.textContent = `${Math.min(i, n)} / ${n}`;
+    }
+    sc.addEventListener('scroll', () => requestAnimationFrame(pageNo));
     async function books() {
       if (bookList) return bookList;
       const r = await A.api('/bible/books');
       if (!r.ok) throw await errorText(r);
-      bookList = (await r.json()).books; return bookList;
+      const j = await r.json(); bookList = j.books; versionInfo = j.versions || {}; return bookList;
     }
     function move(d) {
       const list = bookList || []; const i = list.findIndex((b) => b.code === pos.b);
@@ -372,19 +421,31 @@ export function openBible() {
       pos = { ...pos, b: list[b].code, c }; load();
     }
     function pickBook() {
-      const wrap = document.createElement('div');
-      wrap.innerHTML = `<h3>${L('Books', 'ကျမ်းစာအုပ်များ', 'Laibu te')}</h3><div class="books"></div>`;
-      const grid = $('.books', wrap);
-      (bookList || []).forEach((b, i) => {
-        if (i === 0 || i === 39) grid.append(Object.assign(document.createElement('div'), { className: 'testament', textContent: i === 0 ? L('Old Testament', 'ဓမ္မဟောင်း', 'Thuciam Lui') : L('New Testament', 'ဓမ္မသစ်', 'Thuciam Thak') }));
-        const x = document.createElement('button'); x.textContent = pos.v === 'TDB' ? b.zo : b.en;
-        x.onclick = () => pickChapter(b); grid.append(x);
-      });
-      A.openSheet(wrap);
+      const wrap = document.createElement('div'); wrap.className = 'books-page';
+      const nt = (bookList || []).findIndex((b) => b.code === pos.b) >= 39;
+      wrap.innerHTML = `<div class="bp-head"><b>${L('Books', 'ကျမ်းစာအုပ်များ', 'Books')}</b><span class="ver-pill small">${pos.v} ▾</span></div>
+        <div class="vlabel">${L('Recent', 'နောက်ဆုံးဖတ်', 'Tulai')}</div><button class="recent-chip">${name(pos.b)} ${pos.c}</button>
+        <div class="glass-tabs testaments"><button data-t="ot">${L('Old Testament', 'ဓမ္မဟောင်း', 'Thuciamteng Lui')}</button><button data-t="nt">${L('New Testament', 'ဓမ္မသစ်', 'Thuciamteng Thak')}</button></div><div class="blist"></div>`;
+      const list = $('.blist', wrap);
+      const draw = (t) => {
+        wrap.querySelectorAll('.testaments button').forEach((x) => x.classList.toggle('on', x.dataset.t === t));
+        list.innerHTML = '';
+        (bookList || []).slice(t === 'ot' ? 0 : 39, t === 'ot' ? 39 : 66).forEach((b) => {
+          const x = document.createElement('button'); x.className = 'brow' + (b.code === pos.b ? ' on' : '');
+          const zo = pos.v === 'TB77' || pos.v === 'TDB';
+          x.innerHTML = `<span>${A.esc(zo ? b.zo : b.en)}</span><small>${A.esc(zo ? b.en : '')}</small>`;
+          x.onclick = () => pickChapter(b); list.append(x);
+        });
+      };
+      wrap.querySelectorAll('.testaments button').forEach((x) => { x.onclick = () => draw(x.dataset.t); });
+      $('.recent-chip', wrap).onclick = () => A.closeSheet();
+      $('.ver-pill', wrap).onclick = () => { A.closeSheet(); versionsPage(); };
+      draw(nt ? 'nt' : 'ot');
+      A.openSheet(wrap, 'tall');
     }
     function pickChapter(b) {
       const wrap = document.createElement('div');
-      wrap.innerHTML = `<h3>${pos.v === 'TDB' ? b.zo : b.en}</h3><div class="chaps"></div>`;
+      wrap.innerHTML = `<h3>${pos.v === 'TB77' || pos.v === 'TDB' ? b.zo : b.en}</h3><div class="chaps"></div>`;
       for (let c = 1; c <= b.chapters; c++) {
         const x = document.createElement('button'); x.textContent = c;
         x.onclick = () => { pos = { ...pos, b: b.code, c }; A.closeSheet(); load(); };
@@ -392,13 +453,92 @@ export function openBible() {
       }
       A.openSheet(wrap);
     }
-    async function load() {
-      store.set('zgapp-bible', pos); picked = null; bar.hidden = true;
-      seg.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === pos.v)));
-      verses.innerHTML = `<div class="thinking"><span class="dots"><span></span><span></span><span></span></span></div>`;
+    function versionsPage() {
+      const w = document.createElement('div');
+      w.innerHTML = `<h3>${L('Versions', 'ဗားရှင်းများ', 'Version te')}</h3><div class="vlabel">${L('Read', 'ဖတ်ရန်', 'Sim')}</div>`;
+      for (const v of VERSIONS) {
+        const info = versionInfo[v] || {};
+        const b = document.createElement('button'); b.className = 'vrow' + (v === pos.v ? ' on' : '');
+        b.innerHTML = `<span><b>${v} · ${A.esc(info.language === 'Tedim' ? 'Zomi (Tedim)' : info.language || '')}</b><small>${A.esc(info.name || '')}</small></span>${v === pos.v ? '<i>✓</i>' : ''}`;
+        b.onclick = () => { pos.v = v; A.closeSheet(); load(); };
+        w.append(b);
+      }
+      w.append(Object.assign(document.createElement('p'), { className: 'muted vnote', textContent: L('Hebrew, Greek, Latin, BSB and ASV downloads are in the Android app.', 'Hebrew, Greek, Latin, BSB, ASV တွေကို Android app မှာ download လုပ်လို့ရပါတယ်။', 'Hebrew, Greek, Latin, BSB leh ASV te Android app ah download theih hi.') }));
+      A.openSheet(w);
+    }
+    function marks() {
+      const w = document.createElement('div');
+      w.innerHTML = `<h3>${L('Bookmarks', 'မှတ်ထားတာများ', 'Kikhol munte te')}</h3>`;
+      const list = store.get('zgapp-marks', []);
+      if (!list.length) w.append(Object.assign(document.createElement('p'), { className: 'muted', textContent: L('Tap a verse, then Save.', 'အခန်းငယ်ကို နှိပ်ပြီး မှတ်ပါ။', 'Change khat nuai in, Khol in.') }));
+      for (const m of list) {
+        const b = document.createElement('button'); b.className = 'vrow';
+        b.innerHTML = `<span><b>${A.esc(m.r)} · ${m.v}</b><small>${A.esc(m.t)}</small></span>`;
+        b.onclick = () => { pos = { v: m.v, b: m.b, c: m.c }; A.closeSheet(); load(m.n); };
+        w.append(b);
+      }
+      A.openSheet(w);
+    }
+    function search() {
+      const w = document.createElement('div');
+      w.innerHTML = `<h3>${L('Go to', 'သွားမယ်', 'Zuan in')}</h3><input class="rd-search" placeholder="Johan 3:16 · John 3 · Psalms"><div class="books res"></div>`;
+      const inp = $('.rd-search', w), res = $('.res', w);
+      inp.oninput = () => {
+        const q = inp.value.trim().toLowerCase(); res.innerHTML = '';
+        const m = q.match(/^(.+?)\s*(\d+)?(?::(\d+))?$/); if (!m) return;
+        const key = m[1].replace(/\s+/g, '');
+        for (const b of (bookList || []).filter((b) => [b.en, b.zo, b.code].some((n) => n.toLowerCase().replace(/\s+/g, '').startsWith(key))).slice(0, 8)) {
+          const c = Math.min(b.chapters, Number(m[2]) || 1), v = Number(m[3]) || 0;
+          const x = document.createElement('button'); x.textContent = `${pos.v === 'TB77' || pos.v === 'TDB' ? b.zo : b.en} ${c}${v ? ':' + v : ''}`;
+          x.onclick = () => { pos = { ...pos, b: b.code, c }; A.closeSheet(); load(v ? v - 1 : null); }; res.append(x);
+        }
+      };
+      A.openSheet(w); setTimeout(() => inp.focus(), 300);
+    }
+    function settings() {
+      const w = document.createElement('div');
+      const chips = (k, opts) => `<div class="chips-row">${opts.map(([v, l]) => `<button data-k="${k}" data-v="${v}" class="${prefs[k] === v ? 'on' : ''}">${l}</button>`).join('')}</div>`;
+      w.innerHTML = `<h3>${L('Reading', 'ဖတ်ပုံ', 'Simna')}</h3>
+        <div class="set-l">${L('Font', 'စာလုံး', 'Laimal')}</div>${chips('font', [['sans', 'Sans'], ['serif', 'Serif']])}
+        <div class="size-row"><span>A</span><input type="range" min="15" max="28" step="1" value="${prefs.size}"><span class="big">A</span></div>
+        <div class="set-l">${L('Line spacing', 'စာကြောင်းကြား', 'Tangthu kikal')}</div>${chips('space', [['tight', L('Tight', 'ကျဉ်း', 'Kinai')], ['normal', L('Normal', 'ပုံမှန်', 'Pangngai')], ['loose', L('Loose', 'ကျယ်', 'Kigamla')]])}
+        <div class="set-l">${L('Colour', 'အရောင်', 'Rong')}</div>${chips('theme', [['normal', L('Normal', 'ပုံမှန်', 'Pangngai')], ['sepia', L('Sepia', 'စက္ကူရောင်', 'Laidal')], ['night', L('Night', 'ည', 'Zan')]])}
+        <div class="set-l">${L('Layout', 'ဖတ်ပုံစံ', 'Simdan')}</div>${chips('layout', [['scroll', L('Scroll', 'ဆွဲဖတ်', 'Khaikhia')], ['book', L('Book (pages)', 'စာအုပ် (စာမျက်နှာ)', 'Laibu (lai lehna)')]])}`;
+      w.onclick = (e) => { const b = e.target.closest('button[data-k]'); if (!b) return; prefs[b.dataset.k] = b.dataset.v; b.parentElement.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b)); apply(); };
+      $('input', w).oninput = (e) => { prefs.size = Number(e.target.value); apply(); };
+      A.openSheet(w);
+    }
+    // Listen: the chapter read aloud, a few verses at a time.
+    async function listen() {
+      stopListen(); listening = true;
+      const ps = [...verses.querySelectorAll('p')];
+      const ctx = new (window.AudioContext || window.webkitAudioContext)(); audio = { ctx };
+      for (let i = 0; i < ps.length && listening; i += 3) {
+        const group = ps.slice(i, i + 3);
+        verses.querySelectorAll('p.reading').forEach((x) => x.classList.remove('reading'));
+        group.forEach((p) => p.classList.add('reading')); group[0].scrollIntoView({ behavior: 'smooth', block: 'center' });
+        try {
+          const r = await A.api('/tts', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text: group.map((p) => p.querySelector('.vt').textContent).join(' ').slice(0, 1200) }) });
+          if (!r.ok || !listening) break;
+          const buf = await ctx.decodeAudioData(await r.arrayBuffer());
+          await new Promise((res) => { const s = ctx.createBufferSource(); s.buffer = buf; s.connect(ctx.destination); s.onended = res; audio.src = s; s.start(); });
+        } catch { break; }
+      }
+      verses.querySelectorAll('p.reading').forEach((x) => x.classList.remove('reading'));
+      if (listening) body.querySelector('.rd-seg [data-x=read]').click();
+    }
+    function stopListen() { listening = false; try { audio?.src?.stop(); } catch {} audio?.ctx?.close().catch(() => {}); audio = null; }
+    async function load(focus = null) {
+      store.set('zgapp-bible2', pos); picked = null; bar.hidden = true; stopListen();
+      body.querySelectorAll('.rd-seg button').forEach((x) => x.classList.toggle('on', x.dataset.x === 'read'));
+      verses.innerHTML = `<div class="thinking"><span class="shimmer">…</span></div>`;
       try {
         await books();
-        bookBtn.textContent = `${nameOf(pos.b)} ${pos.c} ▾`;
+        if (!versionInfo[pos.v]) pos.v = Object.keys(versionInfo)[0] || 'TDB';
+        $('.ver-pill span', body).textContent = pos.v;
+        $('.rd-title', body).textContent = `${name(pos.b)} ${pos.c}`;
+        $('.rd-label', body).textContent = `${name(pos.b)} ${pos.c}`;
+        $('.rd-num', body).textContent = pos.c;
         const key = `${pos.v}/${pos.b}/${pos.c}`;
         let ch = bibleCache.get(key);
         if (!ch) {
@@ -407,9 +547,11 @@ export function openBible() {
           ch = await r.json(); bibleCache.set(key, ch);
         }
         verses.innerHTML = '';
-        verses.lang = pos.v === 'BJB' ? 'my' : pos.v === 'TDB' ? 'ctd' : 'en';
+        verses.lang = pos.v === 'BJB' ? 'my' : pos.v === 'KJV' ? 'en' : 'ctd';
+        let words = 0;
         ch.verses.forEach((t, i) => {
           if (!t) return;
+          words += t.split(/\s+/).length;
           const p = document.createElement('p'); p.dataset.n = i;
           p.innerHTML = `<sup>${i + 1}</sup><span class="vt"></span>`; p.querySelector('.vt').textContent = t;
           p.onclick = () => {
@@ -419,14 +561,18 @@ export function openBible() {
           };
           verses.append(p);
         });
-        $('.copy', body).textContent = ch.copyright || '';
-        verses.scrollTop = 0; $('#viewBody').scrollTop = 0;
+        $('.rd-time span', body).textContent = `${Math.max(1, Math.round(words / 200))} min`;
+        $('.rd-copy', body).textContent = ch.copyright || '';
+        sc.scrollTo(0, 0);
+        if (focus != null) { const p = verses.querySelector(`[data-n="${focus}"]`); if (p) { p.click(); p.scrollIntoView({ block: 'center' }); } }
+        apply();
       } catch (e) {
         verses.innerHTML = ''; verses.append(Object.assign(document.createElement('div'), { className: 'err-box', textContent: e?.message || A.tx('failed') }));
       }
     }
-    load();
-  });
+    apply(); load();
+    return () => stopListen();
+  }, 'reader-view');
 }
 
 // =====================================================================

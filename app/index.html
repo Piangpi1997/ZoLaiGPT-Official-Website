@@ -16,10 +16,10 @@
 <link rel="icon" href="/app/icons/icon-192.png">
 <link rel="manifest" href="/app/manifest.webmanifest">
 <link rel="preload" href="/app/fonts/google-sans-flex.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/app/app.css?v=4">
+<link rel="stylesheet" href="/app/app.css?v=5">
 <script src="/app/vendor/marked.min.js" defer></script>
 <script src="/app/vendor/purify.min.js" defer></script>
-<script type="module" src="/app/app.js?v=4"></script>
+<script type="module" src="/app/app.js?v=5"></script>
 </head>
 <body>
 
@@ -55,7 +55,7 @@
 <section id="main" class="screen main" hidden>
   <header class="top">
     <button class="icon-btn" id="menuBtn" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
-    <button class="model-btn" id="modelBtn" type="button"><span>Zolai GPT</span> <b id="modelName">Auto</b><svg viewBox="0 0 24 24"><path d="M7 10l5 5 5-5"/></svg></button>
+    <button class="model-btn" id="modelBtn" type="button"><span id="headName">Zolai GPT</span> <b id="modelName">Auto</b><svg viewBox="0 0 24 24"><path d="M7 10l5 5 5-5"/></svg></button>
     <button class="icon-btn" id="newBtn" aria-label="New chat"><svg viewBox="0 0 24 24"><path d="M4 6h12M4 11h9M4 16h6"/><path d="M14.5 19.5l1-3.5 4.6-4.6a1.6 1.6 0 0 1 2.3 2.3L17.8 18.3z"/></svg></button>
     <button class="icon-btn" id="moreBtn" aria-label="More"><svg viewBox="0 0 24 24"><circle cx="12" cy="5.5" r="1.3" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.3" fill="currentColor" stroke="none"/><circle cx="12" cy="18.5" r="1.3" fill="currentColor" stroke="none"/></svg></button>
   </header>
@@ -67,7 +67,7 @@
 
   <main id="scroll" class="scroll">
     <div id="empty" class="empty">
-      <img class="logo" src="/assets/brand/zolaigpt-mark-dark-512.webp" alt="" width="64" height="64">
+      <div id="emptyMark"><img class="logo" src="/assets/brand/zolaigpt-mark-dark-512.webp" alt="" width="64" height="64"></div>
       <h2 id="hello" class="serif">Hi there, what can I help with?</h2>
     </div>
     <div id="msgs" class="msgs"></div>
@@ -77,7 +77,7 @@
     <div class="suggest" id="suggest"></div>
     <div id="attachRow" class="attach-row" hidden></div>
     <form id="composer" class="composer">
-      <label class="icon-btn" aria-label="Add photos"><input id="fileInput" type="file" accept="image/*" multiple hidden><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></label>
+      <button class="icon-btn" type="button" id="plusBtn2" aria-label="Add"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><input id="fileInput" type="file" accept="image/*" multiple hidden><input id="camInput" type="file" accept="image/*" capture="environment" hidden><input id="docInput" type="file" accept=".pdf,.txt,.md,.csv,.json,.srt,.vtt,.html,.xml,text/*,application/pdf" hidden>
       <textarea id="input" rows="1" placeholder="Ask Zolai GPT" enterkeyhint="send"></textarea>
       <button class="icon-btn mic" id="micBtn" type="button" aria-label="Dictate"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor" stroke="none"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button>
       <button class="send" id="sendBtn" type="submit" aria-label="Live"></button>
@@ -90,25 +90,26 @@
 
 <!-- Full-screen tools: Live, Bible, PDF -->
 <section id="view" class="view" hidden>
-  <header class="top"><button class="icon-btn" id="viewBack" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><b id="viewTitle" class="view-title"></b><span class="icon-btn"></span></header>
+  <header class="top view-top"><button class="icon-btn" id="viewBack" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><b id="viewTitle" class="view-title"></b><span id="viewHeadExtra"></span></header>
   <div id="viewBody" class="view-body"></div>
 </section>
 
 <!-- Drawer (the app's Drawer) -->
 <div id="drawerShade" class="shade" hidden></div>
 <aside id="drawer" class="drawer" aria-hidden="true">
-  <div class="drawer-head"><b>Zolai GPT</b></div>
-  <div class="drawer-search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg><input id="chatSearch" type="search" placeholder="Search for chats" autocomplete="off"></div>
+  <div class="drawer-head"><b>Zolai GPT</b><button class="icon-btn" id="drawerClose" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="drawer-search" id="searchBox" hidden><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg><input id="chatSearch" type="search" placeholder="Search for chats" autocomplete="off"></div>
   <div class="drawer-scroll">
     <button class="row-btn" id="dNew"><svg viewBox="0 0 24 24"><path d="M4 6h12M4 11h9M4 16h6"/><path d="M14.5 19.5l1-3.5 4.6-4.6a1.6 1.6 0 0 1 2.3 2.3L17.8 18.3z"/></svg><span data-t="newChat">New chat</span></button>
+    <button class="row-btn" id="dSearch"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg><span data-t="searchChats">Search chats</span></button>
+    <button class="row-btn" id="dDiscover"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg><span data-t="discover">Discover</span></button>
+    <button class="row-btn" id="dGems"><svg viewBox="0 0 24 24"><path d="M6 4h12l3 5-9 11L3 9z"/><path d="M3 9h18M9 4l3 16M15 4l-3 16"/></svg><span data-t="gems">Gems</span></button>
+    <button class="row-btn" id="dBible"><svg viewBox="0 0 24 24"><path d="M3 5.5c3-1 6-1 9 1 3-2 6-2 9-1v13c-3-1-6-1-9 1-3-2-6-2-9-1z" fill="currentColor"/><path d="M12 6.5v13" stroke="var(--bg)"/></svg><span data-t="bible">Tedim Bible</span></button>
     <button class="row-btn" id="dLive"><svg viewBox="0 0 24 24"><path d="M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4"/></svg><span data-t="live">Live</span></button>
-    <button class="row-btn" id="dBible"><svg viewBox="0 0 24 24"><path d="M6 3.5h11.5v14H7a2 2 0 0 0-2 2V5a1.5 1.5 0 0 1 1-1.5zM5 19.5A2 2 0 0 0 7 21.5h10.5v-4M11.5 7v6M9 9.5h5"/></svg><span data-t="bible">Tedim Bible</span></button>
     <button class="row-btn" id="dPdf"><svg viewBox="0 0 24 24"><path d="M6 3h8.5L19 7.5V21H6zM14 3v5h5"/><path d="M9 13h6M9 16.5h4"/></svg><span data-t="pdf">Translate PDF</span></button>
-    <button class="row-btn" id="dPlans"><svg viewBox="0 0 24 24"><path d="M6 4h12l3 5-9 11L3 9z"/><path d="M3 9h18M9 4l3 16M15 4l-3 16"/></svg><span data-t="plans">Plans &amp; credits</span><em id="dCredits"></em></button>
-    <div class="label" data-t="recent">Recent</div>
     <div id="chatList" class="chat-list"></div>
   </div>
-  <button class="me" id="meBtn" type="button"><div class="avatar" id="avatar"></div><div class="me-text"><b id="meName"></b><span data-t="settingsHelp">Settings &amp; help</span></div><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.6 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.6-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+  <button class="me" id="meBtn" type="button"><div class="avatar" id="avatar"></div><div class="me-text"><b id="meName"></b><span data-t="settingsHelp">Settings &amp; help</span></div><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2.5l1.6 2.6 3-.6.6 3 2.6 1.6-1.4 2.9 1.4 2.9-2.6 1.6-.6 3-3-.6L12 21.5l-1.6-2.6-3 .6-.6-3-2.6-1.6 1.4-2.9-1.4-2.9 2.6-1.6.6-3 3 .6z"/></svg></button>
 </aside>
 
 <div id="sheetShade" class="shade sheet-shade" hidden></div>

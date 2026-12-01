@@ -1,0 +1,223 @@
+// Zolai GPT web app — screens copied from the Android app: Discover (Thuthak),
+// Bible news + Study library, and Plans & credits.
+import { openView, closeView } from './features.js?v=5';
+let A;
+export function initScreens(helpers) { A = helpers; }
+const $ = (s, r = document) => r.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const L = (en, my, zom) => ({ en, my, zom })[A.lang()] || en;
+const host = (u) => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return ''; } };
+
+// ---------- Discover / Bible news (DiscoverScreen.kt) ----------
+const NEWS = [
+  ['foryou', 'For You', 'Nangma adingin', 'သင့်အတွက်'], ['top', 'Top Stories', 'Thupi te', 'ထိပ်တန်း'], ['myanmar', 'Myanmar', 'Myanmar', 'မြန်မာ'],
+  ['zomi', 'Zomi', 'Zomi', 'Zomi'], ['asia', 'Asia', 'Asia', 'အာရှ'], ['tech', 'Tech', 'Tech', 'နည်းပညာ'], ['science', 'Science', 'Science', 'သိပ္ပံ'],
+  ['health', 'Health', 'Cidamna', 'ကျန်းမာရေး'], ['business', 'Business', 'Sumbawlna', 'စီးပွားရေး'], ['faith', 'Faith', 'Upna', 'ယုံကြည်ခြင်း'],
+  ['sports', 'Sports', 'Lawmte', 'အားကစား'], ['culture', 'Arts & Culture', 'Ngeina', 'အနုပညာ'],
+];
+const BIBLE_NEWS = [['bible', 'Bible news', 'Lai Siangtho thu', 'ကျမ်းစာ သတင်း'], ['theology', 'Theology', 'Pasian thu sinna', 'ဓမ္မပညာ'], ['study', 'Study', 'Sinna', 'လေ့လာရေး']];
+const label = (c) => (A.lang() === 'zom' ? c[2] : A.lang() === 'my' ? c[3] : c[1]);
+const cache = new Map();
+
+export function openDiscover(bible = false) {
+  const cats = bible ? BIBLE_NEWS : NEWS;
+  openView(bible ? L('Bible news', 'ကျမ်းစာ သတင်း', 'Lai Siangtho thu') : L('Discover', 'သတင်း', 'Thuthak'), (body) => {
+    body.innerHTML = `<div class="disc"><div class="glass-tabs"></div><div class="disc-list"></div></div>`;
+    const tabs = $('.glass-tabs', body), list = $('.disc-list', body);
+    let cur = store('zgapp-disc-' + bible, cats[0][0]);
+    if (!cats.some((c) => c[0] === cur)) cur = cats[0][0];
+    for (const c of cats) {
+      const b = document.createElement('button'); b.textContent = label(c); b.dataset.k = c[0];
+      b.onclick = () => { cur = c[0]; save('zgapp-disc-' + bible, cur); draw(); }; tabs.append(b);
+    }
+    async function draw() {
+      tabs.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.k === cur));
+      tabs.querySelector('.on')?.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
+      if (cur === 'study') { study(list); return; }
+      const lang = { en: 'English', my: 'Burmese', zom: 'Zomi (Tedim)' }[A.lang()];
+      const key = cur + '|' + lang;
+      if (cache.has(key)) { render(cache.get(key)); return; }
+      list.innerHTML = skeleton();
+      try {
+        const r = await A.api(`/discover?category=${encodeURIComponent(cur)}&lang=${encodeURIComponent(lang)}`);
+        const j = await r.json().catch(() => ({}));
+        if (!r.ok) throw new Error(j.message || A.t('failed'));
+        cache.set(key, j.stories || []); if (key === cur + '|' + lang) render(j.stories || []);
+      } catch (e) { list.innerHTML = `<div class="err-box">${esc(e.message)}</div>`; }
+    }
+    function render(stories) {
+      if (!stories.length) { list.innerHTML = `<p class="muted" style="text-align:center;padding:40px 0">${esc(L('No stories right now.', 'သတင်း မရှိသေးပါ။', 'Thu om nai lo hi.'))}</p>`; return; }
+      list.innerHTML = '';
+      stories.forEach((s, i) => {
+        const a = document.createElement('a'); a.href = s.url; a.target = '_blank'; a.rel = 'noopener noreferrer';
+        a.className = i === 0 ? 'story hero' : 'story';
+        const img = s.image ? `<img src="${esc(s.image)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : '';
+        a.innerHTML = i === 0
+          ? `${img}<div class="when">${esc(s.when || '')}</div><h3 class="serif">${esc(s.title)}</h3><p>${esc(s.summary || '')}</p><div class="src">${esc(s.source || host(s.url))}</div>`
+          : `<div class="tx"><div class="when">${esc(s.source || host(s.url))} · ${esc(s.when || '')}</div><h4>${esc(s.title)}</h4></div>${img ? `<div class="thumb">${img}</div>` : ''}`;
+        list.append(a);
+      });
+    }
+    draw();
+  });
+}
+const skeleton = () => `<div class="sk sk-hero"></div><div class="sk sk-line"></div><div class="sk sk-line short"></div>${'<div class="sk sk-row"></div>'.repeat(4)}`;
+const store = (k, d) => { try { return localStorage.getItem(k) ?? d; } catch { return d; } };
+const save = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
+
+// ---------- Study library (StudyLibrary.kt) ----------
+const BTH = 'B.Th', MA = 'M.A', PHD = 'PhD';
+const SITES = [
+  ['BibleProject', 'https://bibleproject.com', 'Animated overviews of every book of the Bible and its big themes. A clear first step before deeper study.', [BTH], 'Bible overview'],
+  ['Bible Odyssey', 'https://www.bibleodyssey.org', 'Short articles by Bible scholars (SBL) on people, places and passages. Reliable answers to common questions.', [BTH, MA], 'Articles'],
+  ['Bible Hub', 'https://biblehub.com', 'Many translations side by side, interlinear Hebrew/Greek, Strong\'s numbers and classic commentaries for every verse.', [BTH, MA], 'Bible tools'],
+  ['Blue Letter Bible', 'https://www.blueletterbible.org', 'Word studies with lexicons (Strong\'s, Thayer, Gesenius), concordance search and commentaries.', [BTH, MA], 'Bible tools'],
+  ['NET Bible (Lumina)', 'https://lumina.bible.org', 'The NET Bible with about 60,000 translators\' notes explaining Hebrew and Greek choices.', [BTH, MA, PHD], 'Translation notes'],
+  ['STEP Bible', 'https://www.stepbible.org', 'Free scholarly Bible software from Tyndale House: original texts, lexicons, morphology and word searches.', [BTH, MA, PHD], 'Original languages'],
+  ['Monergism', 'https://www.monergism.com', 'A large library of Reformed theology: classic books, sermons and articles, many free to read.', [BTH, MA], 'Theology library'],
+  ['Religion Online', 'https://www.religion-online.org', 'Full texts of books and articles by leading theologians and Bible scholars.', [MA, PHD], 'Theology library'],
+  ['BiblicalStudies.org.uk', 'https://www.biblicalstudies.org.uk', 'Thousands of free scholarly articles and out-of-print books on the Bible and theology (Rob Bradshaw).', [MA, PHD], 'Scholarly articles'],
+  ['Theology on the Web', 'https://theologyontheweb.org.uk', 'Free theology journals, books and articles by topic: church history, missions, theology.', [MA, PHD], 'Scholarly articles'],
+  ['Open Access Digital Theological Library', 'https://oadtl.org', 'A curated open-access library of theological books and journals, free for students and scholars.', [MA, PHD], 'Open-access library'],
+  ['Theological Commons', 'https://commons.ptsem.edu', 'Princeton Theological Seminary\'s digital library: over 100,000 books and journals in theology and religion.', [MA, PHD], 'Digital library'],
+  ['Bible and Interpretation', 'https://bibleinterp.arizona.edu', 'Articles by scholars on archaeology, history and current debates in biblical studies.', [MA, PHD], 'Scholarly articles'],
+  ['Perseus Digital Library', 'https://www.perseus.tufts.edu', 'Greek and Latin texts with word-by-word tools: essential for New Testament background and Greek.', [MA, PHD], 'Original languages'],
+  ['Sefaria', 'https://www.sefaria.org', 'The Hebrew Bible with Jewish commentaries, Talmud and Midrash, in Hebrew and English, all linked.', [MA, PHD], 'Original languages'],
+  ['Society of Biblical Literature (SBL)', 'https://www.sbl-site.org', 'The main society of Bible scholars: journals (JBL), the SBL style guide, conferences and research news.', [MA, PHD], 'Scholarly society'],
+  ['Google Scholar', 'https://scholar.google.com', 'Search scholarly articles, books and theses; see who cites a work and find free PDF versions.', [MA, PHD], 'Research search'],
+  ['JSTOR', 'https://www.jstor.org', 'The major archive of academic journals in religion and theology (many need a library login).', [MA, PHD], 'Journals'],
+  ['Digital Commons Network', 'https://network.bepress.com', 'Free theses, dissertations and papers from hundreds of universities, by subject.', [MA, PHD], 'Theses'],
+  ['OATD', 'https://oatd.org', 'Open Access Theses and Dissertations: millions of free theses from around the world.', [PHD], 'Theses'],
+  ['EThOS (UK PhD theses)', 'https://ethos.bl.uk', 'The British Library\'s index of UK doctoral theses (the service may be temporarily unavailable).', [PHD], 'Theses'],
+  ['ProQuest Dissertations & Theses', 'https://www.proquest.com', 'The largest collection of dissertations; usually through a university library subscription.', [PHD], 'Theses'],
+  ['Wheaton College PhD', 'https://www.wheaton.edu/graduate-school/degrees/phd-in-biblical-theological-studies', 'PhD in Biblical and Theological Studies at Wheaton College: program, requirements and admission.', [PHD], 'PhD program'],
+  ['Faulkner University PhD', 'https://www.faulkner.edu/academics/college-of-biblical-studies/biblical-studies-degree-programs/doctor-of-philosophy-in-biblical-studies/', 'PhD in Biblical Studies at Faulkner University: courses, format and how to apply.', [PHD], 'PhD program'],
+  ['TheologyDegree.org PhD Directory', 'https://www.theologydegree.org/programs/phd/', 'A directory of PhD programs in theology and biblical studies to compare schools.', [PHD], 'PhD programs'],
+];
+function study(list) {
+  let level = store('zgapp-level', BTH);
+  list.innerHTML = `<div class="glass-tabs levels"></div><p class="muted hint">${esc(L('Tap a site for what it offers and how to study with it.', 'Site တစ်ခုကို နှိပ်ပြီး ဘာတွေရလဲ ဘယ်လိုလေ့လာရမလဲ ကြည့်ပါ။', 'Site khat nuai in, bang om a, bangci sin ding hiam en in.'))}</p><div class="sites"></div>`;
+  const tabs = $('.levels', list), box = $('.sites', list);
+  for (const l of [BTH, MA, PHD]) { const b = document.createElement('button'); b.textContent = l; b.onclick = () => { level = l; save('zgapp-level', l); draw(); }; tabs.append(b); }
+  const pro = () => { const c = A.credits(); return c?.unlimited || ['pro', 'ultra'].includes(c?.plan); };
+  function draw() {
+    tabs.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.textContent === level));
+    box.innerHTML = '';
+    for (const [name, url, about, levels, kind] of SITES.filter((s) => s[3].includes(level))) {
+      const b = document.createElement('button'); b.className = 'site';
+      b.innerHTML = `<img src="https://icons.duckduckgo.com/ip3/${host(url)}.ico" alt="" onerror="this.style.visibility='hidden'"><span><b>${esc(name)}</b><small>${esc(kind)} · ${esc(host(url))}</small><span class="about">${esc(about)}</span></span>`;
+      b.onclick = () => {
+        if (!pro()) { proLock(); return; }
+        const s = document.createElement('div');
+        s.innerHTML = `<h3>${esc(name)}</h3><p class="muted" style="margin:0 4px 16px">${esc(about)}</p>`;
+        const open = document.createElement('a'); open.className = 'pill-btn dark'; open.textContent = L('Open site', 'Site ဖွင့်မယ်', 'Site hong in'); open.href = url; open.target = '_blank'; open.rel = 'noopener';
+        const guide = document.createElement('button'); guide.className = 'pill-btn'; guide.textContent = L('Study guide', 'လေ့လာရေး လမ်းညွှန်', 'Sinna lampi');
+        guide.onclick = () => { A.closeSheet(); closeView(); A.ask(L(`Make a ${level} study guide for using ${name} (${url}): what it offers and a step-by-step plan.`, `${name} (${url}) ကို ${level} အဆင့် လေ့လာဖို့ လမ်းညွှန် ရေးပေးပါ။`, `${name} (${url}) zangin ${level} sinna lampi gelh in.`)); };
+        s.append(open, guide); A.openSheet(s);
+      };
+      box.append(b);
+    }
+  }
+  draw();
+}
+function proLock() {
+  const s = document.createElement('div');
+  s.innerHTML = `<div style="text-align:center;padding:6px 4px 4px"><div style="font-size:44px">🔒</div><h3 style="margin:8px 0">${esc(L('Study library is a Pro feature', 'Study library က Pro အတွက်ပါ', 'Sinna library pen Pro adingin hi'))}</h3><p class="muted">${esc(L('Get Pro or Ultra to open the B.Th, M.A and PhD study sites and study guides.', 'B.Th, M.A, PhD site နဲ့ လမ်းညွှန်တွေ သုံးဖို့ Pro ဒါမှမဟုတ် Ultra ဝယ်ပါ။', 'B.Th, M.A, PhD site te zat dingin Pro ahih kei leh Ultra la in.'))}</p></div>`;
+  const b = document.createElement('button'); b.className = 'pill-btn dark'; b.textContent = L('See plans', 'Plan တွေ ကြည့်မယ်', 'Plan te en in');
+  b.onclick = () => { A.closeSheet(); openPlansScreen(); }; s.append(b); A.openSheet(s);
+}
+
+// ---------- Plans & credits (PlusScreen.kt) ----------
+const PLAN_INFO = {
+  fast: [['Models: Fast, Thinking'], ['Everyday questions, Live talk, translations']],
+  pro: [['Models: Fast, Thinking, Pro, GPT Pro'], ['Best for study, writing, code and long files']],
+  ultra: [['Models: Fast, Thinking, Pro, GPT Pro'], ['App builder, the most credits, first to get new features']],
+};
+const WHY = [
+  ['⚡', 'Answers without waiting — more credits every month'], ['🧠', 'Thinking, Pro and GPT models for study, work and code'],
+  ['🎙️', 'Longer Live voice talks in Zomi, Burmese and English'], ['🖼️', 'Pictures, files, subtitles and PDFs made for you'],
+  ['🔗', 'Read TikTok, Facebook, Instagram and YouTube links'], ['📱', 'Ultra: build your own Android app (APK)'],
+];
+// The app's seasonal look (SeasonTheme.kt): Christmas from 30 Nov to 31 Dec (Myanmar/Malaysia time).
+const XMAS_FROM = Date.parse('2026-11-29T16:00:00Z'), XMAS_TO = Date.parse('2026-12-31T16:00:00Z');
+const money = (v, cur) => { const n = Number(v) || 0; return (cur === 'USD' || !cur ? '$' : cur + ' ') + (Number.isInteger(n) ? n : n.toFixed(2)); };
+
+export async function openPlansScreen() {
+  A.closeSheet();
+  openView(L('Plans & credits', 'Plan နဲ့ Credits', 'Plan te leh credits'), (body) => {
+    const now = Date.now(), xmas = now >= XMAS_FROM && now < XMAS_TO;
+    body.innerHTML = `<div class="plusx ${xmas ? 'xmas' : ''}">${xmas ? '<div class="sky"><div class="lights"></div><div class="hill"></div><div class="snow"></div></div>' : ''}<div class="plus-in"><div class="thinking" style="justify-content:center;padding:60px 0"><span class="shimmer">…</span></div></div><div class="plus-bar"><button class="getbtn"></button><button class="refresh" aria-label="Refresh"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/></svg></button></div></div>`;
+    const inner = $('.plus-in', body);
+    const snow = $('.snow', body); if (snow) for (let i = 0; i < 40; i++) { const f = document.createElement('i'); f.style.cssText = `left:${Math.random() * 100}%;animation-delay:${-Math.random() * 12}s;animation-duration:${8 + Math.random() * 8}s;width:${2 + Math.random() * 4}px;height:${2 + Math.random() * 4}px`; snow.append(f); }
+    let timer = 0;
+    async function load(force) {
+      const c = force || !A.credits() ? await A.reloadCredits() : A.credits();
+      if (!c) { inner.innerHTML = `<div class="err-box" style="margin-top:80px">${esc(A.t('failed'))}</div>`; return; }
+      draw(c);
+    }
+    $('.refresh', body).onclick = () => load(true);
+    function draw(c) {
+      const cur = c.payment?.currency || 'USD', off = c.promo?.percent || 0;
+      const sale = (p) => off ? Math.round(p * (100 - off)) / 100 : p;
+      const plans = (c.plans || []).filter((p) => p.price > 0);
+      let picked = plans.find((p) => p.id === 'pro') || plans[0];
+      const free = (c.plans || []).find((p) => p.id === 'free');
+      const until = c.promo?.until || (xmas ? XMAS_TO : null);
+      inner.innerHTML = `
+        <div class="pcard"><div><div class="pn">${c.unlimited ? '∞' : (c.left ?? 0).toLocaleString()}</div><div class="pl">${c.unlimited ? esc(L('Unlimited (owner / tester)', 'အကန့်အသတ်မဲ့ (owner / tester)', 'A tawp om lo (owner / tester)')) : esc(L('credits left', 'credits ကျန်', 'credits om lai'))}</div>${c.unlimited ? '' : `<span class="ppill">${esc((c.plans || []).find((p) => p.id === c.plan)?.name || 'Free')}${c.planUntil ? ' · ' + new Date(c.planUntil).toLocaleDateString() : c.plan === 'free' ? ' · ' + esc(L('refills on the 1st', 'လဆန်း ၁ ရက်မှာ ပြန်ဖြည့်', 'kha khat ni-in a dim kik')) : ''}</span>`}</div><div class="coins"><i></i><i></i><i></i><i></i><i></i><b>✦</b></div></div>
+        ${c.promo ? `<div class="sale"><div class="sale-t">${esc(xmas ? 'Christmas Sale' : (c.promo.label || '').replace(/·.*$/, '').trim() || 'Sale')}</div><div class="sale-row"><span class="pct">${off}% off</span>${xmas ? '<span class="holly">🌿</span>' : ''}</div><div class="sale-d">${esc(L('Every plan and top-up at half price.', 'Plan နဲ့ Top-up အားလုံး တစ်ဝက်ဈေး။', 'Plan leh top-up khempeuh a man a kim in.'))}</div>${until ? '<div class="count"></div>' : ''}<div class="gift">🎁</div></div>` : ''}
+        <h3 class="ph">${esc(L('Why upgrade', 'ဘာကြောင့် upgrade လုပ်သင့်လဲ', 'Bang hang a upgrade ding'))}</h3>
+        <ul class="why">${WHY.map(([e, t]) => `<li><span>${e}</span>${esc(t)}</li>`).join('')}</ul>
+        <h3 class="ph">${esc(L('Choose a plan', 'Plan ရွေးပါ', 'Plan teel in'))}</h3>
+        <p class="muted pfree">Free: ${free?.credits ?? 100} credits every month, Fast model.</p>
+        <div class="glass-tabs dark ptabs">${plans.map((p) => `<button data-id="${p.id}">${esc(p.name)}</button>`).join('')}</div>
+        <div class="plan-card"></div>
+        ${(c.packs || []).map((p) => `<button class="topup" data-id="${p.id}"><span><b>${esc(p.name)}</b><small>${p.credits.toLocaleString()} credits · never expire · any plan</small></span><span class="pr">${off ? `<s>${money(p.price, cur)}</s>` : ''}<b>${money(sale(p.price), cur)}</b></span></button>`).join('')}
+        <h3 class="ph">${esc(L('How to pay', 'ငွေပေးချေနည်း', 'Bangci pia ding'))}</h3>
+        <ol class="steps2"><li><i>1</i><span class="s1"></span></li><li><i>2</i>Pay with Touch 'n Go eWallet or PayPal: scan the QR below, or save it and open it in your banking app.</li><li><i>3</i>Send the payment screenshot on WhatsApp. The message already has your account and plan.</li><li><i>4</i>Your credits are added as soon as the payment is checked (usually within a few hours). Pull this page down or reopen it to see them.</li></ol>
+        <div class="glass-tabs dark paytabs"></div><img class="qr-img" alt="Payment QR">
+        <button class="wa" ${c.payment?.whatsapp ? '' : 'disabled'}>${esc(A.t('Send the screenshot on WhatsApp'))}</button>
+        <h3 class="ph">${esc(L('What credits are used for', 'Credits ကို ဘာအတွက် သုံးလဲ', 'Credits bang ading zat hiam'))}</h3>
+        <div class="costs">${c.costs ? [['Fast answer', c.costs.fast], ['Thinking answer', c.costs.thinking], ['Pro / GPT answer', c.costs.pro], ['Live turn', c.costs.live], ['Voice to text', c.costs.voice], ['Picture', c.costs.image], ['App build', c.costs.app]].map(([n, v]) => `<span>${n} · ${v}</span>`).join('') : ''}</div>
+        <p class="muted" style="font-size:12px">If something fails, its credits come back.</p>`;
+      const card = $('.plan-card', inner), get = $('.getbtn', body);
+      let chosen = picked;
+      const pick = (p) => {
+        chosen = p;
+        inner.querySelectorAll('.ptabs button').forEach((b) => b.classList.toggle('on', b.dataset.id === p.id));
+        inner.querySelectorAll('.topup').forEach((b) => b.classList.toggle('on', b.dataset.id === p.id));
+        const info = PLAN_INFO[p.id] || [];
+        if (plans.includes(p)) card.innerHTML = `<div class="pc-top"><b>${esc(p.name)}</b><span class="pr">${off ? `<s>${money(p.price, cur)}</s>` : ''}<b>${money(sale(p.price), cur)}</b><small>/${p.days} days</small></span></div><div class="pc-cr">${p.credits.toLocaleString()} credits</div>${info.map(([x]) => `<div class="pc-li">✓ ${esc(x)}</div>`).join('')}`;
+        $('.s1', inner).textContent = `Choose a plan above — ${p.name}, ${money(sale(p.price), cur)}`;
+        get.textContent = `Get ${p.name} · ${money(sale(p.price), cur)}`;
+      };
+      inner.querySelectorAll('.ptabs button').forEach((b) => { b.onclick = () => pick(plans.find((p) => p.id === b.dataset.id)); });
+      inner.querySelectorAll('.topup').forEach((b) => { b.onclick = () => pick((c.packs || []).find((p) => p.id === b.dataset.id)); });
+      pick(picked);
+      const pay = $('.paytabs', inner), qr = $('.qr-img', inner);
+      const methods = [];
+      if (c.payment?.tng !== false) methods.push(["Touch 'n Go", '/app/pay/tng.jpg']);
+      if (c.payment?.paypal !== false) methods.push(['PayPal', '/app/pay/paypal.jpg']);
+      methods.forEach(([n, src], i) => { const b = document.createElement('button'); b.textContent = n; b.onclick = () => { pay.querySelectorAll('button').forEach((x) => x.classList.remove('on')); b.classList.add('on'); qr.src = src; }; pay.append(b); if (!i) b.click(); });
+      const wa = (c.payment?.whatsapp || '').replace(/^\+/, '');
+      $('.wa', inner).onclick = () => {
+        const p = chosen;
+        const msg = `Hello! I paid for Zolai GPT.\n${p.days ? 'Plan' : 'Credits'}: ${p.name} (${p.credits.toLocaleString()} credits) — ${money(sale(p.price), cur)}\nMy account: ${A.user()?.email || ''}\nPayment screenshot attached.`;
+        window.open(`https://wa.me/${wa}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
+      };
+      get.onclick = () => $('.steps2', inner).scrollIntoView({ behavior: 'smooth', block: 'start' });
+      const count = $('.count', inner);
+      clearInterval(timer);
+      if (count && until) {
+        const tick = () => {
+          let s = Math.max(0, Math.floor((until - Date.now()) / 1000));
+          const d = Math.floor(s / 86400); s %= 86400; const h = Math.floor(s / 3600); s %= 3600; const m = Math.floor(s / 60); s %= 60;
+          count.innerHTML = [[d, 'd'], [h, 'h'], [m, 'm'], [s, 's']].map(([v, u]) => `<span>${String(v).padStart(2, '0')}<small>${u}</small></span>`).join('');
+        };
+        tick(); timer = setInterval(tick, 1000);
+      }
+    }
+    load(false);
+    return () => clearInterval(timer);
+  }, 'plus-view');
+}

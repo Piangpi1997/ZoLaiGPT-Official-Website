@@ -7,7 +7,9 @@ import {
   getAuth, onAuthStateChanged, signInWithEmailAndPassword, signInWithPopup,
   GoogleAuthProvider, signOut,
 } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
-import { initFeatures, openLive, openBible, openPdf, closeView, readSSE } from './features.js?v=4';
+import { initFeatures, openLive, openBible, openPdf, closeView, readSSE } from './features.js?v=5';
+import { initScreens, openDiscover, openPlansScreen } from './screens.js?v=5';
+import { initMore, openProfile, openGems, openAttach, popMenu, rowSheet, gemAvatar, IC } from './more.js?v=5';
 
 // Public web client configuration (the same as /assets/js/auth.js) — not a secret.
 const firebaseConfig = {
@@ -67,7 +69,7 @@ const T = {
     meet: 'Zolai GPT နဲ့ တွေ့ဆုံပါ။', companion: 'သင့်ရဲ့ Zomi AI အဖော်။', google: 'Google နဲ့ ဆက်သွားမယ်', useEmail: 'Email သုံးမယ်', login: 'ဝင်မယ်',
     iAgree: 'ကျွန်ုပ် သဘောတူပါတယ်:', terms: 'Terms of Use', and: 'နဲ့', privacy: 'Privacy Policy', createAccount: 'အကောင့်ဖွင့်မယ်',
     gmailOnly: 'Zolai GPT က @gmail.com အကောင့်တွေအတွက် ဖြစ်ပါတယ်။', mistakes: 'Zolai GPT က AI ဖြစ်လို့ မှားနိုင်ပါတယ်။',
-    newChat: 'Chat အသစ်', live: 'Live', bible: 'Tedim Bible', pdf: 'PDF ဘာသာပြန်', plans: 'Plan နဲ့ Credits', recent: 'မကြာသေးခင်က', settingsHelp: 'Setting နဲ့ အကူအညီ',
+    newChat: 'Chat အသစ်', searchChats: 'Chat ရှာမယ်', discover: 'သတင်း', gems: 'Gem များ', live: 'Live', bible: 'Tedim Bible', pdf: 'PDF ဘာသာပြန်', plans: 'Plan နဲ့ Credits', recent: 'မကြာသေးခင်က', settingsHelp: 'Setting နဲ့ အကူအညီ',
     'Ask Zolai GPT': 'Zolai GPT ကို မေးပါ', 'Search for chats': 'Chat ရှာမယ်', Copied: 'Copy ပြီးပါပြီ', Delete: 'ဖျက်', Retry: 'ပြန်ကြိုးစား', sources: 'ရင်းမြစ်',
     'Models': 'Model များ', 'Plans & credits': 'Plan နဲ့ Credits', 'credits left': 'credits ကျန်', 'How to pay': 'ငွေပေးချေနည်း',
     'Send the screenshot on WhatsApp': 'Screenshot ကို WhatsApp ပို့ပါ', 'Signing in…': 'ဝင်နေပါတယ်…', 'Thinking…': 'စဉ်းစားနေတယ်…',
@@ -82,7 +84,7 @@ const T = {
     meet: 'Zolai GPT tawh kimu in.', companion: 'Na Zomi AI lawmpa.', google: 'Google tawh pai suak', useEmail: 'Email zang', login: 'Lut in',
     iAgree: 'Ka pom hi:', terms: 'Zatdan thukhun', and: 'leh', privacy: 'Privacy Policy', createAccount: 'Account bawl in',
     gmailOnly: 'Zolai GPT pen @gmail.com account te adingin hi.', mistakes: 'Zolai GPT pen AI hi a, a khial thei hi.',
-    newChat: 'Houlimna thak', live: 'Live', bible: 'Tedim Bible', pdf: 'PDF letna', plans: 'Plan te', recent: 'Tu-in', settingsHelp: 'Setting leh huhna',
+    newChat: 'Houlimna thak', searchChats: 'Houlimna zong', discover: 'Thuthak', gems: 'Gem te', live: 'Live', bible: 'Tedim Bible', pdf: 'PDF letna', plans: 'Plan te', recent: 'Tu-in', settingsHelp: 'Setting leh huhna',
     'Ask Zolai GPT': 'Zolai GPT dong in', 'Search for chats': 'Houlimna zong', Copied: 'Copy zo hi', Delete: 'Phiat', sources: 'a bulpi',
     'Plans & credits': 'Plan te leh credits', 'Language': 'Kampau', 'Sign out': 'Paikhia',
     installIos: 'iPhone ah App bang in koih nadingin: a nuai a <b>Share</b> {share} nuai in <b>Add to Home Screen</b> teel in.', installBtn: 'Home screen ah App bang in koih in',
@@ -93,7 +95,7 @@ const EN = {
   meet: 'Meet Zolai GPT.', companion: 'Your Zomi AI companion.', google: 'Continue with Google', useEmail: 'Use email', login: 'Log in',
   iAgree: 'I agree to the', terms: 'Terms of Use', and: 'and', privacy: 'Privacy Policy', createAccount: 'Create an account',
   gmailOnly: 'Zolai GPT is for @gmail.com accounts.', mistakes: 'Zolai GPT is AI and can make mistakes.',
-  newChat: 'New chat', live: 'Live', bible: 'Tedim Bible', pdf: 'Translate PDF', plans: 'Plans & credits', recent: 'Recent', settingsHelp: 'Settings & help',
+  newChat: 'New chat', searchChats: 'Search chats', discover: 'Discover', gems: 'Gems', live: 'Live', bible: 'Tedim Bible', pdf: 'Translate PDF', plans: 'Plans & credits', recent: 'Recent', settingsHelp: 'Settings & help',
   sources: 'sources', agreeFirst: 'Tick the box to agree to the Terms and Privacy Policy first.',
   installIos: 'Add Zolai GPT to your iPhone: tap <b>Share</b> {share} below, then <b>Add to Home Screen</b>.', installBtn: 'Install Zolai GPT on this phone',
   noCredits: 'You are out of credits. Get a plan or a top-up to keep going.', seePlans: 'See plans',
@@ -121,6 +123,14 @@ function drawLangRow(row) {
   }
 }
 function greet() {
+  if (current?.gem) {
+    const g = current.gem;
+    $('#emptyMark').innerHTML = gemAvatar(g, 64);
+    $('#hello').textContent = g.name; $('#hello').classList.remove('serif');
+    $('#hello').insertAdjacentHTML('beforeend', g.tagline ? `<small class="gem-tag">${esc(g.tagline)}</small>` : '');
+    return;
+  }
+  $('#emptyMark').innerHTML = '<img class="logo" src="/assets/brand/zolaigpt-mark-dark-512.webp" alt="" width="64" height="64">'; $('#hello').classList.add('serif');
   const first = (user?.displayName || '').split(' ')[0] || (user?.email || '').split('@')[0];
   const name = first ? first[0].toUpperCase() + first.slice(1) : '';
   $('#hello').textContent = lang === 'my' ? `မင်္ဂလာပါ${name ? ' ' + name : ''}၊ ဘာကူညီပေးရမလဲ?`
@@ -238,7 +248,7 @@ async function loadCredits() {
     credits = await r.json();
     if (!allowed(mode)) { mode = 'auto'; store.set('zgapp-mode', mode); }
     setModelLabel();
-    $('#dCredits').textContent = credits.unlimited ? '∞' : (credits.left ?? 0).toLocaleString();
+    
   } catch { /* offline: keep going */ }
 }
 function closeModelMenu() { $('#modelMenu').hidden = true; $('#menuShade').hidden = true; }
@@ -266,7 +276,8 @@ $('#modelBtn').onclick = () => {
 
 // ---------- Plans & credits (navy, as in the app) ----------
 function money(v, cur) { const n = Number(v) || 0; return (cur === 'USD' || !cur ? '$' : cur + ' ') + (Number.isInteger(n) ? n : n.toFixed(2)); }
-async function openPlans() {
+async function openPlans() { closeDrawer(); closeModelMenu(); return openPlansScreen(); }
+async function openPlansSheet() {
   closeDrawer(); closeModelMenu();
   const body = el('div');
   body.append(el('h3', null, esc(t('Plans & credits'))));
@@ -323,7 +334,7 @@ async function openPlans() {
   buy.onclick = () => { $('#sheet').scrollTo({ top: list.offsetTop + list.offsetHeight, behavior: 'smooth' }); };
   body.append(buy);
 }
-$('#dPlans').onclick = openPlans;
+
 
 // ---------- Sheet, drawer, settings ----------
 function openSheet(content, cls = '') { $('#sheet').className = 'sheet ' + cls; $('#sheetBody').innerHTML = ''; $('#sheetBody').append(content); $('#sheetShade').hidden = false; requestAnimationFrame(() => $('#sheet').classList.add('open')); $('#sheet').scrollTop = 0; }
@@ -348,7 +359,15 @@ function openSettings() {
   b.append(lr, plans, and, terms, out);
   openSheet(b);
 }
-$('#meBtn').onclick = openSettings; $('#moreBtn').onclick = openSettings;
+$('#meBtn').onclick = () => { closeDrawer(); openProfile(); };
+$('#drawerClose').onclick = closeDrawer;
+$('#dSearch').onclick = () => { const b = $('#searchBox'); b.hidden = !b.hidden; if (!b.hidden) $('#chatSearch').focus(); else { $('#chatSearch').value = ''; renderChatList(); } };
+$('#moreBtn').onclick = (e) => {
+  const anchor = e.currentTarget;
+  const settings = { icon: IC.gear, label: t('settingsHelp'), run: openProfile };
+  if (!current?.messages.length) { popMenu(anchor, [settings]); return; }
+  popMenu(anchor, [...chatActions(current), { icon: IC.feedback, label: L3('Feedback', 'အကြံပြုချက်', 'Thugen'), run: () => window.open('/contact/', '_blank') }, settings], current.title);
+};
 
 // ---------- Chats (kept on this device, per account) ----------
 let chats = [], current = null;
@@ -357,29 +376,49 @@ function loadChats() { chats = store.get(chatKey(), []); }
 function saveChats() {
   chats.sort((a, b) => b.updated - a.updated);
   chats = chats.filter((c) => c.messages.length).slice(0, 60);
-  for (const c of chats) for (const m of c.messages) { delete m.images; if (m.files) m.files = m.files.map(({ name, size }) => ({ name, size })); }
+  for (const c of chats) for (const m of c.messages) { delete m.images; if (m.pics) { m.text = m.text || '🖼️'; delete m.pics; } if (m.files) m.files = m.files.map(({ name, size }) => ({ name, size })); }
   if (!store.set(chatKey(), chats)) { for (const c of chats) for (const m of c.messages) delete m.thumbs; store.set(chatKey(), chats); }
 }
-function openChat(id) {
-  current = chats.find((c) => c.id === id) || { id: 'c' + Date.now().toString(36), title: '', messages: [], updated: Date.now() };
-  stopReading(); renderMessages(); closeDrawer();
+function openChat(id, gem) {
+  current = chats.find((c) => c.id === id) || { id: 'c' + Date.now().toString(36), title: '', messages: [], updated: Date.now(), gem: gem || null };
+  imageMode = false; stopReading(); renderMessages(); closeDrawer(); greet(); updateSend();
+  $('#headName').textContent = current.gem ? current.gem.name : 'Zolai GPT';
+  $('#modelName').hidden = !!current.gem;
+}
+const L3 = (en, my, zom) => ({ en, my, zom })[lang] || en;
+function chatActions(c) {
+  return [
+    { icon: IC.share, label: L3('Share chat', 'Chat မျှဝေ', 'Houlimna hawmsawn'), run: () => { const text = c.messages.map((m) => (m.role === 'user' ? '🙂 ' : '🤖 ') + (m.text || '')).join('\n\n'); if (navigator.share) navigator.share({ title: c.title, text }).catch(() => {}); else navigator.clipboard.writeText(text).then(() => toast(t('Copied'))); } },
+    { icon: IC.pin, label: c.pinned ? L3('Unpin', 'Pin ဖြုတ်', 'Pin phiat') : 'Pin', run: () => { c.pinned = !c.pinned; saveChats(); renderChatList(); } },
+    { icon: IC.edit, label: L3('Rename', 'နာမည်ပြောင်း', 'Min khel'), run: () => { const n = prompt(L3('Rename', 'နာမည်ပြောင်း', 'Min khel'), c.title); if (n && n.trim()) { c.title = n.trim().slice(0, 80); saveChats(); renderChatList(); } } },
+    { icon: IC.archive, label: c.archived ? L3('Unarchive', 'Archive ဖြုတ်', 'Archive phiat') : 'Archive', run: () => { c.archived = !c.archived; saveChats(); if (c === current && c.archived) openChat(null); renderChatList(); } },
+    { icon: IC.trash, label: L3('Delete', 'ဖျက်', 'Phiat'), danger: true, run: () => { if (!confirm(L3('Delete this chat?', 'ဒီ chat ကို ဖျက်မလား?', 'Hih houlimna phiat ding maw?'))) return; chats = chats.filter((x) => x !== c); saveChats(); if (c === current) openChat(null); renderChatList(); } },
+  ];
 }
 function renderChatList() {
   const list = $('#chatList'); list.innerHTML = '';
   const q = $('#chatSearch').value.trim().toLowerCase();
-  const shown = chats.filter((c) => c.messages.length && (!q || (c.title || '').toLowerCase().includes(q) || c.messages.some((m) => (m.text || '').toLowerCase().includes(q))));
-  if (!shown.length) list.append(el('div', 'empty-note', esc(q ? 'No chats match' : 'No chats yet')));
-  for (const c of shown) {
-    const row = el('div', 'chat-item' + (c === current ? ' active' : ''));
-    const o = el('button', 'open', esc(c.title || 'Chat')); o.onclick = () => openChat(c.id);
-    const d = el('button', 'icon-btn small', I.trash); d.setAttribute('aria-label', t('Delete'));
-    d.onclick = () => { if (!confirm(t('Delete') + '?')) return; chats = chats.filter((x) => x !== c); saveChats(); if (c === current) openChat(null); renderChatList(); };
-    row.append(o, d); list.append(row);
+  const shown = chats.filter((c) => c.messages.length && (q ? ((c.title || '').toLowerCase().includes(q) || c.messages.some((m) => (m.text || '').toLowerCase().includes(q))) : !c.archived));
+  if (!shown.length) { list.append(el('div', 'label', esc(t('recent')))); list.append(el('div', 'empty-note', esc(q ? L3('No chats match', 'ကိုက်တဲ့ chat မရှိ', 'Kituak houlimna om lo') : L3('No chats yet', 'Chat မရှိသေး', 'Houlimna om nai lo')))); return; }
+  const day = 864e5, today = new Date(); today.setHours(0, 0, 0, 0);
+  const group = (c) => c.pinned ? L3('Pinned', 'Pin ထားတာ', 'Pin te') : c.updated >= +today ? L3('Today', 'ယနေ့', 'Tuni') : c.updated >= today - day ? L3('Yesterday', 'မနေ့က', 'Zan') : c.updated >= today - 7 * day ? L3('Previous 7 days', 'ပြီးခဲ့သော ၇ ရက်', 'Ni 7 sung') : c.updated >= today - 30 * day ? L3('Previous 30 days', 'ပြီးခဲ့သော ၃၀ ရက်', 'Ni 30 sung') : L3('Older', 'အရင်က', 'A lui');
+  let last = '';
+  for (const c of [...shown].sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || b.updated - a.updated)) {
+    const g = group(c); if (g !== last) { list.append(el('div', 'label', esc(g))); last = g; }
+    const row = el('button', 'chat-item' + (c === current ? ' active' : ''), `${c.gem ? `<span class="ci-gem">${gemAvatar(c.gem, 22)}</span>` : ''}<span class="ci-t">${esc(c.title || 'Chat')}</span>`);
+    row.onclick = () => openChat(c.id);
+    let timer; const menu = () => rowSheet(c.title, chatActions(c));
+    row.oncontextmenu = (e) => { e.preventDefault(); menu(); };
+    row.addEventListener('touchstart', () => { timer = setTimeout(() => { timer = 'fired'; menu(); }, 550); }, { passive: true });
+    row.addEventListener('touchend', (e) => { if (timer === 'fired') e.preventDefault(); clearTimeout(timer); });
+    row.addEventListener('touchmove', () => clearTimeout(timer), { passive: true });
+    list.append(row);
   }
 }
 
 // ---------- Starter suggestions (the app's starter chips) ----------
 const SUGGEST = [
+  [I.image, { en: 'Create an image', my: 'ပုံ ဖန်တီး', zom: 'Lim bawl' }, null],
   [I.write, { en: 'Write anything', my: 'တစ်ခုခု ရေးပေး', zom: 'Bang hiam gelh in' }, { en: 'Help me write ', my: 'ရေးပေးပါ: ', zom: 'Gelh dingin hong huh in: ' }],
   [I.learn, { en: 'Help me learn', my: 'လေ့လာဖို့ ကူညီ', zom: 'Sin dingin hong huh in' }, { en: 'Help me learn about ', my: 'ဒီအကြောင်း လေ့လာဖို့ ကူညီပါ: ', zom: 'Hih thu sin dingin hong huh in: ' }],
   [I.boost, { en: 'Boost my day', my: 'ဒီနေ့ကို အားတက်စေ', zom: 'Tuni ka ni hoihsak in' }, { en: 'Give me a few ideas to boost my day today.', my: 'ဒီနေ့ကို ပိုကောင်းစေမယ့် အကြံလေးတွေ ပေးပါ။', zom: 'Tuni ka ni a hoih nadingin ngaihsutna tawmkha hong pia in.' }],
@@ -390,6 +429,7 @@ function renderSuggest() {
   for (const [icon, label, prompt] of SUGGEST) {
     const b = el('button', null, `${icon}<span>${esc(label[lang] || label.en)}</span>`); b.type = 'button';
     b.onclick = () => {
+      if (!prompt) { startImage(); return; }
       const p = prompt[lang] || prompt.en;
       if (!/[ :]$/.test(p)) { send(p); return; }
       input.value = p; input.focus(); input.setSelectionRange(p.length, p.length); input.dispatchEvent(new Event('input'));
@@ -414,7 +454,7 @@ function renderMessages() {
 function userNode(m) {
   const n = el('div', 'msg user');
   for (const src of m.thumbs || []) { const im = el('img'); im.src = src; im.alt = ''; n.append(im); }
-  n.append(document.createTextNode(m.text || ''));
+  n.append(document.createTextNode(m.shown ?? m.text ?? ''));
   return n;
 }
 const hostOf = (u) => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return ''; } };
@@ -428,6 +468,7 @@ function botNode(m, index) {
   else if (m.text) body.innerHTML = md(m.text);
   if (m.pending && m.text) body.classList.add('cursor');
   if (m.text || m.pending) n.append(body);
+  if (m.pics?.length) { const g = el('div', 'pics'); for (const src of m.pics) { const a = el('a'); a.href = src; a.download = 'zolai-gpt.png'; const im = el('img'); im.src = src; im.alt = ''; a.append(im); g.append(a); } n.append(g); }
   if (m.files?.length) {
     const f = el('div', 'files');
     for (const file of m.files) {
@@ -501,7 +542,22 @@ async function readAloud(m, index) {
 }
 
 // ---------- Photos ----------
-let pending = [];
+let pending = [], docs = [], imageMode = false;
+function startImage() {
+  imageMode = true; input.placeholder = L3('Describe the image you want', 'လိုချင်တဲ့ ပုံကို ဖော်ပြပါ', 'Na deih lim gen in'); input.focus(); updateSend();
+  toast(L3('Image mode: describe a picture', 'ပုံဖန်တီး mode: ပုံကို ဖော်ပြပါ', 'Lim bawlna: lim gen in'));
+}
+async function readDoc(file) {
+  if (/\.pdf$/i.test(file.name) || file.type === 'application/pdf') {
+    if (!window.pdfjsLib) await new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = '/app/vendor/pdf.min.js'; sc.onload = res; sc.onerror = rej; document.head.append(sc); });
+    window.pdfjsLib.GlobalWorkerOptions.workerSrc = '/app/vendor/pdf.worker.min.js';
+    const pdf = await window.pdfjsLib.getDocument({ data: new Uint8Array(await file.arrayBuffer()) }).promise;
+    let out = '';
+    for (let i = 1; i <= Math.min(pdf.numPages, 60) && out.length < 60000; i++) { const tc = await (await pdf.getPage(i)).getTextContent(); out += tc.items.map((x) => x.str + (x.hasEOL ? '\n' : ' ')).join('') + '\n\n'; }
+    return out;
+  }
+  return (await file.text()).slice(0, 60000);
+}
 function shrink(file, max, quality) {
   return new Promise((resolve, reject) => {
     const img = new Image(); const url = URL.createObjectURL(file);
@@ -515,6 +571,19 @@ function shrink(file, max, quality) {
     img.src = url;
   });
 }
+$('#plusBtn2').onclick = () => openAttach({
+  camera: () => $('#camInput').click(), photos: () => $('#fileInput').click(), files: () => $('#docInput').click(),
+  live: () => openLive(), image: startImage, bible: () => openBible(),
+  make: () => { input.value = L3('Make a file: ', 'ဖိုင် ပြုလုပ်ပေးပါ: ', 'File bawl in: '); input.focus(); input.dispatchEvent(new Event('input')); },
+});
+$('#camInput').onchange = (ev) => { $('#fileInput').onchange({ target: ev.target }); };
+$('#docInput').onchange = async (ev) => {
+  for (const f of [...ev.target.files].slice(0, 3)) {
+    try { const text = (await readDoc(f)).trim(); if (!text) { toast(L3('No text found in that file.', 'ဖိုင်ထဲမှာ စာ မတွေ့ပါ။', 'File sungah laimal om lo hi.')); continue; } docs.push({ name: f.name, text }); }
+    catch { toast('Could not read ' + f.name); }
+  }
+  ev.target.value = ''; drawAttach();
+};
 $('#fileInput').onchange = async (ev) => {
   for (const f of [...ev.target.files].slice(0, 4 - pending.length)) {
     try {
@@ -526,7 +595,9 @@ $('#fileInput').onchange = async (ev) => {
 };
 function drawAttach() {
   const row = $('#attachRow'); row.innerHTML = ''; row.hidden = !pending.length;
+  row.hidden = !pending.length && !docs.length;
   pending.forEach((p, i) => { const d = el('div', 'th'); const im = el('img'); im.src = p.thumb; const x = el('button', null, '✕'); x.onclick = () => { pending.splice(i, 1); drawAttach(); }; d.append(im, x); row.append(d); });
+  docs.forEach((f, i) => { const d = el('div', 'th doc', `<span class="ext">${esc((f.name.split('.').pop() || 'TXT').slice(0, 4).toUpperCase())}</span><span class="dn">${esc(f.name)}</span>`); const x = el('button', null, '✕'); x.onclick = () => { docs.splice(i, 1); drawAttach(); }; d.append(x); row.append(d); });
   updateSend();
 }
 
@@ -554,7 +625,7 @@ $('#micBtn').onclick = async () => {
       $('#micBtn').classList.remove('rec'); input.placeholder = t('Ask Zolai GPT');
       const rate = ctx.sampleRate; ctx.close().catch(() => {});
       if (!heard) return;
-      const { encodeWav } = await import('./features.js?v=4');
+      const { encodeWav } = await import('./features.js?v=5');
       const form = new FormData();
       form.append('file', new Blob([encodeWav(chunks, rate, 16000)], { type: 'audio/wav' }), 'speech.wav');
       form.append('language', { en: 'en', my: 'my', zom: 'ctd' }[lang]);
@@ -573,7 +644,7 @@ let controller = null;
 const input = $('#input');
 function updateSend() {
   const b = $('#sendBtn');
-  const empty = !input.value.trim() && !pending.length;
+  const empty = !input.value.trim() && !pending.length && !docs.length;
   b.className = 'send' + (controller ? ' stop' : empty ? '' : ' go');
   b.setAttribute('aria-label', controller ? 'Stop' : empty ? 'Live' : 'Send');
   b.innerHTML = controller ? I.stop : empty ? I.wave : I.up;
@@ -583,15 +654,17 @@ input.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey 
 $('#composer').onsubmit = (e) => {
   e.preventDefault();
   if (controller) { controller.abort(); return; }
-  if (!input.value.trim() && !pending.length) { openLive(); return; }
+  if (!input.value.trim() && !pending.length && !docs.length) { openLive(); return; }
   send(input.value);
 };
 
 function send(text) {
   text = String(text || '').trim();
-  if ((!text && !pending.length) || controller) return;
-  const msg = { role: 'user', text, images: pending.map(({ mimeType, data }) => ({ mimeType, data })), thumbs: pending.map((p) => p.thumb) };
-  pending = []; drawAttach();
+  if ((!text && !pending.length && !docs.length) || controller) return;
+  const attached = docs.map((f) => `📎 ${f.name}\n\n${f.text}`).join('\n\n');
+  const msg = { role: 'user', text: text + (attached ? (text ? '\n\n' : '') + attached : ''), shown: docs.length ? text + '\n' + docs.map((f) => '📎 ' + f.name).join('\n') : undefined, images: pending.map(({ mimeType, data }) => ({ mimeType, data })), thumbs: pending.map((p) => p.thumb) };
+  const makeImage = imageMode; imageMode = false; input.placeholder = t('Ask Zolai GPT');
+  pending = []; docs = []; drawAttach();
   input.value = ''; input.style.height = 'auto';
   current.messages.push(msg);
   if (!current.title) current.title = (text || 'Photo').slice(0, 60);
@@ -599,7 +672,20 @@ function send(text) {
   current.updated = Date.now();
   emptyState(false);
   $('#msgs').append(userNode(msg));
-  ask();
+  if (makeImage) createImage(msg); else ask();
+}
+async function createImage(msg) {
+  const bot = { role: 'model', text: '', pending: true, model: L3('Image', 'ပုံ', 'Lim') };
+  current.messages.push(bot); $('#msgs').append(botNode(bot, current.messages.length - 1)); scrollDown(true);
+  controller = new AbortController(); updateSend();
+  try {
+    const r = await api('/image', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ prompt: msg.text, image: msg.images?.[0] || null }), signal: controller.signal });
+    const j = await r.json().catch(() => ({}));
+    if (r.status === 402) { bot.error = j.message || t('noCredits'); bot.errorKind = 'credits'; }
+    else if (!r.ok) bot.error = j.message || t('failed');
+    else { bot.pics = (j.images || []).map((x) => `data:${x.mimeType};base64,${x.data}`); bot.text = j.text || ''; if (!bot.pics.length && !bot.text) bot.error = t('failed'); }
+  } catch (e) { if (e?.name !== 'AbortError') bot.error = t('failed'); }
+  bot.pending = false; controller = null; updateSend(); updateLast(); current.updated = Date.now(); saveChats(); loadCredits();
 }
 function retry(index) {
   if (controller) return;
@@ -619,8 +705,9 @@ async function ask() {
   }).filter((m) => m.text || m.images);
   const now = new Date();
   const body = {
-    messages: history, mode,
+    messages: history, mode, gem: current.gem ? { name: current.gem.name, instructions: current.gem.instructions } : null,
     context: {
+      savedInfo: store.get('zgapp-saved', []),
       language: AI_LANG[lang], userName: user?.displayName || undefined,
       localTime: now.toLocaleString('en-GB', { dateStyle: 'full', timeStyle: 'short' }),
       timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
@@ -647,7 +734,7 @@ async function ask() {
         } else if (event === 'error') { bot.error = d.message || t('failed'); }
         else if (event === 'done') { bot.pending = false; updateLast(); }
         else if (event === 'followups') { bot.followups = d.questions || []; updateLast(); }
-        else if (event === 'usage' && credits && Number.isFinite(d.left)) { credits.left = d.left; $('#dCredits').textContent = d.left.toLocaleString(); }
+        else if (event === 'usage' && credits && Number.isFinite(d.left)) { credits.left = d.left; }
       });
     }
   } catch (e) {
@@ -682,13 +769,32 @@ $('#installClose').onclick = () => { store.set('zgapp-install-closed', Date.now(
 
 // ---------- Live, Bible, PDF ----------
 initFeatures({
-  api, t, tx, lang: () => lang, toast, openPlans, el, esc, user: () => user, openSheet, closeSheet, closeView,
-  ask: (text) => { if (current?.messages.length) openChat(null); send(text); },
+  api, t, tx, lang: () => lang, toast, openPlans, el, esc, user: () => user, openSheet, closeSheet, closeView, openDiscover: (b) => openDiscover(b),
+  voice: () => current?.gem?.voice || store.get('zgapp-voice', 'Aoede'),
+  ask: (text) => { if (current?.messages.length || current?.gem) openChat(null); send(text); },
 });
 for (const [id, fn] of [['dLive', openLive], ['dBible', openBible], ['dPdf', openPdf]]) {
   $('#' + id).onclick = () => { closeDrawer(); fn(); };
 }
 $('#viewBack').onclick = closeView;
+
+// ---------- Look (theme and text size from Profile) ----------
+function applyLook() {
+  const th = store.get('zgapp-theme', 'system');
+  if (th === 'system') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = th;
+  document.documentElement.style.fontSize = { s: '14.5px', m: '16px', l: '18px' }[store.get('zgapp-size', 'm')];
+}
+applyLook();
+const helpers = {
+  api, t, tx, lang: () => lang, toast, openPlans, el, esc, user: () => user, openSheet, closeSheet, closeView, openBible, openDiscover,
+  credits: () => credits, reloadCredits: async () => { await loadCredits(); return credits; },
+  ask: (text) => { if (current?.messages.length || current?.gem) openChat(null); send(text); },
+  startGem: (g) => { closeView(); openChat(null, { name: g.name, tagline: g.tagline, instructions: g.instructions, color: g.color, emoji: g.emoji, voice: g.voice }); },
+  setLang: (k) => { lang = k; store.set('zgapp-lang', k); applyLang(); }, applyLook, signOut: async () => { closeView(); await signOut(auth); },
+};
+initScreens(helpers); initMore(helpers);
+$('#dDiscover').onclick = () => { closeDrawer(); openDiscover(false); };
+$('#dGems').onclick = () => { closeDrawer(); openGems(); };
 
 // ---------- Start ----------
 applyLang(); setModelLabel(); updateSend();
