@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<title>ZoLaiGPT</title>
+<meta name="description" content="ZoLaiGPT — AI that speaks Zomi, Burmese and English. Install it on iPhone, iPad or any phone from your browser.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#06120e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ZoLaiGPT">
+<link rel="apple-touch-icon" href="/app/icons/apple-touch-icon.png">
+<link rel="icon" href="/app/icons/icon-192.png">
+<link rel="manifest" href="/app/manifest.webmanifest">
+<link rel="stylesheet" href="/app/app.css?v=1">
+<script src="/app/vendor/marked.min.js" defer></script>
+<script src="/app/vendor/purify.min.js" defer></script>
+<script type="module" src="/app/app.js?v=1"></script>
+</head>
+<body>
+<div class="bg" aria-hidden="true"></div>
+
+<!-- Splash while the sign-in state loads -->
+<section id="splash" class="screen splash">
+  <div class="logo-tile big"><img src="/app/icons/icon-512.png" alt=""></div>
+</section>
+
+<!-- Sign in -->
+<section id="login" class="screen login" hidden>
+  <div class="login-card">
+    <div class="logo-tile big"><img src="/app/icons/icon-512.png" alt=""></div>
+    <h1>ZoLai<span class="gold">GPT</span></h1>
+    <p class="muted" data-t="tagline">AI that speaks Zomi, Burmese and English.</p>
+    <button class="btn gold wide" id="google" type="button"><span class="g">G</span> <span data-t="google">Continue with Google</span></button>
+    <div class="divider"><span data-t="or">or</span></div>
+    <form id="emailForm" novalidate>
+      <input id="email" type="email" autocomplete="email" inputmode="email" placeholder="you@gmail.com" required>
+      <input id="password" type="password" autocomplete="current-password" placeholder="Password" required>
+      <button class="btn glass wide" type="submit" data-t="login">Log in</button>
+    </form>
+    <p class="hint muted"><span data-t="gmailOnly">Use a @gmail.com account. New here?</span> <a href="/login/?next=/app/" data-t="createAccount">Create an account</a></p>
+    <p class="status" id="loginStatus" role="status"></p>
+    <div class="lang-row" data-lang-row></div>
+  </div>
+</section>
+
+<!-- Main chat -->
+<section id="main" class="screen main" hidden>
+  <header class="top">
+    <button class="icon-btn" id="menuBtn" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
+    <button class="model-btn" id="modelBtn" type="button"><span>ZoLaiGPT</span> <b id="modelName">Auto</b> <svg viewBox="0 0 24 24"><path d="M7 10l5 5 5-5"/></svg></button>
+    <button class="icon-btn" id="newBtn" aria-label="New chat"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+  </header>
+
+  <div id="install" class="install" hidden>
+    <div class="install-text"></div>
+    <button class="icon-btn small" id="installClose" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+
+  <main id="scroll" class="scroll">
+    <div id="empty" class="empty">
+      <div class="logo-tile"><img src="/app/icons/icon-512.png" alt=""></div>
+      <h2 id="hello">Chibai!</h2>
+      <p class="muted" data-t="askAnything">Ask anything, in Zomi, Burmese or English</p>
+      <div class="suggest" id="suggest"></div>
+    </div>
+    <div id="msgs" class="msgs"></div>
+  </main>
+
+  <footer class="composer-wrap">
+    <div id="attachRow" class="attach-row" hidden></div>
+    <form id="composer" class="composer">
+      <label class="icon-btn" aria-label="Photo"><input id="fileInput" type="file" accept="image/*" multiple hidden><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></label>
+      <textarea id="input" rows="1" placeholder="Ask Zolai GPT" enterkeyhint="send"></textarea>
+      <button class="send" id="sendBtn" type="submit" aria-label="Send"><svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
+    </form>
+    <p class="foot muted" data-t="mistakes">Zolai GPT is AI and can make mistakes.</p>
+  </footer>
+</section>
+
+<!-- Drawer -->
+<div id="drawerShade" class="shade" hidden></div>
+<aside id="drawer" class="drawer" aria-hidden="true">
+  <div class="drawer-head">
+    <div class="logo-tile small"><img src="/app/icons/icon-192.png" alt=""></div>
+    <b>ZoLai<span class="gold">GPT</span></b>
+  </div>
+  <button class="row-btn" id="dNew"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span data-t="newChat">New chat</span></button>
+  <button class="row-btn" id="dPlans"><svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/></svg><span data-t="plans">Plans &amp; credits</span><em id="dCredits"></em></button>
+  <a class="row-btn" href="/apps/zolaigpt-android/"><svg viewBox="0 0 24 24"><path d="M7 3h10v18H7zM11 18h2"/></svg><span data-t="android">Android app</span></a>
+  <div class="label" data-t="chats">Chats</div>
+  <div id="chatList" class="chat-list"></div>
+  <div class="drawer-foot">
+    <div class="lang-row" data-lang-row></div>
+    <div class="me"><div class="avatar" id="avatar"></div><div class="me-text"><b id="meName"></b><span id="meEmail" class="muted"></span></div>
+      <button class="icon-btn small" id="signOut" aria-label="Sign out" title="Sign out"><svg viewBox="0 0 24 24"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/></svg></button></div>
+  </div>
+</aside>
+
+<!-- Sheets -->
+<div id="sheetShade" class="shade" hidden></div>
+<div id="sheet" class="sheet" aria-hidden="true"><div class="grab"></div><div id="sheetBody"></div></div>
+<div id="toast" class="toast" role="status"></div>
+</body>
+</html>
