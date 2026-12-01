@@ -17,6 +17,7 @@ const firebaseConfig = {
   messagingSenderId: '84612259794',
   appId: '1:84612259794:web:7771c5c8a94b7d3006320b',
 };
+import { initFeatures, openLive, openBible, openPdf, closeView } from './features.js?v=2';
 const auth = getAuth(initializeApp(firebaseConfig));
 
 const $ = (s) => document.querySelector(s);
@@ -34,7 +35,7 @@ const T = {
     tagline: 'Zomi၊ မြန်မာ၊ English ပြောတတ်တဲ့ AI', google: 'Google နဲ့ ဝင်မယ်', or: 'သို့မဟုတ်', login: 'ဝင်မယ်',
     gmailOnly: '@gmail.com အကောင့်ကို သုံးပါ။ အကောင့်မရှိသေးဘူးလား?', createAccount: 'အကောင့်ဖွင့်မယ်',
     askAnything: 'Zomi၊ မြန်မာ ဒါမှမဟုတ် English နဲ့ ဘာမဆို မေးပါ', mistakes: 'Zolai GPT က AI ဖြစ်လို့ မှားနိုင်ပါတယ်။',
-    newChat: 'Chat အသစ်', plans: 'Plan နဲ့ Credits', android: 'Android app', chats: 'Chat များ', 'Ask Zolai GPT': 'Zolai GPT ကို မေးပါ',
+    newChat: 'Chat အသစ်', live: 'Live', bible: 'သမ္မာကျမ်းစာ', pdf: 'PDF ဘာသာပြန်', plans: 'Plan နဲ့ Credits', android: 'Android app', chats: 'Chat များ', 'Ask Zolai GPT': 'Zolai GPT ကို မေးပါ',
     Copy: 'Copy', Copied: 'Copy ပြီးပါပြီ', Share: 'မျှဝေ', Retry: 'ပြန်ကြိုးစား', Sources: 'ရင်းမြစ်များ', Delete: 'ဖျက်',
     'Choose a model': 'Model ရွေးပါ', 'Plans & credits': 'Plan နဲ့ Credits', 'credits left': 'credits ကျန်',
     'Needs a paid plan': 'Plan ဝယ်ရန် လို', 'How to pay': 'ငွေပေးချေနည်း', 'Send the screenshot on WhatsApp': 'Screenshot ကို WhatsApp ပို့ပါ',
@@ -48,7 +49,7 @@ const T = {
     tagline: 'Zomi, Kawl leh English pau thei AI', google: 'Google tawh pai suak', or: 'ahih kei leh', login: 'Lut in',
     gmailOnly: '@gmail.com account zang in. Account na neih loh leh?', createAccount: 'Account bawl in',
     askAnything: 'Zomi, Kawl ahih kei leh English in bang hiam dong in', mistakes: 'Zolai GPT pen AI hi a, a khial thei hi.',
-    newChat: 'Houlimna thak', plans: 'Plan te', android: 'Android app', chats: 'Houlimna te', 'Ask Zolai GPT': 'Zolai GPT dong in',
+    newChat: 'Houlimna thak', live: 'Live', bible: 'Lai Siangtho', pdf: 'PDF letna', plans: 'Plan te', android: 'Android app', chats: 'Houlimna te', 'Ask Zolai GPT': 'Zolai GPT dong in',
     Copy: 'Copy', Copied: 'Copy zo hi', Share: 'Hawmsawn', Sources: 'A bulpi te', Delete: 'Phiat',
     'Plans & credits': 'Plan te leh credits', 'See plans': 'Plan te en in',
     installIos: 'iPhone ah App bang in koih nadingin: a nuai a <b>Share</b> {share} nuai in <b>Add to Home Screen</b> teel in.',
@@ -61,7 +62,7 @@ const AI_LANG = { en: 'English', my: 'Burmese', zom: 'Zomi (Tedim)' };
 const DEFAULT_TEXT = {
   tagline: 'AI that speaks Zomi, Burmese and English.', google: 'Continue with Google', or: 'or', login: 'Log in',
   gmailOnly: 'Use a @gmail.com account. New here?', createAccount: 'Create an account', askAnything: 'Ask anything, in Zomi, Burmese or English',
-  mistakes: 'Zolai GPT is AI and can make mistakes.', newChat: 'New chat', plans: 'Plans & credits', android: 'Android app', chats: 'Chats',
+  mistakes: 'Zolai GPT is AI and can make mistakes.', newChat: 'New chat', live: 'Live', bible: 'Bible', pdf: 'Translate PDF', plans: 'Plans & credits', android: 'Android app', chats: 'Chats',
   installIos: 'Add ZoLaiGPT to your iPhone: tap <b>Share</b> {share} below, then <b>Add to Home Screen</b>.', installBtn: 'Install ZoLaiGPT on this phone',
   noCredits: 'You are out of credits. Get a plan or a top-up to keep going.', seePlans: 'See plans',
   signedOut: 'Your sign-in expired. Please sign in again.', failed: 'Could not get an answer. Check your connection and try again.',
@@ -508,6 +509,16 @@ function showInstall() {
   } else box.hidden = true;
 }
 $('#installClose').onclick = () => { store.set('zgapp-install-closed', Date.now() + 7 * 864e5); $('#install').hidden = true; };
+
+// ---------- Live, Bible, PDF ----------
+initFeatures({
+  api, t, tx, lang: () => lang, toast, openPlans, el, esc, user: () => user, openSheet, closeSheet, closeView,
+  ask: (text) => { if (current?.messages.length) openChat(null); send(text); },
+});
+for (const [id, fn] of [['dLive', openLive], ['dBible', openBible], ['dPdf', openPdf], ['qLive', openLive], ['qBible', openBible], ['qPdf', openPdf]]) {
+  const b = document.getElementById(id); if (b) b.onclick = () => { closeDrawer(); fn(); };
+}
+$('#viewBack').onclick = closeView;
 
 // ---------- Start ----------
 applyLang(); renderSuggest(); setModelLabel(); updateSend();

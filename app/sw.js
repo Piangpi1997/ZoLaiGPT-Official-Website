@@ -1,8 +1,8 @@
 // ZoLaiGPT web app: keeps the app shell on the device so it opens fast and
 // offline. Answers (/api/*) and sign-in always go to the network.
-const VERSION = 'zgapp-v1';
+const VERSION = 'zgapp-v2';
 const SHELL = [
-  '/app/', '/app/app.css?v=1', '/app/app.js?v=1', '/app/vendor/marked.min.js', '/app/vendor/purify.min.js',
+  '/app/', '/app/app.css?v=2', '/app/app.js?v=2', '/app/features.js?v=2', '/app/vendor/marked.min.js', '/app/vendor/purify.min.js',
   '/app/icons/icon-192.png', '/app/icons/icon-512.png', '/app/icons/apple-touch-icon.png',
   '/assets/fonts/geist-latin-wght-normal.woff2', '/assets/fonts/noto-sans-myanmar-myanmar-wght-normal.woff2',
 ];
