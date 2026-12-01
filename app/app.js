@@ -787,6 +787,7 @@ function applyLook() {
 applyLook();
 const helpers = {
   api, t, tx, lang: () => lang, toast, openPlans, el, esc, user: () => user, openSheet, closeSheet, closeView, openBible, openDiscover,
+  voice: () => current?.gem?.voice || store.get('zgapp-voice', 'Aoede'),
   credits: () => credits, reloadCredits: async () => { await loadCredits(); return credits; },
   ask: (text) => { if (current?.messages.length || current?.gem) openChat(null); send(text); },
   startGem: (g) => { closeView(); openChat(null, { name: g.name, tagline: g.tagline, instructions: g.instructions, color: g.color, emoji: g.emoji, voice: g.voice }); },

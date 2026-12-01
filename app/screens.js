@@ -72,17 +72,42 @@ export function openDiscover(bible = false) {
       if (!stories.length) { list.innerHTML = `<p class="muted" style="text-align:center;padding:40px 0">${esc(L('No stories right now.', 'သတင်း မရှိသေးပါ။', 'Thu om nai lo hi.'))}</p>`; return; }
       list.innerHTML = '';
       stories.forEach((s, i) => {
-        const a = document.createElement('a'); a.href = s.url; a.target = '_blank'; a.rel = 'noopener noreferrer';
-        a.className = i === 0 ? 'story hero' : 'story';
+        // The app's story card: tap it and Zolai GPT explains the story in your language.
+        const c = document.createElement('article'); c.className = 'story card';
         const img = s.image ? `<img src="${esc(s.image)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : '';
-        a.innerHTML = i === 0
-          ? `${img}<div class="when">${esc(s.when || '')}</div><h3 class="serif">${esc(s.title)}</h3><p>${esc(s.summary || '')}</p><div class="src">${esc(s.source || host(s.url))}</div>`
-          : `<div class="tx"><div class="when">${esc(s.source || host(s.url))} · ${esc(s.when || '')}</div><h4>${esc(s.title)}</h4></div>${img ? `<div class="thumb">${img}</div>` : ''}`;
-        list.append(a);
+        const ago = s.published ? agoText(s.published) : (s.when || '');
+        c.innerHTML = `<button class="st-main">${img}<div class="when">${i === 0 ? esc(L('Trending now', 'လူကြိုက်များနေ', 'Tu-in a lar')) : esc(ago)}</div><h3 class="serif">${esc(s.title)}</h3>${s.summary ? `<p>${esc(s.summary)}</p>` : ''}</button>
+          <div class="st-meta"><span>${i === 0 && ago ? esc(ago) + ' · ' : ''}${esc(s.source || host(s.url))}</span><button class="st-listen"><svg viewBox="0 0 24 24"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4.5" height="6.5" rx="2"/><rect x="16.5" y="14" width="4.5" height="6.5" rx="2"/></svg><span>${esc(L('Listen', 'နားထောင်', 'Ngai'))}</span></button><button class="st-share" aria-label="Share"><svg viewBox="0 0 24 24"><circle cx="18" cy="5.5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="18.5" r="2.5"/><path d="M8.2 10.8l7.6-4M8.2 13.2l7.6 4"/></svg></button></div>
+          <a class="st-src" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(L('Read at the source', 'မူရင်းမှာ ဖတ်မယ်', 'A bulpi ah sim'))} ↗</a>`;
+        c.querySelector('.st-main').onclick = () => {
+          closeView();
+          A.ask(L(`Tell me more about this story: ${s.title}\n${s.url}`, `ဒီသတင်းအကြောင်း အသေးစိတ် ပြောပြပါ: ${s.title}\n${s.url}`, `Hih thuthak tawh kisai a kicing zaw in gen in: ${s.title}\n${s.url}`));
+        };
+        c.querySelector('.st-share').onclick = () => { if (navigator.share) navigator.share({ title: s.title, url: s.url }).catch(() => {}); else navigator.clipboard.writeText(s.url).then(() => A.toast('Copied')); };
+        const lb = c.querySelector('.st-listen');
+        lb.onclick = () => listenStory(lb, `${s.title}. ${s.summary || ''}`);
+        list.append(c);
       });
     }
     draw();
   });
+}
+function agoText(t) {
+  const m = Math.max(1, Math.round((Date.now() - t) / 60000));
+  if (m < 60) return L(`${m} min ago`, `${m} မိနစ်က`, `minit ${m} khit`);
+  const h = Math.round(m / 60); if (h < 24) return L(`${h} hr ago`, `${h} နာရီက`, `nai ${h} khit`);
+  const d = Math.round(h / 24); return L(`${d} d ago`, `${d} ရက်က`, `ni ${d} khit`);
+}
+let storyAudio = null;
+async function listenStory(btn, text) {
+  if (storyAudio) { storyAudio.a.pause(); const was = storyAudio.b; storyAudio = null; was.classList.remove('on'); if (was === btn) return; }
+  btn.classList.add('on');
+  try {
+    const r = await A.api('/tts', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text: text.slice(0, 1000), voice: A.voice?.() }) });
+    if (!r.ok) throw new Error();
+    const a = new Audio(URL.createObjectURL(await r.blob())); storyAudio = { a, b: btn };
+    a.onended = () => { btn.classList.remove('on'); storyAudio = null; }; await a.play();
+  } catch { btn.classList.remove('on'); A.toast(A.t('failed')); }
 }
 const skeleton = () => `<div class="sk sk-hero"></div><div class="sk sk-line"></div><div class="sk sk-line short"></div>${'<div class="sk sk-row"></div>'.repeat(4)}`;
 const store = (k, d) => { try { return localStorage.getItem(k) ?? d; } catch { return d; } };

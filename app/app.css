@@ -580,3 +580,18 @@ html{font-size:16px}
 .with-cam .orb-wrap{bottom:calc(200px + var(--safe-b));margin-left:-45px}
 .with-cam .orb{width:90px;height:90px}
 .with-cam .lt-btn{color:#fff}
+
+/* Discover cards, as in the app */
+.story.card{display:block;margin-bottom:26px;padding:0;border:0}
+.story.card .st-main{display:block;width:100%;text-align:left}
+.story.card img{width:100%;aspect-ratio:7/5;object-fit:cover;border-radius:24px;display:block;background:var(--high)}
+.story.card .when{color:#2e7d5b;font-size:15px;margin-top:14px}
+.story.card h3{font-size:27px;line-height:34px;margin:6px 0}
+.story.card p{margin:0;font-size:16px;line-height:25px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.st-meta{display:flex;align-items:center;gap:6px;margin-top:10px;color:var(--muted);font-size:14px}
+.st-meta>span{flex:1}
+.st-listen{display:flex;align-items:center;gap:6px;padding:8px 12px;border-radius:999px;font-size:15px;color:var(--text)}
+.st-listen.on{background:var(--soft);color:var(--onsoft)}
+.st-listen svg,.st-share svg{width:20px;height:20px}
+.st-share{width:40px;height:40px;display:grid;place-items:center;color:var(--text)}
+.st-src{display:inline-block;margin-top:8px;padding:8px 16px;border-radius:999px;background:var(--surface);color:var(--link);font-size:14px;text-decoration:none}
