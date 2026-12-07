@@ -1,0 +1,116 @@
+/* ZoLaiGPT website v7 — the premium layer over site.css, on every page.
+   Calm light canvas, crisp cards, display type with a violet accent, and motion that
+   eases content in as you scroll. Everything respects prefers-reduced-motion. */
+@view-transition{navigation:auto}
+::view-transition-old(root){animation:vtOut .22s ease both}
+::view-transition-new(root){animation:vtIn .38s cubic-bezier(.16,1,.3,1) both}
+@keyframes vtOut{to{opacity:0;transform:translateY(-6px)}}
+@keyframes vtIn{from{opacity:0;transform:translateY(10px)}}
+
+:root{--v7-ink:#0a0a12;--v7-mute:#646879;--v7-hair:rgb(10 10 30 / .08);--v7-canvas:#fafafc;
+  --v7-g:linear-gradient(92deg,#6d3cf5 0%,#8b5cff 38%,#3b6cf0 100%);
+  --v7-soft:0 1px 1px rgb(10 10 30 / .03),0 8px 24px -12px rgb(10 10 30 / .14);
+  --v7-lift:0 2px 4px rgb(10 10 30 / .04),0 30px 80px -32px rgb(30 20 80 / .32)}
+html{scroll-behavior:smooth}
+body{background:var(--v7-canvas);color:var(--v7-ink);-webkit-font-smoothing:antialiased}
+::selection{background:rgb(109 60 245 / .18)}
+
+/* Scroll progress (reading pages) */
+.v7-progress{position:fixed;left:0;top:0;height:3px;width:100%;z-index:80;transform-origin:0 50%;transform:scaleX(var(--p,0));background:var(--v7-g);pointer-events:none}
+
+/* Header: glass pill that firms up once you scroll */
+.site-header__bar{border-color:var(--v7-hair);background:rgb(255 255 255 / .72);box-shadow:0 1px 1px rgb(10 10 30 / .02),0 10px 30px -18px rgb(10 10 30 / .18);transition:background .3s,box-shadow .3s,transform .4s cubic-bezier(.16,1,.3,1)}
+.v7-scrolled .site-header__bar{background:rgb(255 255 255 / .9);box-shadow:0 1px 1px rgb(10 10 30 / .03),0 18px 40px -20px rgb(30 20 80 / .28)}
+.site-nav a{position:relative;transition:color .2s}
+.header-cta{background:var(--v7-ink)!important;color:#fff!important;border-color:transparent!important}
+.announcement{background:linear-gradient(90deg,#f3efff,#eef3ff);color:var(--v7-ink)}
+
+/* Page hero: centred, a soft violet glow instead of grid lines */
+.page-hero .gridlines,.page-hero .spotlight,.page-hero .aurora--ember{display:none}
+.page-hero .backdrop{background:radial-gradient(46% 60% at 50% 0%,rgb(139 92 255 / .16),transparent 70%),radial-gradient(30% 40% at 85% 30%,rgb(59 108 240 / .09),transparent 70%)}
+.page-hero .aurora{opacity:.35}
+.page-hero h1{font-family:var(--font-display);font-size:clamp(2.6rem,1.6rem + 4.2vw,5.4rem);letter-spacing:-.045em;line-height:.98;font-weight:600;color:var(--v7-ink)}
+.page-hero .lead,.page-hero p.lead{font-size:clamp(1.05rem,.98rem + .35vw,1.28rem);line-height:1.6;color:var(--v7-mute);max-width:42rem}
+.page-hero h1::after{content:"";display:block;width:64px;height:4px;margin-top:1.4rem;border-radius:4px;background:var(--v7-g)}
+.eyebrow{color:#6d3cf5;letter-spacing:.14em}
+.eyebrow::before{background:currentColor}
+.breadcrumbs a{color:var(--v7-mute)}
+
+/* Load-in of the hero */
+.js .page-hero .container>*{animation:v7Rise .9s cubic-bezier(.16,1,.3,1) both}
+.js .page-hero .container>*:nth-child(2){animation-delay:.06s}
+.js .page-hero .container>*:nth-child(3){animation-delay:.12s}
+.js .page-hero .container>*:nth-child(4){animation-delay:.18s}
+.js .page-hero .container>*:nth-child(5){animation-delay:.24s}
+.js .page-hero .container>*:nth-child(n+6){animation-delay:.3s}
+@keyframes v7Rise{from{opacity:0;transform:translateY(18px)}}
+
+/* Cards: white, hairline, soft lift, a light that follows the pointer */
+.card,.guide-card,.app-card{border:1px solid var(--v7-hair)!important;border-radius:26px!important;background:#fff!important;box-shadow:var(--v7-soft)!important;transition:transform .45s cubic-bezier(.16,1,.3,1),box-shadow .45s cubic-bezier(.16,1,.3,1),border-color .3s!important}
+.card::before{display:none}
+.card::after,.guide-card::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .35s;background:radial-gradient(420px circle at var(--mx,50%) var(--my,0%),rgb(139 92 255 / .09),transparent 60%)}
+.guide-card{position:relative;overflow:hidden}
+.card:hover::after,.guide-card:hover::after{opacity:1}
+.card--link:hover,.guide-card:hover,.app-card:hover,a.card:hover{transform:translateY(-4px);box-shadow:var(--v7-lift)!important;border-color:rgb(109 60 245 / .18)!important}
+.card__icon{border-radius:14px;background:#f4f2fb;color:#6d3cf5;border:0}
+.card h2,.card h3,.guide-card h2{letter-spacing:-.02em}
+
+/* Buttons */
+.btn{border-color:var(--v7-hair);background:#fff;box-shadow:var(--v7-soft);transition:transform .25s cubic-bezier(.16,1,.3,1),box-shadow .25s,background .2s}
+.btn:hover{transform:translateY(-2px);box-shadow:var(--v7-lift)}
+.btn--primary,.btn--light{position:relative;overflow:hidden;background:var(--v7-ink)!important;color:#fff!important;border-color:transparent;box-shadow:0 10px 30px -12px rgb(10 10 30 / .55)}
+.btn--primary::after,.btn--light::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,rgb(255 255 255 / .28) 50%,transparent 65%);transform:translateX(-120%);transition:transform .8s cubic-bezier(.16,1,.3,1)}
+.btn--primary:hover::after,.btn--light:hover::after{transform:translateX(120%)}
+.btn--ghost{background:transparent;box-shadow:none}
+.btn-download{transition:transform .25s cubic-bezier(.16,1,.3,1),box-shadow .25s}
+.btn-download:hover{transform:translateY(-2px)}
+
+/* Badges, notices, lists */
+.badge{border-radius:999px;font-weight:600}
+.notice{border-radius:18px;border-color:rgb(184 116 0 / .18);background:#fffaf0}
+.notice--info{border-color:rgb(59 108 240 / .16);background:#f3f6ff}
+.feature-list li::before{background:#6d3cf5}
+.spec-list{border-radius:22px;overflow:hidden;border:1px solid var(--v7-hair);background:#fff;box-shadow:var(--v7-soft)}
+
+/* Reading pages */
+.prose{color:#2b2d3c;font-size:1.05rem}
+.prose h2{font-family:var(--font-display);letter-spacing:-.025em;font-size:clamp(1.5rem,1.25rem + .9vw,2.1rem);scroll-margin-top:110px}
+.prose h3{letter-spacing:-.015em}
+.prose a{color:#5a2ee0;text-decoration-color:rgb(109 60 245 / .35);text-underline-offset:3px;transition:text-decoration-color .2s}
+.prose a:hover{text-decoration-color:currentColor}
+.prose blockquote{border-left:3px solid #8b5cff;background:#f7f5ff;border-radius:0 14px 14px 0;padding:.9rem 1.2rem}
+.prose img,.howto-shot img{border-radius:18px}
+.prose code{background:#f2f2f7;border-radius:6px;padding:.1em .35em}
+
+/* FAQ */
+.faq details{background:#fff;border-color:var(--v7-hair);border-radius:18px;box-shadow:0 1px 1px rgb(10 10 30 / .02)}
+.faq details[open]{box-shadow:var(--v7-soft)}
+.faq details>div{animation:v7Open .4s cubic-bezier(.16,1,.3,1)}
+@keyframes v7Open{from{opacity:0;transform:translateY(-6px)}}
+
+/* Filters (Apps) */
+.filter{transition:background .2s,color .2s,transform .2s}
+.filter[aria-pressed="true"]{background:var(--v7-ink);color:#fff;border-color:transparent}
+
+/* Forms (Log in, Contact) */
+input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea{border-radius:14px;transition:border-color .2s,box-shadow .2s}
+input:focus,select:focus,textarea:focus{border-color:#8b5cff;box-shadow:0 0 0 4px rgb(109 60 245 / .14);outline:none}
+
+/* Footer */
+.site-footer{background:#fff;border-top:1px solid var(--v7-hair)}
+.site-footer a{transition:color .2s}
+.site-footer a:hover{color:#6d3cf5}
+.socials a{transition:transform .25s cubic-bezier(.16,1,.3,1),background .2s}
+.socials a:hover{transform:translateY(-3px)}
+
+/* Scroll reveal (set by motion.js) */
+.js .v7-rv{opacity:0;transform:translateY(24px);transition:opacity .9s cubic-bezier(.16,1,.3,1),transform .9s cubic-bezier(.16,1,.3,1);transition-delay:var(--v7d,0s)}
+.js .v7-rv.v7-in{opacity:1;transform:none}
+
+@media (prefers-reduced-motion:reduce){
+  @view-transition{navigation:none}
+  .js .page-hero .container>*{animation:none}
+  .js .v7-rv{opacity:1;transform:none;transition:none}
+  .card,.guide-card,.btn,.btn-download{transition:none!important}
+  .btn--primary::after,.btn--light::after{display:none}
+}
