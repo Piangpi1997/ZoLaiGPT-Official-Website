@@ -602,3 +602,8 @@ html{font-size:16px}
 .plusx .paynow{display:flex;flex-direction:column;gap:4px;width:100%;margin:18px 0 6px;padding:16px 20px;border-radius:24px;background:#ffc439;color:#111;text-align:center}
 .plusx .paynow b{font-size:17px}.plusx .paynow small{font-size:13px;opacity:.8}.plusx .paynow:disabled{opacity:.6}
 .plusx .or{text-align:center;font-size:13px;margin:4px 0 0}
+
+.receipts{display:flex;flex-direction:column;gap:2px;margin-bottom:12px}
+.receipts .rc{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.08)}
+.receipts .rc small{display:block;opacity:.6;font-size:12px;margin-top:2px}
+.receipts .rc span{font-weight:600;white-space:nowrap}

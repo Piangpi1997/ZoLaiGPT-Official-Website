@@ -1,6 +1,6 @@
 // Zolai GPT web app — screens copied from the Android app: Discover (Thuthak),
 // Bible news + Study library, and Plans & credits.
-import { openView, closeView } from './features.js?v=11';
+import { openView, closeView } from './features.js?v=12';
 let A;
 export function initScreens(helpers) { A = helpers; }
 const $ = (s, r = document) => r.querySelector(s);
@@ -228,7 +228,9 @@ export async function openPlansScreen() {
         <ul class="why">${WHY.map(([e, t]) => `<li><span>${e}</span>${esc(t)}</li>`).join('')}</ul>
         <h3 class="ph">${esc(L('What credits are used for', 'Credits ကို ဘာအတွက် သုံးလဲ', 'Credits bang ading zat hiam'))}</h3>
         <div class="costs">${c.costs ? [['Free answer (Lite)', c.costs.free ?? 1], ['Fast answer', c.costs.fast], ['Thinking answer', c.costs.thinking], ['Pro answer', c.costs.pro], ['GPT Pro answer', c.costs.gpt ?? c.costs.pro], ['Live turn', c.costs.live], ['Voice to text', c.costs.voice], ['Picture', c.costs.image], ['App build', c.costs.app]].map(([n, v]) => `<span>${n} · ${v}</span>`).join('') : ''}</div>
-        <p class="muted" style="font-size:12px">If something fails, its credits come back.</p>`;
+        <p class="muted" style="font-size:12px">If something fails, its credits come back.</p>
+        ${(c.payments || []).length ? `<h3 class="ph">${esc(L('Payments', 'ငွေပေးချေမှု မှတ်တမ်း', 'Sum piakna te'))}</h3>
+        <div class="receipts">${c.payments.slice(0, 20).map((r) => `<div class="rc"><div><b>${esc(r.name)}${r.credits ? ' · +' + Number(r.credits).toLocaleString() : ''}</b><small>${esc(r.via)} · ${new Date(r.at).toLocaleDateString()}${r.ref ? ' · ' + esc(r.ref) : ''}</small></div><span>${Number(r.amount).toFixed(2)} ${esc(r.currency)}</span></div>`).join('')}</div>` : ''}`;
       const card = $('.plan-card', inner), get = $('.getbtn', body);
       let chosen = picked;
       const pick = (p) => {

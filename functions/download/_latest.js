@@ -9,6 +9,10 @@ const RELEASES = `https://github.com/${REPO}/releases/download/`;
 // 4.2.0 was published early; keep 4.1.0 until the next full release is ready.
 const PINNED = 'android-v4.1.0';
 
+// Force update: app versions below this versionCode must update before they can be used
+// (0 = nobody is forced). The AI server reads it from /download/android.json.
+export const MIN_VERSION_CODE = 0;
+
 export const FALLBACK = {
   version: '3.9.1',
   versionCode: 21,
