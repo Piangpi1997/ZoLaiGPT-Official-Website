@@ -1,6 +1,6 @@
 // Zolai GPT web app — screens copied from the Android app: Discover (Thuthak),
 // Bible news + Study library, and Plans & credits.
-import { openView, closeView } from './features.js?v=12';
+import { openView, closeView } from './features.js?v=13';
 let A;
 export function initScreens(helpers) { A = helpers; }
 const $ = (s, r = document) => r.querySelector(s);
@@ -219,6 +219,8 @@ export async function openPlansScreen() {
         <div class="glass-tabs dark ptabs">${plans.map((p) => `<button data-id="${p.id}">${esc(p.name)}</button>`).join('')}</div>
         <div class="plan-card"></div>
         ${(c.packs || []).map((p) => `<button class="topup" data-id="${p.id}"><span><b>${esc(p.name)}</b><small>${p.credits.toLocaleString()} credits · never expire · any plan</small></span><span class="pr">${off ? `<s>${money(p.price, cur)}</s>` : ''}<b>${money(sale(p.price), cur)}</b></span></button>`).join('')}
+        ${c.subscription?.status === 'ACTIVE' ? `<div class="subcard"><b>${esc(L('Renews every 30 days', 'ရက် ၃၀ တိုင်း အလိုအလျောက် သက်တမ်းတိုးနေပါတယ်', 'Ni 30 khat ciangin a thak in kizom'))} · ${esc((c.plans || []).find((p) => p.id === c.subscription.item)?.name || c.subscription.item)}</b><small>${esc(L('PayPal charges the plan price each month. Stop any time; the days you paid for stay.', 'PayPal က လစဉ် plan ဈေးကို ဖြတ်ပါမယ်။ ဘယ်အချိန်မဆို ရပ်လို့ရပြီး ပေးပြီးသား ရက်တွေ ကျန်ပါမယ်။', 'PayPal in kha simin plan man la ding hi.'))}</small><button class="stopsub">${esc(L('Stop renewal', 'သက်တမ်းတိုးခြင်း ရပ်မယ်', 'Kizom khawl in'))}</button></div>` : ''}
+        ${c.payment?.subscribe && c.subscription?.status !== 'ACTIVE' ? `<label class="monthly"><span><b>${esc(L('Renew every month automatically', 'လစဉ် အလိုအလျောက် သက်တမ်းတိုးမယ်', 'Kha simin amah tawh kizom'))}</b><small>${esc(L('No need to buy again each month. Stop any time.', 'လတိုင်း ပြန်ဝယ်စရာ မလိုပါ။ ဘယ်အချိန်မဆို ရပ်လို့ရပါတယ်။', 'Kha simin lei kik kul lo.'))}</small></span><input type="checkbox" class="monthlybox"></label>` : ''}
         ${c.payment?.auto ? `<button class="paynow"><b>${esc(L('Pay now with PayPal or card', 'PayPal / Card နဲ့ ချက်ချင်း ပေးမယ်', 'PayPal / card tawh pia in'))}</b><small>${esc(L('Credits are added automatically in a few seconds.', 'ငွေပေးပြီးတာနဲ့ credits အလိုအလျောက် ဝင်ပါမယ်။', 'Credits a kisam in hong lut pah ding hi.'))}</small></button><p class="muted or">${esc(L('or pay with Touch \'n Go below', 'ဒါမှမဟုတ် Touch \'n Go နဲ့ အောက်မှာ ပေးပါ', 'ahih kei leh Touch \'n Go tawh'))}</p>` : ''}
         <h3 class="ph paystart">${esc(L('How to pay', 'ငွေပေးချေနည်း', 'Bangci pia ding'))}</h3>
         <ol class="steps2"><li><i>1</i><span class="s1"></span></li><li><i>2</i>Pay with Touch 'n Go eWallet or PayPal: scan the QR below, or save it and open it in your banking app.</li><li><i>3</i>Send the payment screenshot on WhatsApp. The message already has your account and plan.</li><li><i>4</i>Your credits are added as soon as the payment is checked (usually within a few hours). Pull this page down or reopen it to see them.</li></ol>
@@ -259,7 +261,8 @@ export async function openPlansScreen() {
       const payNow = async () => {
         const btn = $('.paynow', inner); if (btn) btn.disabled = true;
         try {
-          const res = await A.api('/pay/paypal/create', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ item: chosen.id, from: 'web' }) });
+          const monthly = !!$('.monthlybox', inner)?.checked && plans.includes(chosen);
+          const res = await A.api(monthly ? '/pay/paypal/subscribe' : '/pay/paypal/create', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ item: chosen.id, from: 'web' }) });
           const j = await res.json().catch(() => ({}));
           if (res.ok && j.url) { location.href = j.url; return; }
           A.toast(j.message || A.t('failed'));
@@ -267,6 +270,18 @@ export async function openPlansScreen() {
         if (btn) btn.disabled = false;
       };
       if ($('.paynow', inner)) $('.paynow', inner).onclick = payNow;
+      const stop = $('.stopsub', inner);
+      if (stop) stop.onclick = async () => {
+        if (!confirm(L('Stop the monthly renewal? Your plan stays until its end date.', 'လစဉ် သက်တမ်းတိုးခြင်းကို ရပ်မလား။ Plan က ကုန်ဆုံးရက်အထိ ဆက်သုံးလို့ရပါတယ်။', 'Kizom khawl ding maw?'))) return;
+        stop.disabled = true;
+        try {
+          const res = await A.api('/pay/paypal/unsubscribe', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' });
+          const j = await res.json().catch(() => ({}));
+          A.toast(j.message || A.t('failed'));
+          if (res.ok) $('.subcard', inner)?.remove();
+        } catch { A.toast(A.t('failed')); }
+        stop.disabled = false;
+      };
       get.onclick = () => c.payment?.auto ? payNow() : $('.paystart', inner).scrollIntoView({ behavior: 'smooth', block: 'start' });
       const count = $('.count', inner);
       clearInterval(timer);
