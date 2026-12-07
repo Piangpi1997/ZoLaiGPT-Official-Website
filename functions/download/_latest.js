@@ -6,8 +6,8 @@ const REPO = 'Piangpi1997/ZoLaiGPT-Official-Website';
 const RELEASES = `https://github.com/${REPO}/releases/download/`;
 
 // The release the website serves while a newer one is held back ('' = the newest release).
-// 4.2.0 was published early; keep 4.1.0 until the next full release is ready.
-const PINNED = 'android-v4.1.0';
+// Set a tag here only to hold a release back.
+const PINNED = '';
 
 // Force update: app versions below this versionCode must update before they can be used
 // (0 = nobody is forced). The AI server reads it from /download/android.json.
