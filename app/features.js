@@ -2,7 +2,7 @@
 // Everything goes through the same signed-in /api/* calls as the Android app.
 let A; // helpers from app.js: api, t, tx, lang(), toast, openPlans, el, esc, user(), ask(text)
 
-import { byId as characterById, drawCharacter } from './characters.js?v=23';
+import { byId as characterById, drawCharacter } from './characters.js?v=24';
 export function initFeatures(helpers) { A = helpers; }
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -702,7 +702,7 @@ function curlPages(R, sc, isBook, move, after) {
     const corner = [w, y > h * 0.5 ? h : 0];
     const front = box('curl-front'), fc = copyOf(idx); front.append(fc);
     const shadowWrap = box('curl-shadow-wrap'); const shadow = document.createElement('div'); shadow.className = 'curl-shadow'; shadowWrap.append(shadow);
-    const flap = box('curl-flap'); flap.style.overflow = 'visible';
+    const flap = box('curl-flap'); flap.style.overflow = 'visible'; flap.style.left = flap.style.top = '0'; // inside the clip box, which already sits over the page
     const back = document.createElement('div'); back.className = 'curl-back';
     back.style.cssText = `position:absolute;left:0;top:0;width:${w}px;height:${h}px;transform-origin:0 0;overflow:hidden`;
     const bc = copyOf(idx); const veil = document.createElement('div'); veil.className = 'curl-veil';

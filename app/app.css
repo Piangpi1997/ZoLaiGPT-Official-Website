@@ -535,7 +535,7 @@ html{font-size:16px}
 .curl-clip{filter:drop-shadow(-3px 3px 7px rgba(0,0,0,.28))}
 .curl-veil{position:absolute;inset:0;background:color-mix(in srgb,var(--bg) 78%,#9a9a9a 22%);opacity:.86}
 .curl-gloss{position:absolute;left:0;top:0;transform-origin:0 50%;background:linear-gradient(90deg,rgba(0,0,0,.10) 0,rgba(255,255,255,.55) 1.2%,rgba(255,255,255,0) 4%,rgba(0,0,0,.08) 10%,rgba(0,0,0,0) 22%)}
-.curl-shadow{position:absolute;left:0;top:0;width:60px;height:4000px;transform-origin:0 50%;margin-top:-2000px;background:linear-gradient(90deg,rgba(0,0,0,.30),rgba(0,0,0,0))}
+.curl-shadow{position:absolute;left:0;top:0;width:44px;height:4000px;transform-origin:0 50%;margin-top:-2000px;background:linear-gradient(90deg,rgba(0,0,0,.22),rgba(0,0,0,0))}
 .reader[data-layout=book] .rd-page{height:100%;columns:calc(var(--pw,100vw) - 52px) 1;column-gap:52px;column-fill:auto;max-width:none;padding-bottom:110px}
 .reader[data-layout=book] .rd-page>*{break-inside:auto}
 .rd-pageno{position:absolute;left:0;right:0;bottom:calc(86px + var(--safe-b));text-align:center;font-size:13px;color:var(--muted);pointer-events:none}
