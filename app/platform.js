@@ -1,6 +1,6 @@
 // ZoLaiGPT web app — Gem Store, Team / Church workspaces (with group chat), Telegram and Viber,
 // Bible Study AI, MCP servers, Computer use and the owner's dashboard. Same server routes as the Android app.
-import { openView, readSSE } from './features.js?v=24';
+import { openView, readSSE } from './features.js?v=25';
 
 let A; // helpers from app.js: api, lang(), aiLang(), toast, esc, md, openSheet, closeSheet, startGem
 export function initPlatform(helpers) { A = helpers; }
