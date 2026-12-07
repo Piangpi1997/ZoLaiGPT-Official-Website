@@ -2,7 +2,7 @@
 // Everything goes through the same signed-in /api/* calls as the Android app.
 let A; // helpers from app.js: api, t, tx, lang(), toast, openPlans, el, esc, user(), ask(text)
 
-import { byId as characterById, drawCharacter } from './characters.js?v=21';
+import { byId as characterById, drawCharacter } from './characters.js?v=22';
 export function initFeatures(helpers) { A = helpers; }
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -448,6 +448,7 @@ export function openBible() {
       p.textContent = `${Math.min(i, n)} / ${n}`;
     }
     sc.addEventListener('scroll', () => requestAnimationFrame(pageNo));
+    curlPages(R, sc, () => prefs.layout === 'book', move, pageNo);
     async function books() {
       if (bookList) return bookList;
       const r = await A.api('/bible/books');
@@ -607,6 +608,11 @@ export function openBible() {
         sc.scrollTo(0, 0);
         if (focus != null) { const p = verses.querySelector(`[data-n="${focus}"]`); if (p) { p.click(); p.scrollIntoView({ block: 'center' }); } }
         apply();
+        if (prefs.layout === 'book') {
+          // Back from the next chapter: open on its last page, like turning back in a book.
+          if (sc._toEnd) { sc._toEnd = false; sc.scrollLeft = sc.scrollWidth; }
+          const w = sc.clientWidth || 1; sc.scrollLeft = Math.round(sc.scrollLeft / w) * w; pageNo();
+        }
       } catch (e) {
         verses.innerHTML = ''; verses.append(Object.assign(document.createElement('div'), { className: 'err-box', textContent: e?.message || A.tx('failed') }));
       }
@@ -614,6 +620,102 @@ export function openBible() {
     apply(); load();
     return () => stopListen();
   }, 'reader-view');
+}
+
+// =====================================================================
+// PAGE CURL — book layout pages turn like paper (the same as the Android reader's PageCurl):
+// drag a page and its corner folds over along a slanted line that follows the finger, the back
+// of the page shows faintly, and the fold casts a shadow. Past a third it turns; else it falls back.
+// =====================================================================
+function curlPages(R, sc, isBook, move, after) {
+  let start = null, turn = null, dragged = false;
+  const W = () => sc.clientWidth || 1;
+  const pages = () => Math.max(1, Math.round(sc.scrollWidth / W()));
+  const at = () => Math.round(sc.scrollLeft / W());
+
+  // A still copy of the page at index [i], placed exactly over the reading area.
+  function copyOf(i) {
+    const c = sc.cloneNode(true);
+    c.classList.add('curl-copy');
+    c.style.cssText = `position:absolute;left:${sc.offsetLeft}px;top:${sc.offsetTop}px;width:${sc.offsetWidth}px;height:${sc.offsetHeight}px;overflow:hidden;background:var(--bg);pointer-events:none;margin:0`;
+    R.append(c); c.scrollLeft = i * W();
+    return c;
+  }
+
+  // Draws the fold at t (0 = flat, 1 = turned away).
+  function draw(t) {
+    const w = sc.offsetWidth, h = sc.offsetHeight, s = 0.28;
+    const xm = w + s * h / 2 - t * (w + s * h);
+    const xt = xm + s * h / 2, xb = xm - s * h / 2; // the fold's top and bottom
+    turn.front.style.clipPath = `polygon(0 0, ${xt}px 0, ${xb}px ${h}px, 0 ${h}px)`;
+    const flap = `polygon(${xt}px 0, ${w + w}px 0, ${w + w}px ${h}px, ${xb}px ${h}px)`;
+    // The back of the page: the turned part, mirrored across the fold line.
+    const th = Math.atan2(-h, s * h);
+    turn.back.style.clipPath = flap;
+    turn.back.style.transform = `translate(${xb}px,${h}px) rotate(${th}rad) scale(1,-1) rotate(${-th}rad) translate(${-xb}px,${-h}px)`;
+    turn.shade.style.opacity = String(Math.sin(Math.PI * Math.min(1, t * 1.2)) * 0.9);
+  }
+
+  function begin(forward) {
+    const i = at(), n = pages();
+    if (forward && i >= n - 1) { move(1); return null; }
+    if (!forward && i <= 0) { sc._toEnd = true; move(-1); return null; }
+    // Forward: the current page curls away over the next one. Back: the previous page curls back in.
+    const front = copyOf(forward ? i : i - 1);
+    const wrap = document.createElement('div'); wrap.className = 'curl-back-wrap';
+    wrap.style.cssText = `position:absolute;left:${sc.offsetLeft}px;top:${sc.offsetTop}px;width:${sc.offsetWidth}px;height:${sc.offsetHeight}px;pointer-events:none;overflow:hidden`;
+    const back = copyOf(forward ? i : i - 1); back.classList.add('curl-back'); back.style.left = '0'; back.style.top = '0'; back.style.transformOrigin = '0 0';
+    wrap.append(back); R.append(wrap);
+    const shade = document.createElement('div'); shade.className = 'curl-shade';
+    shade.style.cssText = `position:absolute;left:${sc.offsetLeft}px;top:${sc.offsetTop}px;width:${sc.offsetWidth}px;height:${sc.offsetHeight}px;pointer-events:none`;
+    R.append(shade);
+    if (forward) sc.scrollLeft = (i + 1) * W();
+    back.scrollLeft = front.scrollLeft;
+    return { forward, i, front, back, wrap, shade, t: forward ? 0 : 1 };
+  }
+
+  function finish(done) {
+    const tr = turn; if (!tr) return;
+    const from = tr.t, to = tr.forward ? (done ? 1 : 0) : (done ? 0 : 1), t0 = performance.now(), ms = 260;
+    const step = (now) => {
+      const k = Math.min(1, (now - t0) / ms), e = 1 - Math.pow(1 - k, 3);
+      tr.t = from + (to - from) * e; draw(tr.t);
+      if (k < 1) return requestAnimationFrame(step);
+      if (tr.forward && !done) sc.scrollLeft = tr.i * W();
+      if (!tr.forward && done) sc.scrollLeft = (tr.i - 1) * W();
+      tr.front.remove(); tr.wrap.remove(); tr.shade.remove();
+      if (turn === tr) turn = null;
+      after();
+    };
+    requestAnimationFrame(step);
+  }
+
+  sc.addEventListener('pointerdown', (e) => {
+    if (!isBook() || turn || e.button > 0) return;
+    start = { x: e.clientX, y: e.clientY, id: e.pointerId }; dragged = false;
+  });
+  sc.addEventListener('pointermove', (e) => {
+    if (!start || e.pointerId !== start.id) return;
+    const dx = e.clientX - start.x, dy = e.clientY - start.y;
+    if (!turn) {
+      if (Math.abs(dx) < 12 || Math.abs(dx) < Math.abs(dy)) return;
+      dragged = true;
+      try { sc.setPointerCapture(e.pointerId); } catch {}
+      turn = begin(dx < 0);
+      if (!turn) { start = null; return; }
+    }
+    const k = Math.min(1, Math.abs(dx) / (W() * 0.85));
+    turn.t = turn.forward ? k : 1 - k; draw(turn.t);
+  });
+  const end = (e) => {
+    if (!start || (e && e.pointerId !== start.id)) return;
+    start = null;
+    if (turn) finish(turn.forward ? turn.t > 0.3 : turn.t < 0.7);
+  };
+  sc.addEventListener('pointerup', end); sc.addEventListener('pointercancel', end);
+  // A drag that turned a page is not a tap on a verse.
+  sc.addEventListener('click', (e) => { if (dragged) { e.stopPropagation(); e.preventDefault(); dragged = false; } }, true);
+  window.addEventListener('resize', () => { if (isBook()) { sc.scrollLeft = at() * W(); after(); } });
 }
 
 // =====================================================================

@@ -175,8 +175,19 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke
 /* ---------- Drawer ---------- */
 .shade{position:fixed;inset:0;background:var(--scrim);z-index:20;animation:fade .2s}
 @keyframes fade{from{opacity:0}}
-.drawer{position:fixed;top:0;bottom:0;left:0;width:min(86vw,340px);z-index:21;background:var(--bg);display:flex;flex-direction:column;padding:calc(4px + var(--safe-t)) 0 var(--safe-b);transform:translateX(-102%);transition:transform .26s cubic-bezier(.2,.8,.2,1);border-radius:0 24px 24px 0}
-.drawer.open{transform:none}
+.drawer{position:fixed;inset:0;z-index:21;display:flex;flex-direction:column;padding:calc(4px + var(--safe-t)) 0 var(--safe-b);background:color-mix(in srgb,var(--bg) 74%,transparent);-webkit-backdrop-filter:blur(22px) saturate(1.1);backdrop-filter:blur(22px) saturate(1.1);opacity:0;visibility:hidden;transition:opacity .28s ease,visibility 0s linear .28s}
+.drawer>*{transform:translateX(-40px);transition:transform .32s cubic-bezier(.2,.8,.2,1)}
+.drawer.open{opacity:1;visibility:visible;transition:opacity .28s ease}
+.drawer.open>*{transform:none}
+.drawer.dragging,.drawer.dragging>*{transition:none}
+#main{transition:filter .28s ease,opacity .28s ease,transform .32s cubic-bezier(.2,.8,.2,1)}
+body.menu-open #main{filter:blur(8px);opacity:.55;transform:translateX(18px)}
+body.menu-drag #main{transition:none}
+#drawerShade{display:none}
+.drawer .drawer-scroll .row-btn span{font-size:20px}
+.pull-new{position:absolute;left:50%;bottom:6px;z-index:4;display:flex;flex-direction:column;align-items:center;gap:8px;transform:translate(-50%,0);opacity:0;pointer-events:none;color:var(--muted);font-size:14px}
+.pull-new i{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:var(--on-accent,#fff)}
+.pull-new i svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .drawer-head{padding:12px 20px 4px;font-size:24px;line-height:32px}
 .drawer-head b{font-weight:500}
 .drawer-search{display:flex;align-items:center;gap:12px;margin:8px 12px;padding:0 18px;height:50px;border-radius:var(--pill);background:var(--high)}
@@ -518,7 +529,12 @@ html{font-size:16px}
 .reader .verses p.reading{background:color-mix(in srgb,var(--glow) 40%,transparent)}
 .reader .verses sup{color:var(--muted);font-size:.6em;font-weight:400;vertical-align:.7em;margin-right:4px}
 .rd-copy{font-size:12px;color:var(--muted);text-align:center;margin-top:24px}
-.reader[data-layout=book] .rd-scroll{overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory}
+.reader[data-layout=book] .rd-scroll{overflow:hidden;touch-action:pan-y}
+.curl-back{opacity:.96;filter:none}
+.curl-back>.rd-page{opacity:.22}
+.curl-back-wrap{filter:drop-shadow(-6px 0 10px rgba(0,0,0,.22))}
+.curl-back{background:linear-gradient(90deg,color-mix(in srgb,var(--bg) 88%,#888),var(--bg) 60%) !important}
+.curl-shade{background:linear-gradient(90deg,transparent 40%,rgba(0,0,0,.08) 70%,transparent);mix-blend-mode:multiply}
 .reader[data-layout=book] .rd-page{height:100%;columns:calc(100vw - 52px) 1;column-gap:52px;column-fill:auto;max-width:none;padding-bottom:110px}
 .reader[data-layout=book] .rd-page>*{break-inside:auto}
 .rd-pageno{position:absolute;left:0;right:0;bottom:calc(86px + var(--safe-b));text-align:center;font-size:13px;color:var(--muted);pointer-events:none}
@@ -618,11 +634,12 @@ html{font-size:16px}
 .offbar.show{transform:none}
 
 /* ---------- Tab bar, More, Characters, drawer (same as the Android app: feature/shell/Tabs.kt) ---------- */
-.tabbar{display:flex;justify-content:space-evenly;align-items:center;margin:10px 0 4px;padding:6px;border-radius:30px;background:var(--surface);border:1px solid var(--line)}
+.tabbar{display:flex;justify-content:space-evenly;align-items:center;margin:8px 32px 2px;padding:2px}
 .tabbar button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:2px 8px;font-size:11px;line-height:16px;font-weight:500;color:var(--muted);min-width:0;flex:1}
-.tabbar button .ti{display:grid;place-items:center;height:32px;padding:0 14px;border-radius:999px}
+.tabbar button .ti{display:grid;place-items:center;height:44px;padding:0 22px;border-radius:999px}
+.tabbar button span.tl{display:none}
 .tabbar button.on{color:var(--text)}
-.tabbar button.on .ti{background:var(--soft);color:var(--accent)}
+.tabbar button.on .ti{background:var(--high);color:var(--text)}
 .tabbar button span.tl{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tabbar canvas{width:38px;height:38px;margin:-7px -5px}
 .tabpage{position:fixed;inset:0;display:flex;flex-direction:column;background:var(--bg);z-index:30;padding-top:var(--safe-t)}
@@ -830,3 +847,22 @@ html{font-size:16px}
 .tm-sheet .tm-chat{margin:6px 0 4px}
 .tg-sheet .btn.wide{margin-top:8px}
 .mcp .rc .pill-btn{padding:6px 12px;min-width:36px}
+
+/* ---------- Picture viewer and editor (imgedit.js) ---------- */
+.iv{position:fixed;inset:0;z-index:90;background:#000;color:#fff;display:flex;flex-direction:column;opacity:0;transition:opacity .18s}
+.iv.on{opacity:1}
+.iv-x{position:absolute;top:calc(10px + var(--safe-t,0px));left:12px;z-index:2;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.14);color:#fff}
+.iv-stage{flex:1;min-height:0;display:grid;place-items:center;padding:60px 8px 8px}
+.iv-stage img{max-width:100%;max-height:100%;object-fit:contain;border-radius:6px}
+.iv-tools{display:flex;gap:8px;overflow-x:auto;padding:4px 14px 10px;scrollbar-width:none}
+.iv-tools::-webkit-scrollbar{display:none}
+.iv-tools button{flex:none;display:flex;align-items:center;gap:6px;height:40px;padding:0 16px;border-radius:999px;background:rgba(255,255,255,.14);color:#fff;font-size:14px;white-space:nowrap}
+.iv-bar{display:flex;justify-content:center;gap:10px;padding:8px 12px calc(14px + var(--safe-b,0px))}
+.iv-bar button{display:flex;align-items:center;gap:7px;height:46px;padding:0 16px;border-radius:999px;background:rgba(255,255,255,.14);color:#fff;font-size:14px}
+.iv-draw{position:absolute;inset:0;background:#000;display:flex;flex-direction:column;z-index:3}
+.iv-pens{display:flex;justify-content:center;gap:12px;padding:calc(16px + var(--safe-t,0px)) 12px 10px}
+.iv-pen{width:30px;height:30px;border-radius:50%;border:2px solid rgba(255,255,255,.35)}
+.iv-pen.on{border:3px solid #fff;transform:scale(1.12)}
+.iv-canvas{flex:1;min-height:0;display:grid;place-items:center;padding:6px}
+.iv-canvas canvas{max-width:100%;max-height:100%;touch-action:none;border-radius:6px}
+.pics a{cursor:zoom-in}

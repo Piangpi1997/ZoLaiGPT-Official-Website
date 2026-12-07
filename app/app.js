@@ -7,15 +7,16 @@ import {
   getAuth, onAuthStateChanged, signInWithEmailAndPassword, signInWithPopup,
   GoogleAuthProvider, signOut,
 } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
-import { initFeatures, openLive, openBible, openPdf, closeView, readSSE } from './features.js?v=21';
-import { initScreens, openDiscover, openPlansScreen, prefetchNews } from './screens.js?v=21';
-import { initMore, openProfile, openGems, openAttach, popMenu, rowSheet, gemAvatar, IC } from './more.js?v=21';
-import { initTabs, renderTabbar, openMore, openCharacters, closeTabPages, currentCharacter, characterId, setOwner } from './tabs.js?v=21';
-import { mountCharacter } from './characters.js?v=21';
-import { initStudio, openInterpreter, openPodcast, openCanvas, openVideo, openMusic } from './studio.js?v=21';
-import { initPlugins, openPlugins, enabledPlugins, afterConnect } from './plugins.js?v=21';
-import { initPlatform, openGemStore, openTeams, openTelegram, openComputer, openAdmin, openMcp, openStudy, activeTeam, isAdmin, shareGem } from './platform.js?v=21';
-import { initAgent, learnOn, addMemories, memoryChanged, memorySwitches, syncChanged, chatDeleted, pullAll, runResearch, researchCard, runDueTasks, openTasks, runAgentTask, agentCard, knowledgeOn, openKnowledge } from './agent.js?v=21';
+import { initFeatures, openLive, openBible, openPdf, closeView, readSSE } from './features.js?v=22';
+import { initScreens, openDiscover, openPlansScreen, prefetchNews } from './screens.js?v=22';
+import { initMore, openProfile, openGems, openAttach, popMenu, rowSheet, gemAvatar, IC } from './more.js?v=22';
+import { openImageViewer } from './imgedit.js?v=22';
+import { initTabs, renderTabbar, openMore, openCharacters, closeTabPages, currentCharacter, characterId, setOwner } from './tabs.js?v=22';
+import { mountCharacter } from './characters.js?v=22';
+import { initStudio, openInterpreter, openPodcast, openCanvas, openVideo, openMusic } from './studio.js?v=22';
+import { initPlugins, openPlugins, enabledPlugins, afterConnect } from './plugins.js?v=22';
+import { initPlatform, openGemStore, openTeams, openTelegram, openComputer, openAdmin, openMcp, openStudy, activeTeam, isAdmin, shareGem } from './platform.js?v=22';
+import { initAgent, learnOn, addMemories, memoryChanged, memorySwitches, syncChanged, chatDeleted, pullAll, runResearch, researchCard, runDueTasks, openTasks, runAgentTask, agentCard, knowledgeOn, openKnowledge } from './agent.js?v=22';
 
 // Public web client configuration (the same as /assets/js/auth.js) — not a secret.
 const firebaseConfig = {
@@ -367,8 +368,70 @@ function closeSheet() { $('#sheet').classList.remove('open'); $('#sheetShade').h
 $('#sheetShade').onclick = closeSheet;
 function openDrawer() {
   { const ch = currentCharacter(); $('#dCharName').textContent = characterId() === 'photo' ? L3('My photo', 'ကိုယ့်ပုံ', 'Ka lim') : ch.name; mountCharacter($('#dChar canvas'), ch, { animate: false }); }
-  renderChatList(); $('#drawer').classList.add('open'); $('#drawerShade').hidden = false; }
-function closeDrawer() { $('#drawer').classList.remove('open'); $('#drawerShade').hidden = true; }
+  renderChatList(); input.blur(); $('#drawer').classList.add('open'); document.body.classList.add('menu-open'); }
+function closeDrawer() { $('#drawer').classList.remove('open'); document.body.classList.remove('menu-open'); }
+
+// Swipe right anywhere on the chat to open the menu, left on the menu to close it; the menu
+// fades in over the blurred chat and follows the finger (ChatGPT-style).
+(() => {
+  const D = $('#drawer'), M = $('#main');
+  let s = null;
+  const sideways = (el) => { for (let n = el; n && n !== document.body; n = n.parentElement) { if (n.scrollWidth > n.clientWidth + 4 && /auto|scroll/.test(getComputedStyle(n).overflowX)) return true; } return false; };
+  const set = (p) => {
+    D.style.opacity = p; D.style.visibility = p > 0 ? 'visible' : '';
+    for (const c of D.children) c.style.transform = `translateX(${-40 * (1 - p)}px)`;
+    M.style.filter = `blur(${8 * p}px)`; M.style.opacity = 1 - 0.45 * p; M.style.transform = `translateX(${18 * p}px)`;
+  };
+  const clear = () => { D.style.opacity = D.style.visibility = M.style.filter = M.style.opacity = M.style.transform = ''; for (const c of D.children) c.style.transform = ''; D.classList.remove('dragging'); document.body.classList.remove('menu-drag'); };
+  const start = (e, opening) => {
+    const t = e.touches[0];
+    if (opening && (M.hidden || !$('#view').hidden || document.querySelector('.tabpage, .iv') || sideways(e.target))) return;
+    s = { x: t.clientX, y: t.clientY, opening, p: opening ? 0 : 1, on: false };
+  };
+  const move = (e) => {
+    if (!s) return;
+    const t = e.touches[0], dx = t.clientX - s.x, dy = t.clientY - s.y;
+    if (!s.on) {
+      if (Math.abs(dx) < 14) return;
+      if (Math.abs(dy) > Math.abs(dx) || (s.opening ? dx < 0 : dx > 0)) { s = null; return; }
+      s.on = true; D.classList.add('dragging'); document.body.classList.add('menu-drag');
+      if (s.opening) { renderChatList(); input.blur(); }
+    }
+    s.p = Math.min(1, Math.max(0, (s.opening ? 0 : 1) + dx / (innerWidth * 0.7))); set(s.p);
+  };
+  const end = () => {
+    if (!s) return; const st = s; s = null; if (!st.on) return;
+    const open = st.p > 0.35; clear();
+    if (open) openDrawer(); else closeDrawer();
+  };
+  M.addEventListener('touchstart', (e) => start(e, true), { passive: true });
+  D.addEventListener('touchstart', (e) => start(e, false), { passive: true });
+  for (const el of [M, D]) { el.addEventListener('touchmove', move, { passive: true }); el.addEventListener('touchend', end); el.addEventListener('touchcancel', end); }
+})();
+
+// At the bottom of a chat, pull up and let go for a new chat; the button fades in as you pull.
+(() => {
+  const sc = $('#scroll'), tip = document.createElement('div'); tip.className = 'pull-new';
+  tip.innerHTML = `<i><svg viewBox="0 0 24 24"><path d="M4 6h12M4 11h9M4 16h6"/><path d="M14.5 19.5l1-3.5 4.6-4.6a1.6 1.6 0 0 1 2.3 2.3L17.8 18.3z"/></svg></i><span></span>`;
+  sc.parentElement.style.position ||= 'relative'; sc.after(tip);
+  const need = 110; let y0 = null, pull = 0;
+  const atEnd = () => sc.scrollTop + sc.clientHeight >= sc.scrollHeight - 2;
+  const show = () => {
+    const k = Math.min(1, pull / need);
+    tip.style.opacity = k; tip.style.transform = `translate(-50%, ${-pull * 0.35}px)`;
+    tip.querySelector('span').textContent = k >= 1 ? L3('Release for a new chat', 'လွှတ်လိုက်ရင် Chat အသစ်', 'Khah in, houlimna thak') : L3('New chat', 'Chat အသစ်', 'Houlimna thak');
+  };
+  sc.addEventListener('touchstart', (e) => { y0 = current?.messages.length && atEnd() ? e.touches[0].clientY : null; pull = 0; }, { passive: true });
+  sc.addEventListener('touchmove', (e) => {
+    if (y0 == null) return;
+    const d = y0 - e.touches[0].clientY;
+    if (d <= 0 || !atEnd()) { pull = 0; show(); return; }
+    const was = pull; pull = Math.min(need * 1.4, d * 0.5); show();
+    if (was < need && pull >= need && navigator.vibrate) navigator.vibrate(15);
+  }, { passive: true });
+  const done = () => { if (y0 != null && pull >= need && !controller) openChat(null); y0 = null; pull = 0; tip.style.opacity = 0; tip.style.transform = 'translate(-50%,0)'; };
+  sc.addEventListener('touchend', done); sc.addEventListener('touchcancel', done);
+})();
 $('#menuBtn').onclick = openDrawer; $('#drawerShade').onclick = closeDrawer;
 $('#newBtn').onclick = () => openChat(null);
 $('#dNew').onclick = () => { closeDrawer(); openChat(null); };
@@ -498,7 +561,7 @@ function botNode(m, index) {
   else if (m.text) body.innerHTML = md(m.text);
   if (m.pending && m.text) body.classList.add('cursor');
   if (m.text || m.pending) n.append(body);
-  if (m.pics?.length) { const g = el('div', 'pics'); for (const src of m.pics) { const a = el('a'); a.href = src; a.download = 'zolai-gpt.png'; const im = el('img'); im.src = src; im.alt = ''; a.append(im); g.append(a); } n.append(g); }
+  if (m.pics?.length) { const g = el('div', 'pics'); for (const src of m.pics) { const a = el('a'); a.href = src; a.download = 'zolai-gpt.png'; a.onclick = (e) => { e.preventDefault(); viewPicture(src); }; const im = el('img'); im.src = src; im.alt = ''; a.append(im); g.append(a); } n.append(g); }
   if (m.files?.length) {
     const f = el('div', 'files');
     for (const file of m.files) {
@@ -643,6 +706,19 @@ $('#fileInput').onchange = async (ev) => {
   }
   ev.target.value = ''; drawAttach();
 };
+// Tap a picture: full screen with Share / Copy / Save / Edit (the same as the Android app).
+function viewPicture(src) {
+  openImageViewer(src, { L: L3, toast, edit: async (dataUrl, prompt) => {
+    try {
+      const blob = await (await fetch(dataUrl)).blob();
+      const big = await shrink(blob, 1536, 0.9), thumb = await shrink(blob, 240, 0.7);
+      pending = [{ mimeType: 'image/jpeg', data: big.split(',')[1], thumb }]; drawAttach();
+      imageMode = true; researchMode = false; agentMode = false;
+      if (prompt) send(prompt);
+      else { input.placeholder = L3('Describe the change you want', 'ဘာပြောင်းချင်လဲ ရေးပါ', 'Na khel nop gen in'); input.focus(); updateSend(); }
+    } catch { toast(L3('Could not open that picture', 'ပုံကို ဖွင့်လို့ မရပါ', 'Lim hong thei lo')); }
+  } });
+}
 function drawAttach() {
   const row = $('#attachRow'); row.innerHTML = ''; row.hidden = !pending.length;
   row.hidden = !pending.length && !docs.length;
@@ -675,7 +751,7 @@ $('#micBtn').onclick = async () => {
       $('#micBtn').classList.remove('rec'); input.placeholder = t('Ask Zolai GPT');
       const rate = ctx.sampleRate; ctx.close().catch(() => {});
       if (!heard) return;
-      const { encodeWav } = await import('./features.js?v=21');
+      const { encodeWav } = await import('./features.js?v=22');
       const form = new FormData();
       form.append('file', new Blob([encodeWav(chunks, rate, 16000)], { type: 'audio/wav' }), 'speech.wav');
       form.append('language', { en: 'en', my: 'my', zom: 'ctd' }[lang]);
@@ -886,10 +962,11 @@ initScreens(helpers); initMore(helpers);
   addEventListener('offline', sync);
   sync();
 })();
-// The tab bar (Home, character, pinned places, More) under the composer on a new chat.
+// The tab bar (Home, character, pinned places, More) under the composer.
 function refreshTabbar() {
   const bar = $('#tabbar'); if (!bar) return;
-  const on = !current?.messages.length && !input.value.trim() && document.activeElement !== input && !pending.length && !docs.length;
+  // Like ChatGPT: under the composer in every chat while the keyboard is away.
+  const on = !input.value.trim() && document.activeElement !== input && !pending.length && !docs.length && !controller;
   bar.hidden = !on; $('.foot').hidden = on;
   if (on) renderTabbar(bar, 'home');
 }
