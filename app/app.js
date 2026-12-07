@@ -7,9 +7,9 @@ import {
   getAuth, onAuthStateChanged, signInWithEmailAndPassword, signInWithPopup,
   GoogleAuthProvider, signOut,
 } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
-import { initFeatures, openLive, openBible, openPdf, closeView, readSSE } from './features.js?v=9';
-import { initScreens, openDiscover, openPlansScreen, prefetchNews } from './screens.js?v=9';
-import { initMore, openProfile, openGems, openAttach, popMenu, rowSheet, gemAvatar, IC } from './more.js?v=9';
+import { initFeatures, openLive, openBible, openPdf, closeView, readSSE } from './features.js?v=10';
+import { initScreens, openDiscover, openPlansScreen, prefetchNews } from './screens.js?v=10';
+import { initMore, openProfile, openGems, openAttach, popMenu, rowSheet, gemAvatar, IC } from './more.js?v=10';
 
 // Public web client configuration (the same as /assets/js/auth.js) — not a secret.
 const firebaseConfig = {
@@ -241,6 +241,15 @@ async function api(path, opts = {}) {
   if (res.status === 401) res = await go(true);
   return res;
 }
+// A small "credits left · Get more" line above the composer when an account is nearly out.
+function lowCredits() {
+  const foot = document.querySelector('.composer-wrap .foot'); if (!foot) return;
+  const left = credits?.left ?? 0, low = credits?.enabled && !credits.unlimited && left <= 20;
+  foot.classList.toggle('low', !!low);
+  if (!low) { foot.textContent = t('mistakes'); foot.onclick = null; return; }
+  foot.innerHTML = `${left <= 0 ? esc(L3('No credits left', 'Credits ကုန်သွားပါပြီ', 'Credits bei zo')) : esc(L3(`${left} credits left`, `Credits ${left} ကျန်`, `Credits ${left} om lai`))} · <b>${esc(L3('Get more', 'ထပ်ဝယ်မယ်', 'Lak behlap'))}</b>`;
+  foot.onclick = openPlans;
+}
 async function loadCredits() {
   try {
     const r = await api('/app/credits');
@@ -248,7 +257,7 @@ async function loadCredits() {
     credits = await r.json();
     if (!allowed(mode)) { mode = 'auto'; store.set('zgapp-mode', mode); }
     setModelLabel();
-    
+    lowCredits();
   } catch { /* offline: keep going */ }
 }
 function closeModelMenu() { $('#modelMenu').hidden = true; $('#menuShade').hidden = true; }
@@ -625,7 +634,7 @@ $('#micBtn').onclick = async () => {
       $('#micBtn').classList.remove('rec'); input.placeholder = t('Ask Zolai GPT');
       const rate = ctx.sampleRate; ctx.close().catch(() => {});
       if (!heard) return;
-      const { encodeWav } = await import('./features.js?v=9');
+      const { encodeWav } = await import('./features.js?v=10');
       const form = new FormData();
       form.append('file', new Blob([encodeWav(chunks, rate, 16000)], { type: 'audio/wav' }), 'speech.wav');
       form.append('language', { en: 'en', my: 'my', zom: 'ctd' }[lang]);

@@ -1,6 +1,6 @@
 // Zolai GPT web app — screens copied from the Android app: Discover (Thuthak),
 // Bible news + Study library, and Plans & credits.
-import { openView, closeView } from './features.js?v=9';
+import { openView, closeView } from './features.js?v=10';
 let A;
 export function initScreens(helpers) { A = helpers; }
 const $ = (s, r = document) => r.querySelector(s);
@@ -214,19 +214,19 @@ export async function openPlansScreen() {
       inner.innerHTML = `
         <div class="pcard"><div><div class="pn">${c.unlimited ? '∞' : (c.left ?? 0).toLocaleString()}</div><div class="pl">${c.unlimited ? esc(L('Unlimited (owner / tester)', 'အကန့်အသတ်မဲ့ (owner / tester)', 'A tawp om lo (owner / tester)')) : esc(L('credits left', 'credits ကျန်', 'credits om lai'))}</div>${c.unlimited ? '' : `<span class="ppill">${esc((c.plans || []).find((p) => p.id === c.plan)?.name || 'Free')}${c.planUntil ? ' · ' + new Date(c.planUntil).toLocaleDateString() : c.plan === 'free' ? ' · ' + esc(L('one-time credits', 'တစ်ကြိမ်သာ ရ', 'khatvei bek')) : ''}</span>`}</div><div class="coins"><i></i><i></i><i></i><i></i><i></i><b>✦</b></div></div>
         ${c.promo ? `<div class="sale"><div class="sale-t">${esc(xmas ? 'Christmas Sale' : (c.promo.label || '').replace(/·.*$/, '').trim() || 'Sale')}</div><div class="sale-row"><span class="pct">${off}% off</span>${xmas ? '<span class="holly">🌿</span>' : ''}</div><div class="sale-d">${esc(L('Every plan and top-up at half price.', 'Plan နဲ့ Top-up အားလုံး တစ်ဝက်ဈေး။', 'Plan leh top-up khempeuh a man a kim in.'))}</div>${until ? '<div class="count"></div>' : ''}<div class="gift">🎁</div></div>` : ''}
-        <h3 class="ph">${esc(L('Why upgrade', 'ဘာကြောင့် upgrade လုပ်သင့်လဲ', 'Bang hang a upgrade ding'))}</h3>
-        <ul class="why">${WHY.map(([e, t]) => `<li><span>${e}</span>${esc(t)}</li>`).join('')}</ul>
         <h3 class="ph">${esc(L('Choose a plan', 'Plan ရွေးပါ', 'Plan teel in'))}</h3>
-        <p class="muted pfree">Free: ${free?.credits ?? 100} credits once per account (no monthly refill).</p>
+        <p class="muted pfree">${esc(L(`Free: ${free?.credits ?? 100} credits once per account (no monthly refill).`, `Free: account တစ်ခုကို credits ${free?.credits ?? 100} တစ်ကြိမ်သာ (လစဉ် ပြန်မဖြည့်ပါ)။`, `Free: account khat in credits ${free?.credits ?? 100} khatvei bek.`))}</p>
         <div class="glass-tabs dark ptabs">${plans.map((p) => `<button data-id="${p.id}">${esc(p.name)}</button>`).join('')}</div>
         <div class="plan-card"></div>
         ${(c.packs || []).map((p) => `<button class="topup" data-id="${p.id}"><span><b>${esc(p.name)}</b><small>${p.credits.toLocaleString()} credits · never expire · any plan</small></span><span class="pr">${off ? `<s>${money(p.price, cur)}</s>` : ''}<b>${money(sale(p.price), cur)}</b></span></button>`).join('')}
-        <h3 class="ph">${esc(L('How to pay', 'ငွေပေးချေနည်း', 'Bangci pia ding'))}</h3>
+        <h3 class="ph paystart">${esc(L('How to pay', 'ငွေပေးချေနည်း', 'Bangci pia ding'))}</h3>
         <ol class="steps2"><li><i>1</i><span class="s1"></span></li><li><i>2</i>Pay with Touch 'n Go eWallet or PayPal: scan the QR below, or save it and open it in your banking app.</li><li><i>3</i>Send the payment screenshot on WhatsApp. The message already has your account and plan.</li><li><i>4</i>Your credits are added as soon as the payment is checked (usually within a few hours). Pull this page down or reopen it to see them.</li></ol>
         <div class="glass-tabs dark paytabs"></div><img class="qr-img" alt="Payment QR">
         <button class="wa" ${c.payment?.whatsapp ? '' : 'disabled'}>${esc(A.t('Send the screenshot on WhatsApp'))}</button>
+        <h3 class="ph">${esc(L('Why upgrade', 'ဘာကြောင့် upgrade လုပ်သင့်လဲ', 'Bang hang a upgrade ding'))}</h3>
+        <ul class="why">${WHY.map(([e, t]) => `<li><span>${e}</span>${esc(t)}</li>`).join('')}</ul>
         <h3 class="ph">${esc(L('What credits are used for', 'Credits ကို ဘာအတွက် သုံးလဲ', 'Credits bang ading zat hiam'))}</h3>
-        <div class="costs">${c.costs ? [['Fast answer', c.costs.fast], ['Thinking answer', c.costs.thinking], ['Pro / GPT answer', c.costs.pro], ['Live turn', c.costs.live], ['Voice to text', c.costs.voice], ['Picture', c.costs.image], ['App build', c.costs.app]].map(([n, v]) => `<span>${n} · ${v}</span>`).join('') : ''}</div>
+        <div class="costs">${c.costs ? [['Free answer (Lite)', c.costs.free ?? 1], ['Fast answer', c.costs.fast], ['Thinking answer', c.costs.thinking], ['Pro answer', c.costs.pro], ['GPT Pro answer', c.costs.gpt ?? c.costs.pro], ['Live turn', c.costs.live], ['Voice to text', c.costs.voice], ['Picture', c.costs.image], ['App build', c.costs.app]].map(([n, v]) => `<span>${n} · ${v}</span>`).join('') : ''}</div>
         <p class="muted" style="font-size:12px">If something fails, its credits come back.</p>`;
       const card = $('.plan-card', inner), get = $('.getbtn', body);
       let chosen = picked;
@@ -235,7 +235,7 @@ export async function openPlansScreen() {
         inner.querySelectorAll('.ptabs button').forEach((b) => b.classList.toggle('on', b.dataset.id === p.id));
         inner.querySelectorAll('.topup').forEach((b) => b.classList.toggle('on', b.dataset.id === p.id));
         const info = PLAN_INFO[p.id] || [];
-        if (plans.includes(p)) card.innerHTML = `<div class="pc-top"><b>${esc(p.name)}</b><span class="pr">${off ? `<s>${money(p.price, cur)}</s>` : ''}<b>${money(sale(p.price), cur)}</b><small>/${p.days} days</small></span></div><div class="pc-cr">${p.credits.toLocaleString()} credits</div>${info.map(([x]) => `<div class="pc-li">✓ ${esc(x)}</div>`).join('')}`;
+        if (plans.includes(p)) card.innerHTML = `<div class="pc-top"><b>${esc(p.name)}</b><span class="pr">${off ? `<s>${money(p.price, cur)}</s>` : ''}<b>${money(sale(p.price), cur)}</b><small>/${p.days} days</small></span></div><div class="pc-cr">${p.credits.toLocaleString()} credits${p.id === 'pro' ? ` <span class="pop">${esc(L('Most popular', 'လူကြိုက်အများဆုံး', 'Mi tampi deih'))}</span>` : ''}</div>${c.costs?.fast ? `<div class="pc-li muted">≈ ${Math.floor(p.credits / c.costs.fast).toLocaleString()} ${esc(L('Fast answers', 'Fast အဖြေ', 'Fast dawnna'))}</div>` : ''}${info.map(([x]) => `<div class="pc-li">✓ ${esc(x)}</div>`).join('')}`;
         $('.s1', inner).textContent = `Choose a plan above — ${p.name}, ${money(sale(p.price), cur)}`;
         get.textContent = `Get ${p.name} · ${money(sale(p.price), cur)}`;
       };
@@ -253,7 +253,7 @@ export async function openPlansScreen() {
         const msg = `Hello! I paid for Zolai GPT.\n${p.days ? 'Plan' : 'Credits'}: ${p.name} (${p.credits.toLocaleString()} credits) — ${money(sale(p.price), cur)}\nMy account: ${A.user()?.email || ''}\nPayment screenshot attached.`;
         window.open(`https://wa.me/${wa}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
       };
-      get.onclick = () => $('.steps2', inner).scrollIntoView({ behavior: 'smooth', block: 'start' });
+      get.onclick = () => $('.paystart', inner).scrollIntoView({ behavior: 'smooth', block: 'start' });
       const count = $('.count', inner);
       clearInterval(timer);
       if (count && until) {
