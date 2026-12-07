@@ -1,6 +1,6 @@
-// ZoLaiGPT web app — Gem Store, Team / Church workspaces, Telegram, Computer use and the
-// owner's dashboard. Same server routes as the Android app.
-import { openView, readSSE } from './features.js?v=20';
+// ZoLaiGPT web app — Gem Store, Team / Church workspaces (with group chat), Telegram and Viber,
+// Bible Study AI, MCP servers, Computer use and the owner's dashboard. Same server routes as the Android app.
+import { openView, readSSE } from './features.js?v=21';
 
 let A; // helpers from app.js: api, lang(), aiLang(), toast, esc, md, openSheet, closeSheet, startGem
 export function initPlatform(helpers) { A = helpers; }
@@ -129,6 +129,7 @@ function openTeam(t, after) {
     let docs = [];
     try { docs = (await call(`/teams/${t.id}/knowledge`)).docs; } catch {}
     w.innerHTML = `<h3>${A.esc(t.name)}</h3>
+      <button class="btn dark wide tm-chat">💬 ${A.esc(L('Group chat', 'အဖွဲ့ chat', 'Kihoulimna'))}</button>
       <div class="pg-sec">${A.esc(L('Shared instructions', 'မျှဝေ ညွှန်ကြားချက်', 'Thuhilhna'))}</div>
       <textarea class="tm-ins" rows="4" ${edit ? '' : 'readonly'} placeholder="${A.esc(L('e.g. We are Tedim Baptist Church. Answer in Tedim Zomi and quote the Tedim Bible.', 'ဥပမာ ကျွန်ုပ်တို့က Tedim Baptist Church ဖြစ်ပါတယ်။', 'e.g. Tedim Baptist Pawlpi i hi hang.'))}">${A.esc(t.instructions || '')}</textarea>
       ${edit ? `<button class="btn dark tm-save">${A.esc(L('Save', 'သိမ်း', 'Khol'))}</button>` : ''}
@@ -140,6 +141,7 @@ function openTeam(t, after) {
       ${edit ? `<button class="btn glass tm-invite">${A.esc(L('Invite code', 'ဖိတ်ခေါ် code', 'Sapna code'))}${t.code ? ': ' + t.code : ''}</button>` : ''}
       ${t.role === 'owner' ? `<button class="btn glass tm-give">${A.esc(L('Give credits to a member', 'အဖွဲ့ဝင်ကို credits ပေး', 'Member credits pia'))}</button><button class="btn glass danger tm-del">${A.esc(L('Delete team', 'Team ဖျက်', 'Team phiat'))}</button>` : `<button class="btn glass danger tm-leave">${A.esc(L('Leave team', 'Team မှ ထွက်', 'Team pan pai'))}</button>`}`;
     const q = (s) => w.querySelector(s);
+    q('.tm-chat').onclick = () => { A.closeSheet(); openTeamChat(t); };
     q('.tm-save') && (q('.tm-save').onclick = async () => { try { t = (await call(`/teams/${t.id}`, json('PUT', { instructions: q('.tm-ins').value }))).team; A.toast('✓'); } catch (e) { A.toast(e.message); } });
     q('.tm-invite') && (q('.tm-invite').onclick = async () => { try { const j = await call(`/teams/${t.id}/invite`, json('POST')); t = j.team; navigator.clipboard?.writeText(j.code).catch(() => {}); A.toast(L(`Code ${j.code} copied (7 days).`, `Code ${j.code} ကူးပြီး (ရက် ၇)။`, `Code ${j.code}.`)); draw(); } catch (e) { A.toast(e.message); } });
     q('.tm-file') && (q('.tm-file').onchange = async (e) => {
@@ -164,16 +166,115 @@ function openTeam(t, after) {
 // ---------- Telegram ----------
 export async function openTelegram() {
   const w = document.createElement('div'); w.className = 'tg-sheet';
-  w.innerHTML = `<h3>Telegram</h3><p class="muted">…</p>`;
+  w.innerHTML = `<h3>Telegram · Viber</h3><p class="muted">…</p>`;
   A.openSheet(w);
+  const [tg, vb] = await Promise.all([call('/telegram').catch(() => ({})), call('/telegram/viber').catch(() => ({}))]);
+  const none = !tg.ready && !vb.ready;
+  w.innerHTML = `<h3>Telegram · Viber</h3>
+    <p>${A.esc(none ? L('The Telegram and Viber bots are not set up yet.', 'Telegram နဲ့ Viber bot ကို မပြင်ဆင်ရသေးပါ။', 'Telegram le Viber bot om nai lo.') : L('Chat with Zolai GPT on Telegram or Viber. Your credits are used.', 'Telegram သို့မဟုတ် Viber မှာ Zolai GPT နဲ့ chat လုပ်ပါ။ သင့် credits ကို သုံးပါမယ်။', 'Telegram ahi zong Viber ah Zolai GPT tawh kihoulim in.'))}</p>
+    <div class="tg-out"></div>
+    ${tg.ready ? `<button class="btn dark wide tg-go">${A.esc(L('Link Telegram', 'Telegram ချိတ်', 'Telegram zom'))}</button>` : ''}
+    ${vb.ready ? `<button class="btn glass wide vb-go">${A.esc(L('Link Viber', 'Viber ချိတ်', 'Viber zom'))}</button>` : ''}`;
+  const out = w.querySelector('.tg-out');
+  const show = (j, app, hint) => {
+    out.innerHTML = `<div class="tg-code">${j.code}</div><p class="muted">${A.esc(hint)}</p>${j.url ? `<a class="btn dark wide" href="${A.esc(j.url)}" target="_blank" rel="noopener">${A.esc(L('Open ' + app, app + ' ဖွင့်', app + ' hong'))}</a>` : ''}`;
+  };
+  const tgb = w.querySelector('.tg-go');
+  if (tgb) tgb.onclick = async () => { try { const j = await call('/telegram/link', json('POST')); show(j, 'Telegram', L('Open the bot and send: /start ' + j.code + ' (valid 15 minutes)', 'Bot ကိုဖွင့်ပြီး /start ' + j.code + ' ပို့ပါ (၁၅ မိနစ်)', '/start ' + j.code)); } catch (e) { A.toast(e.message); } };
+  const vbb = w.querySelector('.vb-go');
+  if (vbb) vbb.onclick = async () => { try { const j = await call('/telegram/viber/link', json('POST')); show(j, 'Viber', L('Open Viber; if it does not link by itself, send this code to the bot (valid 15 minutes).', 'Viber ဖွင့်ပါ။ အလိုလို မချိတ်ရင် ဒီ code ကို bot ဆီ ပို့ပါ (၁၅ မိနစ်)။', 'Viber hong in; code hih bot ah khak in.')); } catch (e) { A.toast(e.message); } };
+}
+
+// ---------- Bible Study AI ----------
+/** A study of one verse: meaning, context, original words, cross references, application, prayer. */
+export async function openStudy(version, book, chapter, verse, ref) {
+  const w = document.createElement('div'); w.className = 'bs-sheet';
+  w.innerHTML = `<h3>${A.esc(ref)}</h3><div class="thinking"><span class="shimmer">${A.esc(L('Studying this verse…', 'ဒီကျမ်းချက်ကို လေ့လာနေ…', 'Sin lai…'))}</span></div>`;
+  A.openSheet(w, 'tall');
+  const language = { en: 'en', my: 'my', zom: 'ctd' }[A.lang()] || 'en';
   try {
-    const info = await call('/telegram');
-    if (!info.ready) { w.innerHTML = `<h3>Telegram</h3><p class="muted">${A.esc(L('The Telegram bot is not set up yet.', 'Telegram bot ကို မပြင်ဆင်ရသေးပါ။', 'Telegram bot om nai lo.'))}</p>`; return; }
-    const j = await call('/telegram/link', json('POST'));
-    w.innerHTML = `<h3>Telegram</h3><p>${A.esc(L('Chat with Zolai GPT on Telegram. Your credits are used.', 'Telegram မှာ Zolai GPT နဲ့ chat လုပ်ပါ။ သင့် credits ကို သုံးပါမယ်။', 'Telegram ah Zolai GPT tawh kihoulim in.'))}</p>
-      <div class="tg-code">${j.code}</div><p class="muted">${A.esc(L('Open the bot and send: /start ' + j.code + ' (valid 15 minutes)', 'Bot ကိုဖွင့်ပြီး /start ' + j.code + ' ပို့ပါ (၁၅ မိနစ်)', '/start ' + j.code))}</p>
-      ${j.url ? `<a class="btn dark wide" href="${A.esc(j.url)}" target="_blank" rel="noopener">${A.esc(L('Open Telegram', 'Telegram ဖွင့်', 'Telegram hong'))}</a>` : ''}`;
-  } catch (e) { w.innerHTML = `<h3>Telegram</h3><p class="err-box">${A.esc(e.message)}</p>`; }
+    const { study: s } = await call('/bible/study', json('POST', { version, book, chapter, verse, language }));
+    const sec = (t, html) => html ? `<div class="pg-sec">${A.esc(t)}</div>${html}` : '';
+    w.innerHTML = `<h3>${A.esc(ref)}</h3><p class="bs-sum"><b>${A.esc(s.summary)}</b></p>
+      ${sec(L('Context', 'နောက်ခံ', 'Thu kipatna'), `<div class="md">${A.md(s.context)}</div>`)}
+      ${sec(L('Meaning', 'အဓိပ္ပာယ်', 'A deihna'), `<div class="md">${A.md(s.meaning)}</div>`)}
+      ${sec(L('Key words', 'အဓိက စကားလုံး', 'Kammal thupi'), s.words.map((x) => `<div class="rc"><div><b>${A.esc(x.word)} · <span class="bs-orig">${A.esc(x.original)}</span></b><small>${A.esc(x.transliteration)} — ${A.esc(x.meaning)}</small></div></div>`).join(''))}
+      ${sec(L('Cross references', 'ဆက်စပ် ကျမ်းချက်', 'Kizom Lai Siangtho'), s.crossRefs.map((x) => `<div class="rc"><div><b>${A.esc(x.ref)}</b><small>${A.esc(x.why)}</small></div></div>`).join(''))}
+      ${sec(L('For today', 'ယနေ့အတွက်', 'Tuni ading'), `<div class="md">${A.md(s.application)}</div>`)}
+      ${sec(L('Prayer', 'ဆုတောင်းချက်', 'Thungetna'), `<p class="bs-pray">${A.esc(s.prayer)}</p>`)}
+      <p class="muted bs-note">${A.esc(L('Written by AI — check with your Bible and your pastor.', 'AI ရေးထားတာပါ — ကျမ်းစာနဲ့ သင်းအုပ်ဆရာနဲ့ တိုက်စစ်ပါ။', 'AI in a gelh hi — na Lai Siangtho tawh en kik in.'))}</p>`;
+  } catch (e) { w.innerHTML = `<h3>${A.esc(ref)}</h3><p class="err-box">${A.esc(e.message)}</p>`; }
+}
+
+// ---------- Team group chat ----------
+function openTeamChat(t) {
+  openView(t.name, (body) => {
+    body.innerHTML = `<div class="page tchat"><div class="tchat-list"></div>
+      <div class="tchat-foot"><textarea class="tchat-in" rows="1" placeholder="${A.esc(L('Message (@ai asks Zolai GPT)', 'စာ (@ai = Zolai GPT ကိုမေး)', 'Thu (@ai = Zolai GPT dong)'))}"></textarea>
+      <button class="btn glass tchat-ask" title="Ask Zolai GPT">✨</button><button class="btn dark tchat-send">${A.esc(L('Send', 'ပို့', 'Khak'))}</button></div></div>`;
+    const list = body.querySelector('.tchat-list'), input = body.querySelector('.tchat-in');
+    let last = 0, busy = false, alive = true;
+    const draw = (msgs, replace) => {
+      if (replace) list.innerHTML = '';
+      for (const m of msgs) {
+        const d = document.createElement('div'); d.className = 'tchat-msg' + (m.mine ? ' mine' : '') + (m.ai ? ' ai' : '');
+        d.innerHTML = `<small>${A.esc(m.ai ? 'Zolai GPT ✨' : m.name || m.by)} · ${new Date(m.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</small><div class="md"></div>`;
+        d.querySelector('.md').innerHTML = A.md(m.text);
+        list.append(d); last = Math.max(last, m.at);
+      }
+      if (msgs.length) list.scrollTop = list.scrollHeight;
+    };
+    const poll = async () => {
+      if (!alive || !body.isConnected) { alive = false; return; }
+      if (!busy) { try { draw((await call(`/teams/${t.id}/chat?after=${last}`)).messages); } catch {} }
+      setTimeout(poll, 5000);
+    };
+    const send = async (ask) => {
+      const text = input.value.trim(); if (!text || busy) return;
+      busy = true; input.value = '';
+      body.querySelector('.tchat-send').disabled = true;
+      try {
+        const r = await A.api(`/teams/${t.id}/chat`, json('POST', { text, ask }));
+        const j = await r.json().catch(() => ({}));
+        if (j.messages) draw(j.messages, true);
+        if (!r.ok) A.toast(j.message || A.tx('failed'));
+      } catch (e) { A.toast(e.message); }
+      busy = false; body.querySelector('.tchat-send').disabled = false;
+    };
+    body.querySelector('.tchat-send').onclick = () => send(false);
+    body.querySelector('.tchat-ask').onclick = () => send(true);
+    input.onkeydown = (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(false); } };
+    call(`/teams/${t.id}/chat`).then((j) => draw(j.messages, true)).catch((e) => { list.innerHTML = `<p class="err-box">${A.esc(e.message)}</p>`; }).finally(() => setTimeout(poll, 5000));
+  });
+}
+
+// ---------- MCP servers ----------
+export function openMcp() {
+  openView(L('MCP servers', 'MCP servers', 'MCP servers'), (body) => {
+    const draw = async () => {
+      body.innerHTML = `<div class="page"><p class="muted">…</p></div>`;
+      let j;
+      try { j = await call('/mcp'); } catch (e) { body.innerHTML = `<div class="page"><p class="err-box">${A.esc(e.message)}</p></div>`; return; }
+      body.innerHTML = `<div class="page mcp">
+        <p class="muted pg-note">${A.esc(L('Connect your own tools with the Model Context Protocol (MCP): Notion, a calendar, your shop\'s database… Zolai GPT can then use them in chat. Remote https servers only.', 'MCP နဲ့ ကိုယ်ပိုင် tool (Notion၊ calendar၊ ဆိုင် database…) ကို ချိတ်ပါ။ Chat မှာ Zolai GPT က သုံးပေးပါမယ်။ https server သာ ရပါတယ်။', 'Na tool te MCP tawh zom in.'))}</p>
+        ${j.allowed ? '' : `<p class="err-box">${A.esc(L('MCP servers are part of the paid plans.', 'MCP က ငွေပေး plan တွေမှာ ပါပါတယ်။', 'MCP pen plan pia te ah om hi.'))}</p>`}
+        <div class="mcp-list">${j.servers.map((s) => `<div class="rc"><div><b>${A.esc(s.name)}</b><small>${A.esc(s.url)} · ${s.tools.length} tools${s.on ? '' : ' · off'}</small></div><span><button class="pill-btn tg" data-id="${s.id}">${s.on ? 'On' : 'Off'}</button><button class="pill-btn rf" data-id="${s.id}">↻</button><button class="pill-btn no del" data-id="${s.id}">✕</button></span></div>`).join('') || `<p class="muted">${A.esc(L('No servers yet.', 'Server မရှိသေးပါ။', 'Server om nai lo.'))}</p>`}</div>
+        ${j.allowed ? `<div class="pg-sec">${A.esc(L('Add a server', 'Server ထည့်', 'Server koih'))}</div>
+        <input class="mcp-name" placeholder="${A.esc(L('Name (e.g. Notion)', 'အမည် (ဥပမာ Notion)', 'Min'))}">
+        <input class="mcp-url" placeholder="https://example.com/mcp" inputmode="url">
+        <input class="mcp-token" placeholder="${A.esc(L('API key (optional)', 'API key (မလိုရင် ချန်)', 'API key'))}" type="password" autocomplete="off">
+        <button class="btn dark mcp-add">${A.esc(L('Connect', 'ချိတ်', 'Zom'))}</button>` : ''}</div>`;
+      const q = (s) => body.querySelector(s);
+      q('.mcp-add') && (q('.mcp-add').onclick = async () => {
+        q('.mcp-add').disabled = true;
+        try { const r = await call('/mcp', json('POST', { name: q('.mcp-name').value, url: q('.mcp-url').value, token: q('.mcp-token').value })); A.toast(`✓ ${r.server.tools.length} tools`); draw(); } catch (e) { A.toast(e.message); q('.mcp-add').disabled = false; }
+      });
+      body.querySelectorAll('.tg').forEach((b) => { b.onclick = async () => { try { await call(`/mcp/${b.dataset.id}/toggle`, json('POST')); } catch (e) { A.toast(e.message); } draw(); }; });
+      body.querySelectorAll('.rf').forEach((b) => { b.onclick = async () => { try { const r = await call(`/mcp/${b.dataset.id}/refresh`, json('POST')); A.toast(`✓ ${r.server.tools.length} tools`); } catch (e) { A.toast(e.message); } draw(); }; });
+      body.querySelectorAll('.del').forEach((b) => { b.onclick = async () => { if (!confirm(L('Remove this server?', 'ဒီ server ကို ဖယ်မလား?', 'Phiat ding maw?'))) return; await A.api(`/mcp/${b.dataset.id}`, { method: 'DELETE' }).catch(() => {}); draw(); }; });
+    };
+    draw();
+  });
 }
 
 // ---------- Computer use ----------
@@ -229,9 +330,10 @@ export function openAdmin() {
           <div class="adm-t">${u.busiest.map((b) => `<div class="rc"><div><b>${A.esc(b.email)}</b><small>${b.lastHour} req${u.abuse.some((x) => x.email === b.email) ? ' · ⚠️' : ''}</small></div><button class="pill-btn blk" data-e="${A.esc(b.email)}">${u.blocked.includes(b.email) ? 'Unblock' : 'Block'}</button></div>`).join('') || '<p class="muted">—</p>'}</div>
           <div class="pg-sec">${A.esc(L('App crashes (7 days)', 'App crash (ရက် ၇)', 'Crash'))}</div>
           <div class="adm-t">${(s.crashes?.top || []).map((c) => `<div class="rc"><div><b>${A.esc(c.signature)}</b><small>${A.esc(c.version)}</small></div><span>${c.count}</span></div>`).join('') || '<p class="muted">—</p>'}</div>
-          <button class="btn glass adm-tg">Telegram webhook setup</button></div>`;
+          <button class="btn glass adm-tg">Telegram webhook setup</button><button class="btn glass adm-vb">Viber webhook setup</button></div>`;
         body.querySelectorAll('.ok,.no').forEach((b) => { b.onclick = async () => { b.disabled = true; try { A.toast((await call(`/app/admin/claims/${b.dataset.id}`, json('POST', { approve: b.classList.contains('ok') }))).message); } catch (e) { A.toast(e.message); } draw(); }; });
         body.querySelectorAll('.blk').forEach((b) => { b.onclick = async () => { const on = b.textContent === 'Block'; if (on && !confirm('Block ' + b.dataset.e + '?')) return; try { await call('/app/admin/block', json('POST', { email: b.dataset.e, on })); } catch (e) { A.toast(e.message); } draw(); }; });
+        body.querySelector('.adm-vb').onclick = async () => { try { A.toast('Webhook: ' + (await call('/telegram/viber/setup', json('POST'))).url); } catch (e) { A.toast(e.message); } };
         body.querySelector('.adm-tg').onclick = async () => { try { A.toast('Webhook: ' + (await call('/telegram/setup', json('POST'))).url); } catch (e) { A.toast(e.message); } };
       } catch (e) { body.innerHTML = `<div class="page"><p class="err-box">${A.esc(e.message)}</p></div>`; }
     };

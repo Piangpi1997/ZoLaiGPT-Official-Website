@@ -2,7 +2,7 @@
 // Everything goes through the same signed-in /api/* calls as the Android app.
 let A; // helpers from app.js: api, t, tx, lang(), toast, openPlans, el, esc, user(), ask(text)
 
-import { byId as characterById, drawCharacter } from './characters.js?v=20';
+import { byId as characterById, drawCharacter } from './characters.js?v=21';
 export function initFeatures(helpers) { A = helpers; }
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -408,7 +408,7 @@ export function openBible() {
           <button class="rd-round theme" aria-label="Theme">${ICON('<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>')}</button>
           <button class="rd-round tt" aria-label="Text">${ICON('<path d="M3 6h10M8 6v13M13 11h8M17 11v8" stroke-width="2.4"/>')}</button>
         </div>
-        <div class="verse-bar" hidden><button class="btn dark askv"></button><button class="btn glass copyv"></button><button class="btn glass markv"></button></div>
+        <div class="verse-bar" hidden><button class="btn dark studyv"></button><button class="btn glass askv"></button><button class="btn glass copyv"></button><button class="btn glass markv"></button></div>
       </div>`;
     const R = $('.reader', body), sc = $('.rd-scroll', body), verses = $('.verses', body), bar = $('.verse-bar', body), menu = $('.rd-menu', body);
     $('.back', body).onclick = () => A.closeView();
@@ -421,6 +421,7 @@ export function openBible() {
     $('.theme', body).onclick = () => { prefs.theme = { normal: 'sepia', sepia: 'night', night: 'normal' }[prefs.theme]; apply(); };
     $('.tt', body).onclick = settings;
     body.querySelectorAll('.rd-seg button').forEach((b) => { b.onclick = () => { body.querySelectorAll('.rd-seg button').forEach((x) => x.classList.toggle('on', x === b)); if (b.dataset.x === 'listen') listen(); else stopListen(); }; });
+    $('.studyv', body).textContent = '📖 ' + L('Study', 'လေ့လာ', 'Sin');
     $('.askv', body).textContent = '✨ ' + L('Ask', 'မေးမယ်', 'Dong');
     $('.copyv', body).textContent = L('Copy', 'Copy', 'Copy');
     $('.markv', body).textContent = L('Save', 'မှတ်မယ်', 'Khol');
@@ -428,6 +429,7 @@ export function openBible() {
     const ref = (i) => `${name(pos.b)} ${pos.c}:${i + 1}`;
     const vtext = (i) => verses.querySelector(`[data-n="${i}"] .vt`)?.textContent || '';
     $('.askv', body).onclick = () => { const t = vtext(picked); A.closeView(); A.ask(L(`Explain ${ref(picked)}: "${t}"`, `${ref(picked)} ကို ရှင်းပြပါ: "${t}"`, `${ref(picked)} hilhcian in: "${t}"`)); };
+    $('.studyv', body).onclick = () => A.study?.(pos.v, pos.b, pos.c, picked + 1, `${ref(picked)} (${pos.v})`);
     $('.copyv', body).onclick = async () => { try { await navigator.clipboard.writeText(`${vtext(picked)} — ${ref(picked)} (${pos.v})`); A.toast(L('Copied', 'Copy ပြီးပါပြီ', 'Copy zo hi')); } catch {} };
     $('.markv', body).onclick = () => { const m = store.get('zgapp-marks', []); m.unshift({ v: pos.v, b: pos.b, c: pos.c, n: picked, t: vtext(picked).slice(0, 140), r: ref(picked) }); store.set('zgapp-marks', m.slice(0, 200)); A.toast(L('Saved', 'မှတ်ပြီးပါပြီ', 'Kikhol zo')); };
 

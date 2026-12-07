@@ -803,3 +803,30 @@ html{font-size:16px}
 .tm-list .pill-btn, .wcard .wcopy, .st-act .pill-btn, .adm .pill-btn { width: auto; height: auto; padding: 7px 14px; margin-top: 0; flex: none; font-size: 14px; }
 .tm-list .pill-btn.on { background: var(--accent); color: var(--onaccent); }
 .wcard .wcopy { color: #111; }
+/* ---------- Plan 2: Bible Study, team group chat, MCP ---------- */
+.bs-sheet .bs-sum{font-size:17px;line-height:25px;margin:4px 0 6px}
+.bs-sheet .bs-orig{font-weight:400;color:var(--muted)}
+.bs-sheet .bs-pray{font-style:italic;line-height:23px}
+.bs-sheet .bs-note{margin-top:14px;font-size:13px}
+.bs-sheet .rc{display:flex;padding:9px 0;border-bottom:1px solid var(--line)}
+.bs-sheet .rc small{display:block;color:var(--muted);margin-top:2px;line-height:19px}
+.reader .verse-bar .btn{min-width:0;padding-left:6px;padding-right:6px;font-size:14.5px;white-space:nowrap}
+.tchat{display:flex;flex-direction:column;height:calc(100dvh - 120px);padding-bottom:0}
+.tchat-list{flex:1;overflow:auto;display:flex;flex-direction:column;gap:8px;padding:6px 0 12px}
+.tchat-msg{max-width:86%;align-self:flex-start;padding:9px 13px;border-radius:18px;background:var(--surface);border:1px solid var(--line)}
+.tchat-msg small{display:block;color:var(--muted);font-size:12px;margin-bottom:2px}
+.tchat-msg.mine{align-self:flex-end;background:var(--high)}
+.tchat-msg.ai{border-color:var(--accent)}
+.tchat-msg .md p{margin:2px 0}
+.tchat-foot{display:flex;gap:8px;align-items:flex-end;padding:8px 0 calc(8px + var(--safe-b))}
+.tchat-in{flex:1;min-width:0;border:1px solid var(--line);background:var(--surface);border-radius:20px;padding:11px 14px;font-size:16px;color:var(--text);resize:none;max-height:120px}
+.tchat-foot .btn{flex:none;width:auto;min-height:44px;padding:0 14px}
+.mcp{display:flex;flex-direction:column;gap:10px}
+.mcp input{width:100%;border:1px solid var(--line);background:var(--surface);border-radius:16px;padding:12px 14px;font-size:16px;color:var(--text)}
+.mcp .rc{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.mcp .rc small{display:block;color:var(--muted);word-break:break-all}
+.mcp .rc span{display:flex;gap:6px;flex:none}
+.mcp .pill-btn{width:auto}
+.tm-sheet .tm-chat{margin:6px 0 4px}
+.tg-sheet .btn.wide{margin-top:8px}
+.mcp .rc .pill-btn{padding:6px 12px;min-width:36px}

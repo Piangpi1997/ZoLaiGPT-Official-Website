@@ -1,7 +1,7 @@
 // The tab bar (Home, your character, pinned places, More), the More grid and the
 // Characters page — the same as the Android app (feature/shell/Tabs.kt,
 // feature/more/MoreScreen.kt, feature/avatar/CharactersScreen.kt).
-import { CHARACTERS, byId, mountCharacter } from './characters.js?v=20';
+import { CHARACTERS, byId, mountCharacter } from './characters.js?v=21';
 
 let H = null; // helpers from app.js
 const get = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } };
@@ -30,7 +30,8 @@ export const HUB = [
   { id: 'store', label: ['Gem Store', 'Gem Store', 'Gem Store'], note: ['Gems others shared', 'တခြားသူ မျှဝေတဲ့ Gem', 'Mi dangte Gem'], icon: svg('<path d="M4 9l1.5-4.5h13L20 9M4 9h16v10.5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"/><path d="M9 13h6"/>') },
   { id: 'teams', label: ['Team & Church', 'Team / Church', 'Team / Pawlpi'], note: ['Shared instructions and documents', 'မျှဝေ ညွှန်ကြားချက်နဲ့ စာရွက်', 'Thuhilhna le laigelh khawm'], icon: svg('<circle cx="8" cy="9" r="3"/><circle cx="16.5" cy="9.5" r="2.5"/><path d="M3 19c.5-3 2.7-5 5-5s4.5 2 5 5M14 14.5c2.5 0 4.3 1.6 5 4.5"/>') },
   { id: 'computer', label: ['Computer use', 'Computer use', 'Computer use'], note: ['Browses websites for you', 'Website တွေ ကိုယ်စား ဖွင့်ကြည့်', 'Website na sim sak'], icon: svg('<rect x="3" y="4.5" width="18" height="12" rx="2"/><path d="M8 20h8M12 16.5V20M10 9.5l2 3 1.5-1.5 2 2"/>') },
-  { id: 'telegram', label: ['Telegram', 'Telegram', 'Telegram'], note: ['Chat with Zolai GPT on Telegram', 'Telegram မှာ chat', 'Telegram ah kihoulim'], icon: svg('<path d="M21 4L3 11l6 2 2 6 3-4 5 4z"/><path d="M9 13l8-6"/>') },
+  { id: 'mcp', label: ['MCP servers', 'MCP servers', 'MCP servers'], note: ['Connect your own tools', 'ကိုယ်ပိုင် tool ချိတ်', 'Na tool zom'], icon: svg('<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/><path d="M11 7.5h3.5a2 2 0 0 1 2 2V13M13 16.5H9.5a2 2 0 0 1-2-2V11"/>') },
+  { id: 'telegram', label: ['Telegram · Viber', 'Telegram · Viber', 'Telegram · Viber'], note: ['Chat with Zolai GPT on Telegram or Viber', 'Telegram / Viber မှာ chat', 'Telegram / Viber ah kihoulim'], icon: svg('<path d="M21 4L3 11l6 2 2 6 3-4 5 4z"/><path d="M9 13l8-6"/>') },
   { id: 'admin', label: ['Dashboard', 'Dashboard', 'Dashboard'], note: ['Owner: users, sales, errors', 'Owner: user၊ ရောင်းအား၊ error', 'Owner'], icon: svg('<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>') },
   { id: 'gems', label: ['Gems', 'Gem များ', 'Gem te'], note: ['Helpers for one job', 'အလုပ်တစ်ခုအတွက် အကူ', 'Nasep khat panpihna'], icon: svg('<path d="M6 4h12l3 5-9 11L3 9z"/><path d="M3 9h18"/>') },
   { id: 'bible', label: ['Tedim Bible', 'Tedim Bible', 'Tedim Bible'], note: ['Read and ask', 'ဖတ်ပြီး မေးပါ', 'Sim in, dong in'], icon: svg('<path d="M3 5.5c3-1 6-1 9 1 3-2 6-2 9-1v13c-3-1-6-1-9 1-3-2-6-2-9-1z"/><path d="M12 6.5v13"/>') },
@@ -88,7 +89,7 @@ function openHub(id) {
     customize: () => H.openProfile(), help: () => window.open('/contact/', '_blank'), pdf: () => H.openPdf(),
     research: () => H.startResearch(), scheduled: () => H.openTasks(),
     interpreter: () => H.openInterpreter(), podcast: () => H.openPodcast(), canvas: () => H.openCanvas(), video: () => H.openVideo(), plugins: () => H.openPlugins(), agent: () => H.startAgent(), knowledge: () => H.openKnowledge(), music: () => H.openMusic(),
-    store: () => H.openGemStore(), teams: () => H.openTeams(), computer: () => H.openComputer(), telegram: () => H.openTelegram(), admin: () => H.openAdmin(),
+    store: () => H.openGemStore(), teams: () => H.openTeams(), computer: () => H.openComputer(), telegram: () => H.openTelegram(), mcp: () => H.openMcp(), admin: () => H.openAdmin(),
   }[id];
   if (run) run();
 }
