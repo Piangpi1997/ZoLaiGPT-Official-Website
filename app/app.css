@@ -599,3 +599,6 @@ html{font-size:16px}
 .plusx .pop{display:inline-block;margin-left:8px;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:600;background:linear-gradient(90deg,#7b8cff,#c47bff);color:#fff;vertical-align:middle}
 .foot.low{cursor:pointer;color:var(--text);font-weight:500}
 .foot.low b{text-decoration:underline}
+.plusx .paynow{display:flex;flex-direction:column;gap:4px;width:100%;margin:18px 0 6px;padding:16px 20px;border-radius:24px;background:#ffc439;color:#111;text-align:center}
+.plusx .paynow b{font-size:17px}.plusx .paynow small{font-size:13px;opacity:.8}.plusx .paynow:disabled{opacity:.6}
+.plusx .or{text-align:center;font-size:13px;margin:4px 0 0}

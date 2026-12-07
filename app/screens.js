@@ -1,6 +1,6 @@
 // Zolai GPT web app — screens copied from the Android app: Discover (Thuthak),
 // Bible news + Study library, and Plans & credits.
-import { openView, closeView } from './features.js?v=10';
+import { openView, closeView } from './features.js?v=11';
 let A;
 export function initScreens(helpers) { A = helpers; }
 const $ = (s, r = document) => r.querySelector(s);
@@ -219,6 +219,7 @@ export async function openPlansScreen() {
         <div class="glass-tabs dark ptabs">${plans.map((p) => `<button data-id="${p.id}">${esc(p.name)}</button>`).join('')}</div>
         <div class="plan-card"></div>
         ${(c.packs || []).map((p) => `<button class="topup" data-id="${p.id}"><span><b>${esc(p.name)}</b><small>${p.credits.toLocaleString()} credits · never expire · any plan</small></span><span class="pr">${off ? `<s>${money(p.price, cur)}</s>` : ''}<b>${money(sale(p.price), cur)}</b></span></button>`).join('')}
+        ${c.payment?.auto ? `<button class="paynow"><b>${esc(L('Pay now with PayPal or card', 'PayPal / Card နဲ့ ချက်ချင်း ပေးမယ်', 'PayPal / card tawh pia in'))}</b><small>${esc(L('Credits are added automatically in a few seconds.', 'ငွေပေးပြီးတာနဲ့ credits အလိုအလျောက် ဝင်ပါမယ်။', 'Credits a kisam in hong lut pah ding hi.'))}</small></button><p class="muted or">${esc(L('or pay with Touch \'n Go below', 'ဒါမှမဟုတ် Touch \'n Go နဲ့ အောက်မှာ ပေးပါ', 'ahih kei leh Touch \'n Go tawh'))}</p>` : ''}
         <h3 class="ph paystart">${esc(L('How to pay', 'ငွေပေးချေနည်း', 'Bangci pia ding'))}</h3>
         <ol class="steps2"><li><i>1</i><span class="s1"></span></li><li><i>2</i>Pay with Touch 'n Go eWallet or PayPal: scan the QR below, or save it and open it in your banking app.</li><li><i>3</i>Send the payment screenshot on WhatsApp. The message already has your account and plan.</li><li><i>4</i>Your credits are added as soon as the payment is checked (usually within a few hours). Pull this page down or reopen it to see them.</li></ol>
         <div class="glass-tabs dark paytabs"></div><img class="qr-img" alt="Payment QR">
@@ -253,7 +254,18 @@ export async function openPlansScreen() {
         const msg = `Hello! I paid for Zolai GPT.\n${p.days ? 'Plan' : 'Credits'}: ${p.name} (${p.credits.toLocaleString()} credits) — ${money(sale(p.price), cur)}\nMy account: ${A.user()?.email || ''}\nPayment screenshot attached.`;
         window.open(`https://wa.me/${wa}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
       };
-      get.onclick = () => $('.paystart', inner).scrollIntoView({ behavior: 'smooth', block: 'start' });
+      const payNow = async () => {
+        const btn = $('.paynow', inner); if (btn) btn.disabled = true;
+        try {
+          const res = await A.api('/pay/paypal/create', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ item: chosen.id, from: 'web' }) });
+          const j = await res.json().catch(() => ({}));
+          if (res.ok && j.url) { location.href = j.url; return; }
+          A.toast(j.message || A.t('failed'));
+        } catch { A.toast(A.t('failed')); }
+        if (btn) btn.disabled = false;
+      };
+      if ($('.paynow', inner)) $('.paynow', inner).onclick = payNow;
+      get.onclick = () => c.payment?.auto ? payNow() : $('.paystart', inner).scrollIntoView({ behavior: 'smooth', block: 'start' });
       const count = $('.count', inner);
       clearInterval(timer);
       if (count && until) {

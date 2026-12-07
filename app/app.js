@@ -7,9 +7,9 @@ import {
   getAuth, onAuthStateChanged, signInWithEmailAndPassword, signInWithPopup,
   GoogleAuthProvider, signOut,
 } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
-import { initFeatures, openLive, openBible, openPdf, closeView, readSSE } from './features.js?v=10';
-import { initScreens, openDiscover, openPlansScreen, prefetchNews } from './screens.js?v=10';
-import { initMore, openProfile, openGems, openAttach, popMenu, rowSheet, gemAvatar, IC } from './more.js?v=10';
+import { initFeatures, openLive, openBible, openPdf, closeView, readSSE } from './features.js?v=11';
+import { initScreens, openDiscover, openPlansScreen, prefetchNews } from './screens.js?v=11';
+import { initMore, openProfile, openGems, openAttach, popMenu, rowSheet, gemAvatar, IC } from './more.js?v=11';
 
 // Public web client configuration (the same as /assets/js/auth.js) — not a secret.
 const firebaseConfig = {
@@ -217,6 +217,12 @@ onAuthStateChanged(auth, (u) => {
   const av = $('#avatar');
   if (user.photoURL) { av.style.backgroundImage = `url("${user.photoURL.replace(/"/g, '')}")`; av.textContent = ''; } else av.textContent = (name[0] || '?').toUpperCase();
   greet(); loadChats(); openChat(null); loadCredits(); showInstall(); setTimeout(() => prefetchNews(), 1500);
+  // Back from PayPal: say so, show the new credits and clean the address.
+  const paid = new URLSearchParams(location.search).get('paid');
+  if (paid !== null) {
+    history.replaceState(null, '', location.pathname);
+    if (paid === '1') { toast(L3('Payment complete — credits added', 'ငွေပေးချေပြီးပါပြီ — credits ဝင်ပါပြီ', 'Pia zo — credits lut zo')); setTimeout(() => loadCredits(), 800); }
+  }
 });
 
 // ---------- Credits & models ----------
@@ -634,7 +640,7 @@ $('#micBtn').onclick = async () => {
       $('#micBtn').classList.remove('rec'); input.placeholder = t('Ask Zolai GPT');
       const rate = ctx.sampleRate; ctx.close().catch(() => {});
       if (!heard) return;
-      const { encodeWav } = await import('./features.js?v=10');
+      const { encodeWav } = await import('./features.js?v=11');
       const form = new FormData();
       form.append('file', new Blob([encodeWav(chunks, rate, 16000)], { type: 'audio/wav' }), 'speech.wav');
       form.append('language', { en: 'en', my: 'my', zom: 'ctd' }[lang]);
