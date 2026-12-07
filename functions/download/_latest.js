@@ -13,6 +13,10 @@ const PINNED = 'android-v4.1.0';
 // (0 = nobody is forced). The AI server reads it from /download/android.json.
 export const MIN_VERSION_CODE = 0;
 
+// Staged rollout: the share of people (0-100) the app offers the newest version to.
+// Start a release at 20, then 50, then 100 once no new crashes show on the dashboard.
+export const ROLLOUT_PERCENT = 100;
+
 export const FALLBACK = {
   version: '3.9.1',
   versionCode: 21,
