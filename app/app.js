@@ -7,9 +7,11 @@ import {
   getAuth, onAuthStateChanged, signInWithEmailAndPassword, signInWithPopup,
   GoogleAuthProvider, signOut,
 } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
-import { initFeatures, openLive, openBible, openPdf, closeView, readSSE } from './features.js?v=14';
-import { initScreens, openDiscover, openPlansScreen, prefetchNews } from './screens.js?v=14';
-import { initMore, openProfile, openGems, openAttach, popMenu, rowSheet, gemAvatar, IC } from './more.js?v=14';
+import { initFeatures, openLive, openBible, openPdf, closeView, readSSE } from './features.js?v=15';
+import { initScreens, openDiscover, openPlansScreen, prefetchNews } from './screens.js?v=15';
+import { initMore, openProfile, openGems, openAttach, popMenu, rowSheet, gemAvatar, IC } from './more.js?v=15';
+import { initTabs, renderTabbar, openMore, openCharacters, closeTabPages, currentCharacter, characterId } from './tabs.js?v=15';
+import { mountCharacter } from './characters.js?v=15';
 
 // Public web client configuration (the same as /assets/js/auth.js) — not a secret.
 const firebaseConfig = {
@@ -69,7 +71,7 @@ const T = {
     meet: 'Zolai GPT နဲ့ တွေ့ဆုံပါ။', companion: 'သင့်ရဲ့ Zomi AI အဖော်။', google: 'Google နဲ့ ဆက်သွားမယ်', useEmail: 'Email သုံးမယ်', login: 'ဝင်မယ်',
     iAgree: 'ကျွန်ုပ် သဘောတူပါတယ်:', terms: 'Terms of Use', and: 'နဲ့', privacy: 'Privacy Policy', createAccount: 'အကောင့်ဖွင့်မယ်',
     gmailOnly: 'Zolai GPT က @gmail.com အကောင့်တွေအတွက် ဖြစ်ပါတယ်။', mistakes: 'Zolai GPT က AI ဖြစ်လို့ မှားနိုင်ပါတယ်။',
-    newChat: 'Chat အသစ်', searchChats: 'Chat ရှာမယ်', discover: 'သတင်း', gems: 'Gem များ', live: 'Live', bible: 'Tedim Bible', pdf: 'PDF ဘာသာပြန်', plans: 'Plan နဲ့ Credits', recent: 'မကြာသေးခင်က', settingsHelp: 'Setting နဲ့ အကူအညီ',
+    home: 'ပင်မ', more: 'နောက်ထပ်', new: 'အသစ်', newChat: 'Chat အသစ်', searchChats: 'Chat ရှာမယ်', discover: 'သတင်း', gems: 'Gem များ', live: 'Live', bible: 'Tedim Bible', pdf: 'PDF ဘာသာပြန်', plans: 'Plan နဲ့ Credits', recent: 'မကြာသေးခင်က', settingsHelp: 'Setting နဲ့ အကူအညီ',
     'Ask Zolai GPT': 'Zolai GPT ကို မေးပါ', 'Search for chats': 'Chat ရှာမယ်', Copied: 'Copy ပြီးပါပြီ', Delete: 'ဖျက်', Retry: 'ပြန်ကြိုးစား', sources: 'ရင်းမြစ်',
     'Models': 'Model များ', 'Plans & credits': 'Plan နဲ့ Credits', 'credits left': 'credits ကျန်', 'How to pay': 'ငွေပေးချေနည်း',
     'Send the screenshot on WhatsApp': 'Screenshot ကို WhatsApp ပို့ပါ', 'Signing in…': 'ဝင်နေပါတယ်…', 'Thinking…': 'စဉ်းစားနေတယ်…',
@@ -81,6 +83,7 @@ const T = {
     proOnly: 'Read aloud က Pro plan အတွက်ပါ။',
   },
   zom: {
+    home: 'Inn', more: 'A dang te', new: 'Thak',
     meet: 'Zolai GPT tawh kimu in.', companion: 'Na Zomi AI lawmpa.', google: 'Google tawh pai suak', useEmail: 'Email zang', login: 'Lut in',
     iAgree: 'Ka pom hi:', terms: 'Zatdan thukhun', and: 'leh', privacy: 'Privacy Policy', createAccount: 'Account bawl in',
     gmailOnly: 'Zolai GPT pen @gmail.com account te adingin hi.', mistakes: 'Zolai GPT pen AI hi a, a khial thei hi.',
@@ -95,7 +98,7 @@ const EN = {
   meet: 'Meet Zolai GPT.', companion: 'Your Zomi AI companion.', google: 'Continue with Google', useEmail: 'Use email', login: 'Log in',
   iAgree: 'I agree to the', terms: 'Terms of Use', and: 'and', privacy: 'Privacy Policy', createAccount: 'Create an account',
   gmailOnly: 'Zolai GPT is for @gmail.com accounts.', mistakes: 'Zolai GPT is AI and can make mistakes.',
-  newChat: 'New chat', searchChats: 'Search chats', discover: 'Discover', gems: 'Gems', live: 'Live', bible: 'Tedim Bible', pdf: 'Translate PDF', plans: 'Plans & credits', recent: 'Recent', settingsHelp: 'Settings & help',
+  home: 'Home', more: 'More', new: 'New', newChat: 'New chat', searchChats: 'Search chats', discover: 'Discover', gems: 'Gems', live: 'Live', bible: 'Tedim Bible', pdf: 'Translate PDF', plans: 'Plans & credits', recent: 'Recent', settingsHelp: 'Settings & help',
   sources: 'sources', agreeFirst: 'Tick the box to agree to the Terms and Privacy Policy first.',
   installIos: 'Add Zolai GPT to your iPhone: tap <b>Share</b> {share} below, then <b>Add to Home Screen</b>.', installBtn: 'Install Zolai GPT on this phone',
   noCredits: 'You are out of credits. Get a plan or a top-up to keep going.', seePlans: 'See plans',
@@ -213,7 +216,6 @@ onAuthStateChanged(auth, (u) => {
   if (!user) { show('login'); requestAnimationFrame(drawOrbs); return; }
   show('main');
   const name = user.displayName || (user.email || '').split('@')[0];
-  $('#meName').textContent = name;
   const av = $('#avatar');
   if (user.photoURL) { av.style.backgroundImage = `url("${user.photoURL.replace(/"/g, '')}")`; av.textContent = ''; } else av.textContent = (name[0] || '?').toUpperCase();
   greet(); loadChats(); openChat(null); loadCredits(); showInstall(); setTimeout(() => prefetchNews(), 1500);
@@ -355,7 +357,9 @@ async function openPlansSheet() {
 function openSheet(content, cls = '') { $('#sheet').className = 'sheet ' + cls; $('#sheetBody').innerHTML = ''; $('#sheetBody').append(content); $('#sheetShade').hidden = false; requestAnimationFrame(() => $('#sheet').classList.add('open')); $('#sheet').scrollTop = 0; }
 function closeSheet() { $('#sheet').classList.remove('open'); $('#sheetShade').hidden = true; }
 $('#sheetShade').onclick = closeSheet;
-function openDrawer() { renderChatList(); $('#drawer').classList.add('open'); $('#drawerShade').hidden = false; }
+function openDrawer() {
+  { const ch = currentCharacter(); $('#dCharName').textContent = characterId() === 'photo' ? L3('My photo', 'ကိုယ့်ပုံ', 'Ka lim') : ch.name; mountCharacter($('#dChar canvas'), ch, { animate: false }); }
+  renderChatList(); $('#drawer').classList.add('open'); $('#drawerShade').hidden = false; }
 function closeDrawer() { $('#drawer').classList.remove('open'); $('#drawerShade').hidden = true; }
 $('#menuBtn').onclick = openDrawer; $('#drawerShade').onclick = closeDrawer;
 $('#newBtn').onclick = () => openChat(null);
@@ -640,7 +644,7 @@ $('#micBtn').onclick = async () => {
       $('#micBtn').classList.remove('rec'); input.placeholder = t('Ask Zolai GPT');
       const rate = ctx.sampleRate; ctx.close().catch(() => {});
       if (!heard) return;
-      const { encodeWav } = await import('./features.js?v=14');
+      const { encodeWav } = await import('./features.js?v=15');
       const form = new FormData();
       form.append('file', new Blob([encodeWav(chunks, rate, 16000)], { type: 'audio/wav' }), 'speech.wav');
       form.append('language', { en: 'en', my: 'my', zom: 'ctd' }[lang]);
@@ -663,6 +667,7 @@ function updateSend() {
   b.className = 'send' + (controller ? ' stop' : empty ? '' : ' go');
   b.setAttribute('aria-label', controller ? 'Stop' : empty ? 'Live' : 'Send');
   b.innerHTML = controller ? I.stop : empty ? I.wave : I.up;
+  if (typeof refreshTabbar === 'function') refreshTabbar();
 }
 input.addEventListener('input', () => { input.style.height = 'auto'; input.style.height = Math.min(168, input.scrollHeight) + 'px'; updateSend(); });
 input.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && matchMedia('(pointer:fine)').matches) { e.preventDefault(); $('#composer').requestSubmit(); } });
@@ -788,9 +793,9 @@ initFeatures({
   voice: () => current?.gem?.voice || store.get('zgapp-voice', 'Aoede'),
   ask: (text) => { if (current?.messages.length || current?.gem) openChat(null); send(text); },
 });
-for (const [id, fn] of [['dLive', openLive], ['dBible', openBible], ['dPdf', openPdf]]) {
-  $('#' + id).onclick = () => { closeDrawer(); fn(); };
-}
+$('#dHome').onclick = () => { closeDrawer(); closeTabPages(); closeView(); refreshTabbar(); };
+$('#dChar').onclick = () => { closeDrawer(); closeView(); openCharacters(); };
+$('#dMore').onclick = () => { closeDrawer(); closeView(); openMore(); };
 $('#viewBack').onclick = closeView;
 
 // ---------- Look (theme and text size from Profile) ----------
@@ -820,8 +825,21 @@ initScreens(helpers); initMore(helpers);
   addEventListener('offline', sync);
   sync();
 })();
-$('#dDiscover').onclick = () => { closeDrawer(); openDiscover(false); };
-$('#dGems').onclick = () => { closeDrawer(); openGems(); };
+// The tab bar (Home, character, pinned places, More) under the composer on a new chat.
+function refreshTabbar() {
+  const bar = $('#tabbar'); if (!bar) return;
+  const on = !current?.messages.length && !input.value.trim() && document.activeElement !== input && !pending.length && !docs.length;
+  bar.hidden = !on; $('.foot').hidden = on;
+  if (on) renderTabbar(bar, 'home');
+}
+input.addEventListener('focus', () => setTimeout(refreshTabbar, 0));
+input.addEventListener('blur', () => setTimeout(refreshTabbar, 150));
+initTabs({
+  lang: () => lang, esc, toast, closeDrawer, refreshTabbar,
+  openDiscover: (b) => { closeTabPages(); openDiscover(b); }, openGems: () => { closeTabPages(); openGems(); },
+  openBible: () => { closeTabPages(); openBible(); }, openPlans: () => { closeTabPages(); openPlans(); },
+  openProfile: () => { closeTabPages(); openProfile(); }, openPdf: () => { closeTabPages(); openPdf(); }, openLive: () => { closeTabPages(); openLive(); },
+});
 
 // ---------- Start ----------
 applyLang(); setModelLabel(); updateSend();

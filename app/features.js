@@ -2,6 +2,7 @@
 // Everything goes through the same signed-in /api/* calls as the Android app.
 let A; // helpers from app.js: api, t, tx, lang(), toast, openPlans, el, esc, user(), ask(text)
 
+import { byId as characterById, drawCharacter } from './characters.js?v=15';
 export function initFeatures(helpers) { A = helpers; }
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -85,6 +86,10 @@ class Live {
     const g = cv.getContext('2d'); const W = cv.width, c = W / 2;
     const MOOD = { start: '#F6C443', listening: '#6FC7F5', hearing: '#6FC7F5', thinking: '#C6A6EE', speaking: '#F6C443', paused: '#63C48C', idle: '#6FC7F5', sad: '#5FA8E0' };
     const t0 = performance.now();
+    let choice = 'zozo'; try { choice = JSON.parse(localStorage.getItem('zgapp-character')) || 'zozo'; } catch {}
+    const character = characterById(choice);
+    let photo = null;
+    if (choice === 'photo') { try { const src = JSON.parse(localStorage.getItem('zgapp-char-photo')); if (src) { photo = new Image(); photo.src = src; } } catch {} }
     const frame = () => {
       if (!this.root.isConnected || this.stopped) return;
       const clock = (performance.now() - t0) / 1000;
@@ -93,6 +98,19 @@ class Live {
       const talk = this.state === 'speaking' ? 0.35 + 0.35 * Math.abs(Math.sin(clock * 9)) : this.state === 'hearing' ? this.level : 0;
       const r = W * 0.3 * (1 + 0.04 * Math.sin(clock * 2) + talk * 0.08);
       if (this.ticks) this.ticks.forEach((t, i) => { const v = this.paused ? 0 : this.state === 'speaking' ? talk : this.level; t.style.height = (5 + 15 * v * Math.abs(Math.sin(clock * 7 + i * 0.9))) + 'px'; });
+      // Your companion from the character tab: a Zolai GPT character or your photo (else the classic orb).
+      if (character || photo) {
+        const expr = { start: 'happy', listening: 'listen', hearing: 'listen', thinking: 'think', speaking: 'talk', paused: 'sleepy', sad: 'sad', curious: 'listen' }[mood] || 'idle';
+        if (character) drawCharacter(g, W, W, character, clock, talk, expr);
+        else {
+          g.clearRect(0, 0, W, W);
+          const pr = W * 0.34 * (1 + 0.02 * Math.sin(clock * 1.6) + talk * 0.06);
+          let ring = g.createRadialGradient(c, c, pr * 0.9, c, c, pr * 1.35); ring.addColorStop(0, col + 'aa'); ring.addColorStop(1, col + '00');
+          g.fillStyle = ring; g.beginPath(); g.arc(c, c, pr * 1.35, 0, 7); g.fill();
+          if (photo.complete && photo.naturalWidth) { g.save(); g.beginPath(); g.arc(c, c, pr, 0, 7); g.clip(); g.drawImage(photo, c - pr, c - pr, pr * 2, pr * 2); g.restore(); }
+        }
+        requestAnimationFrame(frame); return;
+      }
       g.clearRect(0, 0, W, W);
       let grd = g.createRadialGradient(c, c, 0, c, c, r * 1.6); grd.addColorStop(0, col + '8c'); grd.addColorStop(1, col + '00');
       g.fillStyle = grd; g.beginPath(); g.arc(c, c, r * 1.6, 0, 7); g.fill();

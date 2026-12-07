@@ -1,0 +1,170 @@
+// The tab bar (Home, your character, pinned places, More), the More grid and the
+// Characters page — the same as the Android app (feature/shell/Tabs.kt,
+// feature/more/MoreScreen.kt, feature/avatar/CharactersScreen.kt).
+import { CHARACTERS, byId, mountCharacter } from './characters.js?v=15';
+
+let H = null; // helpers from app.js
+const get = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } };
+const put = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+const L = (en, my, zom) => ({ en, my, zom })[H.lang()] || en;
+const svg = (d) => `<svg viewBox="0 0 24 24">${d}</svg>`;
+
+export const HUB = [
+  { id: 'projects', label: ['Projects', 'Project များ', 'Project te'], note: ['Chats and files together', 'Chat နဲ့ ဖိုင်တွေ အတူ', 'Chat le file te khawm'], icon: svg('<path d="M3.5 7.5V18a1.5 1.5 0 0 0 1.5 1.5h14a1.5 1.5 0 0 0 1.5-1.5V9a1.5 1.5 0 0 0-1.5-1.5h-7l-2-2.5H5A1.5 1.5 0 0 0 3.5 6.5z"/>') },
+  { id: 'library', label: ['Images', 'ပုံများ', 'Lim te'], note: ['Pictures you made and shared', 'ဖန်တီး/မျှဝေခဲ့တဲ့ ပုံတွေ', 'Na bawl lim te'], icon: svg('<rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="9" cy="10" r="1.8"/><path d="M20.5 16l-5-5-9 8.5"/>') },
+  { id: 'discover', label: ['Discover', 'သတင်း', 'Thuthak'], note: ['News and ideas to ask about', 'မေးစရာ သတင်းနဲ့ အကြံ', 'Thuthak le ngaihsutna'], icon: svg('<circle cx="12" cy="12" r="8.5"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>') },
+  { id: 'gems', label: ['Gems', 'Gem များ', 'Gem te'], note: ['Helpers for one job', 'အလုပ်တစ်ခုအတွက် အကူ', 'Nasep khat panpihna'], icon: svg('<path d="M6 4h12l3 5-9 11L3 9z"/><path d="M3 9h18"/>') },
+  { id: 'bible', label: ['Tedim Bible', 'Tedim Bible', 'Tedim Bible'], note: ['Read and ask', 'ဖတ်ပြီး မေးပါ', 'Sim in, dong in'], icon: svg('<path d="M3 5.5c3-1 6-1 9 1 3-2 6-2 9-1v13c-3-1-6-1-9 1-3-2-6-2-9-1z"/><path d="M12 6.5v13"/>') },
+  { id: 'plans', label: ['Plans', 'Plan များ', 'Plan te'], note: ['Credits and upgrades', 'Credits နဲ့ upgrade', 'Credits le upgrade'], icon: svg('<path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8-4.3-4.1 5.9-.8z"/>') },
+  { id: 'teach', label: ['Teach Zomi', 'Zomi သင်ပေး', 'Zomi hilh'], note: ['Help the AI learn Zomi', 'AI ကို Zomi သင်ပေးပါ', 'AI in Zomi a sin nading'], icon: svg('<path d="M2.5 9L12 4.5 21.5 9 12 13.5z"/><path d="M6.5 11v5c3 2.5 8 2.5 11 0v-5"/>') },
+  { id: 'customize', label: ['Customize', 'စိတ်ကြိုက်', 'Kibawlna'], note: ['Theme, voice, language', 'Theme၊ အသံ၊ ဘာသာစကား', 'Theme, aw, pau'], icon: svg('<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/>') },
+  { id: 'help', label: ['Help', 'အကူအညီ', 'Panpihna'], note: ['Questions and support', 'မေးခွန်းနဲ့ အကူအညီ', 'Dotna le panpihna'], icon: svg('<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8v.3"/>') },
+  { id: 'pdf', label: ['Translate PDF', 'PDF ဘာသာပြန်', 'PDF letkhiat'], note: ['A whole file, page by page', 'ဖိုင်တစ်ခုလုံး စာမျက်နှာလိုက်', 'File khempeuh'], icon: svg('<path d="M6 3h8.5L19 7.5V21H6zM14 3v5h5"/><path d="M9 13h6M9 16.5h4"/>') },
+];
+const hubLabel = (h) => L(...h.label);
+const HOME_ICON = svg('<path d="M4 10.5L12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/>');
+const MORE_ICON = svg('<rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/>');
+const PIN = svg('<path d="M9 4h6l-1 6 3 3H7l3-3zM12 13v7" fill="currentColor"/>');
+
+export const characterId = () => get('zgapp-character', 'zozo');
+export const currentCharacter = () => byId(characterId()) || CHARACTERS[0];
+const pins = () => get('zgapp-pins', []).filter((id) => HUB.some((h) => h.id === id)).slice(-2);
+
+export function initTabs(helpers) { H = helpers; }
+
+/** The tab bar inside [host]; [selected] is 'home', 'character', 'more' or a pinned id. */
+export function renderTabbar(host, selected) {
+  host.innerHTML = '';
+  host.className = 'tabbar';
+  const add = (id, label, icon) => {
+    const b = document.createElement('button'); b.type = 'button';
+    b.className = selected === id ? 'on' : '';
+    b.innerHTML = `<span class="ti">${icon}</span><span class="tl">${H.esc(label)}</span>`;
+    b.onclick = () => go(id);
+    host.append(b); return b;
+  };
+  add('home', L('Home', 'ပင်မ', 'Inn'), HOME_ICON);
+  const ch = currentCharacter();
+  const cb = add('character', characterId() === 'photo' ? L('My photo', 'ကိုယ့်ပုံ', 'Ka lim') : ch.name, '<canvas width="56" height="56"></canvas>');
+  mountCharacter(cb.querySelector('canvas'), ch, { animate: false });
+  for (const id of pins()) { const h = HUB.find((x) => x.id === id); add(id, hubLabel(h), h.icon); }
+  add('more', L('More', 'နောက်ထပ်', 'A dang te'), MORE_ICON);
+}
+
+function closePages() { document.querySelectorAll('.tabpage').forEach((p) => p.remove()); }
+export { closePages as closeTabPages };
+
+function go(id) {
+  if (id === 'home') { closePages(); H.refreshTabbar(); return; }
+  if (id === 'more') return openMore();
+  if (id === 'character') return openCharacters();
+  openHub(id);
+}
+
+function openHub(id) {
+  const soon = () => H.toast(L('This is in the Android app for now.', 'ဒါက လောလောဆယ် Android app မှာ ရှိပါတယ်။', 'Tu in Android app ah om hi.'));
+  const run = {
+    projects: soon, library: soon, teach: soon,
+    discover: () => H.openDiscover(false), gems: () => H.openGems(), bible: () => H.openBible(), plans: () => H.openPlans(),
+    customize: () => H.openProfile(), help: () => window.open('/contact/', '_blank'), pdf: () => H.openPdf(),
+  }[id];
+  if (run) run();
+}
+
+function page(selected, build) {
+  closePages();
+  const p = document.createElement('section'); p.className = 'tabpage';
+  const scroll = document.createElement('div'); scroll.className = 'tp-scroll';
+  const foot = document.createElement('div'); foot.className = 'tp-foot';
+  const bar = document.createElement('nav'); foot.append(bar);
+  p.append(scroll, foot); document.body.append(p);
+  build(scroll);
+  renderTabbar(bar, selected);
+  return { p, scroll, bar };
+}
+
+export function openMore() {
+  H.closeDrawer();
+  const draw = () => page('more', (s) => {
+    s.innerHTML = `<h1>${H.esc(L('More', 'နောက်ထပ်', 'A dang te'))}</h1>`;
+    const grid = document.createElement('div'); grid.className = 'hub';
+    const pinned = pins();
+    for (const h of HUB) {
+      const b = document.createElement('button'); b.type = 'button';
+      b.innerHTML = `<span class="hi">${h.icon}</span>${pinned.includes(h.id) ? `<span class="pin">${PIN}</span>` : ''}<b>${H.esc(hubLabel(h))}</b><small>${H.esc(L(...h.note))}</small>`;
+      let timer = null, held = false;
+      const hold = () => {
+        held = true;
+        const list = pins(); const on = !list.includes(h.id);
+        put('zgapp-pins', on ? [...list, h.id].slice(-2) : list.filter((x) => x !== h.id));
+        if (navigator.vibrate) navigator.vibrate(20);
+        H.toast(on ? L('Pinned to the tab bar', 'Tab bar မှာ pin လုပ်ပြီးပါပြီ', 'Tab bar ah pin zo hi') : L('Removed from the tab bar', 'Tab bar ကနေ ဖယ်ပြီးပါပြီ', 'Tab bar pan phiat zo hi'));
+        draw();
+      };
+      b.addEventListener('touchstart', () => { held = false; timer = setTimeout(hold, 550); }, { passive: true });
+      b.addEventListener('touchend', (e) => { clearTimeout(timer); if (held) e.preventDefault(); });
+      b.addEventListener('touchmove', () => clearTimeout(timer), { passive: true });
+      b.oncontextmenu = (e) => { e.preventDefault(); clearTimeout(timer); if (!held) hold(); };
+      b.onclick = () => { if (!held) openHub(h.id); held = false; };
+      grid.append(b);
+    }
+    s.append(grid);
+    s.append(Object.assign(document.createElement('p'), { className: 'hub-hint', textContent: L('Tap and hold an item to pin it to the tab bar', 'Tab bar မှာ pin လုပ်ရန် item ကို ဖိထားပါ', 'Tab bar ah pin nading in a nuai den in') }));
+  });
+  draw();
+}
+
+function shrinkPhoto(file) {
+  return new Promise((res, rej) => {
+    const img = new Image(); const url = URL.createObjectURL(file);
+    img.onload = () => {
+      const side = Math.min(img.width, img.height), k = Math.min(1, 384 / side);
+      const c = document.createElement('canvas'); c.width = c.height = Math.round(side * k);
+      c.getContext('2d').drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url); res(c.toDataURL('image/jpeg', 0.85));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); rej(new Error('bad image')); };
+    img.src = url;
+  });
+}
+
+export function openCharacters() {
+  H.closeDrawer();
+  const draw = () => page('character', (s) => {
+    const id = characterId(); const ch = byId(id); const photo = get('zgapp-char-photo', null);
+    const hero = document.createElement('div'); hero.className = 'chars-hero';
+    if (id === 'photo' && photo) hero.innerHTML = `<img class="ph" alt="" src="${photo}">`;
+    else hero.innerHTML = '<canvas width="600" height="600"></canvas>';
+    hero.insertAdjacentHTML('beforeend', `<h2>${H.esc(ch ? ch.name : id === 'photo' ? L('My photo', 'ကိုယ့်ပုံ', 'Ka lim') : L('Classic orb', 'မူလ orb', 'Orb'))}</h2><p>${H.esc(ch ? ch.tag : L('Your own look', 'ကိုယ်ပိုင်ပုံစံ', 'Na mahmah'))}</p>`);
+    const talk = document.createElement('button'); talk.className = 'talk-btn';
+    talk.innerHTML = `${svg('<path d="M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4"/>')}<span>${H.esc(L('Start talking', 'စကားစပြောမယ်', 'Kikup kipan in'))}</span>`;
+    talk.onclick = () => { closePages(); H.openLive(); };
+    hero.append(talk);
+    s.append(hero);
+    const hc = hero.querySelector('canvas'); if (hc) mountCharacter(hc, ch || CHARACTERS[0], { expr: 'happy' });
+    s.append(Object.assign(document.createElement('div'), { className: 'chars-label', textContent: L('Choose a character', 'ကာရိုက်တာ ရွေးပါ', 'Character khat teel in') }));
+    const grid = document.createElement('div'); grid.className = 'chars-grid';
+    const tile = (key, label, inner, onPick) => {
+      const b = document.createElement('button'); b.type = 'button'; b.className = id === key ? 'on' : '';
+      b.innerHTML = `<span class="ct">${inner}</span><span>${H.esc(label)}</span>`;
+      b.onclick = onPick; grid.append(b); return b;
+    };
+    for (const c of CHARACTERS) {
+      const b = tile(c.id, c.name, '<canvas width="220" height="220"></canvas>', () => { put('zgapp-character', c.id); draw(); });
+      mountCharacter(b.querySelector('canvas'), c, { animate: false });
+    }
+    const input = document.createElement('input'); input.type = 'file'; input.accept = 'image/*'; input.hidden = true;
+    input.onchange = async () => {
+      const f = input.files?.[0]; if (!f) return;
+      try { put('zgapp-char-photo', await shrinkPhoto(f)); put('zgapp-character', 'photo'); draw(); }
+      catch { H.toast(L("Couldn't open that image.", 'ဒီပုံကို ဖွင့်မရပါ။', 'Hih lim hong thei lo hi.')); }
+    };
+    s.append(input);
+    tile('photo', L('My photo', 'ကိုယ့်ပုံ', 'Ka lim'), photo ? `<img alt="" src="${photo}">` : svg('<path d="M12 5v14M5 12h14"/>'), () => {
+      if (photo && id !== 'photo') { put('zgapp-character', 'photo'); draw(); } else input.click();
+    });
+    tile('orb', L('Classic orb', 'မူလ orb', 'Orb'), '<span class="orbdot"></span>', () => { put('zgapp-character', 'orb'); draw(); });
+    s.append(grid);
+  });
+  draw();
+}
