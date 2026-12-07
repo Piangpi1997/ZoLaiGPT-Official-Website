@@ -657,3 +657,38 @@ html{font-size:16px}
 .round-btn.me-btn{background:none}
 .round-btn .avatar{width:44px;height:44px}
 .row-btn canvas{width:36px;height:36px;margin:-6px}
+/* ---------- Deep Research, Scheduled tasks, Memory switches ---------- */
+.research{margin:4px 0 10px;padding:12px 14px;border-radius:18px;background:var(--high);font-size:14px;line-height:20px;display:flex;flex-direction:column;gap:6px}
+.research b{font-weight:500}
+.research .rs{display:flex;gap:10px;align-items:flex-start;color:var(--muted)}
+.research .rs.done{color:var(--text)}
+.research .ri{width:18px;flex:none;text-align:center;color:var(--accent);font-weight:600}
+.research .rs.failed .ri{color:var(--danger)}
+.research .spin{display:inline-block;width:12px;height:12px;border:2px solid var(--accent);border-right-color:transparent;border-radius:50%;animation:spin .8s linear infinite;vertical-align:-1px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.research.done .rs{display:none}
+.sw-row{display:flex;align-items:center;gap:12px;padding:12px 4px;border-bottom:1px solid var(--line)}
+.sw-row span{flex:1;display:flex;flex-direction:column}
+.sw-row b{font-weight:500}
+.sw-row small{color:var(--muted);font-size:12.5px;line-height:17px}
+.sw-row input{width:22px;height:22px;accent-color:var(--accent);flex:none}
+.mem-switches{margin-bottom:12px}
+.tasks .tl{display:flex;flex-direction:column;gap:12px;margin:8px 0 14px}
+.task-card{padding:14px 16px;border-radius:20px;background:var(--surface);border:1px solid var(--line)}
+.tc-head{display:flex;align-items:center;gap:10px}
+.tc-head span{flex:1;display:flex;flex-direction:column}
+.tc-head small{color:var(--muted);font-size:12.5px}
+.tc-last{margin-top:10px;padding-top:10px;border-top:1px solid var(--line);font-size:14.5px;line-height:22px}
+.tc-act{display:flex;gap:16px;margin-top:8px}
+.tc-act button{color:var(--accent);font-size:14px;font-weight:500}
+.tc-act .del{color:var(--danger)}
+.ideas{display:flex;flex-direction:column;gap:8px}
+.idea{text-align:left;padding:12px 14px;border-radius:16px;background:var(--high);display:flex;justify-content:space-between;gap:10px}
+.idea b{font-weight:500}.idea small{color:var(--muted)}
+.task-edit{display:flex;flex-direction:column;gap:10px}
+.task-edit input:not([type=checkbox]),.task-edit textarea{width:100%;border:1px solid var(--line);background:var(--surface);border-radius:16px;padding:12px 14px;font-size:16px;color:var(--text);resize:vertical}
+.te-time{display:flex;align-items:center;gap:12px}
+.te-time input{width:auto!important}
+.task-result{padding:12px 0;border-bottom:1px solid var(--line)}
+.tc-head .run{flex:none;width:auto;padding:8px 14px;font-size:14px;border-radius:999px;background:var(--high);color:var(--accent);font-weight:500}
+.tc-head span{min-width:0}

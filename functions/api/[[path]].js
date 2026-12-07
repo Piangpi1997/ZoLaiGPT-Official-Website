@@ -13,8 +13,8 @@ const FORWARD = ['authorization', 'content-type', 'accept', 'accept-language'];
 export async function onRequest({ request }) {
   const url = new URL(request.url);
   const method = request.method;
-  if (method !== 'GET' && method !== 'POST') {
-    return new Response('Method not allowed', { status: 405, headers: { allow: 'GET, POST' } });
+  if (!['GET', 'POST', 'PUT', 'DELETE'].includes(method)) {
+    return new Response('Method not allowed', { status: 405, headers: { allow: 'GET, POST, PUT, DELETE' } });
   }
   // Only this website's own pages may use the pass-through.
   const origin = request.headers.get('origin');
@@ -28,7 +28,7 @@ export async function onRequest({ request }) {
   const upstream = await fetch(SERVER + url.pathname + url.search, {
     method,
     headers,
-    body: method === 'POST' ? request.body : undefined,
+    body: method === 'POST' || method === 'PUT' ? request.body : undefined,
     redirect: 'manual',
   });
 

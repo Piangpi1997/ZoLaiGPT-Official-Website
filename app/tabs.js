@@ -1,7 +1,7 @@
 // The tab bar (Home, your character, pinned places, More), the More grid and the
 // Characters page — the same as the Android app (feature/shell/Tabs.kt,
 // feature/more/MoreScreen.kt, feature/avatar/CharactersScreen.kt).
-import { CHARACTERS, byId, mountCharacter } from './characters.js?v=15';
+import { CHARACTERS, byId, mountCharacter } from './characters.js?v=16';
 
 let H = null; // helpers from app.js
 const get = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } };
@@ -13,6 +13,8 @@ export const HUB = [
   { id: 'projects', label: ['Projects', 'Project များ', 'Project te'], note: ['Chats and files together', 'Chat နဲ့ ဖိုင်တွေ အတူ', 'Chat le file te khawm'], icon: svg('<path d="M3.5 7.5V18a1.5 1.5 0 0 0 1.5 1.5h14a1.5 1.5 0 0 0 1.5-1.5V9a1.5 1.5 0 0 0-1.5-1.5h-7l-2-2.5H5A1.5 1.5 0 0 0 3.5 6.5z"/>') },
   { id: 'library', label: ['Images', 'ပုံများ', 'Lim te'], note: ['Pictures you made and shared', 'ဖန်တီး/မျှဝေခဲ့တဲ့ ပုံတွေ', 'Na bawl lim te'], icon: svg('<rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="9" cy="10" r="1.8"/><path d="M20.5 16l-5-5-9 8.5"/>') },
   { id: 'discover', label: ['Discover', 'သတင်း', 'Thuthak'], note: ['News and ideas to ask about', 'မေးစရာ သတင်းနဲ့ အကြံ', 'Thuthak le ngaihsutna'], icon: svg('<circle cx="12" cy="12" r="8.5"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>') },
+  { id: 'research', label: ['Deep research', 'Deep research', 'Deep research'], note: ['Many sources, one cited report', 'ကိုးကားချက်ပါ အစီရင်ခံစာ', 'Source tampi, report khat'], icon: svg('<circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5M8 10.5h5M10.5 8v5"/>') },
+  { id: 'scheduled', label: ['Scheduled', 'အချိန်ဇယား', 'Hun khat'], note: ['Tasks done for you on time', 'အချိန်တန် လုပ်ပေးမယ့် task', 'Hun ah na sem sak'], icon: svg('<circle cx="12" cy="13" r="7.5"/><path d="M12 9v4l2.5 2M9 3h6"/>') },
   { id: 'gems', label: ['Gems', 'Gem များ', 'Gem te'], note: ['Helpers for one job', 'အလုပ်တစ်ခုအတွက် အကူ', 'Nasep khat panpihna'], icon: svg('<path d="M6 4h12l3 5-9 11L3 9z"/><path d="M3 9h18"/>') },
   { id: 'bible', label: ['Tedim Bible', 'Tedim Bible', 'Tedim Bible'], note: ['Read and ask', 'ဖတ်ပြီး မေးပါ', 'Sim in, dong in'], icon: svg('<path d="M3 5.5c3-1 6-1 9 1 3-2 6-2 9-1v13c-3-1-6-1-9 1-3-2-6-2-9-1z"/><path d="M12 6.5v13"/>') },
   { id: 'plans', label: ['Plans', 'Plan များ', 'Plan te'], note: ['Credits and upgrades', 'Credits နဲ့ upgrade', 'Credits le upgrade'], icon: svg('<path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8-4.3-4.1 5.9-.8z"/>') },
@@ -67,6 +69,7 @@ function openHub(id) {
     projects: soon, library: soon, teach: soon,
     discover: () => H.openDiscover(false), gems: () => H.openGems(), bible: () => H.openBible(), plans: () => H.openPlans(),
     customize: () => H.openProfile(), help: () => window.open('/contact/', '_blank'), pdf: () => H.openPdf(),
+    research: () => H.startResearch(), scheduled: () => H.openTasks(),
   }[id];
   if (run) run();
 }

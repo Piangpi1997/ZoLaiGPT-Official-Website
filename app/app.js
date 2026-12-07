@@ -7,11 +7,12 @@ import {
   getAuth, onAuthStateChanged, signInWithEmailAndPassword, signInWithPopup,
   GoogleAuthProvider, signOut,
 } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
-import { initFeatures, openLive, openBible, openPdf, closeView, readSSE } from './features.js?v=15';
-import { initScreens, openDiscover, openPlansScreen, prefetchNews } from './screens.js?v=15';
-import { initMore, openProfile, openGems, openAttach, popMenu, rowSheet, gemAvatar, IC } from './more.js?v=15';
-import { initTabs, renderTabbar, openMore, openCharacters, closeTabPages, currentCharacter, characterId } from './tabs.js?v=15';
-import { mountCharacter } from './characters.js?v=15';
+import { initFeatures, openLive, openBible, openPdf, closeView, readSSE } from './features.js?v=16';
+import { initScreens, openDiscover, openPlansScreen, prefetchNews } from './screens.js?v=16';
+import { initMore, openProfile, openGems, openAttach, popMenu, rowSheet, gemAvatar, IC } from './more.js?v=16';
+import { initTabs, renderTabbar, openMore, openCharacters, closeTabPages, currentCharacter, characterId } from './tabs.js?v=16';
+import { mountCharacter } from './characters.js?v=16';
+import { initAgent, learnOn, addMemories, memoryChanged, memorySwitches, syncChanged, chatDeleted, pullAll, runResearch, researchCard, runDueTasks, openTasks } from './agent.js?v=16';
 
 // Public web client configuration (the same as /assets/js/auth.js) — not a secret.
 const firebaseConfig = {
@@ -219,6 +220,7 @@ onAuthStateChanged(auth, (u) => {
   const av = $('#avatar');
   if (user.photoURL) { av.style.backgroundImage = `url("${user.photoURL.replace(/"/g, '')}")`; av.textContent = ''; } else av.textContent = (name[0] || '?').toUpperCase();
   greet(); loadChats(); openChat(null); loadCredits(); showInstall(); setTimeout(() => prefetchNews(), 1500);
+  pullAll().then(() => { renderChatList(); }).finally(() => setTimeout(runDueTasks, 1200));
   // Back from PayPal: say so, show the new credits and clean the address.
   const paid = new URLSearchParams(location.search).get('paid');
   if (paid !== null) {
@@ -397,6 +399,7 @@ function saveChats() {
   chats = chats.filter((c) => c.messages.length).slice(0, 60);
   for (const c of chats) for (const m of c.messages) { delete m.images; if (m.pics) { m.text = m.text || '🖼️'; delete m.pics; } if (m.files) m.files = m.files.map(({ name, size }) => ({ name, size })); }
   if (!store.set(chatKey(), chats)) { for (const c of chats) for (const m of c.messages) delete m.thumbs; store.set(chatKey(), chats); }
+  syncChanged(chats);
 }
 function openChat(id, gem) {
   current = chats.find((c) => c.id === id) || { id: 'c' + Date.now().toString(36), title: '', messages: [], updated: Date.now(), gem: gem || null };
@@ -411,7 +414,7 @@ function chatActions(c) {
     { icon: IC.pin, label: c.pinned ? L3('Unpin', 'Pin ဖြုတ်', 'Pin phiat') : 'Pin', run: () => { c.pinned = !c.pinned; saveChats(); renderChatList(); } },
     { icon: IC.edit, label: L3('Rename', 'နာမည်ပြောင်း', 'Min khel'), run: () => { const n = prompt(L3('Rename', 'နာမည်ပြောင်း', 'Min khel'), c.title); if (n && n.trim()) { c.title = n.trim().slice(0, 80); saveChats(); renderChatList(); } } },
     { icon: IC.archive, label: c.archived ? L3('Unarchive', 'Archive ဖြုတ်', 'Archive phiat') : 'Archive', run: () => { c.archived = !c.archived; saveChats(); if (c === current && c.archived) openChat(null); renderChatList(); } },
-    { icon: IC.trash, label: L3('Delete', 'ဖျက်', 'Phiat'), danger: true, run: () => { if (!confirm(L3('Delete this chat?', 'ဒီ chat ကို ဖျက်မလား?', 'Hih houlimna phiat ding maw?'))) return; chats = chats.filter((x) => x !== c); saveChats(); if (c === current) openChat(null); renderChatList(); } },
+    { icon: IC.trash, label: L3('Delete', 'ဖျက်', 'Phiat'), danger: true, run: () => { if (!confirm(L3('Delete this chat?', 'ဒီ chat ကို ဖျက်မလား?', 'Hih houlimna phiat ding maw?'))) return; chats = chats.filter((x) => x !== c); chatDeleted(c.id); saveChats(); if (c === current) openChat(null); renderChatList(); } },
   ];
 }
 function renderChatList() {
@@ -482,8 +485,9 @@ function botNode(m, index) {
   const n = el('div', 'msg bot');
   const mark = el('img', 'bot-mark'); mark.src = '/assets/brand/zolaigpt-mark-dark-512.webp'; mark.alt = ''; n.append(mark);
   if (m.model && m.model !== 'Auto') n.append(el('div', 'bot-model', esc(m.model)));
+  if (m.research) n.append(researchCard(m.research));
   const body = el('div', 'md');
-  if (m.pending && !m.text) body.append(el('div', 'thinking', `<span class="shimmer">${esc(t('Thinking…'))}</span>`));
+  if (m.pending && !m.text && !m.research) body.append(el('div', 'thinking', `<span class="shimmer">${esc(t('Thinking…'))}</span>`));
   else if (m.text) body.innerHTML = md(m.text);
   if (m.pending && m.text) body.classList.add('cursor');
   if (m.text || m.pending) n.append(body);
@@ -561,7 +565,12 @@ async function readAloud(m, index) {
 }
 
 // ---------- Photos ----------
-let pending = [], docs = [], imageMode = false;
+let pending = [], docs = [], imageMode = false, researchMode = false;
+function startResearch() {
+  imageMode = false; researchMode = true; closeTabPages(); closeView();
+  input.placeholder = L3('What should I research?', 'ဘာကို သုတေသန လုပ်ပေးရမလဲ?', 'Bang kan ding?'); input.focus(); updateSend();
+  toast(L3('Deep Research: ask a big question — I search many sources and write a report.', 'Deep Research: မေးခွန်းကြီး မေးပါ — အရင်းအမြစ် အများကြီး ရှာပြီး အစီရင်ခံစာ ရေးပေးပါမယ်။', 'Deep Research: dotna lian dong in.'));
+}
 function startImage() {
   imageMode = true; input.placeholder = L3('Describe the image you want', 'လိုချင်တဲ့ ပုံကို ဖော်ပြပါ', 'Na deih lim gen in'); input.focus(); updateSend();
   toast(L3('Image mode: describe a picture', 'ပုံဖန်တီး mode: ပုံကို ဖော်ပြပါ', 'Lim bawlna: lim gen in'));
@@ -592,7 +601,7 @@ function shrink(file, max, quality) {
 }
 $('#plusBtn2').onclick = () => openAttach({
   camera: () => $('#camInput').click(), photos: () => $('#fileInput').click(), files: () => $('#docInput').click(),
-  live: () => openLive(), image: startImage, bible: () => openBible(),
+  live: () => openLive(), image: startImage, bible: () => openBible(), research: startResearch,
   make: () => { input.value = L3('Make a file: ', 'ဖိုင် ပြုလုပ်ပေးပါ: ', 'File bawl in: '); input.focus(); input.dispatchEvent(new Event('input')); },
 });
 $('#camInput').onchange = (ev) => { $('#fileInput').onchange({ target: ev.target }); };
@@ -644,7 +653,7 @@ $('#micBtn').onclick = async () => {
       $('#micBtn').classList.remove('rec'); input.placeholder = t('Ask Zolai GPT');
       const rate = ctx.sampleRate; ctx.close().catch(() => {});
       if (!heard) return;
-      const { encodeWav } = await import('./features.js?v=15');
+      const { encodeWav } = await import('./features.js?v=16');
       const form = new FormData();
       form.append('file', new Blob([encodeWav(chunks, rate, 16000)], { type: 'audio/wav' }), 'speech.wav');
       form.append('language', { en: 'en', my: 'my', zom: 'ctd' }[lang]);
@@ -683,7 +692,7 @@ function send(text) {
   if ((!text && !pending.length && !docs.length) || controller) return;
   const attached = docs.map((f) => `📎 ${f.name}\n\n${f.text}`).join('\n\n');
   const msg = { role: 'user', text: text + (attached ? (text ? '\n\n' : '') + attached : ''), shown: docs.length ? text + '\n' + docs.map((f) => '📎 ' + f.name).join('\n') : undefined, images: pending.map(({ mimeType, data }) => ({ mimeType, data })), thumbs: pending.map((p) => p.thumb) };
-  const makeImage = imageMode; imageMode = false; input.placeholder = t('Ask Zolai GPT');
+  const makeImage = imageMode; imageMode = false; const research = researchMode; researchMode = false; input.placeholder = t('Ask Zolai GPT');
   pending = []; docs = []; drawAttach();
   input.value = ''; input.style.height = 'auto';
   current.messages.push(msg);
@@ -692,7 +701,7 @@ function send(text) {
   current.updated = Date.now();
   emptyState(false);
   $('#msgs').append(userNode(msg));
-  if (makeImage) createImage(msg); else ask();
+  if (makeImage) createImage(msg); else ask(research);
 }
 async function createImage(msg) {
   const bot = { role: 'model', text: '', pending: true, model: L3('Image', 'ပုံ', 'Lim') };
@@ -713,7 +722,7 @@ function retry(index) {
   if (!current.messages.length || current.messages[current.messages.length - 1].role !== 'user') return renderMessages();
   renderMessages(); ask();
 }
-async function ask() {
+async function ask(research = false) {
   const bot = { role: 'model', text: '', pending: true };
   current.messages.push(bot);
   $('#msgs').append(botNode(bot, current.messages.length - 1)); scrollDown(true);
@@ -727,7 +736,7 @@ async function ask() {
   const body = {
     messages: history, mode, gem: current.gem ? { name: current.gem.name, instructions: current.gem.instructions } : null,
     context: {
-      savedInfo: store.get('zgapp-saved', []),
+      savedInfo: store.get('zgapp-saved', []), learn: learnOn(),
       language: AI_LANG[lang], userName: user?.displayName || undefined,
       localTime: now.toLocaleString('en-GB', { dateStyle: 'full', timeStyle: 'short' }),
       timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
@@ -735,6 +744,15 @@ async function ask() {
   };
   let frame = 0;
   const paint = () => { if (!frame) frame = requestAnimationFrame(() => { frame = 0; updateLast(); }); };
+  if (research) {
+    try { await runResearch(bot, history.at(-1)?.text || '', controller.signal, paint); }
+    catch (e) { if (e?.name !== 'AbortError') bot.error = t('failed'); }
+    bot.pending = false;
+    if (!bot.text && !bot.error) bot.error = t('failed');
+    controller = null; updateSend(); updateLast(); current.updated = Date.now(); saveChats();
+    if (!credits?.unlimited) loadCredits();
+    return;
+  }
   try {
     const res = await api('/chat', { method: 'POST', headers: { 'content-type': 'application/json', accept: 'text/event-stream' }, body: JSON.stringify(body), signal: controller.signal });
     if (!res.ok || !res.body) {
@@ -755,6 +773,7 @@ async function ask() {
         else if (event === 'done') { bot.pending = false; updateLast(); }
         else if (event === 'followups') { bot.followups = d.questions || []; updateLast(); }
         else if (event === 'usage' && credits && Number.isFinite(d.left)) { credits.left = d.left; }
+        else if (event === 'memory') addMemories(d.add);
       });
     }
   } catch (e) {
@@ -811,7 +830,7 @@ const helpers = {
   credits: () => credits, reloadCredits: async () => { await loadCredits(); return credits; },
   ask: (text) => { if (current?.messages.length || current?.gem) openChat(null); send(text); },
   startGem: (g) => { closeView(); openChat(null, { name: g.name, tagline: g.tagline, instructions: g.instructions, color: g.color, emoji: g.emoji, voice: g.voice }); },
-  setLang: (k) => { lang = k; store.set('zgapp-lang', k); applyLang(); }, applyLook, signOut: async () => { closeView(); await signOut(auth); },
+  setLang: (k) => { lang = k; store.set('zgapp-lang', k); applyLang(); }, applyLook, memoryChanged, memorySwitches, signOut: async () => { closeView(); await signOut(auth); },
 };
 initScreens(helpers); initMore(helpers);
 // Offline mode: a thin bar while there is no internet (saved chats can still be read).
@@ -834,8 +853,14 @@ function refreshTabbar() {
 }
 input.addEventListener('focus', () => setTimeout(refreshTabbar, 0));
 input.addEventListener('blur', () => setTimeout(refreshTabbar, 150));
+initAgent({
+  api, lang: () => lang, aiLang: () => AI_LANG[lang], toast, esc, tx, md, openSheet, closeSheet,
+  chats: () => chats, removeChat: (c) => { chats = chats.filter((x) => x !== c); if (c === current) openChat(null); },
+  chatsChanged: () => { store.set(chatKey(), chats); renderChatList(); if (current && !current.messages.length) return; if (current) renderMessages(); },
+  setLeft: (left) => { if (credits && Number.isFinite(left)) credits.left = left; },
+});
 initTabs({
-  lang: () => lang, esc, toast, closeDrawer, refreshTabbar,
+  lang: () => lang, esc, toast, closeDrawer, refreshTabbar, openTasks: () => { closeTabPages(); openTasks(); }, startResearch,
   openDiscover: (b) => { closeTabPages(); openDiscover(b); }, openGems: () => { closeTabPages(); openGems(); },
   openBible: () => { closeTabPages(); openBible(); }, openPlans: () => { closeTabPages(); openPlans(); },
   openProfile: () => { closeTabPages(); openProfile(); }, openPdf: () => { closeTabPages(); openPdf(); }, openLive: () => { closeTabPages(); openLive(); },

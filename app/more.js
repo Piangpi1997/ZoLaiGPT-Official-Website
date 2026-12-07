@@ -1,6 +1,6 @@
 // Zolai GPT web app — Profile (settings), Gems, the "+" attach sheet and the
 // chat menus, as in the Android app.
-import { openView, closeView } from './features.js?v=15';
+import { openView, closeView } from './features.js?v=16';
 let A;
 export function initMore(helpers) { A = helpers; }
 const $ = (s, r = document) => r.querySelector(s);
@@ -84,13 +84,14 @@ export function openAttach(h) {
     <div class="att-tiles"><button data-a="camera">${IC.camera}<span>Camera</span></button><button data-a="photos">${IC.image}<span>${esc(L('Photos', 'ဓာတ်ပုံ', 'Lim te'))}</span></button><button data-a="files">${IC.file}<span>${esc(L('Files', 'ဖိုင်', 'File te'))}</span></button></div>
     <div class="att-pills"><button data-a="live">${IC.wave}<span>Live</span></button><button data-a="gems">${IC.gem}<span>${esc(L('Gems', 'Gem များ', 'Gem te'))}</span></button></div>
     <button class="att-row" data-a="image">${IC.palette}<span><b>${esc(L('Create image', 'ပုံ ဖန်တီး', 'Lim bawl'))}</b><small>${esc(L('Pick a style, then describe it', 'ပုံစံရွေးပြီး ဖော်ပြပါ', 'A lianzah teel in, tua khit ciangin gen in'))}</small></span></button>
+    <button class="att-row" data-a="research">${S('<circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5M8 10.5h5M10.5 8v5"/>')}<span><b>${esc(L('Deep research', 'Deep research', 'Deep research'))}</b><small>${esc(L('Many sources, one report with citations', 'အရင်းအမြစ် အများကြီးကနေ ကိုးကားချက်ပါ အစီရင်ခံစာ', 'Source tampi pan report khat'))}</small></span></button>
     <button class="att-row" data-a="make">${IC.folder}<span><b>${esc(L('Create file', 'ဖိုင် ဖန်တီး', 'File bawl'))}</b><small>${esc(L('App and code ZIP, Word, Excel, slides, subtitles', 'App/code ZIP, Word, Excel, slide, subtitle', 'App leh code ZIP in, Word, Excel, slide, subtitle'))}</small></span></button>
     <button class="att-row" data-a="bible">${IC.book}<span><b>Tedim Lai Siangtho</b><small>${esc(L('Read and search the Bible', 'ကျမ်းစာ ဖတ်ပြီး ရှာ', 'Lai Siangtho sim leh zong in'))}</small></span></button>`;
   $('.x', w).onclick = A.closeSheet;
   w.onclick = (e) => {
     const a = e.target.closest('[data-a]')?.dataset.a; if (!a) return;
     A.closeSheet();
-    ({ camera: h.camera, photos: h.photos, files: h.files, live: h.live, gems: openGems, image: h.image, make: h.make, bible: h.bible })[a]?.();
+    ({ camera: h.camera, photos: h.photos, files: h.files, live: h.live, gems: openGems, image: h.image, make: h.make, bible: h.bible, research: h.research })[a]?.();
   };
   A.openSheet(w, 'attach-sheet');
 }
@@ -195,7 +196,8 @@ function savedInfo(after) {
   const w = document.createElement('div');
   const list = store.get('zgapp-saved', []);
   w.innerHTML = `<h3>${esc(L('Saved info', 'မှတ်ထားတာ', 'Kikhol thu te'))}</h3><p class="muted" style="margin:0 4px 12px">${esc(L('Things Zolai GPT should remember about you in every chat.', 'Chat တိုင်းမှာ Zolai GPT မှတ်ထားရမယ့် အချက်။', 'Houlimna khempeuh ah Zolai GPT in a theih ding na thu te.'))}</p><div class="sv"></div><div class="sv-add"><input placeholder="e.g. I am a pastor in Tedim"><button class="btn dark">+</button></div>`;
-  const draw = () => { $('.sv', w).innerHTML = ''; store.get('zgapp-saved', []).forEach((t, i) => { const r = document.createElement('div'); r.className = 'sv-row'; r.innerHTML = `<span>${esc(t)}</span><button class="icon-btn small">${IC.trash}</button>`; r.querySelector('button').onclick = () => { const l = store.get('zgapp-saved', []); l.splice(i, 1); store.set('zgapp-saved', l); draw(); after(); }; $('.sv', w).append(r); }); };
-  $('.sv-add button', w).onclick = () => { const i = $('.sv-add input', w); const t = i.value.trim(); if (!t) return; store.set('zgapp-saved', [...store.get('zgapp-saved', []), t].slice(0, 30)); i.value = ''; draw(); after(); };
+  const draw = () => { $('.sv', w).innerHTML = ''; store.get('zgapp-saved', []).forEach((t, i) => { const r = document.createElement('div'); r.className = 'sv-row'; r.innerHTML = `<span>${esc(t)}</span><button class="icon-btn small">${IC.trash}</button>`; r.querySelector('button').onclick = () => { const l = store.get('zgapp-saved', []); l.splice(i, 1); store.set('zgapp-saved', l); A.memoryChanged?.(); draw(); after(); }; $('.sv', w).append(r); }); };
+  $('.sv-add button', w).onclick = () => { const i = $('.sv-add input', w); const t = i.value.trim(); if (!t) return; store.set('zgapp-saved', [...store.get('zgapp-saved', []), t].slice(-50)); A.memoryChanged?.(); i.value = ''; draw(); after(); };
+  if (A.memorySwitches) w.insertBefore(A.memorySwitches(after), $('.sv', w));
   draw(); A.openSheet(w);
 }

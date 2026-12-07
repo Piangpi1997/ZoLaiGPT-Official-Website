@@ -2,7 +2,7 @@
 // Everything goes through the same signed-in /api/* calls as the Android app.
 let A; // helpers from app.js: api, t, tx, lang(), toast, openPlans, el, esc, user(), ask(text)
 
-import { byId as characterById, drawCharacter } from './characters.js?v=15';
+import { byId as characterById, drawCharacter } from './characters.js?v=16';
 export function initFeatures(helpers) { A = helpers; }
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -53,6 +53,7 @@ export function openLive() {
         </div>
         <div class="live-menu" hidden>
           <button class="cam"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span>Camera</span></button>
+          <button class="screen"${navigator.mediaDevices?.getDisplayMedia ? '' : ' hidden'}><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg><span>Share screen</span></button>
           <button class="flip" hidden><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 14-5l2 2M20 12a8 8 0 0 1-14 5l-2-2M20 4v5h-5M4 20v-5h5"/></svg><span>Flip camera</span></button>
         </div>
       </div>`;
@@ -76,6 +77,8 @@ class Live {
     this.ticks = [...root.querySelectorAll('.ticks i')];
     this.ui.mic.onclick = () => { this.paused = !this.paused; this.ui.mic.classList.toggle('off', this.paused); if (!this.paused && this.state === 'idle') this.listen(); this.setState(this.paused ? 'paused' : this.state); };
     this.ui.cam.onclick = () => { menu.hidden = true; this.toggleCamera(); };
+    const scr = root.querySelector('.screen');
+    if (scr) scr.onclick = () => { menu.hidden = true; this.toggleScreen(scr); };
     this.ui.flip.onclick = () => { this.facing = this.facing === 'user' ? 'environment' : 'user'; this.startCamera(); };
     this.setState('start');
     this.level = 0; this.drawOrb();
@@ -216,8 +219,11 @@ class Live {
     if (!text) { this.listen(); return; }
     this.line('you', text);
     const msg = { role: 'user', text };
-    const frame = this.camOn ? this.frame() : null;
+    // Screen share wins over the camera: the AI sees what is on the user's screen.
+    const shot = this.screenOn ? this.frame(this.screenVideo) : null;
+    const frame = shot || (this.camOn ? this.frame() : null);
     if (frame) msg.images = [{ mimeType: 'image/jpeg', data: frame }];
+    if (shot) msg.screen = true;
     // Older photos are dropped: only the newest camera frame goes with the question.
     const history = this.history.slice(-12).map(({ role, text }) => ({ role, text }));
     history.push(msg);
@@ -291,15 +297,30 @@ class Live {
     if (keepUi) return;
     this.camOn = false; this.ui.video.hidden = true; this.ui.cam.classList.remove('on'); this.ui.flip.hidden = true; this.root.querySelector('.live')?.classList.remove('with-cam');
   }
-  frame() {
-    const v = this.ui.video; if (!v.videoWidth) return null;
-    const k = Math.min(1, 896 / Math.max(v.videoWidth, v.videoHeight));
+  // Share screen (desktop browsers and Android Chrome; iPhone Safari cannot share the screen).
+  async toggleScreen(btn) {
+    if (this.screenOn) { this.stopScreen(btn); return; }
+    try {
+      this.screen = await navigator.mediaDevices.getDisplayMedia({ video: { width: { ideal: 1600 } }, audio: false });
+      const v = document.createElement('video'); v.muted = true; v.playsInline = true; v.srcObject = this.screen; await v.play().catch(() => {});
+      this.screenVideo = v; this.screenOn = true; btn.classList.add('on');
+      this.screen.getVideoTracks()[0]?.addEventListener('ended', () => this.stopScreen(btn));
+      A.toast(L('Sharing your screen — ask about anything on it.', 'Screen မျှဝေနေပါတယ် — ပေါ်နေတာကို မေးပါ။', 'Screen hawm lai hi — a tung ah dong in.'));
+    } catch { /* the user chose not to share */ }
+  }
+  stopScreen(btn) {
+    this.screen?.getTracks().forEach((t) => t.stop()); this.screen = null; this.screenVideo = null; this.screenOn = false;
+    btn?.classList.remove('on');
+  }
+  frame(video) {
+    const v = video || this.ui.video; if (!v || !v.videoWidth) return null;
+    const k = Math.min(1, (video ? 1280 : 896) / Math.max(v.videoWidth, v.videoHeight));
     const c = document.createElement('canvas'); c.width = Math.round(v.videoWidth * k); c.height = Math.round(v.videoHeight * k);
     c.getContext('2d').drawImage(v, 0, 0, c.width, c.height);
     return c.toDataURL('image/jpeg', 0.8).split(',')[1];
   }
   stop() {
-    this.stopped = true; this.stopAudio(); this.stopCamera();
+    this.stopped = true; this.stopAudio(); this.stopCamera(); this.stopScreen();
     this.mic?.getTracks().forEach((t) => t.stop());
     try { this.proc?.disconnect(); } catch {}
     this.ctx?.close().catch(() => {}); this.ctx = null;
