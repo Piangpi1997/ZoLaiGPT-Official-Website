@@ -1,6 +1,6 @@
 // Zolai GPT web app — Profile (settings), Gems, the "+" attach sheet and the
 // chat menus, as in the Android app.
-import { openView, closeView } from './features.js?v=18';
+import { openView, closeView } from './features.js?v=19';
 let A;
 export function initMore(helpers) { A = helpers; }
 const $ = (s, r = document) => r.querySelector(s);
@@ -85,13 +85,14 @@ export function openAttach(h) {
     <div class="att-pills"><button data-a="live">${IC.wave}<span>Live</span></button><button data-a="gems">${IC.gem}<span>${esc(L('Gems', 'Gem များ', 'Gem te'))}</span></button></div>
     <button class="att-row" data-a="image">${IC.palette}<span><b>${esc(L('Create image', 'ပုံ ဖန်တီး', 'Lim bawl'))}</b><small>${esc(L('Pick a style, then describe it', 'ပုံစံရွေးပြီး ဖော်ပြပါ', 'A lianzah teel in, tua khit ciangin gen in'))}</small></span></button>
     <button class="att-row" data-a="research">${S('<circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5M8 10.5h5M10.5 8v5"/>')}<span><b>${esc(L('Deep research', 'Deep research', 'Deep research'))}</b><small>${esc(L('Many sources, one report with citations', 'အရင်းအမြစ် အများကြီးကနေ ကိုးကားချက်ပါ အစီရင်ခံစာ', 'Source tampi pan report khat'))}</small></span></button>
+    <button class="att-row" data-a="agent">${S('<rect x="5" y="7" width="14" height="11" rx="3"/><path d="M12 3v4M9 12h.01M15 12h.01M9.5 15.5h5"/>')}<span><b>${esc(L('Agent mode', 'Agent mode', 'Agent mode'))}</b><small>${esc(L('Give a job; it plans and does every step', 'အလုပ်ခိုင်းပါ — အဆင့်တိုင်း ကိုယ်တိုင် လုပ်ပေးမယ်', 'Na khat sem sak in'))}</small></span></button>
     <button class="att-row" data-a="make">${IC.folder}<span><b>${esc(L('Create file', 'ဖိုင် ဖန်တီး', 'File bawl'))}</b><small>${esc(L('App and code ZIP, Word, Excel, slides, subtitles', 'App/code ZIP, Word, Excel, slide, subtitle', 'App leh code ZIP in, Word, Excel, slide, subtitle'))}</small></span></button>
     <button class="att-row" data-a="bible">${IC.book}<span><b>Tedim Lai Siangtho</b><small>${esc(L('Read and search the Bible', 'ကျမ်းစာ ဖတ်ပြီး ရှာ', 'Lai Siangtho sim leh zong in'))}</small></span></button>`;
   $('.x', w).onclick = A.closeSheet;
   w.onclick = (e) => {
     const a = e.target.closest('[data-a]')?.dataset.a; if (!a) return;
     A.closeSheet();
-    ({ camera: h.camera, photos: h.photos, files: h.files, live: h.live, gems: openGems, image: h.image, make: h.make, bible: h.bible, research: h.research })[a]?.();
+    ({ camera: h.camera, photos: h.photos, files: h.files, live: h.live, gems: openGems, image: h.image, make: h.make, bible: h.bible, research: h.research, agent: h.agent })[a]?.();
   };
   A.openSheet(w, 'attach-sheet');
 }

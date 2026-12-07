@@ -758,3 +758,13 @@ html{font-size:16px}
 .plug-list { display: block; width: 100%; }
 .plug-ic.logo { background: #fff; border: 1px solid var(--line, rgba(127,127,127,.2)); box-sizing: border-box; overflow: hidden; }
 .plug-ic.logo img { width: 70%; height: 70%; object-fit: contain; }
+
+/* Agent, Knowledge, Music */
+.agent .ag-log { display: flex; flex-direction: column; gap: 3px; margin-top: 8px; font-size: 13px; opacity: .75; }
+.agent .ag-log span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.switch-row { display: flex; align-items: center; justify-content: space-between; padding: 12px 0; font-weight: 600; }
+.kb-add { margin: 6px 0 14px; }
+.mus textarea { width: 100%; box-sizing: border-box; margin-bottom: 8px; }
+.mus-inst { display: flex; align-items: center; gap: 6px; font-size: 14px; }
+.mus-lyr { white-space: pre-wrap; font: inherit; font-size: 14px; opacity: .85; margin-top: 10px; }
+.mus audio { width: 100%; }

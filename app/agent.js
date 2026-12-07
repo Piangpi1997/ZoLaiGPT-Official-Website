@@ -1,6 +1,6 @@
 // Memory, chat sync, Deep Research and scheduled tasks for the web app — the
 // same features and server routes as the Android app (/api/me, /api/research, /api/tasks).
-import { openView, readSSE } from './features.js?v=18';
+import { openView, readSSE } from './features.js?v=19';
 
 let A = null; // helpers from app.js
 const get = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } };
@@ -151,6 +151,98 @@ export function researchCard(r) {
   const head = { plan: L('Planning the research…', 'သုတေသန အစီအစဉ် ဆွဲနေတယ်…', 'Kantelna ngaihsun lai…'), search: L('Searching the web…', 'Web မှာ ရှာနေတယ်…', 'Web ah zong lai…'), write: L('Writing the report…', 'အစီရင်ခံစာ ရေးနေတယ်…', 'Report gelh lai…'), done: L('Research done', 'သုတေသန ပြီးပါပြီ', 'Kantelna zo hi') }[r.phase] || '';
   box.innerHTML = `<b>${A.esc(head)}</b>` + r.parts.map((p, i) => `<div class="rs ${r.status[i] || ''}"><span class="ri">${icon(r.status[i])}</span><span>${A.esc(p)}</span></div>`).join('');
   return box;
+}
+
+// =====================================================================
+// AGENT MODE — plans the job, then searches, reads, runs code and uses plugins itself
+// =====================================================================
+export async function runAgentTask(bot, task, history, signal, paint, on) {
+  bot.agent = { phase: 'plan', steps: [], log: [] };
+  bot.model = L('Agent', 'Agent', 'Agent');
+  paint();
+  const now = new Date();
+  const res = await A.api('/agent', { ...json('POST', { task, messages: history, language: A.aiLang(), localTime: now.toLocaleString('en-GB', { dateStyle: 'full', timeStyle: 'short' }) }), headers: { 'content-type': 'application/json', accept: 'text/event-stream' }, signal });
+  if (!res.ok || !res.body) {
+    const j = await res.json().catch(() => ({}));
+    if (res.status === 403 || res.status === 402) { bot.error = j.message || L('Agent mode is part of the paid plans.', 'Agent mode က ငွေပေး plan တွေမှာ ပါပါတယ်။', 'Agent mode pen plan ah om hi.'); bot.errorKind = 'credits'; }
+    else if (res.status === 404) bot.error = L('Agent mode needs the latest server update.', 'Server update လိုသေးပါတယ်။', 'Server update kisam lai hi.');
+    else bot.error = j.message || A.tx('failed');
+    return;
+  }
+  await readSSE(res, (event, d) => {
+    const g = bot.agent;
+    if (event === 'plan') { g.steps = d.steps || []; g.phase = 'work'; }
+    else if (event === 'step') { g.log.push(d); if (g.log.length > 40) g.log.shift(); }
+    else if (event === 'text') { bot.text += d.t || ''; }
+    else if (event === 'sources') bot.sources = [...(bot.sources || []), ...(d.sources || [])];
+    else if (event === 'file' || event === 'action') on?.(event, d);
+    else if (event === 'error') bot.error = d.message || A.tx('failed');
+    else if (event === 'done') g.phase = 'done';
+    else if (event === 'usage') A.setLeft?.(d.left);
+    paint();
+  });
+}
+
+const KIND_ICON = { search: '🔎', read: '📄', code: '🐍', plugin: '🧩' };
+export function agentCard(g) {
+  const box = document.createElement('div'); box.className = 'research agent' + (g.phase === 'done' ? ' done' : '');
+  const head = { plan: L('Planning…', 'အစီအစဉ် ဆွဲနေတယ်…', 'Ngaihsun lai…'), work: L('Working on it…', 'လုပ်ဆောင်နေတယ်…', 'Sem lai…'), done: L('Agent finished', 'Agent ပြီးပါပြီ', 'Agent zo hi') }[g.phase] || '';
+  const label = (s) => ({ search: L('Searching', 'ရှာနေ', 'Zong'), read: L('Reading', 'ဖတ်နေ', 'Sim'), code: L('Running', 'Run နေ', 'Run'), plugin: L('Using', 'သုံးနေ', 'Zang') })[s.kind] || '';
+  box.innerHTML = `<b>${A.esc(head)}</b>` +
+    g.steps.map((p, i) => `<div class="rs ${g.phase === 'done' ? 'done' : ''}"><span class="ri">${g.phase === 'done' ? '✓' : i + 1}</span><span>${A.esc(p)}</span></div>`).join('') +
+    (g.log.length ? `<div class="ag-log">${g.log.slice(-6).map((s) => `<span>${KIND_ICON[s.kind] || '•'} ${A.esc(label(s))} ${A.esc(s.t)}</span>`).join('')}</div>` : '') +
+    (g.phase === 'work' ? '<div class="rs searching"><span class="ri"><i class="spin"></i></span><span></span></div>' : '');
+  return box;
+}
+
+// =====================================================================
+// KNOWLEDGE BASE — the user's own documents, used in chat answers
+// =====================================================================
+export const knowledgeOn = () => { try { return localStorage.getItem('zgapp-kb') === '1'; } catch { return false; } };
+export function openKnowledge(readDoc) {
+  openView(L('Knowledge', 'Knowledge (ကိုယ်ပိုင် ဖိုင်)', 'Knowledge'), (body) => {
+    body.classList.add('page');
+    body.innerHTML = `<p class="muted">${A.esc(L('Add your documents (PDF, Word as text, notes, CSV). When it is on, Zolai GPT answers from them and names the document.', 'ကိုယ့်ဖိုင်တွေ (PDF၊ စာ၊ မှတ်စု၊ CSV) ထည့်ထားပါ။ ဖွင့်ထားရင် Zolai GPT က အဲဒီဖိုင်တွေကနေ ဖြေပြီး ဘယ်ဖိုင်က ဆိုတာ ပြောပြပါမယ်။', 'Na file te koih in. Zolai GPT in tua pan a dawng ding hi.'))}</p>
+      <label class="switch-row"><span>${A.esc(L('Use in chat', 'Chat မှာ သုံးမယ်', 'Chat ah zang'))}</span><input type="checkbox" class="kb-on" ${knowledgeOn() ? 'checked' : ''}></label>
+      <button class="btn dark kb-add">+ ${A.esc(L('Add a document', 'ဖိုင် ထည့်မယ်', 'File koih'))}</button>
+      <input type="file" class="kb-file" accept=".pdf,.txt,.md,.csv,.json,.html,.srt,.tsv,text/*,application/pdf" hidden multiple>
+      <div class="kb-list"></div>`;
+    const list = body.querySelector('.kb-list');
+    body.querySelector('.kb-on').onchange = (e) => { try { localStorage.setItem('zgapp-kb', e.target.checked ? '1' : '0'); } catch {} };
+    const draw = (docs) => {
+      list.replaceChildren();
+      if (!docs.length) { list.innerHTML = `<p class="muted">${A.esc(L('No documents yet.', 'ဖိုင် မရှိသေးပါ။', 'File om nai lo hi.'))}</p>`; return; }
+      for (const d of docs) {
+        const row = document.createElement('div'); row.className = 'plug';
+        row.innerHTML = `<span class="plug-ic" style="background:#5B6CFF">📄</span><span class="plug-txt"><b>${A.esc(d.name)}</b><span>${Math.round(d.chars / 1000)}k ${A.esc(L('characters', 'စာလုံး', 'laimal'))} · ${d.passages} ${A.esc(L('passages', 'အပိုင်း', 'tawm'))}</span></span><button class="plug-btn">${A.esc(L('Remove', 'ဖျက်', 'Phiat'))}</button>`;
+        row.querySelector('button').onclick = async () => { const r = await A.api('/knowledge/' + encodeURIComponent(d.id), { method: 'DELETE' }); if (r.ok) draw((await r.json()).docs || []); };
+        list.append(row);
+      }
+    };
+    const load = async () => {
+      const r = await A.api('/knowledge');
+      if (!r.ok) { list.innerHTML = `<p class="muted">${A.esc(r.status === 404 ? L('Needs the latest server update.', 'Server update လိုသေးပါတယ်။', 'Server update kisam lai hi.') : L('Could not load.', 'ဖွင့်မရပါ။', 'Hong thei lo.'))}</p>`; return; }
+      draw((await r.json()).docs || []);
+    };
+    const input = body.querySelector('.kb-file');
+    body.querySelector('.kb-add').onclick = () => input.click();
+    input.onchange = async () => {
+      for (const f of [...input.files].slice(0, 5)) {
+        A.toast(L('Reading ', 'ဖတ်နေတယ် ', 'Sim lai ') + f.name + '…');
+        try {
+          const text = (await readDoc(f, 400000)).trim();
+          if (!text) { A.toast(L('No text found in that file.', 'ဖိုင်ထဲမှာ စာ မတွေ့ပါ။', 'Laimal om lo hi.')); continue; }
+          const r = await A.api('/knowledge', json('POST', { name: f.name, text }));
+          const j = await r.json().catch(() => ({}));
+          if (!r.ok) { A.toast(j.message || A.tx('failed')); continue; }
+          draw(j.docs || []);
+          try { localStorage.setItem('zgapp-kb', '1'); body.querySelector('.kb-on').checked = true; } catch {}
+        } catch { A.toast(A.tx('failed')); }
+      }
+      input.value = '';
+    };
+    load();
+  });
 }
 
 // =====================================================================

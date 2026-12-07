@@ -1,7 +1,7 @@
 // The tab bar (Home, your character, pinned places, More), the More grid and the
 // Characters page — the same as the Android app (feature/shell/Tabs.kt,
 // feature/more/MoreScreen.kt, feature/avatar/CharactersScreen.kt).
-import { CHARACTERS, byId, mountCharacter } from './characters.js?v=18';
+import { CHARACTERS, byId, mountCharacter } from './characters.js?v=19';
 
 let H = null; // helpers from app.js
 const get = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } };
@@ -18,6 +18,9 @@ export const HUB = [
   { id: 'canvas', label: ['Canvas', 'Canvas', 'Canvas'], note: ['Write and edit with AI', 'AI နဲ့ အတူ ရေး/ပြင်', 'AI tawh gelh / khel'], icon: svg('<path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/>') },
   { id: 'video', label: ['Video', 'ဗီဒီယို', 'Video'], note: ['Short clips from words', 'စာကနေ ဗီဒီယိုတို', 'Laigelh pan video'], icon: svg('<rect x="3" y="6" width="13" height="12" rx="2.5"/><path d="M16 10.5l5-3v9l-5-3"/>') },
   { id: 'plugins', label: ['Plugins', 'Plugin များ', 'Plugin te'], note: ['WhatsApp, Gmail, Binance, Agoda…', 'WhatsApp၊ Gmail၊ Binance၊ Agoda…', 'WhatsApp, Gmail, Binance, Agoda…'], icon: svg('<path d="M9 3v4M15 3v4M6 7h12v4a6 6 0 0 1-12 0zM12 17v4"/>') },
+  { id: 'agent', label: ['Agent', 'Agent', 'Agent'], note: ['Plans and does a whole job', 'အလုပ်တစ်ခုလုံး လုပ်ပေး', 'Na khempeuh sem'], icon: svg('<rect x="5" y="7" width="14" height="11" rx="3"/><path d="M12 3v4M9 12h.01M15 12h.01M9.5 15.5h5"/>') },
+  { id: 'knowledge', label: ['Knowledge', 'Knowledge', 'Knowledge'], note: ['Answers from your documents', 'ကိုယ့်ဖိုင်တွေကနေ ဖြေ', 'Na file pan dawng'], icon: svg('<path d="M5 4h10l4 4v12H5z"/><path d="M15 4v4h4M8 12h8M8 16h5"/>') },
+  { id: 'music', label: ['Music', 'သီချင်း', 'La'], note: ['Songs and music from words', 'စာကနေ သီချင်း ဖန်တီး', 'Laigelh pan la'], icon: svg('<path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/>') },
   { id: 'research', label: ['Deep research', 'Deep research', 'Deep research'], note: ['Many sources, one cited report', 'ကိုးကားချက်ပါ အစီရင်ခံစာ', 'Source tampi, report khat'], icon: svg('<circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5M8 10.5h5M10.5 8v5"/>') },
   { id: 'scheduled', label: ['Scheduled', 'အချိန်ဇယား', 'Hun khat'], note: ['Tasks done for you on time', 'အချိန်တန် လုပ်ပေးမယ့် task', 'Hun ah na sem sak'], icon: svg('<circle cx="12" cy="13" r="7.5"/><path d="M12 9v4l2.5 2M9 3h6"/>') },
   { id: 'gems', label: ['Gems', 'Gem များ', 'Gem te'], note: ['Helpers for one job', 'အလုပ်တစ်ခုအတွက် အကူ', 'Nasep khat panpihna'], icon: svg('<path d="M6 4h12l3 5-9 11L3 9z"/><path d="M3 9h18"/>') },
@@ -75,7 +78,7 @@ function openHub(id) {
     discover: () => H.openDiscover(false), gems: () => H.openGems(), bible: () => H.openBible(), plans: () => H.openPlans(),
     customize: () => H.openProfile(), help: () => window.open('/contact/', '_blank'), pdf: () => H.openPdf(),
     research: () => H.startResearch(), scheduled: () => H.openTasks(),
-    interpreter: () => H.openInterpreter(), podcast: () => H.openPodcast(), canvas: () => H.openCanvas(), video: () => H.openVideo(), plugins: () => H.openPlugins(),
+    interpreter: () => H.openInterpreter(), podcast: () => H.openPodcast(), canvas: () => H.openCanvas(), video: () => H.openVideo(), plugins: () => H.openPlugins(), agent: () => H.startAgent(), knowledge: () => H.openKnowledge(), music: () => H.openMusic(),
   }[id];
   if (run) run();
 }

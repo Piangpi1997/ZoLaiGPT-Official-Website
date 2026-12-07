@@ -1,5 +1,5 @@
 // ZoLaiGPT web app — Studio: Live Interpreter, Audio Overview (podcast), Canvas, Video.
-import { openView, closeView, readSSE, encodeWav } from './features.js?v=18';
+import { openView, closeView, readSSE, encodeWav } from './features.js?v=19';
 
 let A; // helpers from app.js: api, lang(), aiLang(), toast, esc, md, openPlans, voice()
 export function initStudio(helpers) { A = helpers; }
@@ -259,6 +259,49 @@ export function openVideo() {
             const blob = b64ToBlob(d.data, d.mime || 'video/mp4'); const url = URL.createObjectURL(blob);
             out.innerHTML = `<div class="pod-card"><video controls autoplay loop playsinline src="${url}"></video><button class="btn vid-dl">${A.esc(L('Download', 'ဒေါင်းလုဒ်', 'Download'))}</button></div>`;
             $('.vid-dl', out).onclick = () => download(blob, 'zolai-video.mp4');
+          } else if (ev === 'usage') A.setLeft?.(d.left);
+          else if (ev === 'error') out.innerHTML = `<p class="err">${A.esc(d.message)}</p>`;
+        });
+      } catch (e) { if (e.name !== 'AbortError') out.innerHTML = `<p class="err">${A.esc(L('No connection.', 'အင်တာနက် မရပါ။', 'Internet om lo hi.'))}</p>`; }
+      finally { clearInterval(tick); go.disabled = false; }
+    };
+    return () => { ctrl?.abort(); clearInterval(tick); };
+  }, 'studio-view');
+}
+
+// =====================================================================
+// MUSIC — Lyria 3: a 30-second clip or a full song, with lyrics
+// =====================================================================
+export function openMusic() {
+  openView(L('Music', 'သီချင်း', 'La'), (body) => {
+    body.innerHTML = `<div class="page studio mus">
+      <p class="muted">${A.esc(L('Describe the music: mood, instruments, style. A clip is 30 seconds (paid plans); a full song is about 2 minutes (Pro and Ultra).', 'သီချင်းကို ဖော်ပြပါ — mood၊ တူရိယာ၊ style။ Clip က စက္ကန့် ၃၀ (ငွေပေး plan)၊ သီချင်းအပြည့် ၂ မိနစ်ခန့် (Pro / Ultra)။', 'La gen in: lungput, tumging, style. Clip second 30; la buching minute 2 val (Pro / Ultra).'))}</p>
+      <textarea class="mus-prompt" rows="3" placeholder="${A.esc(L('A warm acoustic worship song about the Chin hills at sunrise…', 'နေထွက်ချိန် ချင်းတောင်တန်းအကြောင်း နွေးထွေးတဲ့ acoustic သီချင်း…', 'Ni suah hun Chin mual tung tawh kisai la nuam…'))}"></textarea>
+      <textarea class="mus-lyrics" rows="3" placeholder="${A.esc(L('Your own lyrics (optional)', 'ကိုယ်ပိုင် သီချင်းစာသား (မထည့်လည်း ရ)', 'Na la kammal (deih leh)'))}"></textarea>
+      <div class="pod-row">
+        <select class="mus-len"><option value="clip">${A.esc(L('Clip · 30 s', 'Clip · စက္ကန့် ၃၀', 'Clip · 30 s'))}</option><option value="song">${A.esc(L('Full song · ~2 min', 'သီချင်းအပြည့် · ~၂ မိနစ်', 'La buching · ~2 min'))}</option></select>
+        <label class="mus-inst"><input type="checkbox"> ${A.esc(L('Instrumental', 'တူရိယာသက်သက်', 'Tumging bek'))}</label>
+        <button class="btn dark mus-go">${A.esc(L('Make music', 'သီချင်း ဖန်တီး', 'La bawl'))}</button></div>
+      <div class="mus-out"></div></div>`;
+    const w = $('.mus', body);
+    let ctrl = null, tick = null;
+    $('.mus-go', w).onclick = async () => {
+      const prompt = $('.mus-prompt', w).value.trim();
+      if (prompt.length < 3) { A.toast(L('Describe the music first.', 'သီချင်းကို အရင် ဖော်ပြပါ။', 'La a masa in gen in.')); return; }
+      const out = $('.mus-out', w), go = $('.mus-go', w); go.disabled = true;
+      const t0 = Date.now();
+      out.innerHTML = `<div class="research"><div class="rs"><span class="ri"><i class="spin"></i></span><span>${A.esc(L('Composing…', 'သီချင်း ဖန်တီးနေတယ်…', 'La phuah lai…'))}</span> <span class="mus-time muted"></span></div></div>`;
+      tick = setInterval(() => { const s = Math.round((Date.now() - t0) / 1000); const t = $('.mus-time', out); if (t) t.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; }, 1000);
+      ctrl = new AbortController();
+      try {
+        const r = await A.api('/studio/music', { ...json({ prompt, lyrics: $('.mus-lyrics', w).value, instrumental: $('.mus-inst input', w).checked, song: $('.mus-len', w).value === 'song', language: A.aiLang() }), signal: ctrl.signal });
+        if (!r.ok) { const m = await problem(r); out.innerHTML = m ? `<p class="err">${A.esc(m)}</p>` : ''; return; }
+        await readSSE(r, (ev, d) => {
+          if (ev === 'music') {
+            const blob = b64ToBlob(d.data, d.mime || 'audio/mpeg'); const url = URL.createObjectURL(blob);
+            const ext = /wav/.test(d.mime || '') ? 'wav' : 'mp3';
+            out.innerHTML = `<div class="pod-card"><audio controls autoplay src="${url}"></audio><button class="btn mus-dl">${A.esc(L('Download', 'ဒေါင်းလုဒ်', 'Download'))}</button>${d.lyrics ? `<pre class="mus-lyr">${A.esc(d.lyrics)}</pre>` : ''}</div>`;
+            $('.mus-dl', out).onclick = () => download(blob, `zolai-music.${ext}`);
           } else if (ev === 'usage') A.setLeft?.(d.left);
           else if (ev === 'error') out.innerHTML = `<p class="err">${A.esc(d.message)}</p>`;
         });

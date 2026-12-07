@@ -7,14 +7,14 @@ import {
   getAuth, onAuthStateChanged, signInWithEmailAndPassword, signInWithPopup,
   GoogleAuthProvider, signOut,
 } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
-import { initFeatures, openLive, openBible, openPdf, closeView, readSSE } from './features.js?v=18';
-import { initScreens, openDiscover, openPlansScreen, prefetchNews } from './screens.js?v=18';
-import { initMore, openProfile, openGems, openAttach, popMenu, rowSheet, gemAvatar, IC } from './more.js?v=18';
-import { initTabs, renderTabbar, openMore, openCharacters, closeTabPages, currentCharacter, characterId } from './tabs.js?v=18';
-import { mountCharacter } from './characters.js?v=18';
-import { initStudio, openInterpreter, openPodcast, openCanvas, openVideo } from './studio.js?v=18';
-import { initPlugins, openPlugins, enabledPlugins } from './plugins.js?v=18';
-import { initAgent, learnOn, addMemories, memoryChanged, memorySwitches, syncChanged, chatDeleted, pullAll, runResearch, researchCard, runDueTasks, openTasks } from './agent.js?v=18';
+import { initFeatures, openLive, openBible, openPdf, closeView, readSSE } from './features.js?v=19';
+import { initScreens, openDiscover, openPlansScreen, prefetchNews } from './screens.js?v=19';
+import { initMore, openProfile, openGems, openAttach, popMenu, rowSheet, gemAvatar, IC } from './more.js?v=19';
+import { initTabs, renderTabbar, openMore, openCharacters, closeTabPages, currentCharacter, characterId } from './tabs.js?v=19';
+import { mountCharacter } from './characters.js?v=19';
+import { initStudio, openInterpreter, openPodcast, openCanvas, openVideo, openMusic } from './studio.js?v=19';
+import { initPlugins, openPlugins, enabledPlugins } from './plugins.js?v=19';
+import { initAgent, learnOn, addMemories, memoryChanged, memorySwitches, syncChanged, chatDeleted, pullAll, runResearch, researchCard, runDueTasks, openTasks, runAgentTask, agentCard, knowledgeOn, openKnowledge } from './agent.js?v=19';
 
 // Public web client configuration (the same as /assets/js/auth.js) — not a secret.
 const firebaseConfig = {
@@ -490,8 +490,9 @@ function botNode(m, index) {
   const mark = el('img', 'bot-mark'); mark.src = '/assets/brand/zolaigpt-mark-dark-512.webp'; mark.alt = ''; n.append(mark);
   if (m.model && m.model !== 'Auto') n.append(el('div', 'bot-model', esc(m.model)));
   if (m.research) n.append(researchCard(m.research));
+  if (m.agent) n.append(agentCard(m.agent));
   const body = el('div', 'md');
-  if (m.pending && !m.text && !m.research) body.append(el('div', 'thinking', `<span class="shimmer">${esc(t('Thinking…'))}</span>`));
+  if (m.pending && !m.text && !m.research && !m.agent) body.append(el('div', 'thinking', `<span class="shimmer">${esc(t('Thinking…'))}</span>`));
   else if (m.text) body.innerHTML = md(m.text);
   if (m.pending && m.text) body.classList.add('cursor');
   if (m.text || m.pending) n.append(body);
@@ -579,9 +580,14 @@ async function readAloud(m, index) {
 }
 
 // ---------- Photos ----------
-let pending = [], docs = [], imageMode = false, researchMode = false;
+let pending = [], docs = [], imageMode = false, researchMode = false, agentMode = false;
+function startAgent() {
+  imageMode = false; researchMode = false; agentMode = true; closeTabPages(); closeView();
+  input.placeholder = L3('What should the agent do?', 'Agent ကို ဘာလုပ်ခိုင်းမလဲ?', 'Agent in bang sem ding?'); input.focus(); updateSend();
+  toast(L3('Agent mode: give a job — I plan it, search, read, calculate and use plugins myself.', 'Agent mode: အလုပ်တစ်ခု ခိုင်းပါ — ကိုယ်တိုင် plan ဆွဲ၊ ရှာ၊ ဖတ်၊ တွက်ပြီး plugin တွေ သုံးပြီး လုပ်ပေးပါမယ်။', 'Agent mode: na khat sem sak in.'));
+}
 function startResearch() {
-  imageMode = false; researchMode = true; closeTabPages(); closeView();
+  imageMode = false; agentMode = false; researchMode = true; closeTabPages(); closeView();
   input.placeholder = L3('What should I research?', 'ဘာကို သုတေသန လုပ်ပေးရမလဲ?', 'Bang kan ding?'); input.focus(); updateSend();
   toast(L3('Deep Research: ask a big question — I search many sources and write a report.', 'Deep Research: မေးခွန်းကြီး မေးပါ — အရင်းအမြစ် အများကြီး ရှာပြီး အစီရင်ခံစာ ရေးပေးပါမယ်။', 'Deep Research: dotna lian dong in.'));
 }
@@ -589,16 +595,16 @@ function startImage() {
   imageMode = true; input.placeholder = L3('Describe the image you want', 'လိုချင်တဲ့ ပုံကို ဖော်ပြပါ', 'Na deih lim gen in'); input.focus(); updateSend();
   toast(L3('Image mode: describe a picture', 'ပုံဖန်တီး mode: ပုံကို ဖော်ပြပါ', 'Lim bawlna: lim gen in'));
 }
-async function readDoc(file) {
+async function readDoc(file, limit = 60000) {
   if (/\.pdf$/i.test(file.name) || file.type === 'application/pdf') {
     if (!window.pdfjsLib) await new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = '/app/vendor/pdf.min.js'; sc.onload = res; sc.onerror = rej; document.head.append(sc); });
     window.pdfjsLib.GlobalWorkerOptions.workerSrc = '/app/vendor/pdf.worker.min.js';
     const pdf = await window.pdfjsLib.getDocument({ data: new Uint8Array(await file.arrayBuffer()) }).promise;
     let out = '';
-    for (let i = 1; i <= Math.min(pdf.numPages, 60) && out.length < 60000; i++) { const tc = await (await pdf.getPage(i)).getTextContent(); out += tc.items.map((x) => x.str + (x.hasEOL ? '\n' : ' ')).join('') + '\n\n'; }
+    for (let i = 1; i <= Math.min(pdf.numPages, limit > 60000 ? 400 : 60) && out.length < limit; i++) { const tc = await (await pdf.getPage(i)).getTextContent(); out += tc.items.map((x) => x.str + (x.hasEOL ? '\n' : ' ')).join('') + '\n\n'; }
     return out;
   }
-  return (await file.text()).slice(0, 60000);
+  return (await file.text()).slice(0, limit);
 }
 function shrink(file, max, quality) {
   return new Promise((resolve, reject) => {
@@ -615,7 +621,7 @@ function shrink(file, max, quality) {
 }
 $('#plusBtn2').onclick = () => openAttach({
   camera: () => $('#camInput').click(), photos: () => $('#fileInput').click(), files: () => $('#docInput').click(),
-  live: () => openLive(), image: startImage, bible: () => openBible(), research: startResearch,
+  live: () => openLive(), image: startImage, bible: () => openBible(), research: startResearch, agent: startAgent,
   make: () => { input.value = L3('Make a file: ', 'ဖိုင် ပြုလုပ်ပေးပါ: ', 'File bawl in: '); input.focus(); input.dispatchEvent(new Event('input')); },
 });
 $('#camInput').onchange = (ev) => { $('#fileInput').onchange({ target: ev.target }); };
@@ -667,7 +673,7 @@ $('#micBtn').onclick = async () => {
       $('#micBtn').classList.remove('rec'); input.placeholder = t('Ask Zolai GPT');
       const rate = ctx.sampleRate; ctx.close().catch(() => {});
       if (!heard) return;
-      const { encodeWav } = await import('./features.js?v=18');
+      const { encodeWav } = await import('./features.js?v=19');
       const form = new FormData();
       form.append('file', new Blob([encodeWav(chunks, rate, 16000)], { type: 'audio/wav' }), 'speech.wav');
       form.append('language', { en: 'en', my: 'my', zom: 'ctd' }[lang]);
@@ -706,7 +712,7 @@ function send(text) {
   if ((!text && !pending.length && !docs.length) || controller) return;
   const attached = docs.map((f) => `📎 ${f.name}\n\n${f.text}`).join('\n\n');
   const msg = { role: 'user', text: text + (attached ? (text ? '\n\n' : '') + attached : ''), shown: docs.length ? text + '\n' + docs.map((f) => '📎 ' + f.name).join('\n') : undefined, images: pending.map(({ mimeType, data }) => ({ mimeType, data })), thumbs: pending.map((p) => p.thumb) };
-  const makeImage = imageMode; imageMode = false; const research = researchMode; researchMode = false; input.placeholder = t('Ask Zolai GPT');
+  const makeImage = imageMode; imageMode = false; const research = researchMode; researchMode = false; const agentRun = agentMode; agentMode = false; input.placeholder = t('Ask Zolai GPT');
   pending = []; docs = []; drawAttach();
   input.value = ''; input.style.height = 'auto';
   current.messages.push(msg);
@@ -715,7 +721,7 @@ function send(text) {
   current.updated = Date.now();
   emptyState(false);
   $('#msgs').append(userNode(msg));
-  if (makeImage) createImage(msg); else ask(research);
+  if (makeImage) createImage(msg); else ask(research, agentRun);
 }
 async function createImage(msg) {
   const bot = { role: 'model', text: '', pending: true, model: L3('Image', 'ပုံ', 'Lim') };
@@ -736,7 +742,19 @@ function retry(index) {
   if (!current.messages.length || current.messages[current.messages.length - 1].role !== 'user') return renderMessages();
   renderMessages(); ask();
 }
-async function ask(research = false) {
+/** Files (and charts from the Code Interpreter) and app links that come with an answer. */
+function extra(bot, event, d, paint) {
+  if (event === 'file' && d.data) {
+    const bytes = Uint8Array.from(atob(d.data), (ch) => ch.charCodeAt(0));
+    const mime = d.mime || 'application/octet-stream';
+    if (/^image\//.test(mime)) (bot.pics ||= []).push(`data:${mime};base64,${d.data}`);
+    else (bot.files ||= []).push({ name: d.name, size: d.size, url: URL.createObjectURL(new Blob([bytes], { type: mime })) });
+  } else if (event === 'action' && d.name === 'open_website' && /^https:\/\//.test(d.args?.url || '')) {
+    (bot.links ||= []).push({ url: d.args.url, title: d.args.title || hostOf(d.args.url) });
+  }
+  paint();
+}
+async function ask(research = false, agentRun = false) {
   const bot = { role: 'model', text: '', pending: true };
   current.messages.push(bot);
   $('#msgs').append(botNode(bot, current.messages.length - 1)); scrollDown(true);
@@ -754,11 +772,20 @@ async function ask(research = false) {
       language: AI_LANG[lang], userName: user?.displayName || undefined,
       localTime: now.toLocaleString('en-GB', { dateStyle: 'full', timeStyle: 'short' }),
       timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
-      plugins: enabledPlugins(),
+      plugins: enabledPlugins(), knowledge: knowledgeOn() || undefined,
     },
   };
   let frame = 0;
   const paint = () => { if (!frame) frame = requestAnimationFrame(() => { frame = 0; updateLast(); }); };
+  if (agentRun) {
+    try { await runAgentTask(bot, history.at(-1)?.text || '', history.slice(0, -1).slice(-10), controller.signal, paint, (event, d) => extra(bot, event, d, paint)); }
+    catch (e) { if (e?.name !== 'AbortError') bot.error = t('failed'); }
+    bot.pending = false;
+    if (!bot.text && !bot.error) bot.error = t('failed');
+    controller = null; updateSend(); updateLast(); current.updated = Date.now(); saveChats();
+    if (!credits?.unlimited) loadCredits();
+    return;
+  }
   if (research) {
     try { await runResearch(bot, history.at(-1)?.text || '', controller.signal, paint); }
     catch (e) { if (e?.name !== 'AbortError') bot.error = t('failed'); }
@@ -780,23 +807,19 @@ async function ask(research = false) {
         if (event === 'text') { bot.text += d.t || ''; paint(); }
         else if (event === 'meta') { bot.model = d.model && /bible/i.test(d.model) ? d.model : mode === 'auto' ? '' : MODELS.find((m) => m.id === mode)?.name || ''; }
         else if (event === 'sources') { bot.sources = d.sources || []; paint(); }
-        else if (event === 'file' && d.data) {
-          const bytes = Uint8Array.from(atob(d.data), (ch) => ch.charCodeAt(0));
-          (bot.files ||= []).push({ name: d.name, size: d.size, url: URL.createObjectURL(new Blob([bytes], { type: d.mime || 'application/octet-stream' })) });
-          paint();
-        } else if (event === 'error') { bot.error = d.message || t('failed'); }
+        else if (event === 'file' || event === 'action') extra(bot, event, d, paint);
+        else if (event === 'error') { bot.error = d.message || t('failed'); }
         else if (event === 'done') { bot.pending = false; updateLast(); }
         else if (event === 'followups') { bot.followups = d.questions || []; updateLast(); }
         else if (event === 'usage' && credits && Number.isFinite(d.left)) { credits.left = d.left; }
         else if (event === 'memory') addMemories(d.add);
-        else if (event === 'action' && d.name === 'open_website' && /^https:\/\//.test(d.args?.url || '')) { (bot.links ||= []).push({ url: d.args.url, title: d.args.title || hostOf(d.args.url) }); paint(); }
       });
     }
   } catch (e) {
     if (e?.name !== 'AbortError') bot.error = t('failed');
   }
   bot.pending = false;
-  if (!bot.text && !bot.error && !bot.files && !bot.links) bot.error = t('failed');
+  if (!bot.text && !bot.error && !bot.files && !bot.links && !bot.pics) bot.error = t('failed');
   controller = null; updateSend(); updateLast();
   current.updated = Date.now();
   saveChats();
@@ -879,7 +902,7 @@ initAgent({
 });
 initTabs({
   lang: () => lang, esc, toast, closeDrawer, refreshTabbar, openTasks: () => { closeTabPages(); openTasks(); }, startResearch,
-  openInterpreter: () => { closeTabPages(); openInterpreter(); }, openPodcast: () => { closeTabPages(); openPodcast(); }, openCanvas: () => { closeTabPages(); openCanvas(''); }, openVideo: () => { closeTabPages(); openVideo(); }, openPlugins: () => { closeTabPages(); openPlugins(); },
+  openInterpreter: () => { closeTabPages(); openInterpreter(); }, openPodcast: () => { closeTabPages(); openPodcast(); }, openCanvas: () => { closeTabPages(); openCanvas(''); }, openVideo: () => { closeTabPages(); openVideo(); }, openPlugins: () => { closeTabPages(); openPlugins(); }, startAgent, openKnowledge: () => { closeTabPages(); openKnowledge(readDoc); }, openMusic: () => { closeTabPages(); openMusic(); },
   openDiscover: (b) => { closeTabPages(); openDiscover(b); }, openGems: () => { closeTabPages(); openGems(); },
   openBible: () => { closeTabPages(); openBible(); }, openPlans: () => { closeTabPages(); openPlans(); },
   openProfile: () => { closeTabPages(); openProfile(); }, openPdf: () => { closeTabPages(); openPdf(); }, openLive: () => { closeTabPages(); openLive(); },
