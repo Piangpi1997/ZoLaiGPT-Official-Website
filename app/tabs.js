@@ -1,7 +1,7 @@
 // The tab bar (Home, your character, pinned places, More), the More grid and the
 // Characters page — the same as the Android app (feature/shell/Tabs.kt,
 // feature/more/MoreScreen.kt, feature/avatar/CharactersScreen.kt).
-import { CHARACTERS, byId, mountCharacter } from './characters.js?v=16';
+import { CHARACTERS, byId, mountCharacter } from './characters.js?v=17';
 
 let H = null; // helpers from app.js
 const get = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } };
@@ -13,6 +13,10 @@ export const HUB = [
   { id: 'projects', label: ['Projects', 'Project များ', 'Project te'], note: ['Chats and files together', 'Chat နဲ့ ဖိုင်တွေ အတူ', 'Chat le file te khawm'], icon: svg('<path d="M3.5 7.5V18a1.5 1.5 0 0 0 1.5 1.5h14a1.5 1.5 0 0 0 1.5-1.5V9a1.5 1.5 0 0 0-1.5-1.5h-7l-2-2.5H5A1.5 1.5 0 0 0 3.5 6.5z"/>') },
   { id: 'library', label: ['Images', 'ပုံများ', 'Lim te'], note: ['Pictures you made and shared', 'ဖန်တီး/မျှဝေခဲ့တဲ့ ပုံတွေ', 'Na bawl lim te'], icon: svg('<rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="9" cy="10" r="1.8"/><path d="M20.5 16l-5-5-9 8.5"/>') },
   { id: 'discover', label: ['Discover', 'သတင်း', 'Thuthak'], note: ['News and ideas to ask about', 'မေးစရာ သတင်းနဲ့ အကြံ', 'Thuthak le ngaihsutna'], icon: svg('<circle cx="12" cy="12" r="8.5"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>') },
+  { id: 'interpreter', label: ['Interpreter', 'စကားပြန်', 'Pau lettu'], note: ['Talk across two languages', 'ဘာသာနှစ်ခုကြား စကားပြန်', 'Pau nih kikal ah let'], icon: svg('<path d="M4 5h8M8 3v2M5.5 5c.8 3 3 5.5 6 7M10.5 5c-.8 3-3 5.5-6 7"/><path d="M13 21l4-9 4 9M14.5 18h5"/>') },
+  { id: 'podcast', label: ['Audio overview', 'အသံ အကျဉ်းချုပ်', 'Aw tawh genna'], note: ['Any text as a two-voice podcast', 'စာကို podcast အဖြစ်', 'Laigelh podcast in'], icon: svg('<path d="M12 3a4 4 0 0 0-4 4v4a4 4 0 0 0 8 0V7a4 4 0 0 0-4-4z"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>') },
+  { id: 'canvas', label: ['Canvas', 'Canvas', 'Canvas'], note: ['Write and edit with AI', 'AI နဲ့ အတူ ရေး/ပြင်', 'AI tawh gelh / khel'], icon: svg('<path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/>') },
+  { id: 'video', label: ['Video', 'ဗီဒီယို', 'Video'], note: ['Short clips from words', 'စာကနေ ဗီဒီယိုတို', 'Laigelh pan video'], icon: svg('<rect x="3" y="6" width="13" height="12" rx="2.5"/><path d="M16 10.5l5-3v9l-5-3"/>') },
   { id: 'research', label: ['Deep research', 'Deep research', 'Deep research'], note: ['Many sources, one cited report', 'ကိုးကားချက်ပါ အစီရင်ခံစာ', 'Source tampi, report khat'], icon: svg('<circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5M8 10.5h5M10.5 8v5"/>') },
   { id: 'scheduled', label: ['Scheduled', 'အချိန်ဇယား', 'Hun khat'], note: ['Tasks done for you on time', 'အချိန်တန် လုပ်ပေးမယ့် task', 'Hun ah na sem sak'], icon: svg('<circle cx="12" cy="13" r="7.5"/><path d="M12 9v4l2.5 2M9 3h6"/>') },
   { id: 'gems', label: ['Gems', 'Gem များ', 'Gem te'], note: ['Helpers for one job', 'အလုပ်တစ်ခုအတွက် အကူ', 'Nasep khat panpihna'], icon: svg('<path d="M6 4h12l3 5-9 11L3 9z"/><path d="M3 9h18"/>') },
@@ -70,6 +74,7 @@ function openHub(id) {
     discover: () => H.openDiscover(false), gems: () => H.openGems(), bible: () => H.openBible(), plans: () => H.openPlans(),
     customize: () => H.openProfile(), help: () => window.open('/contact/', '_blank'), pdf: () => H.openPdf(),
     research: () => H.startResearch(), scheduled: () => H.openTasks(),
+    interpreter: () => H.openInterpreter(), podcast: () => H.openPodcast(), canvas: () => H.openCanvas(), video: () => H.openVideo(),
   }[id];
   if (run) run();
 }

@@ -7,12 +7,13 @@ import {
   getAuth, onAuthStateChanged, signInWithEmailAndPassword, signInWithPopup,
   GoogleAuthProvider, signOut,
 } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
-import { initFeatures, openLive, openBible, openPdf, closeView, readSSE } from './features.js?v=16';
-import { initScreens, openDiscover, openPlansScreen, prefetchNews } from './screens.js?v=16';
-import { initMore, openProfile, openGems, openAttach, popMenu, rowSheet, gemAvatar, IC } from './more.js?v=16';
-import { initTabs, renderTabbar, openMore, openCharacters, closeTabPages, currentCharacter, characterId } from './tabs.js?v=16';
-import { mountCharacter } from './characters.js?v=16';
-import { initAgent, learnOn, addMemories, memoryChanged, memorySwitches, syncChanged, chatDeleted, pullAll, runResearch, researchCard, runDueTasks, openTasks } from './agent.js?v=16';
+import { initFeatures, openLive, openBible, openPdf, closeView, readSSE } from './features.js?v=17';
+import { initScreens, openDiscover, openPlansScreen, prefetchNews } from './screens.js?v=17';
+import { initMore, openProfile, openGems, openAttach, popMenu, rowSheet, gemAvatar, IC } from './more.js?v=17';
+import { initTabs, renderTabbar, openMore, openCharacters, closeTabPages, currentCharacter, characterId } from './tabs.js?v=17';
+import { mountCharacter } from './characters.js?v=17';
+import { initStudio, openInterpreter, openPodcast, openCanvas, openVideo } from './studio.js?v=17';
+import { initAgent, learnOn, addMemories, memoryChanged, memorySwitches, syncChanged, chatDeleted, pullAll, runResearch, researchCard, runDueTasks, openTasks } from './agent.js?v=17';
 
 // Public web client configuration (the same as /assets/js/auth.js) — not a secret.
 const firebaseConfig = {
@@ -34,6 +35,8 @@ const store = {
 };
 const svg = (d, extra = '') => `<svg viewBox="0 0 24 24"${extra}>${d}</svg>`;
 const I = {
+  canvas: svg('<path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/>'),
+  podcast: svg('<path d="M12 3a4 4 0 0 0-4 4v4a4 4 0 0 0 8 0V7a4 4 0 0 0-4-4z"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>'),
   like: svg('<path d="M7 11v9H4v-9zM7 11l4-7a2 2 0 0 1 3 2l-1 4h5.5a2 2 0 0 1 2 2.4l-1.3 6A2 2 0 0 1 17.2 20H7"/>'),
   dislike: svg('<path d="M17 13V4h3v9zM17 13l-4 7a2 2 0 0 1-3-2l1-4H5.5a2 2 0 0 1-2-2.4l1.3-6A2 2 0 0 1 6.8 4H17"/>'),
   retry: svg('<path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/>'),
@@ -515,6 +518,8 @@ function botNode(m, index) {
       btn(I.copy, 'Copy', async () => { try { await navigator.clipboard.writeText(m.text); toast(t('Copied')); } catch { toast('Copy failed'); } });
       btn(I.share, 'Share', () => { if (navigator.share) navigator.share({ text: m.text }).catch(() => {}); else navigator.clipboard.writeText(m.text).then(() => toast(t('Copied'))); });
       btn(reading === m ? I.stopListen : I.listen, 'Read aloud', () => readAloud(m, index), reading === m);
+      btn(I.canvas, 'Canvas', () => { const chat = current; openCanvas(m.text, (t) => { m.text = t; chat.updated = Date.now(); saveChats(); if (chat === current) updateAt(index); }); });
+      btn(I.podcast, L3('Audio overview', 'အသံ အကျဉ်းချုပ်', 'Aw tawh genna'), () => openPodcast(m.text, current?.title || ''));
       btn(I.download, 'Download', () => { const u = URL.createObjectURL(new Blob([m.text], { type: 'text/markdown' })); const x = el('a'); x.href = u; x.download = (current.title || 'answer').slice(0, 40).replace(/[^\p{L}\p{N} _-]+/gu, '') + '.md'; x.click(); setTimeout(() => URL.revokeObjectURL(u), 2000); });
     }
     if (m.sources?.length) {
@@ -653,7 +658,7 @@ $('#micBtn').onclick = async () => {
       $('#micBtn').classList.remove('rec'); input.placeholder = t('Ask Zolai GPT');
       const rate = ctx.sampleRate; ctx.close().catch(() => {});
       if (!heard) return;
-      const { encodeWav } = await import('./features.js?v=16');
+      const { encodeWav } = await import('./features.js?v=17');
       const form = new FormData();
       form.append('file', new Blob([encodeWav(chunks, rate, 16000)], { type: 'audio/wav' }), 'speech.wav');
       form.append('language', { en: 'en', my: 'my', zom: 'ctd' }[lang]);
@@ -853,6 +858,7 @@ function refreshTabbar() {
 }
 input.addEventListener('focus', () => setTimeout(refreshTabbar, 0));
 input.addEventListener('blur', () => setTimeout(refreshTabbar, 150));
+initStudio({ api, lang: () => lang, aiLang: () => AI_LANG[lang], toast, esc, md, openPlans, voice: () => current?.gem?.voice || store.get('zgapp-voice', 'Aoede'), setLeft: (left) => { if (credits && Number.isFinite(left)) credits.left = left; } });
 initAgent({
   api, lang: () => lang, aiLang: () => AI_LANG[lang], toast, esc, tx, md, openSheet, closeSheet,
   chats: () => chats, removeChat: (c) => { chats = chats.filter((x) => x !== c); if (c === current) openChat(null); },
@@ -861,6 +867,7 @@ initAgent({
 });
 initTabs({
   lang: () => lang, esc, toast, closeDrawer, refreshTabbar, openTasks: () => { closeTabPages(); openTasks(); }, startResearch,
+  openInterpreter: () => { closeTabPages(); openInterpreter(); }, openPodcast: () => { closeTabPages(); openPodcast(); }, openCanvas: () => { closeTabPages(); openCanvas(''); }, openVideo: () => { closeTabPages(); openVideo(); },
   openDiscover: (b) => { closeTabPages(); openDiscover(b); }, openGems: () => { closeTabPages(); openGems(); },
   openBible: () => { closeTabPages(); openBible(); }, openPlans: () => { closeTabPages(); openPlans(); },
   openProfile: () => { closeTabPages(); openProfile(); }, openPdf: () => { closeTabPages(); openPdf(); }, openLive: () => { closeTabPages(); openLive(); },
