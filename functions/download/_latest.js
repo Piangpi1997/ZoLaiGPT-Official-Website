@@ -5,6 +5,10 @@
 const REPO = 'Piangpi1997/ZoLaiGPT-Official-Website';
 const RELEASES = `https://github.com/${REPO}/releases/download/`;
 
+// The release the website serves while a newer one is held back ('' = the newest release).
+// 4.2.0 was published early; keep 4.1.0 until the next full release is ready.
+const PINNED = 'android-v4.1.0';
+
 export const FALLBACK = {
   version: '3.9.1',
   versionCode: 21,
@@ -15,7 +19,7 @@ export const FALLBACK = {
 
 export async function latestAndroid() {
   try {
-    const res = await fetch(`https://github.com/${REPO}/releases/latest/download/android-latest.json`, {
+    const res = await fetch(PINNED ? `${RELEASES}${PINNED}/android-latest.json` : `https://github.com/${REPO}/releases/latest/download/android-latest.json`, {
       redirect: 'follow',
       cf: { cacheTtl: 300, cacheEverything: true },
     });
