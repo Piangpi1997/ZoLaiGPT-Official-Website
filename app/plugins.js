@@ -1,7 +1,7 @@
 // ZoLaiGPT web app — Plugins (connectors): live data and apps Zolai GPT can use.
 // The catalog comes from the server (GET /api/plugins); the switched-on list is kept
 // here and sent with each chat as context.plugins.
-import { openView } from './features.js?v=19';
+import { openView } from './features.js?v=20';
 
 let A; // helpers from app.js: api, lang(), toast, esc
 export function initPlugins(helpers) { A = helpers; }
@@ -21,6 +21,17 @@ async function load() {
 const defaults = (c) => c.filter((p) => p.kind !== 'account').map((p) => p.id);
 /** What to send as context.plugins: undefined until the user changes something (the server's defaults). */
 export const enabledPlugins = () => get() ?? undefined;
+
+/** Back from Google/GitHub sign-in (?connected=google): switch on that account's plugins. */
+export function afterConnect() {
+  const p = new URLSearchParams(location.search).get('connected');
+  if (!p) return false;
+  const ids = p === 'github' ? ['github_account'] : ['gmail_account', 'drive_account'];
+  const cur = get() ?? null;
+  load().then((c) => { put([...new Set([...(cur ?? defaults(c)), ...ids])]); }).catch(() => {});
+  history.replaceState(null, '', location.pathname);
+  return true;
+}
 
 /** The app's logo; the coloured letter tile when there is none or it does not load. */
 function icon(p) {
@@ -48,12 +59,37 @@ export function openPlugins() {
       <div class="plug-list"><div class="muted">${A.esc(L('Loading…', 'ဖွင့်နေသည်…', 'Hong lai…'))}</div></div>`;
     const list = body.querySelector('.plug-list');
     const search = body.querySelector('.plug-search');
-    load().then((c) => {
+    let links = [];
+    const linkOf = (p) => links.find((x) => x.plugins.includes(p.id));
+    const connectFlow = async (p) => {
+      const l = linkOf(p);
+      if (l?.connected) {
+        if (!confirm(L(`Disconnect ${l.account || p.name}?`, `${l.account || p.name} ကို ဖြုတ်မလား?`, `${p.name} khak ding maw?`))) return false;
+        await A.api('/connect/' + l.id, { method: 'DELETE' }).catch(() => {});
+        return 'off';
+      }
+      const r = await A.api(`/connect/${l?.id || (p.id.startsWith('github') ? 'github' : 'google')}/start`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ from: 'web' }) }).catch(() => null);
+      const j = await r?.json().catch(() => ({}));
+      if (r?.ok && j.url) { location.href = j.url; return false; }
+      A.toast(j?.message || 'Failed');
+      return false;
+    };
+    Promise.all([load(), A.api('/connect').then((r) => (r.ok ? r.json() : { providers: [] })).catch(() => ({ providers: [] }))]).then(([c, conn]) => {
+      links = conn.providers || [];
       const on = () => new Set(get() ?? defaults(c));
-      const toggle = (p) => {
+      const toggle = async (p) => {
         if (p.kind === 'account' && !p.ready) {
           A.toast(L('Connecting accounts is coming soon.', 'Account ချိတ်ဆက်ခြင်း မကြာမီ ရပါမယ်။', 'Account zopna a hong ding hi.'));
           return;
+        }
+        if (p.kind === 'account') {
+          const s = on();
+          if (!linkOf(p)?.connected || s.has(p.id)) {
+            const r = await connectFlow(p);
+            if (r !== 'off') return;
+            for (const id of linkOf(p)?.plugins || [p.id]) s.delete(id);
+            put([...s]); links = (await A.api('/connect').then((x) => x.json()).catch(() => ({ providers: links }))).providers; draw(); return;
+          }
         }
         const s = on(); s.has(p.id) ? s.delete(p.id) : s.add(p.id);
         put([...s]); draw();
@@ -61,9 +97,11 @@ export function openPlugins() {
       const tile = (p) => {
         const s = on();
         const row = document.createElement('div'); row.className = 'plug';
+        const acc = p.kind === 'account' ? linkOf(p) : null;
         const state = p.kind === 'account' && !p.ready ? `<span class="plug-soon">${A.esc(L('Soon', 'မကြာမီ', 'Hong ding'))}</span>`
+          : acc && !acc.connected ? `<button class="plug-btn">${A.esc(L('Connect', 'ချိတ်', 'Zom'))}</button>`
           : `<button class="plug-btn ${s.has(p.id) ? 'on' : ''}">${s.has(p.id) ? '✓ ' + A.esc(L('Added', 'ထည့်ပြီး', 'Koih zo')) : '+ ' + A.esc(L('Add', 'ထည့်', 'Koih'))}</button>`;
-        row.innerHTML = `<span class="plug-txt"><b>${A.esc(p.name)}</b><span>${A.esc(p.blurb)} · ${A.esc(KIND[p.kind]())}</span></span>${state}`;
+        row.innerHTML = `<span class="plug-txt"><b>${A.esc(p.name)}</b><span>${A.esc(p.blurb)} · ${A.esc(acc?.connected && acc.account ? acc.account : KIND[p.kind]())}</span></span>${state}`;
         row.prepend(icon(p));
         row.querySelector('.plug-btn')?.addEventListener('click', () => toggle(p));
         return row;

@@ -7,14 +7,15 @@ import {
   getAuth, onAuthStateChanged, signInWithEmailAndPassword, signInWithPopup,
   GoogleAuthProvider, signOut,
 } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
-import { initFeatures, openLive, openBible, openPdf, closeView, readSSE } from './features.js?v=19';
-import { initScreens, openDiscover, openPlansScreen, prefetchNews } from './screens.js?v=19';
-import { initMore, openProfile, openGems, openAttach, popMenu, rowSheet, gemAvatar, IC } from './more.js?v=19';
-import { initTabs, renderTabbar, openMore, openCharacters, closeTabPages, currentCharacter, characterId } from './tabs.js?v=19';
-import { mountCharacter } from './characters.js?v=19';
-import { initStudio, openInterpreter, openPodcast, openCanvas, openVideo, openMusic } from './studio.js?v=19';
-import { initPlugins, openPlugins, enabledPlugins } from './plugins.js?v=19';
-import { initAgent, learnOn, addMemories, memoryChanged, memorySwitches, syncChanged, chatDeleted, pullAll, runResearch, researchCard, runDueTasks, openTasks, runAgentTask, agentCard, knowledgeOn, openKnowledge } from './agent.js?v=19';
+import { initFeatures, openLive, openBible, openPdf, closeView, readSSE } from './features.js?v=20';
+import { initScreens, openDiscover, openPlansScreen, prefetchNews } from './screens.js?v=20';
+import { initMore, openProfile, openGems, openAttach, popMenu, rowSheet, gemAvatar, IC } from './more.js?v=20';
+import { initTabs, renderTabbar, openMore, openCharacters, closeTabPages, currentCharacter, characterId, setOwner } from './tabs.js?v=20';
+import { mountCharacter } from './characters.js?v=20';
+import { initStudio, openInterpreter, openPodcast, openCanvas, openVideo, openMusic } from './studio.js?v=20';
+import { initPlugins, openPlugins, enabledPlugins, afterConnect } from './plugins.js?v=20';
+import { initPlatform, openGemStore, openTeams, openTelegram, openComputer, openAdmin, activeTeam, isAdmin, shareGem } from './platform.js?v=20';
+import { initAgent, learnOn, addMemories, memoryChanged, memorySwitches, syncChanged, chatDeleted, pullAll, runResearch, researchCard, runDueTasks, openTasks, runAgentTask, agentCard, knowledgeOn, openKnowledge } from './agent.js?v=20';
 
 // Public web client configuration (the same as /assets/js/auth.js) — not a secret.
 const firebaseConfig = {
@@ -218,6 +219,7 @@ $('#emailForm').onsubmit = async (ev) => {
 
 onAuthStateChanged(auth, (u) => {
   user = u || null;
+  if (user) isAdmin().then(setOwner).catch(() => {});
   if (!user) { show('login'); requestAnimationFrame(drawOrbs); return; }
   show('main');
   const name = user.displayName || (user.email || '').split('@')[0];
@@ -673,7 +675,7 @@ $('#micBtn').onclick = async () => {
       $('#micBtn').classList.remove('rec'); input.placeholder = t('Ask Zolai GPT');
       const rate = ctx.sampleRate; ctx.close().catch(() => {});
       if (!heard) return;
-      const { encodeWav } = await import('./features.js?v=19');
+      const { encodeWav } = await import('./features.js?v=20');
       const form = new FormData();
       form.append('file', new Blob([encodeWav(chunks, rate, 16000)], { type: 'audio/wav' }), 'speech.wav');
       form.append('language', { en: 'en', my: 'my', zom: 'ctd' }[lang]);
@@ -772,7 +774,7 @@ async function ask(research = false, agentRun = false) {
       language: AI_LANG[lang], userName: user?.displayName || undefined,
       localTime: now.toLocaleString('en-GB', { dateStyle: 'full', timeStyle: 'short' }),
       timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
-      plugins: enabledPlugins(), knowledge: knowledgeOn() || undefined,
+      plugins: enabledPlugins(), knowledge: knowledgeOn() || undefined, team: activeTeam() || undefined,
     },
   };
   let frame = 0;
@@ -893,6 +895,8 @@ function refreshTabbar() {
 input.addEventListener('focus', () => setTimeout(refreshTabbar, 0));
 input.addEventListener('blur', () => setTimeout(refreshTabbar, 150));
 initPlugins({ api, lang: () => lang, toast, esc });
+if (afterConnect()) setTimeout(() => toast(({ my: 'Account ချိတ်ပြီးပါပြီ။ Email၊ ဖိုင်၊ repo အကြောင်း မေးလို့ရပါပြီ။', zom: 'Account zom zo.' })[lang] || 'Account connected. Ask about your email, files or repos.'), 1500);
+initPlatform({ api, lang: () => lang, aiLang: () => AI_LANG[lang], toast, esc, tx, md, openSheet, closeSheet, user: () => user, startGem: (g) => helpers.startGem(g) });
 initStudio({ api, lang: () => lang, aiLang: () => AI_LANG[lang], toast, esc, md, openPlans, voice: () => current?.gem?.voice || store.get('zgapp-voice', 'Aoede'), setLeft: (left) => { if (credits && Number.isFinite(left)) credits.left = left; } });
 initAgent({
   api, lang: () => lang, aiLang: () => AI_LANG[lang], toast, esc, tx, md, openSheet, closeSheet,
@@ -903,6 +907,7 @@ initAgent({
 initTabs({
   lang: () => lang, esc, toast, closeDrawer, refreshTabbar, openTasks: () => { closeTabPages(); openTasks(); }, startResearch,
   openInterpreter: () => { closeTabPages(); openInterpreter(); }, openPodcast: () => { closeTabPages(); openPodcast(); }, openCanvas: () => { closeTabPages(); openCanvas(''); }, openVideo: () => { closeTabPages(); openVideo(); }, openPlugins: () => { closeTabPages(); openPlugins(); }, startAgent, openKnowledge: () => { closeTabPages(); openKnowledge(readDoc); }, openMusic: () => { closeTabPages(); openMusic(); },
+  openGemStore: () => { closeTabPages(); openGemStore(); }, openTeams: () => { closeTabPages(); openTeams(); }, openTelegram: () => { closeTabPages(); openTelegram(); }, openComputer: () => { closeTabPages(); openComputer(); }, openAdmin: () => { closeTabPages(); openAdmin(); },
   openDiscover: (b) => { closeTabPages(); openDiscover(b); }, openGems: () => { closeTabPages(); openGems(); },
   openBible: () => { closeTabPages(); openBible(); }, openPlans: () => { closeTabPages(); openPlans(); },
   openProfile: () => { closeTabPages(); openProfile(); }, openPdf: () => { closeTabPages(); openPdf(); }, openLive: () => { closeTabPages(); openLive(); },

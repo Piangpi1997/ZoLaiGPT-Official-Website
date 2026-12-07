@@ -1,6 +1,6 @@
 // Memory, chat sync, Deep Research and scheduled tasks for the web app — the
 // same features and server routes as the Android app (/api/me, /api/research, /api/tasks).
-import { openView, readSSE } from './features.js?v=19';
+import { openView, readSSE } from './features.js?v=20';
 
 let A = null; // helpers from app.js
 const get = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } };
@@ -254,6 +254,7 @@ const IDEAS = () => [
   { title: L('Morning news', 'မနက် သတင်း', 'Zingsang thuthak'), prompt: L('The most important news today for Myanmar and the Zomi community, in 5 short points.', 'ယနေ့ မြန်မာနဲ့ Zomi အသိုင်းအဝိုင်းအတွက် အရေးကြီးဆုံး သတင်း ၅ ချက် တိုတို။', 'Tuni Myanmar le Zomi te adingin thuthak thupi 5.'), time: '07:00' },
   { title: L('Verse of the day', 'ယနေ့ ကျမ်းချက်', 'Tuni Lai Siangtho'), prompt: L('One Bible verse for today in Tedim and English, with a two-sentence thought.', 'ယနေ့အတွက် ကျမ်းချက်တစ်ပိုဒ် (Tedim + English) နဲ့ အတွေး နှစ်ကြောင်း။', 'Tuni adingin Lai Siangtho cang khat, Tedim le English in.'), time: '06:30' },
   { title: L('Gold and dollar rate', 'ရွှေနဲ့ ဒေါ်လာ ဈေး', 'Kham le dollar man'), prompt: L('Today\'s gold price and USD to MMK and MYR exchange rates, with the change from yesterday.', 'ယနေ့ ရွှေဈေးနဲ့ USD→MMK၊ USD→MYR ငွေလဲနှုန်း၊ မနေ့ကနဲ့ ကွာခြားချက်။', 'Tuni kham man le USD to MMK, MYR.'), time: '09:00' },
+  { title: L('Bitcoin alert', 'Bitcoin သတိပေး', 'Bitcoin alert'), prompt: L('Check the Bitcoin price in USD.', 'Bitcoin ဈေး (USD) စစ်ပါ။', 'Bitcoin man en in.'), time: '08:00', hourly: true, when: L('Bitcoin is under $60,000', 'Bitcoin $60,000 အောက် ရောက်ရင်', 'Bitcoin $60,000 nuai ah a tum leh') },
 ];
 
 async function loadTasks() { const r = await A.api('/tasks'); if (!r.ok) throw new Error((await r.json().catch(() => ({}))).message || 'tasks'); return (await r.json()).tasks || []; }
@@ -270,9 +271,11 @@ export async function runDueTasks() {
     if (!r.ok) return;
     const { results } = await r.json();
     if (!results?.length) return;
-    for (const x of results) notify(x.title, x.text);
+    const shown = results.filter((x) => x.alert !== false);
+    if (!shown.length) return;
+    for (const x of shown) notify((x.alert ? '🔔 ' : '') + x.title, x.text);
     const w = document.createElement('div');
-    w.innerHTML = `<h3>${A.esc(L('Your scheduled tasks', 'သင့် Scheduled task များ', 'Na task te'))}</h3>` + results.map((x) => `<div class="task-result"><b>${A.esc(x.title)}</b><div class="md">${A.md(x.text)}</div></div>`).join('');
+    w.innerHTML = `<h3>${A.esc(L('Your scheduled tasks', 'သင့် Scheduled task များ', 'Na task te'))}</h3>` + shown.map((x) => `<div class="task-result"><b>${x.alert ? '🔔 ' : ''}${A.esc(x.title)}</b><div class="md">${A.md(x.text)}</div></div>`).join('');
     A.openSheet(w);
   } catch {}
 }
@@ -287,7 +290,7 @@ export function openTasks() {
       for (const t of list) {
         const card = document.createElement('div'); card.className = 'task-card';
         const days = t.days?.length ? t.days.map((d) => DAYS()[d]).join(', ') : L('Every day', 'နေ့တိုင်း', 'Ni simin');
-        card.innerHTML = `<div class="tc-head"><span><b>${A.esc(t.title)}</b><small>${A.esc(t.time)} · ${A.esc(days)}${t.on ? '' : ' · ' + A.esc(L('Off', 'ပိတ်', 'Khak'))}</small></span><button class="pill-btn run">${A.esc(L('Run now', 'အခု လုပ်', 'Tu in sem'))}</button></div>${t.last ? `<div class="md tc-last">${A.md(t.last.text)}</div><small class="muted">${new Date(t.last.at).toLocaleString()}</small>` : ''}<div class="tc-act"><button class="edit">${A.esc(L('Edit', 'ပြင်', 'Khel'))}</button><button class="del">${A.esc(L('Delete', 'ဖျက်', 'Phiat'))}</button></div>`;
+        card.innerHTML = `<div class="tc-head"><span><b>${A.esc(t.title)}</b><small>${A.esc(t.time)}${t.hourly ? ' · ' + A.esc(L('hourly', 'နာရီတိုင်း', 'hun simin')) : ''} · ${A.esc(days)}${t.on ? '' : ' · ' + A.esc(L('Off', 'ပိတ်', 'Khak'))}${t.when ? ' · 🔔 ' + A.esc(t.when) : ''}</small></span><button class="pill-btn run">${A.esc(L('Run now', 'အခု လုပ်', 'Tu in sem'))}</button></div>${t.last ? `<div class="md tc-last">${A.md(t.last.text)}</div><small class="muted">${new Date(t.last.at).toLocaleString()}</small>` : ''}<div class="tc-act"><button class="edit">${A.esc(L('Edit', 'ပြင်', 'Khel'))}</button><button class="del">${A.esc(L('Delete', 'ဖျက်', 'Phiat'))}</button></div>`;
         card.querySelector('.edit').onclick = () => edit(t);
         card.querySelector('.del').onclick = async () => { list = list.filter((x) => x !== t); list = await saveTasks(list).catch(() => list); draw(); };
         card.querySelector('.run').onclick = async (e) => {
@@ -315,12 +318,14 @@ export function openTasks() {
         <label class="te-time">${A.esc(L('Time', 'အချိန်', 'Hun'))} <input type="time" value="${A.esc(t?.time || '08:00')}"></label>
         <div class="chips-row te-days">${DAYS().map((d, i) => `<button type="button" data-d="${i}" class="${days.has(i) ? 'on' : ''}">${A.esc(d)}</button>`).join('')}</div>
         <small class="muted">${A.esc(L('No day picked = every day', 'နေ့ မရွေးရင် နေ့တိုင်း', 'Ni teel lo = ni simin'))}</small>
+        <input class="te-when" maxlength="300" placeholder="${A.esc(L('Alert only when… (optional) e.g. Bitcoin is under $60,000', 'ဒီလိုဖြစ်မှ သတိပေး… (မထည့်လည်းရ) ဥပမာ Bitcoin $60,000 အောက်ရောက်ရင်', 'Hih bang hi leh bek…'))}" value="${A.esc(t?.when || '')}">
+        <label class="sw-row"><span><b>${A.esc(L('Every hour', 'နာရီတိုင်း', 'Hun simin'))}</b><small>${A.esc(L('From the time above until midnight', 'အပေါ်က အချိန်ကနေ ညသန်းခေါင်ထိ', 'Hun tung pan'))}</small></span><input type="checkbox" class="te-hourly" ${t?.hourly ? 'checked' : ''}></label>
         <label class="sw-row"><span><b>${A.esc(L('On', 'ဖွင့်', 'Hong'))}</b></span><input type="checkbox" class="te-on" ${t?.on === false ? '' : 'checked'}></label>
         <button class="btn dark te-save">${A.esc(L('Save', 'သိမ်း', 'Khol'))}</button>`;
       w.querySelectorAll('.te-days button').forEach((b) => { b.onclick = () => { const d = +b.dataset.d; if (days.has(d)) days.delete(d); else days.add(d); b.classList.toggle('on'); }; });
       w.querySelector('.te-save').onclick = async () => {
         const prompt = w.querySelector('.te-prompt').value.trim(); if (!prompt) return;
-        const item = { ...(t && !fresh ? { id: t.id } : {}), title: w.querySelector('.te-title').value.trim(), prompt, time: w.querySelector('input[type=time]').value || '08:00', days: [...days], tz: tz(), on: w.querySelector('.te-on').checked };
+        const item = { ...(t && !fresh ? { id: t.id } : {}), title: w.querySelector('.te-title').value.trim(), prompt, time: w.querySelector('input[type=time]').value || '08:00', days: [...days], tz: tz(), on: w.querySelector('.te-on').checked, when: w.querySelector('.te-when').value.trim() || undefined, hourly: w.querySelector('.te-hourly').checked || undefined };
         const next = t && !fresh ? list.map((x) => (x === t ? item : x)) : [...list, item];
         try { list = await saveTasks(next); A.closeSheet(); draw(); } catch { A.toast(A.tx('failed')); }
         if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission().catch(() => {});

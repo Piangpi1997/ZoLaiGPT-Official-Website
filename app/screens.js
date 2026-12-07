@@ -1,6 +1,6 @@
 // Zolai GPT web app — screens copied from the Android app: Discover (Thuthak),
 // Bible news + Study library, and Plans & credits.
-import { openView, closeView } from './features.js?v=19';
+import { openView, closeView } from './features.js?v=20';
 let A;
 export function initScreens(helpers) { A = helpers; }
 const $ = (s, r = document) => r.querySelector(s);
@@ -226,6 +226,9 @@ export async function openPlansScreen() {
         <ol class="steps2"><li><i>1</i><span class="s1"></span></li><li><i>2</i>Pay with Touch 'n Go eWallet or PayPal: scan the QR below, or save it and open it in your banking app.</li><li><i>3</i>Send the payment screenshot on WhatsApp. The message already has your account and plan.</li><li><i>4</i>Your credits are added as soon as the payment is checked (usually within a few hours). Pull this page down or reopen it to see them.</li></ol>
         <div class="glass-tabs dark paytabs"></div><img class="qr-img" alt="Payment QR">
         <button class="wa" ${c.payment?.whatsapp ? '' : 'disabled'}>${esc(A.t('Send the screenshot on WhatsApp'))}</button>
+        ${(c.payment?.local || []).length ? `<h3 class="ph">${esc(L('Pay in Myanmar', 'မြန်မာငွေနဲ့ ပေးရန်', 'Myanmar sum in pia'))}</h3>
+        <p class="muted">${esc(L('Send the amount to this wallet, then enter the transaction number from the receipt. Your plan is added after we check it.', 'အောက်ပါ wallet ကို ငွေလွှဲပြီး ပြေစာပါ Transaction နံပါတ်ကို ထည့်ပါ။ စစ်ဆေးပြီးတာနဲ့ plan ထည့်ပေးပါမယ်။', 'Hih wallet ah sum khak in la, transaction number koih in.'))}</p>
+        <div class="glass-tabs dark wtabs">${c.payment.local.map((w) => `<button data-w="${esc(w.id)}">${esc(w.name)}</button>`).join('')}</div><div class="wbox"></div><div class="wclaims"></div>` : ''}
         <h3 class="ph">${esc(L('Why upgrade', 'ဘာကြောင့် upgrade လုပ်သင့်လဲ', 'Bang hang a upgrade ding'))}</h3>
         <ul class="why">${WHY.map(([e, t]) => `<li><span>${e}</span>${esc(t)}</li>`).join('')}</ul>
         <h3 class="ph">${esc(L('What credits are used for', 'Credits ကို ဘာအတွက် သုံးလဲ', 'Credits bang ading zat hiam'))}</h3>
@@ -234,9 +237,9 @@ export async function openPlansScreen() {
         ${(c.payments || []).length ? `<h3 class="ph">${esc(L('Payments', 'ငွေပေးချေမှု မှတ်တမ်း', 'Sum piakna te'))}</h3>
         <div class="receipts">${c.payments.slice(0, 20).map((r) => `<div class="rc"><div><b>${esc(r.name)}${r.credits ? ' · +' + Number(r.credits).toLocaleString() : ''}</b><small>${esc(r.via)} · ${new Date(r.at).toLocaleDateString()}${r.ref ? ' · ' + esc(r.ref) : ''}</small></div><span>${Number(r.amount).toFixed(2)} ${esc(r.currency)}</span></div>`).join('')}</div>` : ''}`;
       const card = $('.plan-card', inner), get = $('.getbtn', body);
-      let chosen = picked;
+      let chosen = picked, drawWallet = () => {};
       const pick = (p) => {
-        chosen = p;
+        chosen = p; setTimeout(() => drawWallet(), 0);
         inner.querySelectorAll('.ptabs button').forEach((b) => b.classList.toggle('on', b.dataset.id === p.id));
         inner.querySelectorAll('.topup').forEach((b) => b.classList.toggle('on', b.dataset.id === p.id));
         const info = PLAN_INFO[p.id] || [];
@@ -252,6 +255,38 @@ export async function openPlansScreen() {
       if (c.payment?.tng !== false) methods.push(["Touch 'n Go", '/app/pay/tng.jpg']);
       if (c.payment?.paypal !== false) methods.push(['PayPal', '/app/pay/paypal.jpg']);
       methods.forEach(([n, src], i) => { const b = document.createElement('button'); b.textContent = n; b.onclick = () => { pay.querySelectorAll('button').forEach((x) => x.classList.remove('on')); b.classList.add('on'); qr.src = src; }; pay.append(b); if (!i) b.click(); });
+      const wallets = c.payment?.local || [];
+      let wallet = wallets[0];
+      const mmk = (usd) => c.payment?.mmkRate ? Math.ceil((usd * c.payment.mmkRate) / 100) * 100 : 0;
+      const showClaims = async () => {
+        const box = $('.wclaims', inner); if (!box) return;
+        const r = await A.api('/pay/local/claims').catch(() => null);
+        const j = await r?.json().catch(() => ({}));
+        box.innerHTML = (j?.claims || []).map((x) => `<div class="rc"><div><b>${esc(x.name)}</b><small>${esc(x.wallet)} · ${new Date(x.at).toLocaleDateString()}</small></div><span>${x.status === 'pending' ? '⏳' : x.status === 'approved' ? '✓' : '✕'} ${esc(x.status)}</span></div>`).join('');
+      };
+      drawWallet = () => {
+        const box = $('.wbox', inner); if (!box || !wallet) return;
+        inner.querySelectorAll('.wtabs button').forEach((b) => b.classList.toggle('on', b.dataset.w === wallet.id));
+        const usd = sale(chosen.price), ks = mmk(usd);
+        box.innerHTML = `<div class="wcard" style="border-color:${esc(wallet.color)}"><div><small>${esc(wallet.name)}</small><b class="wnum">${esc(wallet.number)}</b><small>${esc(wallet.holder)}</small></div><button class="pill-btn wcopy">${esc(L('Copy', 'ကူး', 'Copy'))}</button></div>
+          <div class="wamt">${esc(chosen.name)} · <b>${ks ? ks.toLocaleString() + ' Ks' : money(usd, cur)}</b></div>
+          <input class="wref" inputmode="text" maxlength="40" placeholder="${esc(L('Transaction number', 'Transaction နံပါတ်', 'Transaction number'))}">
+          <button class="btn dark wide wsend">${esc(L('I have paid', 'ငွေလွှဲပြီးပါပြီ', 'Ka pia zo hi'))}</button>`;
+        $('.wcopy', box).onclick = () => { navigator.clipboard?.writeText(wallet.number).then(() => A.toast('✓')).catch(() => {}); };
+        $('.wsend', box).onclick = async (e) => {
+          const ref = $('.wref', box).value.trim(); if (ref.length < 6) { A.toast(L('Enter the transaction number.', 'Transaction နံပါတ် ထည့်ပါ။', 'Transaction number koih in.')); return; }
+          e.currentTarget.disabled = true;
+          try {
+            const r = await A.api('/pay/local/claim', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ wallet: wallet.id, item: chosen.id, ref }) });
+            const j = await r.json().catch(() => ({}));
+            A.toast(r.ok ? L('Sent. We will add it after checking (usually within a few hours).', 'ပို့ပြီးပါပြီ။ စစ်ဆေးပြီး ထည့်ပေးပါမယ် (များသောအားဖြင့် နာရီအနည်းငယ်အတွင်း)။', 'Khak zo.') : j.message || A.t('failed'));
+            if (r.ok) { $('.wref', box).value = ''; showClaims(); }
+          } catch { A.toast(A.t('failed')); }
+          e.currentTarget.disabled = false;
+        };
+      };
+      inner.querySelectorAll('.wtabs button').forEach((b) => { b.onclick = () => { wallet = wallets.find((w) => w.id === b.dataset.w); drawWallet(); }; });
+      drawWallet(); showClaims();
       const wa = (c.payment?.whatsapp || '').replace(/^\+/, '');
       $('.wa', inner).onclick = () => {
         const p = chosen;

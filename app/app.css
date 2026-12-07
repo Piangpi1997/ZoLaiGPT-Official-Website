@@ -768,3 +768,38 @@ html{font-size:16px}
 .mus-inst { display: flex; align-items: center; gap: 6px; font-size: 14px; }
 .mus-lyr { white-space: pre-wrap; font: inherit; font-size: 14px; opacity: .85; margin-top: 10px; }
 .mus audio { width: 100%; }
+
+/* ---------- Gem Store, Teams, Telegram, Computer use, Dashboard, Myanmar wallets ---------- */
+.store .st-sort { margin: 10px 0; }
+.st-cats { flex-wrap: wrap; margin-bottom: 8px; }
+.st-gem { display: flex; align-items: center; gap: 12px; padding: 10px 4px; }
+.st-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.st-txt b, .st-txt small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.st-act { display: flex; gap: 6px; align-items: center; }
+.st-ins { white-space: pre-wrap; max-height: 40vh; overflow: auto; font-size: 13px; background: var(--card, rgba(127,127,127,.08)); padding: 10px; border-radius: 12px; }
+.tm-sheet textarea, .cu textarea, .wbox input, .task-edit .te-when { width: 100%; box-sizing: border-box; border-radius: 12px; border: 1px solid var(--line, rgba(127,127,127,.25)); background: transparent; color: inherit; padding: 10px 12px; font: inherit; margin: 6px 0; }
+.tm-sheet .btn, .tm-sheet label.btn { margin: 6px 6px 0 0; display: inline-flex; }
+.btn.danger { color: #e5484d; }
+.tg-code { font-size: 34px; letter-spacing: 6px; font-weight: 700; text-align: center; margin: 14px 0; }
+.cu-shot { width: 100%; border-radius: 12px; margin: 12px 0; border: 1px solid var(--line, rgba(127,127,127,.25)); }
+.cu-steps { font-size: 13px; opacity: .8; margin: 6px 0; }
+.adm-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; margin-bottom: 8px; }
+.adm-grid > div { background: var(--card, rgba(127,127,127,.08)); border-radius: 14px; padding: 12px; display: flex; flex-direction: column; min-width: 0; }
+.adm-grid b { font-size: 20px; overflow-wrap: anywhere; }
+.adm .rc, .tm-sheet .rc, .wclaims .rc { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--line, rgba(127,127,127,.15)); }
+.adm .rc > div, .tm-sheet .rc > div { min-width: 0; display: flex; flex-direction: column; }
+.adm .rc b, .adm .rc small { overflow-wrap: anywhere; }
+.adm .bad { color: #e5484d; }
+.wtabs { margin: 8px 0; }
+.wcard { display: flex; justify-content: space-between; align-items: center; border: 2px solid; border-radius: 16px; padding: 12px 14px; margin: 8px 0; }
+.wcard > div { display: flex; flex-direction: column; }
+.wnum { font-size: 22px; letter-spacing: 1px; }
+.wamt { margin: 6px 0; }
+.st-act .pill-btn, .adm .rc .pill-btn { height: auto; padding: 6px 14px; align-self: center; }
+.adm .rc > span { display: flex; gap: 6px; align-items: center; flex: none; }
+.st-sort button.on, .st-cats button.on { background: var(--accent, #6b4eff); color: #fff; }
+.wcard .wcopy { height: auto; padding: 8px 16px; flex: none; }
+.wclaims .rc > div { display: flex; flex-direction: column; min-width: 0; }
+.tm-list .pill-btn, .wcard .wcopy, .st-act .pill-btn, .adm .pill-btn { width: auto; height: auto; padding: 7px 14px; margin-top: 0; flex: none; font-size: 14px; }
+.tm-list .pill-btn.on { background: var(--accent); color: var(--onaccent); }
+.wcard .wcopy { color: #111; }

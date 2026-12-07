@@ -1,6 +1,7 @@
 // Zolai GPT web app — Profile (settings), Gems, the "+" attach sheet and the
 // chat menus, as in the Android app.
-import { openView, closeView } from './features.js?v=19';
+import { openView, closeView } from './features.js?v=20';
+import { openGemStore, shareGem } from './platform.js?v=20';
 let A;
 export function initMore(helpers) { A = helpers; }
 const $ = (s, r = document) => r.querySelector(s);
@@ -122,7 +123,9 @@ export function openGems() {
     draw();
     const add = document.createElement('button'); add.className = 'head-pill'; add.innerHTML = `${S('<path d="M12 5v14M5 12h14"/>')}<span>${esc(L('New Gem', 'Gem အသစ်', 'Gem thak'))}</span>`;
     add.onclick = () => openGemEditor(null, draw);
-    $('#viewHeadExtra').replaceChildren(add);
+    const shop = document.createElement('button'); shop.className = 'head-pill'; shop.innerHTML = `<span>${esc(L('Gem Store', 'Gem Store', 'Gem Store'))}</span>`;
+    shop.onclick = () => openGemStore();
+    $('#viewHeadExtra').replaceChildren(shop, add);
   });
 }
 function openGemEditor(gem, after) {
@@ -131,7 +134,7 @@ function openGemEditor(gem, after) {
   const draw = () => {
     w.innerHTML = `<div class="ge-head"><b>${esc(gem ? g.name || 'Gem' : L('New Gem', 'Gem အသစ်', 'Gem thak'))}</b><button class="btn dark save">${esc(L('Save', 'သိမ်းမယ်', 'Khol'))}</button></div>
       <div class="ge-av">${avatar(g, 96)}</div>
-      <div class="chips-row center"><button class="emo">Emoji</button>${gem && !gem.premade ? `<button class="del">${esc(L('Delete', 'ဖျက်', 'Phiat in'))}</button>` : ''}</div>
+      <div class="chips-row center"><button class="emo">Emoji</button>${gem ? `<button class="share">${esc(L('Share to Gem Store', 'Gem Store မှာ မျှဝေ', 'Gem Store ah koih'))}</button>` : ''}${gem && !gem.premade ? `<button class="del">${esc(L('Delete', 'ဖျက်', 'Phiat in'))}</button>` : ''}</div>
       <div class="pg-sec">Gem</div>
       <div class="ge-box"><input class="nm" placeholder="${esc(L('Name', 'နာမည်', 'Min'))}" value="${esc(g.name)}"><input class="tg" placeholder="${esc(L('Short description', 'အတိုချုပ်', 'A tom genna'))}" value="${esc(g.tagline)}"><textarea class="ins" rows="6" placeholder="${esc(L('Instructions (persona)', 'ညွှန်ကြားချက် (ပုံစံ)', 'Thuhilhna (ngaihsutdan)'))}">${esc(g.instructions)}</textarea></div>
       <div class="pg-sec">Live ${esc(L('voice', 'အသံ', 'aw'))}</div>
@@ -142,6 +145,7 @@ function openGemEditor(gem, after) {
     w.querySelectorAll('.vc').forEach((b) => { b.onclick = () => { sync(); g.voice = b.textContent; draw(); }; });
     w.querySelectorAll('.cl').forEach((b) => { b.onclick = () => { sync(); g.color = b.dataset.c; draw(); }; });
     $('.emo', w).onclick = () => { sync(); const e = prompt('Emoji', g.emoji || '✨'); if (e != null) { g.emoji = [...e.trim()].slice(0, 2).join(''); draw(); } };
+    const share = $('.share', w); if (share) share.onclick = () => { sync(); shareGem(g); };
     const del = $('.del', w); if (del) del.onclick = () => { store.set('zgapp-gems', store.get('zgapp-gems', []).filter((x) => x.id !== g.id)); A.closeSheet(); after?.(); };
     $('.save', w).onclick = () => {
       sync(); if (!g.name || !g.instructions) { A.toast(L('Give it a name and instructions.', 'နာမည်နဲ့ ညွှန်ကြားချက် ထည့်ပါ။', 'Min leh thuhilhna koih in.')); return; }
