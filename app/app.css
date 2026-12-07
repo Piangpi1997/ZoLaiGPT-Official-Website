@@ -756,3 +756,5 @@ html{font-size:16px}
 .plug-page { overflow-x: hidden; min-width: 0; width: 100%; box-sizing: border-box; }
 .plug-list, .plug-search, .plug-strip { min-width: 0; max-width: 100%; }
 .plug-list { display: block; width: 100%; }
+.plug-ic.logo { background: #fff; border: 1px solid var(--line, rgba(127,127,127,.2)); box-sizing: border-box; overflow: hidden; }
+.plug-ic.logo img { width: 70%; height: 70%; object-fit: contain; }

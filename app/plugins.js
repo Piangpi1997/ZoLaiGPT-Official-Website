@@ -22,6 +22,19 @@ const defaults = (c) => c.filter((p) => p.kind !== 'account').map((p) => p.id);
 /** What to send as context.plugins: undefined until the user changes something (the server's defaults). */
 export const enabledPlugins = () => get() ?? undefined;
 
+/** The app's logo; the coloured letter tile when there is none or it does not load. */
+function icon(p) {
+  const t = document.createElement('span'); t.className = 'plug-ic'; t.title = p.name;
+  const tile = () => { t.classList.remove('logo'); t.style.background = p.color; t.textContent = p.mark; };
+  if (p.logo) {
+    t.classList.add('logo');
+    const im = document.createElement('img'); im.alt = ''; im.src = p.logo; im.onerror = tile;
+    im.onload = () => { if (im.naturalWidth < 24) tile(); };
+    t.append(im);
+  } else tile();
+  return t;
+}
+
 const KIND = {
   data: () => L('Live data', 'Live data', 'Live data'),
   app: () => L('Opens the app', 'App ဖွင့်ပေး', 'App hong'),
@@ -50,8 +63,8 @@ export function openPlugins() {
         const row = document.createElement('div'); row.className = 'plug';
         const state = p.kind === 'account' && !p.ready ? `<span class="plug-soon">${A.esc(L('Soon', 'မကြာမီ', 'Hong ding'))}</span>`
           : `<button class="plug-btn ${s.has(p.id) ? 'on' : ''}">${s.has(p.id) ? '✓ ' + A.esc(L('Added', 'ထည့်ပြီး', 'Koih zo')) : '+ ' + A.esc(L('Add', 'ထည့်', 'Koih'))}</button>`;
-        row.innerHTML = `<span class="plug-ic" style="background:${A.esc(p.color)}">${A.esc(p.mark)}</span>
-          <span class="plug-txt"><b>${A.esc(p.name)}</b><span>${A.esc(p.blurb)} · ${A.esc(KIND[p.kind]())}</span></span>${state}`;
+        row.innerHTML = `<span class="plug-txt"><b>${A.esc(p.name)}</b><span>${A.esc(p.blurb)} · ${A.esc(KIND[p.kind]())}</span></span>${state}`;
+        row.prepend(icon(p));
         row.querySelector('.plug-btn')?.addEventListener('click', () => toggle(p));
         return row;
       };
@@ -69,7 +82,7 @@ export function openPlugins() {
         if (installed.length) {
           const h = document.createElement('h3'); h.className = 'plug-h'; h.textContent = L('Installed', 'ထည့်ထားပြီး', 'Koih zo'); list.append(h);
           const strip = document.createElement('div'); strip.className = 'plug-strip';
-          for (const p of installed) { const t = document.createElement('span'); t.className = 'plug-ic'; t.style.background = p.color; t.textContent = p.mark; t.title = p.name; strip.append(t); }
+          for (const p of installed) strip.append(icon(p));
           list.append(strip);
         }
         section(L('Popular', 'လူကြိုက်များ', 'Mi tampi deih'), c.filter((p) => p.popular));
