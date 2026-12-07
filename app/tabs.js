@@ -1,7 +1,7 @@
 // The tab bar (Home, your character, pinned places, More), the More grid and the
 // Characters page — the same as the Android app (feature/shell/Tabs.kt,
 // feature/more/MoreScreen.kt, feature/avatar/CharactersScreen.kt).
-import { CHARACTERS, byId, mountCharacter } from './characters.js?v=17';
+import { CHARACTERS, byId, mountCharacter } from './characters.js?v=18';
 
 let H = null; // helpers from app.js
 const get = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } };
@@ -17,6 +17,7 @@ export const HUB = [
   { id: 'podcast', label: ['Audio overview', 'အသံ အကျဉ်းချုပ်', 'Aw tawh genna'], note: ['Any text as a two-voice podcast', 'စာကို podcast အဖြစ်', 'Laigelh podcast in'], icon: svg('<path d="M12 3a4 4 0 0 0-4 4v4a4 4 0 0 0 8 0V7a4 4 0 0 0-4-4z"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>') },
   { id: 'canvas', label: ['Canvas', 'Canvas', 'Canvas'], note: ['Write and edit with AI', 'AI နဲ့ အတူ ရေး/ပြင်', 'AI tawh gelh / khel'], icon: svg('<path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/>') },
   { id: 'video', label: ['Video', 'ဗီဒီယို', 'Video'], note: ['Short clips from words', 'စာကနေ ဗီဒီယိုတို', 'Laigelh pan video'], icon: svg('<rect x="3" y="6" width="13" height="12" rx="2.5"/><path d="M16 10.5l5-3v9l-5-3"/>') },
+  { id: 'plugins', label: ['Plugins', 'Plugin များ', 'Plugin te'], note: ['WhatsApp, Gmail, Binance, Agoda…', 'WhatsApp၊ Gmail၊ Binance၊ Agoda…', 'WhatsApp, Gmail, Binance, Agoda…'], icon: svg('<path d="M9 3v4M15 3v4M6 7h12v4a6 6 0 0 1-12 0zM12 17v4"/>') },
   { id: 'research', label: ['Deep research', 'Deep research', 'Deep research'], note: ['Many sources, one cited report', 'ကိုးကားချက်ပါ အစီရင်ခံစာ', 'Source tampi, report khat'], icon: svg('<circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5M8 10.5h5M10.5 8v5"/>') },
   { id: 'scheduled', label: ['Scheduled', 'အချိန်ဇယား', 'Hun khat'], note: ['Tasks done for you on time', 'အချိန်တန် လုပ်ပေးမယ့် task', 'Hun ah na sem sak'], icon: svg('<circle cx="12" cy="13" r="7.5"/><path d="M12 9v4l2.5 2M9 3h6"/>') },
   { id: 'gems', label: ['Gems', 'Gem များ', 'Gem te'], note: ['Helpers for one job', 'အလုပ်တစ်ခုအတွက် အကူ', 'Nasep khat panpihna'], icon: svg('<path d="M6 4h12l3 5-9 11L3 9z"/><path d="M3 9h18"/>') },
@@ -74,7 +75,7 @@ function openHub(id) {
     discover: () => H.openDiscover(false), gems: () => H.openGems(), bible: () => H.openBible(), plans: () => H.openPlans(),
     customize: () => H.openProfile(), help: () => window.open('/contact/', '_blank'), pdf: () => H.openPdf(),
     research: () => H.startResearch(), scheduled: () => H.openTasks(),
-    interpreter: () => H.openInterpreter(), podcast: () => H.openPodcast(), canvas: () => H.openCanvas(), video: () => H.openVideo(),
+    interpreter: () => H.openInterpreter(), podcast: () => H.openPodcast(), canvas: () => H.openCanvas(), video: () => H.openVideo(), plugins: () => H.openPlugins(),
   }[id];
   if (run) run();
 }

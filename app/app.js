@@ -7,13 +7,14 @@ import {
   getAuth, onAuthStateChanged, signInWithEmailAndPassword, signInWithPopup,
   GoogleAuthProvider, signOut,
 } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
-import { initFeatures, openLive, openBible, openPdf, closeView, readSSE } from './features.js?v=17';
-import { initScreens, openDiscover, openPlansScreen, prefetchNews } from './screens.js?v=17';
-import { initMore, openProfile, openGems, openAttach, popMenu, rowSheet, gemAvatar, IC } from './more.js?v=17';
-import { initTabs, renderTabbar, openMore, openCharacters, closeTabPages, currentCharacter, characterId } from './tabs.js?v=17';
-import { mountCharacter } from './characters.js?v=17';
-import { initStudio, openInterpreter, openPodcast, openCanvas, openVideo } from './studio.js?v=17';
-import { initAgent, learnOn, addMemories, memoryChanged, memorySwitches, syncChanged, chatDeleted, pullAll, runResearch, researchCard, runDueTasks, openTasks } from './agent.js?v=17';
+import { initFeatures, openLive, openBible, openPdf, closeView, readSSE } from './features.js?v=18';
+import { initScreens, openDiscover, openPlansScreen, prefetchNews } from './screens.js?v=18';
+import { initMore, openProfile, openGems, openAttach, popMenu, rowSheet, gemAvatar, IC } from './more.js?v=18';
+import { initTabs, renderTabbar, openMore, openCharacters, closeTabPages, currentCharacter, characterId } from './tabs.js?v=18';
+import { mountCharacter } from './characters.js?v=18';
+import { initStudio, openInterpreter, openPodcast, openCanvas, openVideo } from './studio.js?v=18';
+import { initPlugins, openPlugins, enabledPlugins } from './plugins.js?v=18';
+import { initAgent, learnOn, addMemories, memoryChanged, memorySwitches, syncChanged, chatDeleted, pullAll, runResearch, researchCard, runDueTasks, openTasks } from './agent.js?v=18';
 
 // Public web client configuration (the same as /assets/js/auth.js) — not a secret.
 const firebaseConfig = {
@@ -503,6 +504,14 @@ function botNode(m, index) {
     }
     n.append(f);
   }
+  if (m.links?.length) {
+    const f = el('div', 'links');
+    for (const l of m.links) {
+      const a = el('a', 'link-card', `<img src="${fav(hostOf(l.url))}" alt="" onerror="this.remove()"><span><b>${esc(l.title)}</b><br><span class="muted">${esc(hostOf(l.url))}</span></span><span class="go">↗</span>`);
+      a.href = l.url; a.target = '_blank'; a.rel = 'noopener'; f.append(a);
+    }
+    n.append(f);
+  }
   if (m.error) {
     const e = el('div', 'err-box', `${I.warn}<div>${esc(m.error)}</div>`);
     if (m.errorKind === 'credits') { const b = el('button', 'btn dark', esc(t('seePlans'))); b.onclick = openPlans; e.lastChild.append(el('br'), b); }
@@ -658,7 +667,7 @@ $('#micBtn').onclick = async () => {
       $('#micBtn').classList.remove('rec'); input.placeholder = t('Ask Zolai GPT');
       const rate = ctx.sampleRate; ctx.close().catch(() => {});
       if (!heard) return;
-      const { encodeWav } = await import('./features.js?v=17');
+      const { encodeWav } = await import('./features.js?v=18');
       const form = new FormData();
       form.append('file', new Blob([encodeWav(chunks, rate, 16000)], { type: 'audio/wav' }), 'speech.wav');
       form.append('language', { en: 'en', my: 'my', zom: 'ctd' }[lang]);
@@ -745,6 +754,7 @@ async function ask(research = false) {
       language: AI_LANG[lang], userName: user?.displayName || undefined,
       localTime: now.toLocaleString('en-GB', { dateStyle: 'full', timeStyle: 'short' }),
       timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+      plugins: enabledPlugins(),
     },
   };
   let frame = 0;
@@ -779,13 +789,14 @@ async function ask(research = false) {
         else if (event === 'followups') { bot.followups = d.questions || []; updateLast(); }
         else if (event === 'usage' && credits && Number.isFinite(d.left)) { credits.left = d.left; }
         else if (event === 'memory') addMemories(d.add);
+        else if (event === 'action' && d.name === 'open_website' && /^https:\/\//.test(d.args?.url || '')) { (bot.links ||= []).push({ url: d.args.url, title: d.args.title || hostOf(d.args.url) }); paint(); }
       });
     }
   } catch (e) {
     if (e?.name !== 'AbortError') bot.error = t('failed');
   }
   bot.pending = false;
-  if (!bot.text && !bot.error && !bot.files) bot.error = t('failed');
+  if (!bot.text && !bot.error && !bot.files && !bot.links) bot.error = t('failed');
   controller = null; updateSend(); updateLast();
   current.updated = Date.now();
   saveChats();
@@ -858,6 +869,7 @@ function refreshTabbar() {
 }
 input.addEventListener('focus', () => setTimeout(refreshTabbar, 0));
 input.addEventListener('blur', () => setTimeout(refreshTabbar, 150));
+initPlugins({ api, lang: () => lang, toast, esc });
 initStudio({ api, lang: () => lang, aiLang: () => AI_LANG[lang], toast, esc, md, openPlans, voice: () => current?.gem?.voice || store.get('zgapp-voice', 'Aoede'), setLeft: (left) => { if (credits && Number.isFinite(left)) credits.left = left; } });
 initAgent({
   api, lang: () => lang, aiLang: () => AI_LANG[lang], toast, esc, tx, md, openSheet, closeSheet,
@@ -867,7 +879,7 @@ initAgent({
 });
 initTabs({
   lang: () => lang, esc, toast, closeDrawer, refreshTabbar, openTasks: () => { closeTabPages(); openTasks(); }, startResearch,
-  openInterpreter: () => { closeTabPages(); openInterpreter(); }, openPodcast: () => { closeTabPages(); openPodcast(); }, openCanvas: () => { closeTabPages(); openCanvas(''); }, openVideo: () => { closeTabPages(); openVideo(); },
+  openInterpreter: () => { closeTabPages(); openInterpreter(); }, openPodcast: () => { closeTabPages(); openPodcast(); }, openCanvas: () => { closeTabPages(); openCanvas(''); }, openVideo: () => { closeTabPages(); openVideo(); }, openPlugins: () => { closeTabPages(); openPlugins(); },
   openDiscover: (b) => { closeTabPages(); openDiscover(b); }, openGems: () => { closeTabPages(); openGems(); },
   openBible: () => { closeTabPages(); openBible(); }, openPlans: () => { closeTabPages(); openPlans(); },
   openProfile: () => { closeTabPages(); openProfile(); }, openPdf: () => { closeTabPages(); openPdf(); }, openLive: () => { closeTabPages(); openLive(); },
