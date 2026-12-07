@@ -7,9 +7,9 @@ import {
   getAuth, onAuthStateChanged, signInWithEmailAndPassword, signInWithPopup,
   GoogleAuthProvider, signOut,
 } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
-import { initFeatures, openLive, openBible, openPdf, closeView, readSSE } from './features.js?v=8';
-import { initScreens, openDiscover, openPlansScreen, prefetchNews } from './screens.js?v=8';
-import { initMore, openProfile, openGems, openAttach, popMenu, rowSheet, gemAvatar, IC } from './more.js?v=8';
+import { initFeatures, openLive, openBible, openPdf, closeView, readSSE } from './features.js?v=9';
+import { initScreens, openDiscover, openPlansScreen, prefetchNews } from './screens.js?v=9';
+import { initMore, openProfile, openGems, openAttach, popMenu, rowSheet, gemAvatar, IC } from './more.js?v=9';
 
 // Public web client configuration (the same as /assets/js/auth.js) — not a secret.
 const firebaseConfig = {
@@ -288,7 +288,7 @@ async function openPlansSheet() {
   const off = c.promo?.percent || 0;
   const disc = (p) => off ? Math.round(p * (100 - off)) / 100 : p;
   const planName = (c.plans || []).find((p) => p.id === c.plan)?.name || (c.plan || 'free').replace(/^./, (x) => x.toUpperCase());
-  body.append(el('div', 'credit-card', `<div><div class="n">${c.unlimited ? '∞' : (c.left ?? 0).toLocaleString()}</div><div style="font-size:20px;margin-top:6px">${esc(t('credits left'))}</div><span class="plan-pill">${esc(planName)}${c.planUntil ? ' · ' + new Date(c.planUntil).toLocaleDateString() : c.plan === 'free' ? ' · refills on the 1st' : ''}</span></div><div class="coin">🪙</div>`));
+  body.append(el('div', 'credit-card', `<div><div class="n">${c.unlimited ? '∞' : (c.left ?? 0).toLocaleString()}</div><div style="font-size:20px;margin-top:6px">${esc(t('credits left'))}</div><span class="plan-pill">${esc(planName)}${c.planUntil ? ' · ' + new Date(c.planUntil).toLocaleDateString() : c.plan === 'free' ? ' · one-time credits' : ''}</span></div><div class="coin">🪙</div>`));
   if (c.promo) body.append(el('div', 'promo', `<div class="gift">🎁</div><div style="font-size:26px;line-height:34px">${esc(c.promo.label.replace(/·.*$/, '').trim() || 'Sale')}</div><div class="pct">${c.promo.percent}% off 🎄</div>${c.promo.until ? `<div style="font-size:13px;color:#f4dfe3">Ends ${new Date(c.promo.until).toLocaleDateString()}</div>` : ''}`));
   let picked = null;
   const items = [...(c.plans || []).filter((p) => p.price > 0).map((p) => ({ ...p, kind: 'plan' })), ...(c.packs || []).map((p) => ({ ...p, kind: 'top-up' }))];
@@ -625,7 +625,7 @@ $('#micBtn').onclick = async () => {
       $('#micBtn').classList.remove('rec'); input.placeholder = t('Ask Zolai GPT');
       const rate = ctx.sampleRate; ctx.close().catch(() => {});
       if (!heard) return;
-      const { encodeWav } = await import('./features.js?v=8');
+      const { encodeWav } = await import('./features.js?v=9');
       const form = new FormData();
       form.append('file', new Blob([encodeWav(chunks, rate, 16000)], { type: 'audio/wav' }), 'speech.wav');
       form.append('language', { en: 'en', my: 'my', zom: 'ctd' }[lang]);

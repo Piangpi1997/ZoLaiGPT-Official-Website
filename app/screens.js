@@ -1,6 +1,6 @@
 // Zolai GPT web app — screens copied from the Android app: Discover (Thuthak),
 // Bible news + Study library, and Plans & credits.
-import { openView, closeView } from './features.js?v=8';
+import { openView, closeView } from './features.js?v=9';
 let A;
 export function initScreens(helpers) { A = helpers; }
 const $ = (s, r = document) => r.querySelector(s);
@@ -212,12 +212,12 @@ export async function openPlansScreen() {
       const free = (c.plans || []).find((p) => p.id === 'free');
       const until = c.promo?.until || (xmas ? XMAS_TO : null);
       inner.innerHTML = `
-        <div class="pcard"><div><div class="pn">${c.unlimited ? '∞' : (c.left ?? 0).toLocaleString()}</div><div class="pl">${c.unlimited ? esc(L('Unlimited (owner / tester)', 'အကန့်အသတ်မဲ့ (owner / tester)', 'A tawp om lo (owner / tester)')) : esc(L('credits left', 'credits ကျန်', 'credits om lai'))}</div>${c.unlimited ? '' : `<span class="ppill">${esc((c.plans || []).find((p) => p.id === c.plan)?.name || 'Free')}${c.planUntil ? ' · ' + new Date(c.planUntil).toLocaleDateString() : c.plan === 'free' ? ' · ' + esc(L('refills on the 1st', 'လဆန်း ၁ ရက်မှာ ပြန်ဖြည့်', 'kha khat ni-in a dim kik')) : ''}</span>`}</div><div class="coins"><i></i><i></i><i></i><i></i><i></i><b>✦</b></div></div>
+        <div class="pcard"><div><div class="pn">${c.unlimited ? '∞' : (c.left ?? 0).toLocaleString()}</div><div class="pl">${c.unlimited ? esc(L('Unlimited (owner / tester)', 'အကန့်အသတ်မဲ့ (owner / tester)', 'A tawp om lo (owner / tester)')) : esc(L('credits left', 'credits ကျန်', 'credits om lai'))}</div>${c.unlimited ? '' : `<span class="ppill">${esc((c.plans || []).find((p) => p.id === c.plan)?.name || 'Free')}${c.planUntil ? ' · ' + new Date(c.planUntil).toLocaleDateString() : c.plan === 'free' ? ' · ' + esc(L('one-time credits', 'တစ်ကြိမ်သာ ရ', 'khatvei bek')) : ''}</span>`}</div><div class="coins"><i></i><i></i><i></i><i></i><i></i><b>✦</b></div></div>
         ${c.promo ? `<div class="sale"><div class="sale-t">${esc(xmas ? 'Christmas Sale' : (c.promo.label || '').replace(/·.*$/, '').trim() || 'Sale')}</div><div class="sale-row"><span class="pct">${off}% off</span>${xmas ? '<span class="holly">🌿</span>' : ''}</div><div class="sale-d">${esc(L('Every plan and top-up at half price.', 'Plan နဲ့ Top-up အားလုံး တစ်ဝက်ဈေး။', 'Plan leh top-up khempeuh a man a kim in.'))}</div>${until ? '<div class="count"></div>' : ''}<div class="gift">🎁</div></div>` : ''}
         <h3 class="ph">${esc(L('Why upgrade', 'ဘာကြောင့် upgrade လုပ်သင့်လဲ', 'Bang hang a upgrade ding'))}</h3>
         <ul class="why">${WHY.map(([e, t]) => `<li><span>${e}</span>${esc(t)}</li>`).join('')}</ul>
         <h3 class="ph">${esc(L('Choose a plan', 'Plan ရွေးပါ', 'Plan teel in'))}</h3>
-        <p class="muted pfree">Free: ${free?.credits ?? 100} credits every month, Fast model.</p>
+        <p class="muted pfree">Free: ${free?.credits ?? 100} credits once per account (no monthly refill).</p>
         <div class="glass-tabs dark ptabs">${plans.map((p) => `<button data-id="${p.id}">${esc(p.name)}</button>`).join('')}</div>
         <div class="plan-card"></div>
         ${(c.packs || []).map((p) => `<button class="topup" data-id="${p.id}"><span><b>${esc(p.name)}</b><small>${p.credits.toLocaleString()} credits · never expire · any plan</small></span><span class="pr">${off ? `<s>${money(p.price, cur)}</s>` : ''}<b>${money(sale(p.price), cur)}</b></span></button>`).join('')}
