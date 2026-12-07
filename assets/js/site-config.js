@@ -2,5 +2,5 @@
 export const siteConfig = Object.freeze({
  version:'6.0', channel:'Preview', releaseName:'Ultimate redesign',
  chatbotMode:'demo',
- announcement:{id:'zolaigpt-android-410-20261201',text:'ZoLaiGPT 4.1 for Android: faster, smaller, Live camera and PDF translation — download free.',href:'/apps/zolaigpt-android/'}
+ announcement:{id:'zolaigpt-site-v7-20261207',text:'New: the Tedim Bible turns like a real book, and you can edit any picture — free on Android, iPhone and the web.',href:'/app/'}
 });

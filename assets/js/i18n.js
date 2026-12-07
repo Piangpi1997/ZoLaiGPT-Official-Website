@@ -1,4 +1,4 @@
-import {translations} from './translations.js?v=21261201a';
+import {translations} from './translations.js?v=21261207a';
 // Applies reviewed dictionary strings to [data-i] elements. Keys without a reviewed
 // translation stay in English and keep lang="en" so typography and screen readers stay correct.
 let current='en';
