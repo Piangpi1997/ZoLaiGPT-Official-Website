@@ -7,9 +7,9 @@ import {
   getAuth, onAuthStateChanged, signInWithEmailAndPassword, signInWithPopup,
   GoogleAuthProvider, signOut,
 } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
-import { initFeatures, openLive, openBible, openPdf, closeView, readSSE } from './features.js?v=13';
-import { initScreens, openDiscover, openPlansScreen, prefetchNews } from './screens.js?v=13';
-import { initMore, openProfile, openGems, openAttach, popMenu, rowSheet, gemAvatar, IC } from './more.js?v=13';
+import { initFeatures, openLive, openBible, openPdf, closeView, readSSE } from './features.js?v=14';
+import { initScreens, openDiscover, openPlansScreen, prefetchNews } from './screens.js?v=14';
+import { initMore, openProfile, openGems, openAttach, popMenu, rowSheet, gemAvatar, IC } from './more.js?v=14';
 
 // Public web client configuration (the same as /assets/js/auth.js) — not a secret.
 const firebaseConfig = {
@@ -640,7 +640,7 @@ $('#micBtn').onclick = async () => {
       $('#micBtn').classList.remove('rec'); input.placeholder = t('Ask Zolai GPT');
       const rate = ctx.sampleRate; ctx.close().catch(() => {});
       if (!heard) return;
-      const { encodeWav } = await import('./features.js?v=13');
+      const { encodeWav } = await import('./features.js?v=14');
       const form = new FormData();
       form.append('file', new Blob([encodeWav(chunks, rate, 16000)], { type: 'audio/wav' }), 'speech.wav');
       form.append('language', { en: 'en', my: 'my', zom: 'ctd' }[lang]);
@@ -809,6 +809,17 @@ const helpers = {
   setLang: (k) => { lang = k; store.set('zgapp-lang', k); applyLang(); }, applyLook, signOut: async () => { closeView(); await signOut(auth); },
 };
 initScreens(helpers); initMore(helpers);
+// Offline mode: a thin bar while there is no internet (saved chats can still be read).
+(() => {
+  const bar = document.createElement('div');
+  bar.className = 'offbar';
+  bar.textContent = L3('You are offline. Your saved chats still open; new answers need the internet.', 'အင်တာနက် မရှိပါ။ သိမ်းထားတဲ့ chat တွေ ဖတ်လို့ရပါတယ်၊ အဖြေအသစ်အတွက် အင်တာနက် လိုပါတယ်။', 'Internet na nei kei hi. Na chat te sim thei lai hi.');
+  document.body.append(bar);
+  const sync = () => bar.classList.toggle('show', !navigator.onLine);
+  addEventListener('online', () => { sync(); toast(L3('Back online', 'အင်တာနက် ပြန်ရပါပြီ', 'Internet om kik hi')); });
+  addEventListener('offline', sync);
+  sync();
+})();
 $('#dDiscover').onclick = () => { closeDrawer(); openDiscover(false); };
 $('#dGems').onclick = () => { closeDrawer(); openGems(); };
 
