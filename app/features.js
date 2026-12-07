@@ -2,7 +2,7 @@
 // Everything goes through the same signed-in /api/* calls as the Android app.
 let A; // helpers from app.js: api, t, tx, lang(), toast, openPlans, el, esc, user(), ask(text)
 
-import { byId as characterById, drawCharacter } from './characters.js?v=22';
+import { byId as characterById, drawCharacter } from './characters.js?v=23';
 export function initFeatures(helpers) { A = helpers; }
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -439,7 +439,7 @@ export function openBible() {
       R.style.setProperty('--rsize', prefs.size + 'px');
       R.style.setProperty('--rline', { tight: 1.55, normal: 1.9, loose: 2.25 }[prefs.space]);
       R.classList.toggle('serif-text', prefs.font === 'serif');
-      pageNo();
+      pageNo(); sc._snap?.();
     }
     function pageNo() {
       const p = $('.rd-pageno', body);
@@ -628,94 +628,151 @@ export function openBible() {
 // of the page shows faintly, and the fold casts a shadow. Past a third it turns; else it falls back.
 // =====================================================================
 function curlPages(R, sc, isBook, move, after) {
-  let start = null, turn = null, dragged = false;
+  // A real paper turn, like the Android reader: the corner under your finger peels off, the fold
+  // line is halfway between that corner and your finger, the back of the page shows the print
+  // faintly through, and the page casts a soft shadow. Drawn once per frame, so it follows smoothly.
+  let start = null, turn = null, dragged = false, frame = 0, last = null;
   const W = () => sc.clientWidth || 1;
   const pages = () => Math.max(1, Math.round(sc.scrollWidth / W()));
   const at = () => Math.round(sc.scrollLeft / W());
+  const fit = () => { R.style.setProperty('--pw', W() + 'px'); };
+  const snap = () => { if (!turn && isBook()) { const x = at() * W(); if (Math.abs(sc.scrollLeft - x) > 1) sc.scrollLeft = x; } };
+  fit();
 
-  // A still copy of the page at index [i], placed exactly over the reading area.
+  const box = (cls) => {
+    const d = document.createElement('div'); d.className = cls;
+    d.style.cssText = `position:absolute;left:${sc.offsetLeft}px;top:${sc.offsetTop}px;width:${sc.offsetWidth}px;height:${sc.offsetHeight}px;pointer-events:none;overflow:hidden;contain:strict`;
+    return d;
+  };
+  // A still copy of the page at index [i].
   function copyOf(i) {
     const c = sc.cloneNode(true);
-    c.classList.add('curl-copy');
-    c.style.cssText = `position:absolute;left:${sc.offsetLeft}px;top:${sc.offsetTop}px;width:${sc.offsetWidth}px;height:${sc.offsetHeight}px;overflow:hidden;background:var(--bg);pointer-events:none;margin:0`;
-    R.append(c); c.scrollLeft = i * W();
+    c.classList.add('curl-copy'); c.removeAttribute('id');
+    c.style.cssText = `position:absolute;left:0;top:0;width:${sc.offsetWidth}px;height:${sc.offsetHeight}px;overflow:hidden;background:var(--bg);margin:0`;
     return c;
   }
-
-  // Draws the fold at t (0 = flat, 1 = turned away).
-  function draw(t) {
-    const w = sc.offsetWidth, h = sc.offsetHeight, s = 0.28;
-    const xm = w + s * h / 2 - t * (w + s * h);
-    const xt = xm + s * h / 2, xb = xm - s * h / 2; // the fold's top and bottom
-    turn.front.style.clipPath = `polygon(0 0, ${xt}px 0, ${xb}px ${h}px, 0 ${h}px)`;
-    const flap = `polygon(${xt}px 0, ${w + w}px 0, ${w + w}px ${h}px, ${xb}px ${h}px)`;
-    // The back of the page: the turned part, mirrored across the fold line.
-    const th = Math.atan2(-h, s * h);
-    turn.back.style.clipPath = flap;
-    turn.back.style.transform = `translate(${xb}px,${h}px) rotate(${th}rad) scale(1,-1) rotate(${-th}rad) translate(${-xb}px,${-h}px)`;
-    turn.shade.style.opacity = String(Math.sin(Math.PI * Math.min(1, t * 1.2)) * 0.9);
+  // The part of the w×h page on one side of the line through m with normal n (sign +1: the side n points to).
+  function halfRect(w, h, m, n, sign) {
+    const pts = [[0, 0], [w, 0], [w, h], [0, h]], out = [];
+    const side = ([x, y]) => sign * ((x - m[0]) * n[0] + (y - m[1]) * n[1]);
+    for (let k = 0; k < 4; k++) {
+      const p = pts[k], q = pts[(k + 1) % 4], sp = side(p), sq = side(q);
+      if (sp >= 0) out.push(p);
+      if ((sp >= 0) !== (sq >= 0)) { const u = sp / (sp - sq); out.push([p[0] + (q[0] - p[0]) * u, p[1] + (q[1] - p[1]) * u]); }
+    }
+    return out;
   }
+  const poly = (pts) => pts.length ? `polygon(${pts.map(([x, y]) => `${x.toFixed(1)}px ${y.toFixed(1)}px`).join(',')})` : 'polygon(0 0,0 0,0 0)';
 
-  function begin(forward) {
+  // Draws the page with its corner at point P (P = the corner: flat; P = (-w, corner y): turned over).
+  function draw() {
+    const tr = turn, w = sc.offsetWidth, h = sc.offsetHeight, C = tr.corner;
+    let P = [tr.p[0], tr.p[1]];
+    // Paper does not stretch: the corner stays within one page width of the spine.
+    const S = [0, C[1]], dx = P[0] - S[0], dy = P[1] - S[1], dist = Math.hypot(dx, dy);
+    if (dist > w) { P = [S[0] + dx * w / dist, S[1] + dy * w / dist]; }
+    const vx = C[0] - P[0], vy = C[1] - P[1], len = Math.hypot(vx, vy);
+    if (len < 0.5) {
+      tr.front.style.clipPath = 'none'; tr.flap.style.visibility = 'hidden'; tr.shadow.style.opacity = '0'; return;
+    }
+    tr.flap.style.visibility = 'visible';
+    const n = [vx / len, vy / len], m = [(C[0] + P[0]) / 2, (C[1] + P[1]) / 2];
+    tr.front.style.clipPath = poly(halfRect(w, h, m, n, -1));
+    // The turned part, mirrored across the fold.
+    const mn = m[0] * n[0] + m[1] * n[1];
+    const a = 1 - 2 * n[0] * n[0], bc = -2 * n[0] * n[1], d = 1 - 2 * n[1] * n[1];
+    tr.back.style.clipPath = poly(halfRect(w, h, m, n, 1));
+    tr.back.style.transform = `matrix(${a},${bc},${bc},${d},${2 * mn * n[0]},${2 * mn * n[1]})`;
+    // Light along the fold on the back, and a shadow on the page underneath.
+    const deg = Math.atan2(n[1], n[0]) * 180 / Math.PI, D = Math.hypot(w, h) * 2;
+    tr.gloss.style.transform = `translate(${m[0]}px,${m[1]}px) rotate(${deg}deg)`;
+    tr.gloss.style.width = tr.gloss.style.height = D + 'px'; tr.gloss.style.marginTop = (-D / 2) + 'px';
+    tr.shadow.style.transform = `translate(${m[0]}px,${m[1]}px) rotate(${deg}deg)`;
+    const k = Math.min(1, len / (w * 0.5));
+    tr.shadow.style.opacity = String(0.35 + 0.65 * Math.sin(Math.PI * Math.min(1, len / (2 * w))) * k);
+  }
+  const schedule = () => { if (!frame) frame = requestAnimationFrame(() => { frame = 0; if (turn) draw(); }); };
+
+  function begin(forward, y) {
     const i = at(), n = pages();
     if (forward && i >= n - 1) { move(1); return null; }
     if (!forward && i <= 0) { sc._toEnd = true; move(-1); return null; }
-    // Forward: the current page curls away over the next one. Back: the previous page curls back in.
-    const front = copyOf(forward ? i : i - 1);
-    const wrap = document.createElement('div'); wrap.className = 'curl-back-wrap';
-    wrap.style.cssText = `position:absolute;left:${sc.offsetLeft}px;top:${sc.offsetTop}px;width:${sc.offsetWidth}px;height:${sc.offsetHeight}px;pointer-events:none;overflow:hidden`;
-    const back = copyOf(forward ? i : i - 1); back.classList.add('curl-back'); back.style.left = '0'; back.style.top = '0'; back.style.transformOrigin = '0 0';
-    wrap.append(back); R.append(wrap);
-    const shade = document.createElement('div'); shade.className = 'curl-shade';
-    shade.style.cssText = `position:absolute;left:${sc.offsetLeft}px;top:${sc.offsetTop}px;width:${sc.offsetWidth}px;height:${sc.offsetHeight}px;pointer-events:none`;
-    R.append(shade);
+    const w = sc.offsetWidth, h = sc.offsetHeight, idx = forward ? i : i - 1;
+    // Lift the bottom corner when you start low on the page, the top corner when high (as on Android).
+    const corner = [w, y > h * 0.5 ? h : 0];
+    const front = box('curl-front'), fc = copyOf(idx); front.append(fc);
+    const shadowWrap = box('curl-shadow-wrap'); const shadow = document.createElement('div'); shadow.className = 'curl-shadow'; shadowWrap.append(shadow);
+    const flap = box('curl-flap'); flap.style.overflow = 'visible';
+    const back = document.createElement('div'); back.className = 'curl-back';
+    back.style.cssText = `position:absolute;left:0;top:0;width:${w}px;height:${h}px;transform-origin:0 0;overflow:hidden`;
+    const bc = copyOf(idx); const veil = document.createElement('div'); veil.className = 'curl-veil';
+    const gloss = document.createElement('div'); gloss.className = 'curl-gloss';
+    back.append(bc, veil, gloss); flap.append(back);
+    const clip = box('curl-clip'); clip.append(flap);
+    R.append(front, shadowWrap, clip);
+    fc.scrollLeft = bc.scrollLeft = idx * W();
     if (forward) sc.scrollLeft = (i + 1) * W();
-    back.scrollLeft = front.scrollLeft;
-    return { forward, i, front, back, wrap, shade, t: forward ? 0 : 1 };
+    const tr = { forward, i, corner, front, shadowWrap, shadow, flap, back, gloss, clip, p: forward ? [...corner] : [-w, corner[1]] };
+    turn = tr; draw();
+    return tr;
   }
 
   function finish(done) {
     const tr = turn; if (!tr) return;
-    const from = tr.t, to = tr.forward ? (done ? 1 : 0) : (done ? 0 : 1), t0 = performance.now(), ms = 260;
+    const w = sc.offsetWidth, flat = [...tr.corner], over = [-w, tr.corner[1]];
+    const to = tr.forward ? (done ? over : flat) : (done ? flat : over), from = [...tr.p];
+    const ms = Math.max(180, Math.min(420, Math.hypot(to[0] - from[0], to[1] - from[1]) / w * 300)), t0 = performance.now();
     const step = (now) => {
       const k = Math.min(1, (now - t0) / ms), e = 1 - Math.pow(1 - k, 3);
-      tr.t = from + (to - from) * e; draw(tr.t);
+      tr.p = [from[0] + (to[0] - from[0]) * e, from[1] + (to[1] - from[1]) * e]; draw();
       if (k < 1) return requestAnimationFrame(step);
       if (tr.forward && !done) sc.scrollLeft = tr.i * W();
       if (!tr.forward && done) sc.scrollLeft = (tr.i - 1) * W();
-      tr.front.remove(); tr.wrap.remove(); tr.shade.remove();
+      tr.front.remove(); tr.shadowWrap.remove(); tr.clip.remove();
       if (turn === tr) turn = null;
       after();
     };
     requestAnimationFrame(step);
   }
 
+  const local = (e) => { const r = sc.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
   sc.addEventListener('pointerdown', (e) => {
     if (!isBook() || turn || e.button > 0) return;
-    start = { x: e.clientX, y: e.clientY, id: e.pointerId }; dragged = false;
+    start = { x: e.clientX, y: e.clientY, id: e.pointerId, l: local(e) }; dragged = false; last = null;
   });
   sc.addEventListener('pointermove', (e) => {
     if (!start || e.pointerId !== start.id) return;
     const dx = e.clientX - start.x, dy = e.clientY - start.y;
     if (!turn) {
-      if (Math.abs(dx) < 12 || Math.abs(dx) < Math.abs(dy)) return;
+      if (Math.abs(dx) < 10 || Math.abs(dx) < Math.abs(dy)) return;
       dragged = true;
       try { sc.setPointerCapture(e.pointerId); } catch {}
-      turn = begin(dx < 0);
-      if (!turn) { start = null; return; }
+      if (!begin(dx < 0, start.l[1])) { start = null; return; }
     }
-    const k = Math.min(1, Math.abs(dx) / (W() * 0.85));
-    turn.t = turn.forward ? k : 1 - k; draw(turn.t);
+    const w = sc.offsetWidth, C = turn.corner, now = performance.now();
+    // The corner follows the finger (a little ahead, so a thumb's reach turns the whole page).
+    const px = turn.forward ? C[0] + dx * 1.7 : -w + dx * 1.7;
+    const py = C[1] + dy * 0.7;
+    turn.p = [Math.max(-w, Math.min(w, px)), py];
+    if (last) turn.v = (e.clientX - last.x) / Math.max(1, now - last.t);
+    last = { x: e.clientX, t: now };
+    schedule();
   });
   const end = (e) => {
     if (!start || (e && e.pointerId !== start.id)) return;
     start = null;
-    if (turn) finish(turn.forward ? turn.t > 0.3 : turn.t < 0.7);
+    if (!turn) return;
+    const w = sc.offsetWidth, v = turn.v || 0, x = turn.p[0];
+    finish(turn.forward ? (v < -0.35 || (v < 0.35 && x < w * 0.45)) : (v > 0.35 || (v > -0.35 && x > -w * 0.55)));
   };
   sc.addEventListener('pointerup', end); sc.addEventListener('pointercancel', end);
   // A drag that turned a page is not a tap on a verse.
   sc.addEventListener('click', (e) => { if (dragged) { e.stopPropagation(); e.preventDefault(); dragged = false; } }, true);
-  window.addEventListener('resize', () => { if (isBook()) { sc.scrollLeft = at() * W(); after(); } });
+  sc.addEventListener('scroll', () => requestAnimationFrame(snap));
+  window.addEventListener('resize', () => { fit(); if (isBook()) { requestAnimationFrame(() => { sc.scrollLeft = at() * W(); after(); }); } });
+  // After the text size or spacing changes, the pages flow again: stay on a whole page.
+  new ResizeObserver(() => { fit(); requestAnimationFrame(() => { snap(); after(); }); }).observe(sc);
+  sc._snap = () => requestAnimationFrame(() => { snap(); after(); });
 }
 
 // =====================================================================

@@ -7,16 +7,16 @@ import {
   getAuth, onAuthStateChanged, signInWithEmailAndPassword, signInWithPopup,
   GoogleAuthProvider, signOut,
 } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
-import { initFeatures, openLive, openBible, openPdf, closeView, readSSE } from './features.js?v=22';
-import { initScreens, openDiscover, openPlansScreen, prefetchNews } from './screens.js?v=22';
-import { initMore, openProfile, openGems, openAttach, popMenu, rowSheet, gemAvatar, IC } from './more.js?v=22';
-import { openImageViewer } from './imgedit.js?v=22';
-import { initTabs, renderTabbar, openMore, openCharacters, closeTabPages, currentCharacter, characterId, setOwner } from './tabs.js?v=22';
-import { mountCharacter } from './characters.js?v=22';
-import { initStudio, openInterpreter, openPodcast, openCanvas, openVideo, openMusic } from './studio.js?v=22';
-import { initPlugins, openPlugins, enabledPlugins, afterConnect } from './plugins.js?v=22';
-import { initPlatform, openGemStore, openTeams, openTelegram, openComputer, openAdmin, openMcp, openStudy, activeTeam, isAdmin, shareGem } from './platform.js?v=22';
-import { initAgent, learnOn, addMemories, memoryChanged, memorySwitches, syncChanged, chatDeleted, pullAll, runResearch, researchCard, runDueTasks, openTasks, runAgentTask, agentCard, knowledgeOn, openKnowledge } from './agent.js?v=22';
+import { initFeatures, openLive, openBible, openPdf, closeView, readSSE } from './features.js?v=23';
+import { initScreens, openDiscover, openPlansScreen, prefetchNews } from './screens.js?v=23';
+import { initMore, openProfile, openGems, openAttach, popMenu, rowSheet, gemAvatar, IC } from './more.js?v=23';
+import { openImageViewer } from './imgedit.js?v=23';
+import { initTabs, renderTabbar, openMore, openCharacters, closeTabPages, currentCharacter, characterId, setOwner } from './tabs.js?v=23';
+import { mountCharacter } from './characters.js?v=23';
+import { initStudio, openInterpreter, openPodcast, openCanvas, openVideo, openMusic } from './studio.js?v=23';
+import { initPlugins, openPlugins, enabledPlugins, afterConnect } from './plugins.js?v=23';
+import { initPlatform, openGemStore, openTeams, openTelegram, openComputer, openAdmin, openMcp, openStudy, activeTeam, isAdmin, shareGem } from './platform.js?v=23';
+import { initAgent, learnOn, addMemories, memoryChanged, memorySwitches, syncChanged, chatDeleted, pullAll, runResearch, researchCard, runDueTasks, openTasks, runAgentTask, agentCard, knowledgeOn, openKnowledge } from './agent.js?v=23';
 
 // Public web client configuration (the same as /assets/js/auth.js) — not a secret.
 const firebaseConfig = {
@@ -413,11 +413,12 @@ function closeDrawer() { $('#drawer').classList.remove('open'); document.body.cl
 (() => {
   const sc = $('#scroll'), tip = document.createElement('div'); tip.className = 'pull-new';
   tip.innerHTML = `<i><svg viewBox="0 0 24 24"><path d="M4 6h12M4 11h9M4 16h6"/><path d="M14.5 19.5l1-3.5 4.6-4.6a1.6 1.6 0 0 1 2.3 2.3L17.8 18.3z"/></svg></i><span></span>`;
-  sc.parentElement.style.position ||= 'relative'; sc.after(tip);
+  sc.after(tip); // #main is position:fixed, so the tip can sit just above the composer
   const need = 110; let y0 = null, pull = 0;
   const atEnd = () => sc.scrollTop + sc.clientHeight >= sc.scrollHeight - 2;
   const show = () => {
     const k = Math.min(1, pull / need);
+    tip.style.bottom = (sc.parentElement.clientHeight - sc.offsetTop - sc.offsetHeight + 8) + 'px';
     tip.style.opacity = k; tip.style.transform = `translate(-50%, ${-pull * 0.35}px)`;
     tip.querySelector('span').textContent = k >= 1 ? L3('Release for a new chat', 'လွှတ်လိုက်ရင် Chat အသစ်', 'Khah in, houlimna thak') : L3('New chat', 'Chat အသစ်', 'Houlimna thak');
   };
@@ -751,7 +752,7 @@ $('#micBtn').onclick = async () => {
       $('#micBtn').classList.remove('rec'); input.placeholder = t('Ask Zolai GPT');
       const rate = ctx.sampleRate; ctx.close().catch(() => {});
       if (!heard) return;
-      const { encodeWav } = await import('./features.js?v=22');
+      const { encodeWav } = await import('./features.js?v=23');
       const form = new FormData();
       form.append('file', new Blob([encodeWav(chunks, rate, 16000)], { type: 'audio/wav' }), 'speech.wav');
       form.append('language', { en: 'en', my: 'my', zom: 'ctd' }[lang]);
