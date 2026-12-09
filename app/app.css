@@ -1024,3 +1024,28 @@ html{font-size:16px}
 :root[data-tint]{--accent:var(--tl);--onaccent:#fff;--soft:color-mix(in srgb,var(--tl) 13%,var(--bg));--onsoft:color-mix(in srgb,var(--tl) 55%,#000);--glow:color-mix(in srgb,var(--tl) 24%,var(--bg));--bubble:color-mix(in srgb,var(--tl) 10%,var(--high))}
 @media (prefers-color-scheme:dark){:root[data-tint]:not([data-theme=light]){--accent:var(--td);--onaccent:color-mix(in srgb,var(--td) 18%,#000);--soft:color-mix(in srgb,var(--td) 26%,var(--bg));--onsoft:color-mix(in srgb,var(--td) 35%,#fff);--glow:color-mix(in srgb,var(--td) 34%,var(--bg));--bubble:color-mix(in srgb,var(--td) 16%,var(--high))}}
 :root[data-tint][data-theme=dark]{--accent:var(--td);--onaccent:color-mix(in srgb,var(--td) 18%,#000);--soft:color-mix(in srgb,var(--td) 26%,var(--bg));--onsoft:color-mix(in srgb,var(--td) 35%,#fff);--glow:color-mix(in srgb,var(--td) 34%,var(--bg));--bubble:color-mix(in srgb,var(--td) 16%,var(--high))}
+
+/* Bible: the verse sheet (as on Android) and the text-selection menu */
+.reader .verse-bar{display:none!important}
+.reader .verses p{background:transparent}
+.reader .verses p[style*="--hl"] .vt{background:color-mix(in srgb,var(--hl) 55%,transparent);border-radius:3px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.reader .verses p.sel .vt{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1.5px}
+.reader .verses{-webkit-user-select:text;user-select:text}
+.reader[data-layout=book] .rd-scroll .verses{-webkit-user-select:text;user-select:text}
+.vsheet{padding:2px 0 4px}
+.vs-ref{text-align:center;font-size:17px;font-weight:500;margin:2px 0 14px}
+.vs-colors{display:flex;justify-content:space-evenly;align-items:center;padding:12px 10px;border-radius:20px;background:var(--high)}
+.vs-colors button{width:36px;height:36px;border-radius:50%;flex:none}
+.vs-colors button.on{box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--text)}
+.vs-colors .vs-clear{background:var(--surface);display:grid;place-items:center}
+.vs-colors .vs-clear svg{width:18px;height:18px}
+.vs-tiles{display:flex;gap:10px;overflow-x:auto;margin:12px -18px 0;padding:0 18px;scrollbar-width:none}
+.vs-tiles::-webkit-scrollbar{display:none}
+.vs-tile{flex:none;width:84px;padding:14px 0;border-radius:20px;background:var(--high);display:flex;flex-direction:column;align-items:center;gap:6px;font-size:13.5px;font-weight:500}
+.vs-tile svg{width:24px;height:24px}
+.sel-menu{position:absolute;z-index:20;display:flex;padding:4px 6px;border-radius:14px;background:rgba(28,29,33,.95);color:#fff;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.sel-menu[hidden]{display:none}
+.sel-menu button{color:#fff;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 12px;font-size:12px}
+.sel-menu svg{width:22px;height:22px}
+.reader .verses p.sel{background:transparent}
+.vs-tile svg,.vs-clear svg,.sel-menu svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}

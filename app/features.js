@@ -2,7 +2,7 @@
 // Everything goes through the same signed-in /api/* calls as the Android app.
 let A; // helpers from app.js: api, t, tx, lang(), toast, openPlans, el, esc, user(), ask(text)
 
-import { byId as characterById, drawCharacter } from './characters.js?v=35';
+import { byId as characterById, drawCharacter } from './characters.js?v=36';
 export function initFeatures(helpers) { A = helpers; }
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -444,7 +444,7 @@ export function openBible() {
   openView('Tedim Bible', (body) => {
     let pos = store.get('zgapp-bible2', { v: 'TB77', b: 'JHN', c: 1 });
     let prefs = store.get('zgapp-bible-prefs', { font: 'sans', size: 19, space: 'normal', theme: 'normal', layout: 'book' });
-    let picked = null, listening = false, audio = null;
+    let picked = null, listening = false, audio = null, selClearedAt = 0;
     body.innerHTML = `
       <div class="reader">
         <header class="rd-top">
@@ -493,6 +493,88 @@ export function openBible() {
     $('.studyv', body).onclick = () => A.study?.(dlById(pos.v) ? 'KJV' : pos.v, pos.b, pos.c, picked + 1, `${ref(picked)} (${pos.v})`);
     $('.copyv', body).onclick = async () => { try { await navigator.clipboard.writeText(`${vtext(picked)} — ${ref(picked)} (${dlById(pos.v)?.abbr || pos.v})`); A.toast(L('Copied', 'Copy ပြီးပါပြီ', 'Copy zo hi')); } catch {} };
     $('.markv', body).onclick = () => { const m = store.get('zgapp-marks', []); m.unshift({ v: pos.v, b: pos.b, c: pos.c, n: picked, t: vtext(picked).slice(0, 140), r: ref(picked) }); store.set('zgapp-marks', m.slice(0, 200)); A.toast(L('Saved', 'မှတ်ပြီးပါပြီ', 'Kikhol zo')); };
+
+    // A verse's actions, the same sheet as the Android app: highlight, save, note, copy, share, compare, study, explain.
+    const HL = ['#FDE047', '#86EFAC', '#93C5FD', '#F9A8D4', '#C4B5FD', '#FDBA74'];
+    function hlKey(i) { return `${pos.v}|${pos.b}|${pos.c}|${i}`; }
+    function verseSheet(i) {
+      const t = vtext(i), r = ref(i), ver = dlById(pos.v)?.abbr || pos.v;
+      const all = store.get('zgapp-hl', {}), cur = all[hlKey(i)];
+      const w = document.createElement('div'); w.className = 'vsheet';
+      w.innerHTML = `<div class="vs-ref">${A.esc(r)}</div>
+        <div class="vs-colors">${HL.map((c) => `<button data-c="${c}" style="background:${c}" class="${c === cur ? 'on' : ''}" aria-label="Highlight"></button>`).join('')}${cur ? `<button data-c="" class="vs-clear" aria-label="Remove highlight">${ICON('<path d="M6 6l12 12M18 6L6 18"/>')}</button>` : ''}</div>
+        <div class="vs-tiles"></div>`;
+      const tiles = [
+        ['save', '<path d="M7 4h10v16l-5-3.5L7 20z"/>', L('Save', 'မှတ်မယ်', 'Khol')],
+        ['note', '<path d="M4 7h12M4 12h12M4 17h7M15 17l5-5-2-2-5 5v2z"/>', L('Note', 'မှတ်စု', 'Note')],
+        ['copy', '<rect x="8" y="8" width="11" height="12" rx="2"/><path d="M5 16V5a1 1 0 0 1 1-1h9"/>', L('Copy', 'Copy', 'Copy')],
+        ['share', '<circle cx="6" cy="12" r="2.5"/><circle cx="17" cy="6" r="2.5"/><circle cx="17" cy="18" r="2.5"/><path d="M8.3 10.8l6.4-3.6M8.3 13.2l6.4 3.6"/>', L('Share', 'မျှဝေမယ်', 'Share')],
+        ['compare', '<path d="M7 4v16M7 4l-3 3M7 4l3 3M17 20V4M17 20l-3-3M17 20l3-3"/>', L('Compare', 'နှိုင်းယှဉ်', 'Teh')],
+        ['study', '<path d="M3 9l9-5 9 5-9 5z"/><path d="M7 11.5V16c2.5 2 7.5 2 10 0v-4.5"/>', L('Study', 'လေ့လာ', 'Sin')],
+        ['explain', '<path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>', L('Explain', 'ရှင်းပြ', 'Hilhcian')],
+      ];
+      const box = w.querySelector('.vs-tiles');
+      for (const [k, ic, label] of tiles) {
+        const b = document.createElement('button'); b.className = 'vs-tile'; b.dataset.k = k;
+        b.innerHTML = `${ICON(ic)}<span>${A.esc(label)}</span>`; box.append(b);
+      }
+      w.querySelectorAll('.vs-colors button').forEach((b) => { b.onclick = () => {
+        const m = store.get('zgapp-hl', {}), c = b.dataset.c;
+        if (!c || c === cur) delete m[hlKey(i)]; else m[hlKey(i)] = c;
+        store.set('zgapp-hl', m);
+        const p = verses.querySelector(`[data-n="${i}"]`); if (p) { if (m[hlKey(i)]) p.style.setProperty('--hl', m[hlKey(i)]); else p.style.removeProperty('--hl'); }
+        A.closeSheet(); unpick();
+      }; });
+      const save = (note) => { const m = store.get('zgapp-marks', []); m.unshift({ v: pos.v, b: pos.b, c: pos.c, n: i, t: t.slice(0, 140), r, note }); store.set('zgapp-marks', m.slice(0, 200)); };
+      box.onclick = async (e) => {
+        const k = e.target.closest('.vs-tile')?.dataset.k; if (!k) return;
+        A.closeSheet();
+        if (k === 'save') { save(); A.toast(L('Saved', 'မှတ်ပြီးပါပြီ', 'Kikhol zo')); }
+        if (k === 'note') { const n = prompt(L('Note for ', 'မှတ်စု: ', 'Note: ') + r); if (n) { save(n); A.toast(L('Note saved', 'မှတ်စု သိမ်းပြီးပါပြီ', 'Note kikhol zo')); } }
+        if (k === 'copy') { try { await navigator.clipboard.writeText(`${t} — ${r} (${ver})`); A.toast(L('Copied', 'Copy ပြီးပါပြီ', 'Copy zo hi')); } catch {} }
+        if (k === 'share') { const text = `${t} — ${r} (${ver})`; try { if (navigator.share) await navigator.share({ text }); else { await navigator.clipboard.writeText(text); A.toast(L('Copied', 'Copy ပြီးပါပြီ', 'Copy zo hi')); } } catch {} }
+        if (k === 'compare') { A.closeView(); A.ask(L(`Compare ${r} in different Bible versions: "${t}"`, `${r} ကို ကျမ်းစာ ဗားရှင်းအမျိုးမျိုးနဲ့ နှိုင်းယှဉ်ပြပါ: "${t}"`, `${r} Lai Siangtho version tuamtuam tawh teh in: "${t}"`)); }
+        if (k === 'study') A.study?.(dlById(pos.v) ? 'KJV' : pos.v, pos.b, pos.c, i + 1, `${r} (${pos.v})`);
+        if (k === 'explain') { A.closeView(); A.ask(L(`Explain ${r}: "${t}"`, `${r} ကို ရှင်းပြပါ: "${t}"`, `${r} hilhcian in: "${t}"`)); }
+        unpick();
+      };
+      A.openSheet(w);
+    }
+    // Long-press and drag to select words: a dark menu above the selection (Copy, Search, Ask, Share), as on Android.
+    const selMenu = document.createElement('div'); selMenu.className = 'sel-menu'; selMenu.hidden = true;
+    selMenu.innerHTML = [
+      ['copy', '<rect x="8" y="8" width="11" height="12" rx="2"/><path d="M5 16V5a1 1 0 0 1 1-1h9"/>', L('Copy', 'Copy', 'Copy')],
+      ['search', '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/>', L('Search', 'ရှာမယ်', 'Zong')],
+      ['ask', '<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>', L('Ask', 'မေးမယ်', 'Dong')],
+      ['share', '<circle cx="6" cy="12" r="2.5"/><circle cx="17" cy="6" r="2.5"/><circle cx="17" cy="18" r="2.5"/><path d="M8.3 10.8l6.4-3.6M8.3 13.2l6.4 3.6"/>', L('Share', 'မျှဝေမယ်', 'Share')],
+    ].map(([k, ic, l]) => `<button data-k="${k}">${ICON(ic)}<span>${A.esc(l)}</span></button>`).join('');
+    R.append(selMenu);
+    let selText = '';
+    const placeSel = () => {
+      const sel = document.getSelection();
+      if (!sel || sel.isCollapsed || !verses.contains(sel.anchorNode)) { if (!selMenu.hidden) selClearedAt = Date.now(); selMenu.hidden = true; return; }
+      selText = sel.toString().trim(); if (!selText) { selMenu.hidden = true; return; }
+      const r = sel.getRangeAt(0).getBoundingClientRect(), box = R.getBoundingClientRect();
+      selMenu.hidden = false;
+      const mw = selMenu.offsetWidth, mh = selMenu.offsetHeight;
+      const x = Math.max(12, Math.min(box.width - mw - 12, r.left - box.left + r.width / 2 - mw / 2));
+      let y = r.top - box.top - mh - 14;
+      if (y < 90) y = r.bottom - box.top + 34;
+      selMenu.style.left = x + 'px'; selMenu.style.top = Math.min(y, box.height - mh - 12) + 'px';
+    };
+    document.addEventListener('selectionchange', () => requestAnimationFrame(placeSel));
+    sc.addEventListener('scroll', () => { if (!selMenu.hidden) placeSel(); });
+    selMenu.addEventListener('pointerdown', (e) => e.preventDefault());
+    selMenu.onclick = async (e) => {
+      const k = e.target.closest('button')?.dataset.k; if (!k) return;
+      const t = selText; selMenu.hidden = true; document.getSelection()?.removeAllRanges();
+      if (k === 'copy') { try { await navigator.clipboard.writeText(t); A.toast(L('Copied', 'Copy ပြီးပါပြီ', 'Copy zo hi')); } catch {} }
+      if (k === 'search') { search(); requestAnimationFrame(() => { const i = document.querySelector('.rd-search'); if (i) { i.value = t; i.dispatchEvent(new Event('input')); } }); }
+      if (k === 'ask') { A.closeView(); A.ask(L(`Explain this from ${name(pos.b)} ${pos.c}: "${t}"`, `${name(pos.b)} ${pos.c} ထဲက ဒါကို ရှင်းပြပါ: "${t}"`, `${name(pos.b)} ${pos.c} sung pan hih hilhcian in: "${t}"`)); }
+      if (k === 'share') { try { if (navigator.share) await navigator.share({ text: t }); else { await navigator.clipboard.writeText(t); A.toast(L('Copied', 'Copy ပြီးပါပြီ', 'Copy zo hi')); } } catch {} }
+    };
+
+    function unpick() { picked = null; verses.querySelectorAll('p.sel').forEach((x) => x.classList.remove('sel')); }
 
     function apply() {
       store.set('zgapp-bible-prefs', prefs);
@@ -707,10 +789,12 @@ export function openBible() {
           const p = document.createElement('p'); p.dataset.n = i;
           p.innerHTML = `<sup>${i + 1}</sup><span class="vt"></span>`; p.querySelector('.vt').textContent = t;
           p.onclick = () => {
+            const cs = document.getSelection(); if ((cs && !cs.isCollapsed && cs.toString().trim()) || Date.now() - selClearedAt < 500) return;
             verses.querySelectorAll('p.sel').forEach((x) => x.classList.remove('sel'));
             if (picked === i) { picked = null; bar.hidden = true; return; }
-            picked = i; p.classList.add('sel'); bar.hidden = false;
+            picked = i; p.classList.add('sel'); verseSheet(i);
           };
+          const hl = store.get('zgapp-hl', {})[hlKey(i)]; if (hl) p.style.setProperty('--hl', hl);
           verses.append(p);
         });
         $('.rd-time span', body).textContent = `${Math.max(1, Math.round(words / 200))} min`;
@@ -855,6 +939,8 @@ function curlPages(R, sc, isBook, move, after) {
     const dx = e.clientX - start.x, dy = e.clientY - start.y;
     if (!turn) {
       if (Math.abs(dx) < 10 || Math.abs(dx) < Math.abs(dy)) return;
+      // Dragging a text selection's handles does not turn the page.
+      const sel = document.getSelection(); if (sel && !sel.isCollapsed && sc.contains(sel.anchorNode)) { start = null; return; }
       dragged = true;
       try { sc.setPointerCapture(e.pointerId); } catch {}
       if (!begin(dx < 0, start.l[1])) { start = null; return; }
