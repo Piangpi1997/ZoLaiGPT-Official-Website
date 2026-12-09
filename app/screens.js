@@ -1,6 +1,6 @@
 // Zolai GPT web app — screens copied from the Android app: Discover (Thuthak),
 // Bible news + Study library, and Plans & credits.
-import { openView, closeView } from './features.js?v=25';
+import { openView, closeView } from './features.js?v=26';
 let A;
 export function initScreens(helpers) { A = helpers; }
 const $ = (s, r = document) => r.querySelector(s);
@@ -179,7 +179,7 @@ function proLock() {
 const PLAN_INFO = {
   fast: [['Models: Fast, Thinking'], ['Everyday questions, Live talk, translations']],
   pro: [['Models: Fast, Thinking, Pro, GPT Pro'], ['Best for study, writing, code and long files']],
-  ultra: [['Models: Fast, Thinking, Pro, GPT Pro'], ['App builder, the most credits, first to get new features']],
+  ultra: [['Models: Fast, Thinking, Pro, GPT Pro'], ['App builder and first to get new features'], ['A set number of credits every 30 days — not unlimited']],
 };
 const WHY = [
   ['⚡', 'Answers without waiting — more credits every month'], ['🧠', 'Thinking, Pro and GPT models for study, work and code'],
@@ -188,6 +188,33 @@ const WHY = [
 ];
 // The app's seasonal look (SeasonTheme.kt): Christmas from 30 Nov to 31 Dec (Myanmar/Malaysia time).
 const XMAS_FROM = Date.parse('2026-11-29T16:00:00Z'), XMAS_TO = Date.parse('2026-12-31T16:00:00Z');
+// Prices are in US dollars; this shows about how much that is in other money.
+const FX = [
+  ['MYR', 'RM', 'Malaysian ringgit', 'မလေးရှား ရင်းဂစ်'], ['MMK', 'Ks', 'Myanmar kyat', 'မြန်မာ ကျပ်'], ['SGD', 'S$', 'Singapore dollar', 'စင်္ကာပူ ဒေါ်လာ'],
+  ['THB', '฿', 'Thai baht', 'ထိုင်း ဘတ်'], ['INR', '₹', 'Indian rupee', 'အိန္ဒိယ ရူပီး'], ['PHP', '₱', 'Philippine peso', 'ဖိလစ်ပိုင် ပီဆို'],
+  ['IDR', 'Rp', 'Indonesian rupiah', 'အင်ဒိုနီးရှား ရူပီယာ'], ['EUR', '€', 'Euro', 'ယူရို'], ['GBP', '£', 'British pound', 'ဗြိတိန် ပေါင်'],
+  ['AUD', 'A$', 'Australian dollar', 'သြစတြေးလျ ဒေါ်လာ'], ['JPY', '¥', 'Japanese yen', 'ဂျပန် ယန်း'], ['KRW', '₩', 'Korean won', 'ကိုရီးယား ဝမ်'],
+  ['CNY', 'CN¥', 'Chinese yuan', 'တရုတ် ယွမ်'], ['TWD', 'NT$', 'Taiwan dollar', 'ထိုင်ဝမ် ဒေါ်လာ'], ['CAD', 'C$', 'Canadian dollar', 'ကနေဒါ ဒေါ်လာ'],
+];
+// Used only when the live rates cannot be loaded (approximate, late 2026).
+const FX_FALLBACK = { MYR: 4.2, MMK: 2100, SGD: 1.3, THB: 33, INR: 88, PHP: 58, IDR: 16500, EUR: 0.86, GBP: 0.75, AUD: 1.52, JPY: 152, KRW: 1400, CNY: 7.1, TWD: 31, CAD: 1.38 };
+async function fxRates() {
+  try { const s = JSON.parse(localStorage.getItem('zgapp-fx') || 'null'); if (s && Date.now() - s.at < 12 * 3600e3) return s; } catch {}
+  const tries = [
+    ['https://open.er-api.com/v6/latest/USD', (j) => j.result === 'success' && j.rates],
+    ['https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.min.json', (j) => j.usd && Object.fromEntries(Object.entries(j.usd).map(([k, v]) => [k.toUpperCase(), v]))],
+  ];
+  for (const [url, pick] of tries) {
+    try {
+      const r = await fetch(url, { signal: AbortSignal.timeout?.(6000) }); if (!r.ok) continue;
+      const rates = pick(await r.json()); if (!rates?.MYR) continue;
+      const s = { at: Date.now(), rates, live: true }; try { localStorage.setItem('zgapp-fx', JSON.stringify(s)); } catch {}
+      return s;
+    } catch {}
+  }
+  return { at: Date.now(), rates: FX_FALLBACK, live: false };
+}
+const fxFmt = (n, code) => { const big = n >= 1000 || ['MMK', 'IDR', 'KRW', 'JPY'].includes(code); return big ? Math.round(n).toLocaleString() : n.toFixed(2); };
 const money = (v, cur) => { const n = Number(v) || 0; return (cur === 'USD' || !cur ? '$' : cur + ' ') + (Number.isInteger(n) ? n : n.toFixed(2)); };
 
 export async function openPlansScreen() {
@@ -218,6 +245,7 @@ export async function openPlansScreen() {
         <p class="muted pfree">${esc(L(`Free: ${free?.credits ?? 100} credits once per account (no monthly refill).`, `Free: account တစ်ခုကို credits ${free?.credits ?? 100} တစ်ကြိမ်သာ (လစဉ် ပြန်မဖြည့်ပါ)။`, `Free: account khat in credits ${free?.credits ?? 100} khatvei bek.`))}</p>
         <div class="glass-tabs dark ptabs">${plans.map((p) => `<button data-id="${p.id}">${esc(p.name)}</button>`).join('')}</div>
         <div class="plan-card"></div>
+        <div class="fxbox"><div class="fx-head"><b>${esc(L('Price in your money', 'သင့်ငွေနဲ့ ဈေးနှုန်း', 'Na sum in a man'))}</b><select class="fx-main" aria-label="Currency">${FX.map(([k, , n, m]) => `<option value="${k}">${k} · ${esc(L(n, m, n))}</option>`).join('')}</select></div><div class="fx-big"></div><div class="fx-grid"></div><p class="muted fx-note"></p></div>
         ${(c.packs || []).map((p) => `<button class="topup" data-id="${p.id}"><span><b>${esc(p.name)}</b><small>${p.credits.toLocaleString()} credits · never expire · any plan</small></span><span class="pr">${off ? `<s>${money(p.price, cur)}</s>` : ''}<b>${money(sale(p.price), cur)}</b></span></button>`).join('')}
         ${c.subscription?.status === 'ACTIVE' ? `<div class="subcard"><b>${esc(L('Renews every 30 days', 'ရက် ၃၀ တိုင်း အလိုအလျောက် သက်တမ်းတိုးနေပါတယ်', 'Ni 30 khat ciangin a thak in kizom'))} · ${esc((c.plans || []).find((p) => p.id === c.subscription.item)?.name || c.subscription.item)}</b><small>${esc(L('PayPal charges the plan price each month. Stop any time; the days you paid for stay.', 'PayPal က လစဉ် plan ဈေးကို ဖြတ်ပါမယ်။ ဘယ်အချိန်မဆို ရပ်လို့ရပြီး ပေးပြီးသား ရက်တွေ ကျန်ပါမယ်။', 'PayPal in kha simin plan man la ding hi.'))}</small><button class="stopsub">${esc(L('Stop renewal', 'သက်တမ်းတိုးခြင်း ရပ်မယ်', 'Kizom khawl in'))}</button></div>` : ''}
         ${c.payment?.subscribe && c.subscription?.status !== 'ACTIVE' ? `<label class="monthly"><span><b>${esc(L('Renew every month automatically', 'လစဉ် အလိုအလျောက် သက်တမ်းတိုးမယ်', 'Kha simin amah tawh kizom'))}</b><small>${esc(L('No need to buy again each month. Stop any time.', 'လတိုင်း ပြန်ဝယ်စရာ မလိုပါ။ ဘယ်အချိန်မဆို ရပ်လို့ရပါတယ်။', 'Kha simin lei kik kul lo.'))}</small></span><input type="checkbox" class="monthlybox"></label>` : ''}
@@ -237,6 +265,28 @@ export async function openPlansScreen() {
         ${(c.payments || []).length ? `<h3 class="ph">${esc(L('Payments', 'ငွေပေးချေမှု မှတ်တမ်း', 'Sum piakna te'))}</h3>
         <div class="receipts">${c.payments.slice(0, 20).map((r) => `<div class="rc"><div><b>${esc(r.name)}${r.credits ? ' · +' + Number(r.credits).toLocaleString() : ''}</b><small>${esc(r.via)} · ${new Date(r.at).toLocaleDateString()}${r.ref ? ' · ' + esc(r.ref) : ''}</small></div><span>${Number(r.amount).toFixed(2)} ${esc(r.currency)}</span></div>`).join('')}</div>` : ''}`;
       const card = $('.plan-card', inner), get = $('.getbtn', body);
+      let fx = null;
+      const fxSel = $('.fx-main', inner);
+      let fxMain = (() => { try { return localStorage.getItem('zgapp-fx-main'); } catch { return null; } })() || (A.lang() === 'my' ? 'MMK' : 'MYR');
+      fxSel.value = fxMain; fxSel.onchange = () => { fxMain = fxSel.value; try { localStorage.setItem('zgapp-fx-main', fxMain); } catch {} drawFx(); };
+      // The MMK price the app asks for in Myanmar wallets, when the server sets one.
+      const rateOf = (k) => k === 'MMK' && c.payment?.mmkRate ? c.payment.mmkRate : fx?.rates?.[k];
+      function drawFx() {
+        const box = $('.fxbox', inner); if (!box || !chosen) return;
+        if (cur !== 'USD') { box.hidden = true; return; }
+        const usd = sale(chosen.price);
+        if (!fx) { $('.fx-big', box).innerHTML = '<span class="shimmer">…</span>'; return; }
+        const sym = (k) => FX.find((x) => x[0] === k)?.[1] || k;
+        const r = rateOf(fxMain);
+        $('.fx-big', box).innerHTML = r ? `<span class="fx-usd">${money(usd, cur)}</span><span class="fx-eq">≈</span><b>${esc(sym(fxMain))} ${fxFmt(usd * r, fxMain)}</b><small>${esc(chosen.name)}</small>` : '';
+        $('.fx-grid', box).innerHTML = FX.filter(([k]) => k !== fxMain && rateOf(k)).map(([k]) => `<button data-k="${k}"><small>${k}</small><b>${esc(sym(k))} ${fxFmt(usd * rateOf(k), k)}</b></button>`).join('');
+        box.querySelectorAll('.fx-grid button').forEach((b) => { b.onclick = () => { fxSel.value = b.dataset.k; fxSel.onchange(); }; });
+        const day = new Date(fx.at).toLocaleDateString();
+        $('.fx-note', box).textContent = fx.live
+          ? L(`About — exchange rate of ${day}. You pay in US dollars; your bank or wallet may use a slightly different rate.`, `ခန့်မှန်းခြေပါ — ${day} ငွေလဲနှုန်း။ ငွေကို US dollar နဲ့ ပေးရပြီး ဘဏ် / wallet နှုန်း နည်းနည်း ကွာနိုင်ပါတယ်။`, `A kim kim — ${day} sum laihna man. US dollar in na pia ding a, na bank/wallet in a tawm khat a kibang lo thei hi.`)
+          : L('About — could not load today\'s rate, so these use a saved rate. You pay in US dollars.', 'ခန့်မှန်းခြေပါ — ယနေ့ နှုန်း မရလို့ သိမ်းထားတဲ့ နှုန်းကို သုံးထားပါတယ်။ ငွေကို US dollar နဲ့ ပေးရပါတယ်။', 'A kim kim — tuni man a muh loh manin a kikem man zang hi. US dollar in na pia ding hi.');
+      }
+      fxRates().then((r) => { fx = r; drawFx(); });
       let chosen = picked, drawWallet = () => {};
       const pick = (p) => {
         chosen = p; setTimeout(() => drawWallet(), 0);
@@ -244,6 +294,7 @@ export async function openPlansScreen() {
         inner.querySelectorAll('.topup').forEach((b) => b.classList.toggle('on', b.dataset.id === p.id));
         const info = PLAN_INFO[p.id] || [];
         if (plans.includes(p)) card.innerHTML = `<div class="pc-top"><b>${esc(p.name)}</b><span class="pr">${off ? `<s>${money(p.price, cur)}</s>` : ''}<b>${money(sale(p.price), cur)}</b><small>/${p.days} days</small></span></div><div class="pc-cr">${p.credits.toLocaleString()} credits${p.id === 'pro' ? ` <span class="popbadge">${esc(L('Most popular', 'လူကြိုက်အများဆုံး', 'Mi tampi deih'))}</span>` : ''}</div>${c.costs?.fast ? `<div class="pc-li muted">≈ ${Math.floor(p.credits / c.costs.fast).toLocaleString()} ${esc(L('Fast answers', 'Fast အဖြေ', 'Fast dawnna'))}</div>` : ''}${info.map(([x]) => `<div class="pc-li">✓ ${esc(x)}</div>`).join('')}`;
+        drawFx();
         $('.s1', inner).textContent = `Choose a plan above — ${p.name}, ${money(sale(p.price), cur)}`;
         get.textContent = `Get ${p.name} · ${money(sale(p.price), cur)}`;
       };

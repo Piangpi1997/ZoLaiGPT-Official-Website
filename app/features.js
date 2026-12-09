@@ -2,7 +2,7 @@
 // Everything goes through the same signed-in /api/* calls as the Android app.
 let A; // helpers from app.js: api, t, tx, lang(), toast, openPlans, el, esc, user(), ask(text)
 
-import { byId as characterById, drawCharacter } from './characters.js?v=25';
+import { byId as characterById, drawCharacter } from './characters.js?v=26';
 export function initFeatures(helpers) { A = helpers; }
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -367,7 +367,7 @@ export async function readSSE(res, on) {
 }
 
 // =====================================================================
-// BIBLE — Tedim (TDB), Myanmar Judson (BJB) and KJV, chapter by chapter
+// BIBLE — Tedim (TB77, TDB), Myanmar Judson (BJB), KJV, plus downloadable open texts
 // =====================================================================
 const VERSIONS = ['TB77', 'TDB', 'BJB', 'KJV'];
 let bookList = null, versionInfo = {};
@@ -377,6 +377,67 @@ const store = {
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
 };
 const ICON = (d) => `<svg viewBox="0 0 24 24">${d}</svg>`;
+
+// Bibles people can download and read offline, the same open texts as the Android app
+// (scrollmapper/bible_databases). The whole file is kept in the browser's Cache Storage.
+const DL_BASE = 'https://raw.githubusercontent.com/scrollmapper/bible_databases/master/formats/json/';
+const DL_CACHE = 'zg-bibles-v1';
+const DOWNLOADS = [
+  { id: 'WLC', abbr: 'WLC', name: 'Westminster Leningrad Codex', language: 'Hebrew · Old Testament', file: 'WLC.json', copy: 'Westminster Leningrad Codex · Public domain', mb: 9, lang: 'he', rtl: true, only: 'ot' },
+  { id: 'SRGNT', abbr: 'SR GNT', name: 'Statistical Restoration Greek New Testament', language: 'Greek · New Testament', file: 'StatResGNT.json', copy: 'SR GNT, Alan Bunning, Center for New Testament Restoration · CC BY 4.0', mb: 7, lang: 'grc', only: 'nt' },
+  { id: 'VULG', abbr: 'Vulgata', name: 'Clementine Vulgate', language: 'Latin', file: 'VulgClementine.json', copy: 'Vulgata Clementina · Public domain', mb: 9, lang: 'la' },
+  { id: 'BSB', abbr: 'BSB', name: 'Berean Standard Bible', language: 'English', file: 'BSB.json', copy: 'Berean Standard Bible · Public domain (CC0)', mb: 8, lang: 'en' },
+  { id: 'ASV', abbr: 'ASV', name: 'American Standard Version (1901)', language: 'English', file: 'ASV.json', copy: 'American Standard Version 1901 · Public domain', mb: 8, lang: 'en' },
+];
+const dlById = (id) => DOWNLOADS.find((d) => d.id === id);
+const dlParsed = new Map(); // id -> { CODE: [[verse text, ...] per chapter] }
+const dlBusy = new Map();   // id -> progress 0..1 while downloading
+async function dlStore() { try { return await caches.open(DL_CACHE); } catch { return null; } }
+async function dlHas(d) { if (dlParsed.has(d.id)) return true; const c = await dlStore(); return !!(c && await c.match(DL_BASE + d.file)); }
+/** "I Samuel" → "1samuel", "Revelation of John" → "revelation" (as in the Android app). */
+function bookKey(name) {
+  const n = String(name).trim().replace(/^III\s+/, '3').replace(/^II\s+/, '2').replace(/^I\s+/, '1');
+  const k = n.toLowerCase().replace(/[^a-z0-9]/g, '');
+  return { revelationofjohn: 'revelation', revelations: 'revelation', songofsongs: 'songofsolomon', psalm: 'psalms' }[k] || k;
+}
+// The 66 books by their names in these files ("I Samuel", "Revelation of John").
+const CANON = 'GEN genesis EXO exodus LEV leviticus NUM numbers DEU deuteronomy JOS joshua JDG judges RUT ruth 1SA 1samuel 2SA 2samuel 1KI 1kings 2KI 2kings 1CH 1chronicles 2CH 2chronicles EZR ezra NEH nehemiah EST esther JOB job PSA psalms PRO proverbs ECC ecclesiastes SNG songofsolomon ISA isaiah JER jeremiah LAM lamentations EZK ezekiel DAN daniel HOS hosea JOL joel AMO amos OBA obadiah JON jonah MIC micah NAM nahum HAB habakkuk ZEP zephaniah HAG haggai ZEC zechariah MAL malachi MAT matthew MRK mark LUK luke JHN john ACT acts ROM romans 1CO 1corinthians 2CO 2corinthians GAL galatians EPH ephesians PHP philippians COL colossians 1TH 1thessalonians 2TH 2thessalonians 1TI 1timothy 2TI 2timothy TIT titus PHM philemon HEB hebrews JAS james 1PE 1peter 2PE 2peter 1JN 1john 2JN 2john 3JN 3john JUD jude REV revelation'.split(' ');
+function dlParse(d, json, books) {
+  const byName = new Map();
+  for (let i = 0; i < CANON.length; i += 2) byName.set(CANON[i + 1], CANON[i]);
+  for (const b of books || []) if (!byName.has(bookKey(b.en))) byName.set(bookKey(b.en), b.code);
+  const out = {};
+  for (const b of json.books || []) {
+    const code = byName.get(bookKey(b.name)); if (!code) continue;
+    const chs = [];
+    for (const c of b.chapters || []) { const vs = []; for (const v of c.verses || []) vs[v.verse - 1] = String(v.text || '').replace(/\s+/g, ' ').trim(); chs[c.chapter - 1] = vs; }
+    out[code] = chs;
+  }
+  dlParsed.set(d.id, out); return out;
+}
+async function dlRead(d, books) {
+  if (dlParsed.has(d.id)) return dlParsed.get(d.id);
+  const c = await dlStore(); const r = c && await c.match(DL_BASE + d.file);
+  if (!r) return null;
+  return dlParse(d, await r.json(), books);
+}
+async function dlFetch(d, books, onProgress) {
+  const r = await fetch(DL_BASE + d.file, { cache: 'no-store' });
+  if (!r.ok) throw new Error(`Download failed (HTTP ${r.status}).`);
+  const total = Number(r.headers.get('content-length')) || d.mb * 1e6;
+  const parts = []; let got = 0;
+  if (r.body?.getReader) {
+    const rd = r.body.getReader();
+    for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); got += value.length; onProgress(Math.min(0.99, got / total)); }
+  } else parts.push(new Uint8Array(await r.arrayBuffer()));
+  const blob = new Blob(parts, { type: 'application/json' });
+  const json = JSON.parse(await blob.text());
+  if (!json.books?.length) throw new Error('No verses in ' + d.abbr + '.');
+  const c = await dlStore();
+  if (c) await c.put(DL_BASE + d.file, new Response(blob, { headers: { 'content-type': 'application/json' } }));
+  dlParse(d, json, books); onProgress(1);
+}
+async function dlDelete(d) { dlParsed.delete(d.id); const c = await dlStore(); if (c) await c.delete(DL_BASE + d.file); }
 
 // The Tedim Bible reader (BiblePages / TedimBibleScreen in the app).
 export function openBible() {
@@ -429,8 +490,8 @@ export function openBible() {
     const ref = (i) => `${name(pos.b)} ${pos.c}:${i + 1}`;
     const vtext = (i) => verses.querySelector(`[data-n="${i}"] .vt`)?.textContent || '';
     $('.askv', body).onclick = () => { const t = vtext(picked); A.closeView(); A.ask(L(`Explain ${ref(picked)}: "${t}"`, `${ref(picked)} ကို ရှင်းပြပါ: "${t}"`, `${ref(picked)} hilhcian in: "${t}"`)); };
-    $('.studyv', body).onclick = () => A.study?.(pos.v, pos.b, pos.c, picked + 1, `${ref(picked)} (${pos.v})`);
-    $('.copyv', body).onclick = async () => { try { await navigator.clipboard.writeText(`${vtext(picked)} — ${ref(picked)} (${pos.v})`); A.toast(L('Copied', 'Copy ပြီးပါပြီ', 'Copy zo hi')); } catch {} };
+    $('.studyv', body).onclick = () => A.study?.(dlById(pos.v) ? 'KJV' : pos.v, pos.b, pos.c, picked + 1, `${ref(picked)} (${pos.v})`);
+    $('.copyv', body).onclick = async () => { try { await navigator.clipboard.writeText(`${vtext(picked)} — ${ref(picked)} (${dlById(pos.v)?.abbr || pos.v})`); A.toast(L('Copied', 'Copy ပြီးပါပြီ', 'Copy zo hi')); } catch {} };
     $('.markv', body).onclick = () => { const m = store.get('zgapp-marks', []); m.unshift({ v: pos.v, b: pos.b, c: pos.c, n: picked, t: vtext(picked).slice(0, 140), r: ref(picked) }); store.set('zgapp-marks', m.slice(0, 200)); A.toast(L('Saved', 'မှတ်ပြီးပါပြီ', 'Kikhol zo')); };
 
     function apply() {
@@ -505,7 +566,34 @@ export function openBible() {
         b.onclick = () => { pos.v = v; A.closeSheet(); load(); };
         w.append(b);
       }
-      w.append(Object.assign(document.createElement('p'), { className: 'muted vnote', textContent: L('Hebrew, Greek, Latin, BSB and ASV downloads are in the Android app.', 'Hebrew, Greek, Latin, BSB, ASV တွေကို Android app မှာ download လုပ်လို့ရပါတယ်။', 'Hebrew, Greek, Latin, BSB leh ASV te Android app ah download theih hi.') }));
+      w.append(Object.assign(document.createElement('div'), { className: 'vlabel', textContent: L('Download', 'Download', 'Download') }));
+      for (const d of DOWNLOADS) {
+        const row = document.createElement('div'); row.className = 'vrow dlrow' + (d.id === pos.v ? ' on' : '');
+        row.innerHTML = `<span class="dl-main"><b>${A.esc(d.abbr)} · ${A.esc(d.language)}</b><small>${A.esc(d.name)}</small></span><span class="dl-act"></span>`;
+        const act = $('.dl-act', row);
+        const pick = () => { pos.v = d.id; if (d.only === 'nt' && (bookList || []).findIndex((x) => x.code === pos.b) < 39) pos = { ...pos, b: 'MAT', c: 1 }; if (d.only === 'ot' && (bookList || []).findIndex((x) => x.code === pos.b) >= 39) pos = { ...pos, b: 'GEN', c: 1 }; A.closeSheet(); load(); };
+        const draw = async () => {
+          if (dlBusy.has(d.id)) { act.innerHTML = `<span class="dl-pill busy">${Math.round(dlBusy.get(d.id) * 100)}%</span>`; return; }
+          if (await dlHas(d)) {
+            act.innerHTML = `${d.id === pos.v ? '<i>✓</i>' : ''}<button class="dl-del" aria-label="${A.esc(L('Remove', 'ဖျက်မယ်', 'Phiat in'))}">${ICON('<path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12"/>')}</button>`;
+            $('.dl-main', row).onclick = pick;
+            $('.dl-del', row).onclick = async (e) => { e.stopPropagation(); await dlDelete(d); if (pos.v === d.id) { pos.v = 'TB77'; load(); } draw(); };
+            return;
+          }
+          act.innerHTML = `<button class="dl-pill">↓ ${d.mb} MB</button>`;
+          const go = async () => {
+            dlBusy.set(d.id, 0); draw();
+            try {
+              await books();
+              await dlFetch(d, bookList, (p) => { dlBusy.set(d.id, p); const x = $('.dl-pill.busy', row); if (x) x.textContent = Math.round(p * 100) + '%'; });
+              dlBusy.delete(d.id); A.toast(L(`${d.abbr} downloaded`, `${d.abbr} download ပြီးပါပြီ`, `${d.abbr} download zo hi`)); draw();
+            } catch (e) { dlBusy.delete(d.id); A.toast(e?.message || A.tx('failed')); draw(); }
+          };
+          $('.dl-pill', row).onclick = go; $('.dl-main', row).onclick = go;
+        };
+        draw(); w.append(row);
+      }
+      w.append(Object.assign(document.createElement('p'), { className: 'muted vnote', textContent: L('Public-domain and openly licensed texts, kept on this device for offline reading.', 'လွတ်လပ်စွာ သုံးခွင့်ရှိတဲ့ ကျမ်းစာတွေပါ။ Internet မရှိလည်း ဖတ်လို့ရအောင် ဒီ device ထဲမှာ သိမ်းထားပါတယ်။', "Kuama' tawh hi lo, a vekpi' zat theih lai, internet om lo in sim theihna dingin na device sungah kem hi.") }));
       A.openSheet(w);
     }
     function marks() {
@@ -576,20 +664,34 @@ export function openBible() {
       verses.innerHTML = `<div class="thinking"><span class="shimmer">…</span></div>`;
       try {
         await books();
-        if (!versionInfo[pos.v]) pos.v = Object.keys(versionInfo)[0] || 'TDB';
-        $('.ver-pill span', body).textContent = pos.v;
+        const dl = dlById(pos.v);
+        if (!dl && !versionInfo[pos.v]) pos.v = Object.keys(versionInfo)[0] || 'TDB';
+        $('.ver-pill span', body).textContent = dl ? dl.abbr : pos.v;
         $('.rd-title', body).textContent = `${name(pos.b)} ${pos.c}`;
         $('.rd-label', body).textContent = `${name(pos.b)} ${pos.c}`;
         $('.rd-num', body).textContent = pos.c;
         const key = `${pos.v}/${pos.b}/${pos.c}`;
         let ch = bibleCache.get(key);
+        if (!ch && dl) {
+          const all = await dlRead(dl, bookList);
+          if (!all) { pos.v = 'TB77'; throw new Error(L(`${dl.abbr} is not downloaded on this device yet. Open Versions to download it.`, `${dl.abbr} ကို ဒီ device မှာ download မလုပ်ရသေးပါ။ Versions မှာ download လုပ်ပါ။`, `${dl.abbr} hih device ah download nai lo hi. Version te ah download in.`)); }
+          const vs = all[pos.b]?.[pos.c - 1];
+          if (!vs?.length) {
+            const why = dl.only === 'ot' ? L('The Hebrew Bible (WLC) is the Old Testament only.', 'Hebrew ကျမ်း (WLC) မှာ ဓမ္မဟောင်းပဲ ပါပါတယ်။', 'Hebrew Lai Siangtho (WLC) in Thuciamteng Lui bek a nei hi.')
+              : dl.only === 'nt' ? L('The Greek New Testament (SR GNT) has no Old Testament.', 'Greek ဓမ္မသစ် (SR GNT) မှာ ဓမ္မဟောင်း မပါပါ။', 'Greek Thuciamteng Thak (SR GNT) in Thuciamteng Lui a nei kei hi.')
+              : L(`This book is not in ${dl.abbr}.`, `ဒီကျမ်းစာအုပ် ${dl.abbr} မှာ မပါပါ။`, `Hih laibu in a om kei hi: ${dl.abbr}.`);
+            throw new Error(why + ' ' + L('Pick another version or book.', 'ဗားရှင်း ဒါမှမဟုတ် ကျမ်းစာအုပ် တခြား ရွေးပါ။', 'Version dang ahih kei leh laibu dang teel in.'));
+          }
+          ch = { verses: vs, copyright: dl.copy }; bibleCache.set(key, ch);
+        }
         if (!ch) {
           const r = await A.api(`/bible/${key}`);
           if (!r.ok) throw await errorText(r);
           ch = await r.json(); bibleCache.set(key, ch);
         }
         verses.innerHTML = '';
-        verses.lang = pos.v === 'BJB' ? 'my' : pos.v === 'KJV' ? 'en' : 'ctd';
+        verses.lang = dl ? dl.lang : pos.v === 'BJB' ? 'my' : pos.v === 'KJV' ? 'en' : 'ctd';
+        verses.dir = dl?.rtl ? 'rtl' : 'ltr';
         let words = 0;
         ch.verses.forEach((t, i) => {
           if (!t) return;
