@@ -901,5 +901,16 @@ html{font-size:16px}
 .fx-grid small{opacity:.6;font-size:12px}.fx-grid b{font-weight:500;font-size:15px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .fx-note{font-size:12px;margin:10px 2px 0;color:rgba(255,255,255,.6)}
 
-.mode-chip{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 6px 0 12px;border-radius:16px;background:color-mix(in srgb,var(--accent,#6b4eff) 12%,transparent);color:var(--accent,#6b4eff);font-size:14px;font-weight:500;align-self:center}
+.mode-chip{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 6px 0 12px;border-radius:16px;background:var(--soft);color:var(--onsoft);font-size:14px;font-weight:500;align-self:center}
 .mode-chip button{position:static;width:24px;height:24px;border:0;border-radius:12px;background:transparent;color:inherit;font-size:13px;cursor:pointer}
+
+.mus-lens,.spec-ideas{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0}
+.chip-btn{border:1px solid var(--line);background:var(--surface);color:inherit;border-radius:18px;padding:7px 14px;font:inherit;font-size:14px;cursor:pointer;text-align:left}
+.chip-btn.on{background:var(--accent);border-color:var(--accent);color:var(--onaccent)}
+.spec-card{border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin:8px 0;background:var(--surface)}
+.spec-card p{margin:6px 0}
+.spec-head{display:flex;align-items:center;gap:8px}.spec-head b{font-size:17px;flex:1}
+.spec-x{border:0;background:transparent;color:inherit;font-size:15px;cursor:pointer;width:32px;height:32px;border-radius:16px}
+.spec-tags{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.spec-tags span{font-size:13px;padding:3px 10px;border-radius:12px;background:var(--soft);color:var(--onsoft)}
+.spec-parts{margin:8px 0;padding-left:0;list-style:none}.spec-parts li{padding:5px 0;border-top:1px solid var(--line);font-size:14px}
+.spec-t{display:inline-block;min-width:88px;font-variant-numeric:tabular-nums;color:var(--muted)}

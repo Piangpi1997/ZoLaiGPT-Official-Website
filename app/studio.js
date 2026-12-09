@@ -1,5 +1,5 @@
 // ZoLaiGPT web app — Studio: Live Interpreter, Audio Overview (podcast), Canvas, Video.
-import { openView, closeView, readSSE, encodeWav } from './features.js?v=27';
+import { openView, closeView, readSSE, encodeWav } from './features.js?v=28';
 
 let A; // helpers from app.js: api, lang(), aiLang(), toast, esc, md, openPlans, voice()
 export function initStudio(helpers) { A = helpers; }
@@ -281,36 +281,88 @@ export function openVideo() {
 // =====================================================================
 // MUSIC — Lyria 3: a 30-second clip or a full song, with lyrics
 // =====================================================================
+const MUS_LENS = [[30, '30 s'], [60, '1 min'], [120, '2 min'], [180, '3 min'], [300, '5 min']];
+const MUS_WAIT = { 30: '1', 60: '1–2', 120: '1–3', 180: '2–4', 300: '2–5' };
+const mmss = (s) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}`;
+
 export function openMusic() {
   openView(L('Music', 'သီချင်း', 'La'), (body) => {
     body.innerHTML = `<div class="page studio mus">
-      <p class="muted">${A.esc(L('Describe the music: mood, instruments, style. A clip is 30 seconds (paid plans); a full song is about 2 minutes (Pro and Ultra).', 'သီချင်းကို ဖော်ပြပါ — mood၊ တူရိယာ၊ style။ Clip က စက္ကန့် ၃၀ (ငွေပေး plan)၊ သီချင်းအပြည့် ၂ မိနစ်ခန့် (Pro / Ultra)။', 'La gen in: lungput, tumging, style. Clip second 30; la buching minute 2 val (Pro / Ultra).'))}</p>
+      <p class="muted">${A.esc(L('Describe the music, or tap ✨ Plan for a full song plan (title, tempo, key, instruments, timed parts and lyrics) and new ideas. 30 seconds on paid plans; 1 to 5 minutes on Pro and Ultra.', 'သီချင်းကို ဖော်ပြပါ၊ ဒါမှမဟုတ် ✨ Plan ကိုနှိပ်ပြီး သီချင်း plan (ခေါင်းစဉ်၊ tempo၊ key၊ တူရိယာ၊ အချိန်နဲ့ အပိုင်းတွေ၊ စာသား) နဲ့ idea အသစ်တွေ ယူပါ။ စက္ကန့် ၃၀ က ငွေပေး plan၊ ၁ မိနစ်ကနေ ၅ မိနစ်ထိ Pro / Ultra။', 'La gen in, ahih kei leh ✨ Plan ah nek in: la plan (min, tempo, key, tumging, hun tawh a tawmte, kammal) le ngaihsutna thak. Second 30 pen plan ah; minute 1 panin 5 dong Pro / Ultra.'))}</p>
       <textarea class="mus-prompt" rows="3" placeholder="${A.esc(L('A warm acoustic worship song about the Chin hills at sunrise…', 'နေထွက်ချိန် ချင်းတောင်တန်းအကြောင်း နွေးထွေးတဲ့ acoustic သီချင်း…', 'Ni suah hun Chin mual tung tawh kisai la nuam…'))}"></textarea>
       <textarea class="mus-lyrics" rows="3" placeholder="${A.esc(L('Your own lyrics (optional)', 'ကိုယ်ပိုင် သီချင်းစာသား (မထည့်လည်း ရ)', 'Na la kammal (deih leh)'))}"></textarea>
+      <div class="mus-lens" role="radiogroup">${MUS_LENS.map(([n, t]) => `<button class="chip-btn${n === 30 ? ' on' : ''}" data-s="${n}" role="radio" aria-checked="${n === 30}">${t}</button>`).join('')}</div>
       <div class="pod-row">
-        <select class="mus-len"><option value="clip">${A.esc(L('Clip · 30 s', 'Clip · စက္ကန့် ၃၀', 'Clip · 30 s'))}</option><option value="song">${A.esc(L('Full song · ~2 min', 'သီချင်းအပြည့် · ~၂ မိနစ်', 'La buching · ~2 min'))}</option></select>
         <label class="mus-inst"><input type="checkbox"> ${A.esc(L('Instrumental', 'တူရိယာသက်သက်', 'Tumging bek'))}</label>
+        <span class="mus-cost muted"></span></div>
+      <div class="pod-row">
+        <button class="btn mus-plan">✨ ${A.esc(L('Plan', 'Plan ဆွဲ', 'Plan'))}</button>
         <button class="btn dark mus-go">${A.esc(L('Make music', 'သီချင်း ဖန်တီး', 'La bawl'))}</button></div>
+      <div class="mus-spec"></div>
       <div class="mus-out"></div></div>`;
     const w = $('.mus', body);
-    let ctrl = null, tick = null;
+    let ctrl = null, tick = null, seconds = 30, spec = null, lyricsFromPlan = '';
+    const cost = () => {
+      const c = A.credits?.()?.musicCredits?.[seconds];
+      $('.mus-cost', w).textContent = (c ? `≈ ${Number(c).toLocaleString()} ${L('credits', 'credit', 'credit')} · ` : '') + `${MUS_WAIT[seconds]} ${L('min to make', 'မိနစ် ကြာမယ်', 'minute sawt')}` + (seconds > 30 ? ` · Pro / Ultra` : '');
+    };
+    w.querySelectorAll('.mus-lens button').forEach((b) => b.onclick = () => {
+      seconds = Number(b.dataset.s);
+      w.querySelectorAll('.mus-lens button').forEach((x) => { x.classList.toggle('on', x === b); x.setAttribute('aria-checked', String(x === b)); });
+      if (spec) { spec = null; $('.mus-spec', w).innerHTML = `<p class="muted">${A.esc(L('Length changed: tap ✨ Plan again for a new plan.', 'အရှည် ပြောင်းသွားလို့ ✨ Plan ကို ပြန်နှိပ်ပါ။', 'A sauh a kikhel: ✨ Plan nek kik in.'))}</p>`; }
+      cost();
+    });
+    cost();
+    const drawSpec = (sp) => {
+      spec = sp;
+      const box = $('.mus-spec', w);
+      const meta = [sp.genre, sp.mood, sp.bpm ? `${sp.bpm} BPM` : '', sp.key].filter(Boolean);
+      box.innerHTML = `<div class="spec-card">
+        <div class="spec-head"><b>${A.esc(sp.title)}</b><span class="muted">${mmss(sp.seconds)}</span><button class="spec-x" aria-label="${A.esc(L('Remove plan', 'Plan ဖယ်', 'Plan phiat'))}">✕</button></div>
+        ${meta.length ? `<div class="spec-tags">${meta.map((m) => `<span>${A.esc(m)}</span>`).join('')}</div>` : ''}
+        ${sp.instruments?.length ? `<p><span class="muted">${A.esc(L('Instruments', 'တူရိယာ', 'Tumging'))}:</span> ${A.esc(sp.instruments.join(', '))}</p>` : ''}
+        ${sp.vocals ? `<p><span class="muted">${A.esc(L('Vocals', 'အဆို', 'Sa'))}:</span> ${A.esc(sp.vocals)}</p>` : ''}
+        <ol class="spec-parts">${sp.sections.map((s) => `<li><span class="spec-t">${mmss(s.start)}–${mmss(s.end)}</span><b>${A.esc(s.name)}</b>${s.notes ? `<span class="muted"> · ${A.esc(s.notes)}</span>` : ''}</li>`).join('')}</ol>
+        ${sp.ideas?.length ? `<p class="muted">${A.esc(L('More ideas', 'Idea နောက်ထပ်', 'Ngaihsutna dang'))}</p><div class="spec-ideas">${sp.ideas.map((i) => `<button class="chip-btn">${A.esc(i)}</button>`).join('')}</div>` : ''}
+      </div>`;
+      $('.spec-x', box).onclick = () => { spec = null; box.innerHTML = ''; };
+      box.querySelectorAll('.spec-ideas button').forEach((b) => b.onclick = () => { $('.mus-prompt', w).value = b.textContent; if ($('.mus-lyrics', w).value === lyricsFromPlan) $('.mus-lyrics', w).value = ''; plan(); });
+      const ly = $('.mus-lyrics', w);
+      if (sp.lyrics && (!ly.value.trim() || ly.value === lyricsFromPlan)) { ly.value = sp.lyrics; ly.rows = 8; }
+      lyricsFromPlan = sp.lyrics || '';
+    };
+    const plan = async () => {
+      const btn = $('.mus-plan', w); btn.disabled = true;
+      $('.mus-spec', w).innerHTML = `<p class="muted"><i class="spin"></i> ${A.esc(L('Planning the song…', 'သီချင်း plan ဆွဲနေတယ်…', 'La plan bawl lai…'))}</p>`;
+      try {
+        const ly = $('.mus-lyrics', w).value;
+        const r = await A.api('/studio/music/plan', json({ prompt: $('.mus-prompt', w).value.trim(), lyrics: ly === lyricsFromPlan ? '' : ly, instrumental: $('.mus-inst input', w).checked, seconds, language: A.aiLang() }));
+        if (!r.ok) { const m = await problem(r); $('.mus-spec', w).innerHTML = m ? `<p class="err">${A.esc(m)}</p>` : ''; return; }
+        drawSpec((await r.json()).spec);
+      } catch { $('.mus-spec', w).innerHTML = `<p class="err">${A.esc(L('No connection.', 'အင်တာနက် မရပါ။', 'Internet om lo hi.'))}</p>`; }
+      finally { btn.disabled = false; }
+    };
+    $('.mus-plan', w).onclick = plan;
     $('.mus-go', w).onclick = async () => {
       const prompt = $('.mus-prompt', w).value.trim();
-      if (prompt.length < 3) { A.toast(L('Describe the music first.', 'သီချင်းကို အရင် ဖော်ပြပါ။', 'La a masa in gen in.')); return; }
+      if (prompt.length < 3 && !spec) { A.toast(L('Describe the music first, or tap ✨ Plan.', 'သီချင်းကို အရင် ဖော်ပြပါ၊ ဒါမှမဟုတ် ✨ Plan ကို နှိပ်ပါ။', 'La a masa in gen in, ahih kei leh ✨ Plan nek in.')); return; }
       const out = $('.mus-out', w), go = $('.mus-go', w); go.disabled = true;
       const t0 = Date.now();
-      out.innerHTML = `<div class="research"><div class="rs"><span class="ri"><i class="spin"></i></span><span>${A.esc(L('Composing…', 'သီချင်း ဖန်တီးနေတယ်…', 'La phuah lai…'))}</span> <span class="mus-time muted"></span></div></div>`;
-      tick = setInterval(() => { const s = Math.round((Date.now() - t0) / 1000); const t = $('.mus-time', out); if (t) t.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; }, 1000);
+      out.innerHTML = `<div class="research"><div class="rs"><span class="ri"><i class="spin"></i></span><span>${A.esc(L('Composing…', 'သီချင်း ဖန်တီးနေတယ်…', 'La phuah lai…'))}</span> <span class="mus-part muted"></span> <span class="mus-time muted"></span></div></div>`;
+      tick = setInterval(() => { const s = Math.round((Date.now() - t0) / 1000); const t = $('.mus-time', out); if (t) t.textContent = mmss(s); }, 1000);
       ctrl = new AbortController();
       try {
-        const r = await A.api('/studio/music', { ...json({ prompt, lyrics: $('.mus-lyrics', w).value, instrumental: $('.mus-inst input', w).checked, song: $('.mus-len', w).value === 'song', language: A.aiLang() }), signal: ctrl.signal });
+        const r = await A.api('/studio/music', { ...json({ prompt, lyrics: $('.mus-lyrics', w).value, instrumental: $('.mus-inst input', w).checked, song: seconds > 30, seconds, spec: spec || undefined, language: A.aiLang() }), signal: ctrl.signal });
         if (!r.ok) { const m = await problem(r); out.innerHTML = m ? `<p class="err">${A.esc(m)}</p>` : ''; return; }
         await readSSE(r, (ev, d) => {
-          if (ev === 'music') {
+          if (ev === 'spec') drawSpec(d);
+          else if (ev === 'progress') { const p = $('.mus-part', out); if (p && d.parts > 1) p.textContent = `(${L('part', 'အပိုင်း', 'tawm')} ${d.part} / ${d.parts})`; }
+          else if (ev === 'music') {
             const blob = b64ToBlob(d.data, d.mime || 'audio/mpeg'); const url = URL.createObjectURL(blob);
             const ext = /wav/.test(d.mime || '') ? 'wav' : 'mp3';
-            out.innerHTML = `<div class="pod-card"><audio controls autoplay src="${url}"></audio><button class="btn mus-dl">${A.esc(L('Download', 'ဒေါင်းလုဒ်', 'Download'))}</button>${d.lyrics ? `<pre class="mus-lyr">${A.esc(d.lyrics)}</pre>` : ''}</div>`;
-            $('.mus-dl', out).onclick = () => download(blob, `zolai-music.${ext}`);
+            const name = (d.title || 'zolai-music').replace(/[^\p{L}\p{N} _-]+/gu, '').trim().slice(0, 60) || 'zolai-music';
+            out.innerHTML = `<div class="pod-card">${d.title ? `<b>${A.esc(d.title)}</b>` : ''}<audio controls autoplay src="${url}"></audio><button class="btn mus-dl">${A.esc(L('Download', 'ဒေါင်းလုဒ်', 'Download'))}</button>${d.lyrics ? `<pre class="mus-lyr">${A.esc(d.lyrics)}</pre>` : ''}</div>`;
+            $('.mus-dl', out).onclick = () => download(blob, `${name}.${ext}`);
           } else if (ev === 'usage') A.setLeft?.(d.left);
           else if (ev === 'error') out.innerHTML = `<p class="err">${A.esc(d.message)}</p>`;
         });
