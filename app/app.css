@@ -111,11 +111,12 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke
 .thinking{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:14px}
 .shimmer{background:linear-gradient(90deg,var(--muted) 30%,var(--text) 50%,var(--muted) 70%);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shim 1.4s linear infinite}
 @keyframes shim{to{background-position:-200% 0}}
-.actions{display:flex;align-items:center;gap:2px;margin:10px 0 0 -12px;color:var(--muted);flex-wrap:wrap}
-.actions .icon-btn{width:40px;height:40px;color:var(--muted)}
+.actions{display:flex;align-items:center;gap:0;margin:10px 0 0 -4px;color:var(--muted);flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+.actions::-webkit-scrollbar{display:none}
+.actions .icon-btn{width:34px;height:40px;flex:none;color:var(--muted)}
 .actions .icon-btn.on{color:var(--text)}
-.actions svg{width:20px;height:20px}
-.src-chip{display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 12px 0 6px;border-radius:var(--pill);font-size:13px;color:var(--muted)}
+.actions svg{width:19px;height:19px}
+.src-chip{display:inline-flex;flex:none;white-space:nowrap;align-items:center;gap:6px;height:34px;padding:0 8px 0 4px;border-radius:var(--pill);font-size:13px;color:var(--muted)}
 .src-chip:active{background:var(--high)}
 .favs{display:flex}
 .favs img,.favs i{width:20px;height:20px;border-radius:50%;background:var(--surface);border:2px solid var(--bg);margin-left:-6px;display:block}
@@ -926,3 +927,4 @@ html{font-size:16px}
 .tbl-card table{display:table!important;width:100%!important;border-collapse:collapse}
 .tbl-card th,.tbl-card td{border:0!important;border-top:1px solid var(--line)!important;padding:12px 14px!important;text-align:left}
 .tbl-card th{background:var(--high)}
+.pop-foot{border-top:1px solid var(--line);margin-top:4px;padding:10px 14px 6px;color:var(--muted);font-size:13px;max-width:280px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

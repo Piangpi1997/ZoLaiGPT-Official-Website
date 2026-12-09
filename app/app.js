@@ -7,16 +7,16 @@ import {
   getAuth, onAuthStateChanged, signInWithEmailAndPassword, signInWithPopup,
   GoogleAuthProvider, signOut,
 } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
-import { initFeatures, openLive, openBible, openPdf, closeView, readSSE } from './features.js?v=29';
-import { initScreens, openDiscover, openPlansScreen, prefetchNews } from './screens.js?v=29';
-import { initMore, openProfile, openGems, openAttach, popMenu, rowSheet, gemAvatar, IC } from './more.js?v=29';
-import { openImageViewer } from './imgedit.js?v=29';
-import { initTabs, renderTabbar, openMore, openCharacters, closeTabPages, currentCharacter, characterId, setOwner } from './tabs.js?v=29';
-import { mountCharacter } from './characters.js?v=29';
-import { initStudio, openInterpreter, openPodcast, openCanvas, openVideo, openMusic } from './studio.js?v=29';
-import { initPlugins, openPlugins, enabledPlugins, afterConnect } from './plugins.js?v=29';
-import { initPlatform, openGemStore, openTeams, openTelegram, openComputer, openAdmin, openMcp, openStudy, activeTeam, isAdmin, shareGem } from './platform.js?v=29';
-import { initAgent, learnOn, addMemories, memoryChanged, memorySwitches, syncChanged, chatDeleted, pullAll, runResearch, researchCard, runDueTasks, openTasks, runAgentTask, agentCard, knowledgeOn, openKnowledge } from './agent.js?v=29';
+import { initFeatures, openLive, openBible, openPdf, closeView, readSSE } from './features.js?v=31';
+import { initScreens, openDiscover, openPlansScreen, prefetchNews } from './screens.js?v=31';
+import { initMore, openProfile, openGems, openAttach, popMenu, rowSheet, gemAvatar, IC } from './more.js?v=31';
+import { openImageViewer } from './imgedit.js?v=31';
+import { initTabs, renderTabbar, openMore, openCharacters, closeTabPages, currentCharacter, characterId, setOwner } from './tabs.js?v=31';
+import { mountCharacter } from './characters.js?v=31';
+import { initStudio, openInterpreter, openPodcast, openCanvas, openVideo, openMusic } from './studio.js?v=31';
+import { initPlugins, openPlugins, enabledPlugins, afterConnect } from './plugins.js?v=31';
+import { initPlatform, openGemStore, openTeams, openTelegram, openComputer, openAdmin, openMcp, openStudy, activeTeam, isAdmin, shareGem } from './platform.js?v=31';
+import { initAgent, learnOn, addMemories, memoryChanged, memorySwitches, syncChanged, chatDeleted, pullAll, runResearch, researchCard, runDueTasks, openTasks, runAgentTask, agentCard, knowledgeOn, openKnowledge } from './agent.js?v=31';
 
 // Public web client configuration (the same as /assets/js/auth.js) — not a secret.
 const firebaseConfig = {
@@ -48,6 +48,8 @@ const I = {
   listen: svg('<path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4.5" height="6.5" rx="2"/><rect x="16.5" y="14" width="4.5" height="6.5" rx="2"/>'),
   stopListen: svg('<rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor" stroke="none"/>'),
   download: svg('<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>'),
+  dots: svg('<circle cx="5" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.6" fill="currentColor" stroke="none"/>'),
+  branch: svg('<path d="M6 3v6a6 6 0 0 0 6 6h6M14 11l4 4-4 4M6 21v-6"/>'),
   follow: svg('<path d="M6 4v8a3 3 0 0 0 3 3h10M15 11l4 4-4 4"/>'),
   wave: svg('<path d="M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4"/>'),
   up: svg('<path d="M12 19V5M6 11l6-6 6 6"/>'),
@@ -584,6 +586,35 @@ function tableCards(body) {
 }
 const hostOf = (u) => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return ''; } };
 const fav = (h) => `https://icons.duckduckgo.com/ip3/${encodeURIComponent(h)}.ico`;
+/** The "Save as file" choices for an answer (the same as the Android app). */
+function exportItems(text) {
+  const items = [];
+  const sub = /\d\d:\d\d:\d\d[,.]\d{3}\s*-->/.test(text);
+  if (sub) items.push({ icon: IC.file, label: L3('Save subtitles', 'Subtitle သိမ်း', 'Subtitle khol') + ' (.srt)', run: () => exportAs(text, 'srt') });
+  if (/```/.test(text)) items.push({ icon: IC.archive, label: L3('Save code as ZIP', 'Code ကို ZIP သိမ်း', 'Code ZIP in khol'), run: () => exportAs(text, 'zip') });
+  items.push({ icon: IC.file, label: L3('Save as PDF', 'PDF အဖြစ် သိမ်း', 'PDF in khol'), run: () => exportAs(text, 'pdf') });
+  items.push({ icon: IC.file, label: L3('Save as Word', 'Word အဖြစ် သိမ်း', 'Word in khol'), run: () => exportAs(text, 'docx') });
+  if (/^\s*\|.*\|\s*$/m.test(text) && /^\s*\|?\s*:?-{3,}/m.test(text)) items.push({ icon: IC.file, label: L3('Save table as Excel', 'ဇယားကို Excel သိမ်း', 'Table Excel in khol'), run: () => exportAs(text, 'xlsx') });
+  return items;
+}
+async function exportAs(text, format) {
+  toast(L3('Making the file…', 'File လုပ်နေတယ်…', 'File bawl lai…'));
+  try {
+    const r = await api('/export', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text, format, title: current?.title || '' }) });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok || !d.data) return toast(d.message || 'The file could not be made.');
+    const bin = atob(d.data), bytes = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    const u = URL.createObjectURL(new Blob([bytes], { type: d.mime || 'application/octet-stream' }));
+    const x = el('a'); x.href = u; x.download = d.name || 'answer.' + format; x.click(); setTimeout(() => URL.revokeObjectURL(u), 4000);
+  } catch { toast('The file could not be made.'); }
+}
+/** "Branch in new chat": a new chat with the conversation up to this answer. */
+function branchChat(index) {
+  const from = current;
+  const copy = { id: 'c' + Date.now().toString(36), title: (from.title || 'Chat').slice(0, 50) + ' ↳', messages: JSON.parse(JSON.stringify(from.messages.slice(0, index + 1))), updated: Date.now(), gem: from.gem || null };
+  chats.unshift(copy); saveChats(); openChat(copy.id, copy.gem); renderChatList?.();
+  toast(L3('Branched into a new chat', 'Chat အသစ်မှာ ခွဲဆက်ပြီ', 'Houlimna thak ah zom zo'));
+}
 function botNode(m, index) {
   const n = el('div', 'msg bot');
   const mark = el('img', 'bot-mark'); mark.src = '/assets/brand/zolaigpt-mark-dark-512.webp'; mark.alt = ''; n.append(mark);
@@ -622,20 +653,33 @@ function botNode(m, index) {
     const btn = (icon, label, fn, on) => { const b = el('button', 'icon-btn' + (on ? ' on' : ''), icon); b.setAttribute('aria-label', label); b.title = label; b.onclick = fn; a.append(b); return b; };
     btn(I.like, 'Good response', () => { m.vote = m.vote === 1 ? 0 : 1; saveChats(); updateAt(index); }, m.vote === 1);
     btn(I.dislike, 'Bad response', () => { m.vote = m.vote === -1 ? 0 : -1; saveChats(); updateAt(index); }, m.vote === -1);
-    btn(I.retry, t('Retry'), () => retry(index));
+    const last = index === current.messages.length - 1;
+    if (last) btn(I.retry, L3('Regenerate', 'ပြန်ဖြေ', 'Dawng kik'), () => retry(index));
     if (m.text) {
       btn(I.copy, 'Copy', async () => { try { await navigator.clipboard.writeText(m.text); toast(t('Copied')); } catch { toast('Copy failed'); } });
       btn(I.share, 'Share', () => { if (navigator.share) navigator.share({ text: m.text }).catch(() => {}); else navigator.clipboard.writeText(m.text).then(() => toast(t('Copied'))); });
-      btn(reading === m ? I.stopListen : I.listen, 'Read aloud', () => readAloud(m, index), reading === m);
-      btn(I.canvas, 'Canvas', () => { const chat = current; openCanvas(m.text, (t) => { m.text = t; chat.updated = Date.now(); saveChats(); if (chat === current) updateAt(index); }); });
-      btn(I.podcast, L3('Audio overview', 'အသံ အကျဉ်းချုပ်', 'Aw tawh genna'), () => openPodcast(m.text, current?.title || ''));
-      btn(I.download, 'Download', () => { const u = URL.createObjectURL(new Blob([m.text], { type: 'text/markdown' })); const x = el('a'); x.href = u; x.download = (current.title || 'answer').slice(0, 40).replace(/[^\p{L}\p{N} _-]+/gu, '') + '.md'; x.click(); setTimeout(() => URL.revokeObjectURL(u), 2000); });
+      btn(reading === m ? I.stopListen : I.listen, L3('Read aloud', 'အသံနဲ့ ဖတ်', 'Aw tawh sim'), () => readAloud(m, index), reading === m);
     }
     if (m.sources?.length) {
       const hosts = [...new Set(m.sources.map((s) => hostOf(s.url)).filter(Boolean))].slice(0, 3);
       const chip = el('button', 'src-chip', `<span class="favs">${hosts.map((h) => `<img src="${fav(h)}" alt="" onerror="this.replaceWith(document.createElement('i'))">`).join('')}</span>${m.sources.length} ${esc(t(m.sources.length === 1 ? 'source' : 'sources'))}`);
       chip.onclick = () => openSources(m.sources); a.append(chip);
     }
+    if (m.text) {
+      // Save as a file, as in the Android app: subtitles, a ZIP of the code, PDF, Word, Excel.
+      const save = btn(I.download, L3('Save as file', 'File အဖြစ် သိမ်း', 'File in khol'), () => popMenu(save, exportItems(m.text)));
+    }
+    const more = btn(I.dots, 'More', () => {
+      const chat = current;
+      const items = [{ icon: I.branch, label: L3('Branch in new chat', 'Chat အသစ်မှာ ခွဲဆက်', 'Houlimna thak ah zom'), run: () => branchChat(index) }];
+      if (m.text) items.push(
+        { icon: I.copy, label: L3('Copy text', 'စာ Copy', 'Laimal copy'), run: () => navigator.clipboard.writeText(m.text).then(() => toast(t('Copied'))).catch(() => {}) },
+        { icon: I.canvas, label: L3('Open in Canvas', 'Canvas မှာ ဖွင့်', 'Canvas ah hong'), run: () => openCanvas(m.text, (tx) => { m.text = tx; chat.updated = Date.now(); saveChats(); if (chat === current) updateAt(index); }) },
+        { icon: I.listen, label: L3('Audio overview', 'အသံ အကျဉ်းချုပ်', 'Aw tawh genna'), run: () => openPodcast(m.text, chat?.title || '') },
+      );
+      popMenu(more, items);
+      if (m.model) { const pop = document.getElementById('pop'); if (pop) pop.append(el('div', 'pop-foot', esc('Used ' + m.model))); }
+    });
     n.append(a);
   }
   if (!m.pending && m.followups?.length && index === current.messages.length - 1) {
@@ -792,7 +836,7 @@ $('#micBtn').onclick = async () => {
       $('#micBtn').classList.remove('rec'); input.placeholder = t('Ask Zolai GPT');
       const rate = ctx.sampleRate; ctx.close().catch(() => {});
       if (!heard) return;
-      const { encodeWav } = await import('./features.js?v=29');
+      const { encodeWav } = await import('./features.js?v=31');
       const form = new FormData();
       form.append('file', new Blob([encodeWav(chunks, rate, 16000)], { type: 'audio/wav' }), 'speech.wav');
       form.append('language', { zom: 'ctd' }[lang] || (AI_LANG[lang] ? lang : 'en'));

@@ -1,7 +1,7 @@
 // Zolai GPT web app — Profile (settings), Gems, the "+" attach sheet and the
 // chat menus, as in the Android app.
-import { openView, closeView } from './features.js?v=29';
-import { openGemStore, shareGem } from './platform.js?v=29';
+import { openView, closeView } from './features.js?v=31';
+import { openGemStore, shareGem } from './platform.js?v=31';
 let A;
 export function initMore(helpers) { A = helpers; }
 const $ = (s, r = document) => r.querySelector(s);
@@ -63,7 +63,9 @@ export function popMenu(anchor, items, title) {
   document.body.append(shade, m);
   const r = anchor.getBoundingClientRect();
   m.style.top = Math.min(r.bottom + 4, innerHeight - m.offsetHeight - 10) + 'px';
-  m.style.right = Math.max(8, innerWidth - r.right) + 'px';
+  // Open toward the side with room: under an icon on the left, the menu starts at its left edge.
+  if (r.right < m.offsetWidth + 8) m.style.left = Math.max(8, Math.min(r.left, innerWidth - m.offsetWidth - 8)) + 'px';
+  else m.style.right = Math.max(8, innerWidth - r.right) + 'px';
 }
 export function closePop() { document.getElementById('pop')?.remove(); document.getElementById('popShade')?.remove(); }
 
