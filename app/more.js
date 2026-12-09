@@ -1,7 +1,7 @@
 // Zolai GPT web app — Profile (settings), Gems, the "+" attach sheet and the
 // chat menus, as in the Android app.
-import { openView, closeView } from './features.js?v=34';
-import { openGemStore, shareGem } from './platform.js?v=34';
+import { openView, closeView } from './features.js?v=35';
+import { openGemStore, shareGem } from './platform.js?v=35';
 let A;
 export function initMore(helpers) { A = helpers; }
 const $ = (s, r = document) => r.querySelector(s);
@@ -161,6 +161,23 @@ function openGemEditor(gem, after) {
   draw(); A.openSheet(w, 'tall');
 }
 
+// ---------- Chat colour (the same list as Android: brand/Theme.kt ChatTint) ----------
+const TINTS = [
+  ['purple', '#6e4aff', ['Purple', 'ခရမ်း', 'Sanmuam']], ['blue', '#1a73e8', ['Blue', 'အပြာ', 'Dum']], ['teal', '#00897b', ['Teal', 'စိမ်းပြာ', 'Hing-dum']],
+  ['green', '#1e8e3e', ['Green', 'အစိမ်း', 'Hing']], ['rose', '#d63a6e', ['Rose', 'နှင်းဆီ', 'Pakpi']], ['orange', '#e2710a', ['Orange', 'လိမ္မော်', 'Lemmo']],
+  ['gold', '#b8860b', ['Gold', 'ရွှေ', 'Kham']], ['graphite', '#3c4043', ['Graphite', 'မီးခိုး', 'Meikhu']],
+];
+function chatColours(after) {
+  const w = document.createElement('div'); w.className = 'tint-sheet';
+  const draw = () => {
+    const cur = store.get('zgapp-tint', 'purple');
+    w.innerHTML = `<div class="sheet-t">${esc(L('Chat colour', 'Chat အရောင်', 'Chat rong'))}</div><div class="tint-grid">${TINTS.map(([k, c, n]) => `<button data-k="${k}" class="${k === cur ? 'on' : ''}"><span style="--c:${c}"></span><small>${esc(L(...n))}</small></button>`).join('')}</div>
+      <div class="tint-prev"><div class="msg user">${esc(L('Tell me about Tedim', 'Tedim အကြောင်း ပြောပြပါ', 'Tedim thu gen in'))}</div><p>${esc(L('Tedim is a town in the Chin hills…', 'Tedim သည် ချင်းတောင်ပေါ်ရှိ မြို့တစ်မြို့…', 'Tedim pen Chin tang a khua…'))}</p><span class="btn dark">${esc(L('Send', 'ပို့', 'Thot'))}</span></div>`;
+    w.querySelectorAll('[data-k]').forEach((b) => { b.onclick = () => { store.set('zgapp-tint', b.dataset.k); A.applyLook(); draw(); after?.(); }; });
+  };
+  draw(); A.openSheet(w);
+}
+
 // ---------- Profile (ProfileScreen) ----------
 export function openProfile() {
   openView('Profile', (body) => {
@@ -174,7 +191,7 @@ export function openProfile() {
         <div class="pg-sec">Account</div>
         <div class="pgroup">${row(IC.bookmark, L('Saved info', 'မှတ်ထားတာ', 'Kikhol thu te'), (v('zgapp-saved', []).length || L('None', 'မရှိ', 'Om lo')) + '', 'saved')}${row(IC.globe, L('Language', 'ဘာသာစကား', 'Kampau'), (LANGS.find(([k]) => k === A.lang()) || LANGS[1])[1], 'lang')}${row(IC.voice, L('Live voice', 'Live အသံ', 'Live aw'), v('zgapp-voice', 'Aoede'), 'voice')}</div>
         <div class="pg-sec">${esc(L('Appearance', 'ပုံစံ', 'Deihdan'))}</div>
-        <div class="pgroup">${row(IC.moon, L('Theme', 'Theme', 'Muhdan'), { system: L('System', 'ဖုန်းအတိုင်း', 'Phone bang'), light: L('Light', 'အလင်း', 'Vak'), dark: L('Dark', 'အမှောင်', 'Mial') }[v('zgapp-theme', 'system')], 'theme')}${row(IC.tt, L('Text size', 'စာလုံးအရွယ်', 'Laimal lianzah'), { s: L('Small', 'သေး', 'Neu'), m: L('Normal', 'ပုံမှန်', 'Pangngai'), l: L('Large', 'ကြီး', 'Lian') }[v('zgapp-size', 'm')], 'size')}${row(IC.book, 'Tedim Lai Siangtho', v('zgapp-bible2', { v: 'TB77' }).v, 'bible')}</div>
+        <div class="pgroup">${row(IC.moon, L('Theme', 'Theme', 'Muhdan'), { system: L('System', 'ဖုန်းအတိုင်း', 'Phone bang'), light: L('Light', 'အလင်း', 'Vak'), dark: L('Dark', 'အမှောင်', 'Mial') }[v('zgapp-theme', 'system')], 'theme')}${row(IC.tt, L('Text size', 'စာလုံးအရွယ်', 'Laimal lianzah'), { s: L('Small', 'သေး', 'Neu'), m: L('Normal', 'ပုံမှန်', 'Pangngai'), l: L('Large', 'ကြီး', 'Lian') }[v('zgapp-size', 'm')], 'size')}${row(IC.palette, L('Chat colour', 'Chat အရောင်', 'Chat rong'), L(...(TINTS.find((x) => x[0] === v('zgapp-tint', 'purple')) || TINTS[0])[2]), 'tint', `<span class="tint-dot" style="background:${(TINTS.find((x) => x[0] === v('zgapp-tint', 'purple')) || TINTS[0])[1]}"></span>`)}${row(IC.book, 'Tedim Lai Siangtho', v('zgapp-bible2', { v: 'TB77' }).v, 'bible')}</div>
         <div class="pg-sec">${esc(L('Privacy', 'ကိုယ်ရေး', 'Kidalna'))}</div>
         <div class="pgroup">${row(IC.shield, L('Privacy & terms', 'Privacy နဲ့ စည်းကမ်း', 'Privacy leh thukhun'), '', 'privacy')}</div>
         <div class="pg-sec">${esc(L('Help', 'အကူအညီ', 'Huhna'))}</div>
@@ -191,6 +208,7 @@ export function openProfile() {
       else if (r === 'voice') pick('Live voice', VOICES.map((x) => [x, x]), v('zgapp-voice', 'Aoede'), (k) => store.set('zgapp-voice', k));
       else if (r === 'theme') pick('Theme', [['system', 'System'], ['light', 'Light'], ['dark', 'Dark']], v('zgapp-theme', 'system'), (k) => { store.set('zgapp-theme', k); A.applyLook(); });
       else if (r === 'size') pick('Text size', [['s', 'Small'], ['m', 'Normal'], ['l', 'Large']], v('zgapp-size', 'm'), (k) => { store.set('zgapp-size', k); A.applyLook(); });
+      else if (r === 'tint') chatColours(draw);
       else if (r === 'bible') { closeView(); A.openBible(); }
       else if (r === 'saved') savedInfo(draw);
       else if (r === 'privacy') window.open('/privacy-policy', '_blank');

@@ -2,7 +2,7 @@
 // Everything goes through the same signed-in /api/* calls as the Android app.
 let A; // helpers from app.js: api, t, tx, lang(), toast, openPlans, el, esc, user(), ask(text)
 
-import { byId as characterById, drawCharacter } from './characters.js?v=34';
+import { byId as characterById, drawCharacter } from './characters.js?v=35';
 export function initFeatures(helpers) { A = helpers; }
 
 const $ = (s, r = document) => r.querySelector(s);

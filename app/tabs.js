@@ -1,7 +1,8 @@
 // The tab bar (Home, your character, pinned places, More), the More grid and the
 // Characters page — the same as the Android app (feature/shell/Tabs.kt,
 // feature/more/MoreScreen.kt, feature/avatar/CharactersScreen.kt).
-import { CHARACTERS, byId, mountCharacter } from './characters.js?v=34';
+import { CHARACTERS, byId, mountCharacter } from './characters.js?v=35';
+import { rowSheet } from './more.js?v=35';
 
 let H = null; // helpers from app.js
 const get = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } };
@@ -106,43 +107,132 @@ function page(selected, build) {
   return { p, scroll, bar };
 }
 
+/** Each place's two-tone icon colours and the More groups — the same as Android (MoreScreen.kt). */
+const HUB_COLORS = {
+  projects: ['#5B8DEF', '#3A5CCC'], library: ['#FF8A65', '#E0457B'], discover: ['#26C6DA', '#1E88E5'], interpreter: ['#4DB6AC', '#00897B'],
+  podcast: ['#BA68C8', '#7B1FA2'], canvas: ['#FFB74D', '#F57C00'], video: ['#EF5350', '#C2185B'], agent: ['#7E57C2', '#4527A0'],
+  knowledge: ['#66BB6A', '#2E7D32'], music: ['#F06292', '#8E24AA'], plugins: ['#29B6F6', '#5E35B1'], research: ['#42A5F5', '#283593'],
+  scheduled: ['#FFCA28', '#EF6C00'], store: ['#EC407A', '#AD1457'], teams: ['#26A69A', '#00695C'], computer: ['#78909C', '#37474F'],
+  telegram: ['#29B6F6', '#7E57C2'], mcp: ['#9575CD', '#3949AB'], gems: ['#4FC3F7', '#8E24AA'], bible: ['#D4A24C', '#8D5B1E'],
+  plans: ['#FFD54F', '#E0A100'], teach: ['#81C784', '#00897B'], customize: ['#90A4AE', '#5C6BC0'], help: ['#64B5F6', '#1976D2'],
+  admin: ['#90A4AE', '#263238'], pdf: ['#EF5350', '#B71C1C'],
+};
+const HUB_GROUPS = [
+  [['Create', 'ဖန်တီး', 'Bawl'], ['library', 'video', 'music', 'canvas', 'podcast', 'projects']],
+  [['Ask & research', 'မေး / သုတေသန', 'Dotna'], ['research', 'agent', 'discover', 'knowledge', 'interpreter', 'computer', 'pdf']],
+  [['Connect', 'ချိတ်ဆက်', 'Zopna'], ['plugins', 'mcp', 'telegram', 'teams', 'scheduled']],
+  [['Yours', 'ကိုယ်ပိုင်', 'Na mah'], ['gems', 'store', 'bible', 'teach', 'plans', 'customize', 'help', 'admin']],
+];
+const FACE = svg('<circle cx="12" cy="12" r="9"/><path d="M9 10h.01M15 10h.01M8.5 14.5a4.5 4.5 0 0 0 7 0"/>');
+const CHEV = svg('<path d="M9 6l6 6-6 6"/>');
+
+/** Your avatar (a selfie kept in this browser), its @handle and whether prompts may use it. */
+export const meAvatar = () => { try { return localStorage.getItem('zgapp-me-avatar') || null; } catch { return null; } };
+export const meHandle = () => {
+  const u = H?.user?.(); const base = (u?.email || '').split('@')[0] || u?.displayName || 'me';
+  return base.toLowerCase().replace(/[^\p{L}\p{N}_.]/gu, '') || 'me';
+};
+export const meAvatarOn = () => get('zgapp-me-use', true);
+
 export function openMore() {
   H.closeDrawer();
   const draw = () => page('more', (s) => {
-    s.innerHTML = `<h1>${H.esc(L('More', 'နောက်ထပ်', 'A dang te'))}</h1>`;
-    const grid = document.createElement('div'); grid.className = 'hub';
+    s.innerHTML = `<h1>${H.esc(L('More', 'နောက်ထပ်', 'A dang te'))}</h1><p class="hub-sub">${H.esc(L('Every tool in Zolai GPT', 'Zolai GPT ရဲ့ tool အားလုံး', 'Zolai GPT tool khempeuh'))}</p>`;
+    // Your avatar card.
+    const me = meAvatar();
+    const hero = document.createElement('button'); hero.type = 'button'; hero.className = 'me-hero';
+    hero.innerHTML = `<span class="me-ph">${me ? `<img src="${me}" alt="">` : FACE}</span><span class="me-tx"><b>${H.esc(L('Your avatar', 'သင့် Avatar', 'Na avatar'))}</b><small>${H.esc(me ? '@' + meHandle() + ' · ' + L('put yourself in pictures', 'ပုံထဲ ကိုယ်တိုင် ပါအောင်', 'lim sungah na kihel thei') : L('Take a selfie and put yourself in pictures', 'Selfie ရိုက်ပြီး ပုံထဲ ကိုယ်တိုင် ပါအောင်', 'Selfie la in lim sungah kihel in'))}</small></span><span class="me-go">${CHEV}</span>`;
+    hero.onclick = openAvatar;
+    s.append(hero);
     const pinned = pins();
-    for (const h of HUB) {
-      if (h.id === 'admin' && !owner) continue;
-      const b = document.createElement('button'); b.type = 'button';
-      b.innerHTML = `<span class="hi">${h.icon}</span>${pinned.includes(h.id) ? `<span class="pin">${PIN}</span>` : ''}<b>${H.esc(hubLabel(h))}</b><small>${H.esc(L(...h.note))}</small>`;
-      let timer = null, held = false;
-      const hold = () => {
-        held = true;
-        const list = pins(); const on = !list.includes(h.id);
-        put('zgapp-pins', on ? [...list, h.id].slice(-2) : list.filter((x) => x !== h.id));
-        if (navigator.vibrate) navigator.vibrate(20);
-        H.toast(on ? L('Pinned to the tab bar', 'Tab bar မှာ pin လုပ်ပြီးပါပြီ', 'Tab bar ah pin zo hi') : L('Removed from the tab bar', 'Tab bar ကနေ ဖယ်ပြီးပါပြီ', 'Tab bar pan phiat zo hi'));
-        draw();
-      };
-      b.addEventListener('touchstart', () => { held = false; timer = setTimeout(hold, 550); }, { passive: true });
-      b.addEventListener('touchend', (e) => { clearTimeout(timer); if (held) e.preventDefault(); });
-      b.addEventListener('touchmove', () => clearTimeout(timer), { passive: true });
-      b.oncontextmenu = (e) => { e.preventDefault(); clearTimeout(timer); if (!held) hold(); };
-      b.onclick = () => { if (!held) openHub(h.id); held = false; };
-      grid.append(b);
+    for (const [title, ids] of HUB_GROUPS) {
+      const list = ids.map((id) => HUB.find((h) => h.id === id)).filter((h) => h && (h.id !== 'admin' || owner));
+      if (!list.length) continue;
+      s.append(Object.assign(document.createElement('div'), { className: 'hub-group', textContent: L(...title) }));
+      const grid = document.createElement('div'); grid.className = 'hub';
+      for (const h of list) {
+        const [c1, c2] = HUB_COLORS[h.id] || ['#8E7CFF', '#5B3FD9'];
+        const b = document.createElement('button'); b.type = 'button';
+        b.style.setProperty('--c1', c1); b.style.setProperty('--c2', c2);
+        b.innerHTML = `<span class="hi">${h.icon}</span>${pinned.includes(h.id) ? `<span class="pin">${PIN}</span>` : ''}<b>${H.esc(hubLabel(h))}</b><small>${H.esc(L(...h.note))}</small>`;
+        let timer = null, held = false;
+        const hold = () => {
+          held = true;
+          const list2 = pins(); const on = !list2.includes(h.id);
+          put('zgapp-pins', on ? [...list2, h.id].slice(-2) : list2.filter((x) => x !== h.id));
+          if (navigator.vibrate) navigator.vibrate(20);
+          H.toast(on ? L('Pinned to the tab bar', 'Tab bar မှာ pin လုပ်ပြီးပါပြီ', 'Tab bar ah pin zo hi') : L('Removed from the tab bar', 'Tab bar ကနေ ဖယ်ပြီးပါပြီ', 'Tab bar pan phiat zo hi'));
+          draw();
+        };
+        b.addEventListener('touchstart', () => { held = false; timer = setTimeout(hold, 550); }, { passive: true });
+        b.addEventListener('touchend', (e) => { clearTimeout(timer); if (held) e.preventDefault(); });
+        b.addEventListener('touchmove', () => clearTimeout(timer), { passive: true });
+        b.oncontextmenu = (e) => { e.preventDefault(); clearTimeout(timer); if (!held) hold(); };
+        b.onclick = () => { if (!held) openHub(h.id); held = false; };
+        grid.append(b);
+      }
+      s.append(grid);
     }
-    s.append(grid);
     s.append(Object.assign(document.createElement('p'), { className: 'hub-hint', textContent: L('Tap and hold an item to pin it to the tab bar', 'Tab bar မှာ pin လုပ်ရန် item ကို ဖိထားပါ', 'Tab bar ah pin nading in a nuai den in') }));
   });
   draw();
 }
 
-function shrinkPhoto(file) {
+/** Your avatar page (as on Android): selfie, @handle, who can use it, share, delete, Use avatar. */
+export function openAvatar() {
+  const draw = () => page('more', (s) => {
+    const me = meAvatar(), h = meHandle(), on = meAvatarOn(), u = H.user?.();
+    s.classList.add('me-page');
+    s.innerHTML = `
+      <div class="me-top"><button class="icon-btn me-back" aria-label="Back">${svg('<path d="M15 6l-6 6 6 6"/>')}</button><b>${H.esc(L('Your avatar', 'သင့် Avatar', 'Na avatar'))}</b></div>
+      <div class="me-card">
+        <div class="me-row"><button class="me-photo" aria-label="Edit">${me ? `<img src="${me}" alt="">` : FACE}<span class="me-edit">${svg('<path d="M4 20h4L19 9l-4-4L4 16v4z"/>')}</span></button>
+          <div class="me-name"><b>${H.esc(u?.displayName || (u?.email || '').split('@')[0] || L('You', 'သင်', 'Nang'))}</b><small>@${H.esc(h)}</small></div></div>
+        <button class="me-main">${H.esc(me ? L('Share', 'မျှဝေ', 'Hawmsawn') : L('Create an avatar', 'Avatar ဖန်တီးမယ်', 'Avatar bawl'))}</button>
+      </div>
+      ${me ? '' : `<ol class="me-steps"><li>${H.esc(L('Take a selfie: face the camera in good light, no sunglasses or hats.', 'Selfie ရိုက်ပါ — အလင်းကောင်းတဲ့နေရာ၊ နေကာမျက်မှန်/ဦးထုပ် မပါစေနဲ့။', 'Selfie la in — khuavak hoih ah.'))}</li><li>${H.esc(L(`Type @${h} in a prompt, e.g. "@${h} on a beach at sunset".`, `Prompt မှာ @${h} လို့ ရိုက်ပါ၊ ဥပမာ "@${h} on a beach at sunset"။`, `Prompt ah @${h} gelh in.`))}</li><li>${H.esc(L('Zolai GPT puts you into the picture it makes.', 'Zolai GPT က ဖန်တီးတဲ့ ပုံထဲ သင့်ကို ထည့်ပေးပါမယ်။', 'Zolai GPT in a bawl lim sungah na koih ding hi.'))}</li></ol>`}
+      <div class="me-list">
+        <label class="me-li ${me ? '' : 'off'}">${svg('<path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/>')}<span><b>${H.esc(L('Who can use your avatar', 'Avatar ကို ဘယ်သူ သုံးနိုင်လဲ', 'Kua in zang thei ding'))}</b><small>${H.esc(L('Only you, in pictures you create. It stays in this browser.', 'သင်ကိုယ်တိုင် ဖန်တီးတဲ့ ပုံတွေမှာသာ။ ဒီ browser ထဲမှာပဲ သိမ်းထားပါတယ်။', 'Nang bek, na bawl lim te ah.'))}</small></span><input type="checkbox" class="switch me-use" ${on && me ? 'checked' : ''} ${me ? '' : 'disabled'}></label>
+        ${me ? `<button class="me-li me-share">${svg('<circle cx="18" cy="5.5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="18.5" r="2.5"/><path d="M8.2 10.8l7.6-4M8.2 13.2l7.6 4"/>')}<span><b>${H.esc(L('Share your avatar', 'Avatar မျှဝေ', 'Avatar hawmsawn'))}</b></span></button>` : ''}
+        <button class="me-li danger me-del" ${me ? '' : 'disabled'}>${svg('<path d="M5 7h14M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>')}<span><b>${H.esc(L('Delete', 'ဖျက်', 'Phiat'))}</b></span></button>
+      </div>
+      <div class="me-foot"><button class="me-use-btn" ${me && on ? '' : 'disabled'}>${H.esc(L('Use avatar', 'Avatar သုံးမယ်', 'Avatar zang'))}</button>
+      <p>${H.esc(L(`Add yourself to pictures you create by typing @${h} into your prompt`, `ပုံဖန်တီးတဲ့အခါ prompt ထဲမှာ @${h} လို့ ရိုက်ရင် သင့်ကို ပုံထဲ ထည့်ပေးပါမယ်`, `Prompt ah @${h} gelh in lim sungah kihel in`))}</p></div>
+      <input type="file" accept="image/*" capture="user" class="me-cam" hidden><input type="file" accept="image/*" class="me-pick" hidden>`;
+    const $ = (q) => s.querySelector(q);
+    $('.me-back').onclick = openMore;
+    const take = async (inp) => {
+      const f = inp.files?.[0]; if (!f) return;
+      try { const d = await shrinkPhoto(f, 512); localStorage.setItem('zgapp-me-avatar', d); H.toast(L('Your avatar is ready', 'Avatar အသင့်ဖြစ်ပါပြီ', 'Na avatar kiging zo')); draw(); }
+      catch { H.toast(L('Could not use that photo', 'ဒီပုံကို သုံးလို့ မရပါ', 'Lim zang thei lo')); }
+    };
+    $('.me-cam').onchange = () => take($('.me-cam')); $('.me-pick').onchange = () => take($('.me-pick'));
+    const menu = () => rowSheet('', [
+      { label: L('Take a selfie', 'Selfie ရိုက်မယ်', 'Selfie la'), run: () => $('.me-cam').click() },
+      { label: L('Choose from Photos', 'ဓာတ်ပုံထဲက ရွေးမယ်', 'Lim te sung pan teel'), run: () => $('.me-pick').click() },
+      ...(meAvatar() ? [{ label: L('Remove', 'ဖယ်ရှား', 'Phiat'), danger: true, run: () => { localStorage.removeItem('zgapp-me-avatar'); draw(); } }] : []),
+    ]);
+    $('.me-photo').onclick = menu;
+    const share = async () => {
+      const d = meAvatar(); if (!d) return;
+      try { const blob = await (await fetch(d)).blob(); const file = new File([blob], 'my-avatar.jpg', { type: 'image/jpeg' });
+        if (navigator.canShare?.({ files: [file] })) await navigator.share({ files: [file] });
+        else { const a = document.createElement('a'); a.href = d; a.download = 'my-avatar.jpg'; a.click(); } } catch {}
+    };
+    $('.me-main').onclick = () => (meAvatar() ? share() : $('.me-cam').click());
+    $('.me-share')?.addEventListener('click', share);
+    $('.me-use').onchange = (e) => { put('zgapp-me-use', e.target.checked); draw(); };
+    $('.me-del').onclick = () => { localStorage.removeItem('zgapp-me-avatar'); H.toast(L('Avatar deleted', 'Avatar ဖျက်ပြီးပါပြီ', 'Avatar phiat zo')); draw(); };
+    $('.me-use-btn').onclick = () => H.useAvatar?.('@' + meHandle() + ' ');
+  });
+  draw();
+}
+
+function shrinkPhoto(file, max = 384) {
   return new Promise((res, rej) => {
     const img = new Image(); const url = URL.createObjectURL(file);
     img.onload = () => {
-      const side = Math.min(img.width, img.height), k = Math.min(1, 384 / side);
+      const side = Math.min(img.width, img.height), k = Math.min(1, max / side);
       const c = document.createElement('canvas'); c.width = c.height = Math.round(side * k);
       c.getContext('2d').drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, c.width, c.height);
       URL.revokeObjectURL(url); res(c.toDataURL('image/jpeg', 0.85));

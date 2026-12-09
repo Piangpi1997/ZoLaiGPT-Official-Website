@@ -7,17 +7,17 @@ import {
   getAuth, onAuthStateChanged, signInWithEmailAndPassword, signInWithPopup,
   GoogleAuthProvider, signOut,
 } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
-import { initFeatures, openLive, openBible, openPdf, closeView, readSSE } from './features.js?v=34';
-import { initScreens, openDiscover, openPlansScreen, prefetchNews } from './screens.js?v=34';
-import { initMore, openProfile, openGems, openAttach, popMenu, rowSheet, gemAvatar, IC } from './more.js?v=34';
-import { openImageViewer } from './imgedit.js?v=34';
-import { initTabs, renderTabbar, openMore, openCharacters, closeTabPages, currentCharacter, characterId, setOwner } from './tabs.js?v=34';
-import { mountCharacter } from './characters.js?v=34';
-import { initGlass } from './glass.js?v=34';
-import { initStudio, openInterpreter, openPodcast, openCanvas, openVideo, openMusic } from './studio.js?v=34';
-import { initPlugins, openPlugins, enabledPlugins, afterConnect } from './plugins.js?v=34';
-import { initPlatform, openGemStore, openTeams, openTelegram, openComputer, openAdmin, openMcp, openStudy, activeTeam, isAdmin, shareGem } from './platform.js?v=34';
-import { initAgent, learnOn, addMemories, memoryChanged, memorySwitches, syncChanged, chatDeleted, pullAll, runResearch, researchCard, runDueTasks, openTasks, runAgentTask, agentCard, knowledgeOn, openKnowledge } from './agent.js?v=34';
+import { initFeatures, openLive, openBible, openPdf, closeView, readSSE } from './features.js?v=35';
+import { initScreens, openDiscover, openPlansScreen, prefetchNews } from './screens.js?v=35';
+import { initMore, openProfile, openGems, openAttach, popMenu, rowSheet, gemAvatar, IC } from './more.js?v=35';
+import { openImageViewer } from './imgedit.js?v=35';
+import { initTabs, renderTabbar, openMore, openCharacters, closeTabPages, currentCharacter, characterId, setOwner, meAvatar, meHandle, meAvatarOn } from './tabs.js?v=35';
+import { mountCharacter } from './characters.js?v=35';
+import { initGlass } from './glass.js?v=35';
+import { initStudio, openInterpreter, openPodcast, openCanvas, openVideo, openMusic } from './studio.js?v=35';
+import { initPlugins, openPlugins, enabledPlugins, afterConnect } from './plugins.js?v=35';
+import { initPlatform, openGemStore, openTeams, openTelegram, openComputer, openAdmin, openMcp, openStudy, activeTeam, isAdmin, shareGem } from './platform.js?v=35';
+import { initAgent, learnOn, addMemories, memoryChanged, memorySwitches, syncChanged, chatDeleted, pullAll, runResearch, researchCard, runDueTasks, openTasks, runAgentTask, agentCard, knowledgeOn, openKnowledge } from './agent.js?v=35';
 
 // Public web client configuration (the same as /assets/js/auth.js) — not a secret.
 const firebaseConfig = {
@@ -837,7 +837,7 @@ $('#micBtn').onclick = async () => {
       $('#micBtn').classList.remove('rec'); input.placeholder = t('Ask Zolai GPT');
       const rate = ctx.sampleRate; ctx.close().catch(() => {});
       if (!heard) return;
-      const { encodeWav } = await import('./features.js?v=34');
+      const { encodeWav } = await import('./features.js?v=35');
       const form = new FormData();
       form.append('file', new Blob([encodeWav(chunks, rate, 16000)], { type: 'audio/wav' }), 'speech.wav');
       form.append('language', { zom: 'ctd' }[lang] || (AI_LANG[lang] ? lang : 'en'));
@@ -874,8 +874,14 @@ $('#composer').onsubmit = (e) => {
 function send(text) {
   text = String(text || '').trim();
   if ((!text && !pending.length && !docs.length) || controller) return;
+  // "@handle on a beach": your avatar photo goes with the prompt (as on Android).
+  const myPic = meAvatar();
+  const avatarRe = new RegExp(`(^|\\s)@(${meHandle().replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}|me)\\b`, 'i');
+  const usesAvatar = !!(myPic && meAvatarOn() && avatarRe.test(text) && !pending.some((p) => p.avatar));
+  if (usesAvatar) pending.unshift({ mimeType: 'image/jpeg', data: myPic.split(',')[1], thumb: myPic, avatar: true });
   const attached = docs.map((f) => `📎 ${f.name}\n\n${f.text}`).join('\n\n');
   const msg = { role: 'user', text: text + (attached ? (text ? '\n\n' : '') + attached : ''), shown: docs.length ? text + '\n' + docs.map((f) => '📎 ' + f.name).join('\n') : undefined, images: pending.map(({ mimeType, data }) => ({ mimeType, data })), thumbs: pending.map((p) => p.thumb) };
+  if (usesAvatar) msg.avatar = true;
   const makeImage = imageMode; imageMode = false; const research = researchMode; researchMode = false; const agentRun = agentMode; if (!agentMode) input.placeholder = t('Ask Zolai GPT');
   pending = []; docs = []; drawAttach();
   input.value = ''; input.style.height = 'auto';
@@ -892,7 +898,7 @@ async function createImage(msg) {
   current.messages.push(bot); $('#msgs').append(botNode(bot, current.messages.length - 1)); scrollDown(true);
   controller = new AbortController(); updateSend();
   try {
-    const r = await api('/image', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ prompt: msg.text, image: msg.images?.[0] || null }), signal: controller.signal });
+    const r = await api('/image', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ prompt: msg.avatar ? msg.text.replace(new RegExp(`@(${meHandle().replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}|me)\\b`, 'gi'), 'the person in this photo (keep their face exactly the same)') : msg.text, image: msg.images?.[0] || null }), signal: controller.signal });
     const j = await r.json().catch(() => ({}));
     if (r.status === 402) { bot.error = j.message || t('noCredits'); bot.errorKind = 'credits'; }
     else if (!r.ok) bot.error = j.message || t('failed');
@@ -1025,6 +1031,8 @@ $('#viewBack').onclick = closeView;
 function applyLook() {
   const th = store.get('zgapp-theme', 'system');
   if (th === 'system') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = th;
+  const tint = store.get('zgapp-tint', 'purple');
+  if (tint === 'purple') delete document.documentElement.dataset.tint; else document.documentElement.dataset.tint = tint;
   document.documentElement.style.fontSize = { s: '14.5px', m: '16px', l: '18px' }[store.get('zgapp-size', 'm')];
 }
 applyLook();
@@ -1069,7 +1077,8 @@ initAgent({
   setLeft: (left) => { if (credits && Number.isFinite(left)) credits.left = left; },
 });
 initTabs({
-  lang: () => lang, esc, toast, closeDrawer, refreshTabbar, openTasks: () => { closeTabPages(); openTasks(); }, startResearch,
+  lang: () => lang, esc, toast, user: () => user,
+  useAvatar: (draft) => { closeTabPages(); closeView(); openChat(null); startImage(); input.value = draft; input.dispatchEvent(new Event('input')); input.focus(); }, closeDrawer, refreshTabbar, openTasks: () => { closeTabPages(); openTasks(); }, startResearch,
   openInterpreter: () => { closeTabPages(); openInterpreter(); }, openPodcast: () => { closeTabPages(); openPodcast(); }, openCanvas: () => { closeTabPages(); openCanvas(''); }, openVideo: () => { closeTabPages(); openVideo(); }, openPlugins: () => { closeTabPages(); openPlugins(); }, startAgent, openKnowledge: () => { closeTabPages(); openKnowledge(readDoc); }, openMusic: () => { closeTabPages(); openMusic(); },
   openGemStore: () => { closeTabPages(); openGemStore(); }, openTeams: () => { closeTabPages(); openTeams(); }, openTelegram: () => { closeTabPages(); openTelegram(); }, openComputer: () => { closeTabPages(); openComputer(); }, openAdmin: () => { closeTabPages(); openAdmin(); }, openMcp: () => { closeTabPages(); openMcp(); },
   openDiscover: (b) => { closeTabPages(); openDiscover(b); }, openGems: () => { closeTabPages(); openGems(); },
