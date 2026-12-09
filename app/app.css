@@ -889,10 +889,19 @@ html{font-size:16px}
 .dl-del{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:var(--muted)}
 .dl-del svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .verses[dir=rtl] p{text-align:right}
-.fxbox{margin:14px 0 4px;padding:16px;border-radius:24px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);color:#fff}
-.fx-head{display:flex;align-items:center;gap:10px;justify-content:space-between}
+.fxbox{margin:14px 0 4px;padding:14px 16px;border-radius:24px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);color:#fff}
+.fx-toggle{display:flex;align-items:center;gap:10px;width:100%;color:#fff;text-align:left;padding:2px 0}
+.fx-toggle b{font-weight:500;font-size:17px}
+.fx-sum{margin-left:auto;font-weight:600;font-size:16px;font-variant-numeric:tabular-nums;white-space:nowrap;transition:opacity .25s}
+.fxbox.open .fx-sum{opacity:0}
+.fx-chev{width:20px;height:20px;flex:none;opacity:.7;transition:transform .35s cubic-bezier(.3,1.3,.5,1)}
+.fxbox.open .fx-chev{transform:rotate(180deg)}
+.fx-body{display:grid;grid-template-rows:0fr;transition:grid-template-rows .4s cubic-bezier(.3,1,.4,1)}
+.fxbox.open .fx-body{grid-template-rows:1fr}
+.fx-in{overflow:hidden;min-height:0}
+.fx-head{display:flex;align-items:center;gap:10px;justify-content:flex-end;padding-top:12px}
 .fx-head b{font-weight:500;font-size:17px}
-.fx-main{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:7px 12px;font:inherit;font-size:14px;max-width:58%}
+.fx-main{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:7px 12px;font:inherit;font-size:14px;width:100%}
 .fx-main option{color:#000}
 .fx-big{display:flex;align-items:baseline;flex-wrap:wrap;gap:8px;margin:12px 0 10px}
 .fx-big .fx-usd{opacity:.7;font-size:17px}.fx-big .fx-eq{opacity:.6}
@@ -928,3 +937,31 @@ html{font-size:16px}
 .tbl-card th,.tbl-card td{border:0!important;border-top:1px solid var(--line)!important;padding:12px 14px!important;text-align:left}
 .tbl-card th{background:var(--high)}
 .pop-foot{border-top:1px solid var(--line);margin-top:4px;padding:10px 14px 6px;color:var(--muted);font-size:13px;max-width:280px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* Liquid-glass tabs (glass.js) — the Android app's GlassSegmentedBar */
+.lg{position:relative;isolation:isolate}
+.lg>button{position:relative;z-index:1;background:none!important;box-shadow:none!important;transition:color .25s,transform .3s cubic-bezier(.3,1.5,.5,1)}
+.lg>button.on,.lg>button[aria-pressed=true]{transform:scale(1.07);font-weight:600}
+.lg-pill{position:absolute;left:0;top:var(--lg-in,5px);bottom:var(--lg-in,5px);width:0;z-index:0;border-radius:999px;pointer-events:none;opacity:0;transform-origin:center;
+  background:linear-gradient(180deg,rgba(255,255,255,.92),rgba(255,255,255,.62) 55%,rgba(255,255,255,.78));
+  -webkit-backdrop-filter:blur(8px) saturate(1.8);backdrop-filter:blur(8px) saturate(1.8);
+  box-shadow:inset 0 1.5px 0 rgba(255,255,255,1),inset 0 -1.5px 2px rgba(120,110,160,.22),inset 0 0 0 1px rgba(255,255,255,.7),0 0 0 1px rgba(40,30,80,.08),0 6px 16px rgba(40,30,80,.16),0 1px 3px rgba(40,30,80,.12);
+  transition:transform .46s cubic-bezier(.3,1.35,.45,1),width .46s cubic-bezier(.3,1.35,.45,1),opacity .2s,filter .25s}
+.lg-pill::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.5px;pointer-events:none;
+  background:conic-gradient(from var(--lg-a,0deg),rgba(255,120,180,.55),rgba(255,220,120,.4),rgba(120,230,200,.5),rgba(120,170,255,.55),rgba(200,140,255,.5),rgba(255,120,180,.55));
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;opacity:.55;animation:lg-spin 9s linear infinite}
+.lg-pill::after{content:"";position:absolute;left:12%;right:12%;top:2px;height:42%;border-radius:999px;background:linear-gradient(180deg,rgba(255,255,255,.85),rgba(255,255,255,0));pointer-events:none}
+@property --lg-a{syntax:"<angle>";inherits:false;initial-value:0deg}
+@keyframes lg-spin{to{--lg-a:360deg}}
+.lg.press .lg-pill{filter:brightness(1.08)}
+.lg.land .lg-pill::after{animation:lg-flash .5s ease-out}
+@keyframes lg-flash{0%{opacity:1;filter:brightness(1.6)}100%{opacity:1;filter:none}}
+.mm-tabs.lg{--lg-in:3px}
+/* Dark glass (Plans, and the dark theme) */
+.glass-tabs.dark .lg-pill,:root[data-theme=dark] .lg-pill{background:linear-gradient(180deg,rgba(255,255,255,.30),rgba(255,255,255,.10) 55%,rgba(255,255,255,.18));
+  box-shadow:inset 0 1.5px 0 rgba(255,255,255,.45),inset 0 -1.5px 2px rgba(0,0,0,.35),inset 0 0 0 1px rgba(255,255,255,.18),0 6px 18px rgba(0,0,0,.45)}
+.glass-tabs.dark .lg-pill::after,:root[data-theme=dark] .lg-pill::after{background:linear-gradient(180deg,rgba(255,255,255,.35),rgba(255,255,255,0))}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .lg-pill{background:linear-gradient(180deg,rgba(255,255,255,.30),rgba(255,255,255,.10) 55%,rgba(255,255,255,.18));
+  box-shadow:inset 0 1.5px 0 rgba(255,255,255,.45),inset 0 -1.5px 2px rgba(0,0,0,.35),inset 0 0 0 1px rgba(255,255,255,.18),0 6px 18px rgba(0,0,0,.45)}
+  :root:not([data-theme=light]) .lg-pill::after{background:linear-gradient(180deg,rgba(255,255,255,.35),rgba(255,255,255,0))}}
+.glass-tabs.dark>button.on{color:#fff}
+@media (prefers-reduced-motion:reduce){.lg-pill,.lg>button{transition:none}.lg-pill::before{animation:none}}

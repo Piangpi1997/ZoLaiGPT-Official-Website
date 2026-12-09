@@ -1,6 +1,6 @@
 // Zolai GPT web app — screens copied from the Android app: Discover (Thuthak),
 // Bible news + Study library, and Plans & credits.
-import { openView, closeView } from './features.js?v=32';
+import { openView, closeView } from './features.js?v=33';
 let A;
 export function initScreens(helpers) { A = helpers; }
 const $ = (s, r = document) => r.querySelector(s);
@@ -245,7 +245,7 @@ export async function openPlansScreen() {
         <p class="muted pfree">${esc(L(`Free: ${free?.credits ?? 100} credits once per account (no monthly refill).`, `Free: account တစ်ခုကို credits ${free?.credits ?? 100} တစ်ကြိမ်သာ (လစဉ် ပြန်မဖြည့်ပါ)။`, `Free: account khat in credits ${free?.credits ?? 100} khatvei bek.`))}</p>
         <div class="glass-tabs dark ptabs">${plans.map((p) => `<button data-id="${p.id}">${esc(p.name)}</button>`).join('')}</div>
         <div class="plan-card"></div>
-        <div class="fxbox"><div class="fx-head"><b>${esc(L('Price in your money', 'သင့်ငွေနဲ့ ဈေးနှုန်း', 'Na sum in a man'))}</b><select class="fx-main" aria-label="Currency">${FX.map(([k, , n, m]) => `<option value="${k}">${k} · ${esc(L(n, m, n))}</option>`).join('')}</select></div><div class="fx-big"></div><div class="fx-grid"></div><p class="muted fx-note"></p></div>
+        <div class="fxbox"><button type="button" class="fx-toggle" aria-expanded="false"><b>${esc(L('Price in your money', 'သင့်ငွေနဲ့ ဈေးနှုန်း', 'Na sum in a man'))}</b><span class="fx-sum"></span><svg class="fx-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button><div class="fx-body"><div class="fx-in"><div class="fx-head"><select class="fx-main" aria-label="Currency">${FX.map(([k, , n, m]) => `<option value="${k}">${k} · ${esc(L(n, m, n))}</option>`).join('')}</select></div><div class="fx-big"></div><div class="fx-grid"></div><p class="muted fx-note"></p></div></div></div>
         ${(c.packs || []).map((p) => `<button class="topup" data-id="${p.id}"><span><b>${esc(p.name)}</b><small>${p.credits.toLocaleString()} credits · never expire · any plan</small></span><span class="pr">${off ? `<s>${money(p.price, cur)}</s>` : ''}<b>${money(sale(p.price), cur)}</b></span></button>`).join('')}
         ${c.subscription?.status === 'ACTIVE' ? `<div class="subcard"><b>${esc(L('Renews every 30 days', 'ရက် ၃၀ တိုင်း အလိုအလျောက် သက်တမ်းတိုးနေပါတယ်', 'Ni 30 khat ciangin a thak in kizom'))} · ${esc((c.plans || []).find((p) => p.id === c.subscription.item)?.name || c.subscription.item)}</b><small>${esc(L('PayPal charges the plan price each month. Stop any time; the days you paid for stay.', 'PayPal က လစဉ် plan ဈေးကို ဖြတ်ပါမယ်။ ဘယ်အချိန်မဆို ရပ်လို့ရပြီး ပေးပြီးသား ရက်တွေ ကျန်ပါမယ်။', 'PayPal in kha simin plan man la ding hi.'))}</small><button class="stopsub">${esc(L('Stop renewal', 'သက်တမ်းတိုးခြင်း ရပ်မယ်', 'Kizom khawl in'))}</button></div>` : ''}
         ${c.payment?.subscribe && c.subscription?.status !== 'ACTIVE' ? `<label class="monthly"><span><b>${esc(L('Renew every month automatically', 'လစဉ် အလိုအလျောက် သက်တမ်းတိုးမယ်', 'Kha simin amah tawh kizom'))}</b><small>${esc(L('No need to buy again each month. Stop any time.', 'လတိုင်း ပြန်ဝယ်စရာ မလိုပါ။ ဘယ်အချိန်မဆို ရပ်လို့ရပါတယ်။', 'Kha simin lei kik kul lo.'))}</small></span><input type="checkbox" class="monthlybox"></label>` : ''}
@@ -278,6 +278,7 @@ export async function openPlansScreen() {
         if (!fx) { $('.fx-big', box).innerHTML = '<span class="shimmer">…</span>'; return; }
         const sym = (k) => FX.find((x) => x[0] === k)?.[1] || k;
         const r = rateOf(fxMain);
+        $('.fx-sum', box).textContent = r ? `≈ ${sym(fxMain)} ${fxFmt(usd * r, fxMain)}` : '';
         $('.fx-big', box).innerHTML = r ? `<span class="fx-usd">${money(usd, cur)}</span><span class="fx-eq">≈</span><b>${esc(sym(fxMain))} ${fxFmt(usd * r, fxMain)}</b><small>${esc(chosen.name)}</small>` : '';
         $('.fx-grid', box).innerHTML = FX.filter(([k]) => k !== fxMain && rateOf(k)).map(([k]) => `<button data-k="${k}"><small>${k}</small><b>${esc(sym(k))} ${fxFmt(usd * rateOf(k), k)}</b></button>`).join('');
         box.querySelectorAll('.fx-grid button').forEach((b) => { b.onclick = () => { fxSel.value = b.dataset.k; fxSel.onchange(); }; });
@@ -287,6 +288,11 @@ export async function openPlansScreen() {
           : L('About — could not load today\'s rate, so these use a saved rate. You pay in US dollars.', 'ခန့်မှန်းခြေပါ — ယနေ့ နှုန်း မရလို့ သိမ်းထားတဲ့ နှုန်းကို သုံးထားပါတယ်။ ငွေကို US dollar နဲ့ ပေးရပါတယ်။', 'A kim kim — tuni man a muh loh manin a kikem man zang hi. US dollar in na pia ding hi.');
       }
       fxRates().then((r) => { fx = r; drawFx(); });
+      // A drawer: closed shows the price in your money; tap to open every currency.
+      { const box = $('.fxbox', inner), tg = box && $('.fx-toggle', box);
+        let open = (() => { try { return localStorage.getItem('zgapp-fx-open') === '1'; } catch { return false; } })();
+        const set = () => { box.classList.toggle('open', open); tg.setAttribute('aria-expanded', String(open)); };
+        if (tg) { set(); tg.onclick = () => { open = !open; set(); try { localStorage.setItem('zgapp-fx-open', open ? '1' : '0'); } catch {} }; } }
       let chosen = picked, drawWallet = () => {};
       const pick = (p) => {
         chosen = p; setTimeout(() => drawWallet(), 0);
