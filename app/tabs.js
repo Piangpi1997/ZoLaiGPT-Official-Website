@@ -1,8 +1,8 @@
 // The tab bar (Home, your character, pinned places, More), the More grid and the
 // Characters page — the same as the Android app (feature/shell/Tabs.kt,
 // feature/more/MoreScreen.kt, feature/avatar/CharactersScreen.kt).
-import { CHARACTERS, byId, mountCharacter } from './characters.js?v=37';
-import { rowSheet } from './more.js?v=37';
+import { CHARACTERS, byId, mountCharacter } from './characters.js?v=38';
+import { rowSheet } from './more.js?v=38';
 
 let H = null; // helpers from app.js
 const get = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } };
@@ -85,7 +85,7 @@ function go(id) {
 function openHub(id) {
   const soon = () => H.toast(L('This is in the Android app for now.', 'ဒါက လောလောဆယ် Android app မှာ ရှိပါတယ်။', 'Tu in Android app ah om hi.'));
   const run = {
-    projects: soon, library: soon, teach: soon,
+    projects: () => H.openProjects(), library: () => H.openLibrary(), teach: soon,
     discover: () => H.openDiscover(false), gems: () => H.openGems(), bible: () => H.openBible(), plans: () => H.openPlans(),
     customize: () => H.openProfile(), help: () => window.open('/contact/', '_blank'), pdf: () => H.openPdf(),
     research: () => H.startResearch(), scheduled: () => H.openTasks(),

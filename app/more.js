@@ -1,7 +1,7 @@
 // Zolai GPT web app — Profile (settings), Gems, the "+" attach sheet and the
 // chat menus, as in the Android app.
-import { openView, closeView } from './features.js?v=37';
-import { openGemStore, shareGem } from './platform.js?v=37';
+import { openView, closeView } from './features.js?v=38';
+import { openGemStore, shareGem } from './platform.js?v=38';
 let A;
 export function initMore(helpers) { A = helpers; }
 const $ = (s, r = document) => r.querySelector(s);
