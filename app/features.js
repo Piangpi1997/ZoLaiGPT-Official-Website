@@ -649,7 +649,15 @@ export function openBible() {
         group.forEach((p) => p.classList.add('reading')); group[0].scrollIntoView({ behavior: 'smooth', block: 'center' });
         try {
           const r = await A.api('/tts', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text: group.map((p) => p.querySelector('.vt').textContent).join(' ').slice(0, 1200) }) });
-          if (!r.ok || !listening) break;
+          if (!listening) break;
+          // The server's voice is resting (daily quota): read it with the device's own voice.
+          if (!r.ok) {
+            if (!window.speechSynthesis) break;
+            const u = new SpeechSynthesisUtterance(group.map((p) => p.querySelector('.vt').textContent).join(' '));
+            u.lang = verses.lang === 'my' ? 'my-MM' : verses.lang === 'ctd' ? 'en-US' : verses.lang || 'en-US';
+            await new Promise((res) => { u.onend = res; u.onerror = res; audio.utter = u; speechSynthesis.speak(u); });
+            continue;
+          }
           const buf = await ctx.decodeAudioData(await r.arrayBuffer());
           await new Promise((res) => { const s = ctx.createBufferSource(); s.buffer = buf; s.connect(ctx.destination); s.onended = res; audio.src = s; s.start(); });
         } catch { break; }
@@ -657,7 +665,7 @@ export function openBible() {
       verses.querySelectorAll('p.reading').forEach((x) => x.classList.remove('reading'));
       if (listening) body.querySelector('.rd-seg [data-x=read]').click();
     }
-    function stopListen() { listening = false; try { audio?.src?.stop(); } catch {} audio?.ctx?.close().catch(() => {}); audio = null; }
+    function stopListen() { listening = false; try { audio?.src?.stop(); } catch {} try { if (audio?.utter) speechSynthesis.cancel(); } catch {} audio?.ctx?.close().catch(() => {}); audio = null; }
     async function load(focus = null) {
       store.set('zgapp-bible2', pos); picked = null; bar.hidden = true; stopListen();
       body.querySelectorAll('.rd-seg button').forEach((x) => x.classList.toggle('on', x.dataset.x === 'read'));
