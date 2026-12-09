@@ -7,16 +7,16 @@ import {
   getAuth, onAuthStateChanged, signInWithEmailAndPassword, signInWithPopup,
   GoogleAuthProvider, signOut,
 } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
-import { initFeatures, openLive, openBible, openPdf, closeView, readSSE } from './features.js?v=26';
-import { initScreens, openDiscover, openPlansScreen, prefetchNews } from './screens.js?v=26';
-import { initMore, openProfile, openGems, openAttach, popMenu, rowSheet, gemAvatar, IC } from './more.js?v=26';
-import { openImageViewer } from './imgedit.js?v=26';
-import { initTabs, renderTabbar, openMore, openCharacters, closeTabPages, currentCharacter, characterId, setOwner } from './tabs.js?v=26';
-import { mountCharacter } from './characters.js?v=26';
-import { initStudio, openInterpreter, openPodcast, openCanvas, openVideo, openMusic } from './studio.js?v=26';
-import { initPlugins, openPlugins, enabledPlugins, afterConnect } from './plugins.js?v=26';
-import { initPlatform, openGemStore, openTeams, openTelegram, openComputer, openAdmin, openMcp, openStudy, activeTeam, isAdmin, shareGem } from './platform.js?v=26';
-import { initAgent, learnOn, addMemories, memoryChanged, memorySwitches, syncChanged, chatDeleted, pullAll, runResearch, researchCard, runDueTasks, openTasks, runAgentTask, agentCard, knowledgeOn, openKnowledge } from './agent.js?v=26';
+import { initFeatures, openLive, openBible, openPdf, closeView, readSSE } from './features.js?v=27';
+import { initScreens, openDiscover, openPlansScreen, prefetchNews } from './screens.js?v=27';
+import { initMore, openProfile, openGems, openAttach, popMenu, rowSheet, gemAvatar, IC } from './more.js?v=27';
+import { openImageViewer } from './imgedit.js?v=27';
+import { initTabs, renderTabbar, openMore, openCharacters, closeTabPages, currentCharacter, characterId, setOwner } from './tabs.js?v=27';
+import { mountCharacter } from './characters.js?v=27';
+import { initStudio, openInterpreter, openPodcast, openCanvas, openVideo, openMusic } from './studio.js?v=27';
+import { initPlugins, openPlugins, enabledPlugins, afterConnect } from './plugins.js?v=27';
+import { initPlatform, openGemStore, openTeams, openTelegram, openComputer, openAdmin, openMcp, openStudy, activeTeam, isAdmin, shareGem } from './platform.js?v=27';
+import { initAgent, learnOn, addMemories, memoryChanged, memorySwitches, syncChanged, chatDeleted, pullAll, runResearch, researchCard, runDueTasks, openTasks, runAgentTask, agentCard, knowledgeOn, openKnowledge } from './agent.js?v=27';
 
 // Public web client configuration (the same as /assets/js/auth.js) — not a secret.
 const firebaseConfig = {
@@ -650,11 +650,12 @@ async function readAloud(m, index) {
 let pending = [], docs = [], imageMode = false, researchMode = false, agentMode = false;
 function startAgent() {
   imageMode = false; researchMode = false; agentMode = true; closeTabPages(); closeView();
+  drawAttach();
   input.placeholder = L3('What should the agent do?', 'Agent ကို ဘာလုပ်ခိုင်းမလဲ?', 'Agent in bang sem ding?'); input.focus(); updateSend();
   toast(L3('Agent mode: give a job — I plan it, search, read, calculate and use plugins myself.', 'Agent mode: အလုပ်တစ်ခု ခိုင်းပါ — ကိုယ်တိုင် plan ဆွဲ၊ ရှာ၊ ဖတ်၊ တွက်ပြီး plugin တွေ သုံးပြီး လုပ်ပေးပါမယ်။', 'Agent mode: na khat sem sak in.'));
 }
 function startResearch() {
-  imageMode = false; agentMode = false; researchMode = true; closeTabPages(); closeView();
+  imageMode = false; agentMode = false; researchMode = true; closeTabPages(); closeView(); drawAttach();
   input.placeholder = L3('What should I research?', 'ဘာကို သုတေသန လုပ်ပေးရမလဲ?', 'Bang kan ding?'); input.focus(); updateSend();
   toast(L3('Deep Research: ask a big question — I search many sources and write a report.', 'Deep Research: မေးခွန်းကြီး မေးပါ — အရင်းအမြစ် အများကြီး ရှာပြီး အစီရင်ခံစာ ရေးပေးပါမယ်။', 'Deep Research: dotna lian dong in.'));
 }
@@ -715,7 +716,7 @@ function viewPicture(src) {
       const blob = await (await fetch(dataUrl)).blob();
       const big = await shrink(blob, 1536, 0.9), thumb = await shrink(blob, 240, 0.7);
       pending = [{ mimeType: 'image/jpeg', data: big.split(',')[1], thumb }]; drawAttach();
-      imageMode = true; researchMode = false; agentMode = false;
+      imageMode = true; researchMode = false; agentMode = false; drawAttach();
       if (prompt) send(prompt);
       else { input.placeholder = L3('Describe the change you want', 'ဘာပြောင်းချင်လဲ ရေးပါ', 'Na khel nop gen in'); input.focus(); updateSend(); }
     } catch { toast(L3('Could not open that picture', 'ပုံကို ဖွင့်လို့ မရပါ', 'Lim hong thei lo')); }
@@ -723,7 +724,13 @@ function viewPicture(src) {
 }
 function drawAttach() {
   const row = $('#attachRow'); row.innerHTML = ''; row.hidden = !pending.length;
-  row.hidden = !pending.length && !docs.length;
+  row.hidden = !pending.length && !docs.length && !agentMode;
+  if (agentMode) {
+    const c = el('div', 'mode-chip', `🤖 ${esc(L3('Agent mode', 'Agent mode', 'Agent mode'))}`);
+    const x = el('button', null, '✕'); x.setAttribute('aria-label', 'Turn off Agent mode');
+    x.onclick = () => { agentMode = false; input.placeholder = t('Ask Zolai GPT'); drawAttach(); };
+    c.append(x); row.append(c);
+  }
   pending.forEach((p, i) => { const d = el('div', 'th'); const im = el('img'); im.src = p.thumb; const x = el('button', null, '✕'); x.onclick = () => { pending.splice(i, 1); drawAttach(); }; d.append(im, x); row.append(d); });
   docs.forEach((f, i) => { const d = el('div', 'th doc', `<span class="ext">${esc((f.name.split('.').pop() || 'TXT').slice(0, 4).toUpperCase())}</span><span class="dn">${esc(f.name)}</span>`); const x = el('button', null, '✕'); x.onclick = () => { docs.splice(i, 1); drawAttach(); }; d.append(x); row.append(d); });
   updateSend();
@@ -753,7 +760,7 @@ $('#micBtn').onclick = async () => {
       $('#micBtn').classList.remove('rec'); input.placeholder = t('Ask Zolai GPT');
       const rate = ctx.sampleRate; ctx.close().catch(() => {});
       if (!heard) return;
-      const { encodeWav } = await import('./features.js?v=26');
+      const { encodeWav } = await import('./features.js?v=27');
       const form = new FormData();
       form.append('file', new Blob([encodeWav(chunks, rate, 16000)], { type: 'audio/wav' }), 'speech.wav');
       form.append('language', { zom: 'ctd' }[lang] || (AI_LANG[lang] ? lang : 'en'));
@@ -792,7 +799,7 @@ function send(text) {
   if ((!text && !pending.length && !docs.length) || controller) return;
   const attached = docs.map((f) => `📎 ${f.name}\n\n${f.text}`).join('\n\n');
   const msg = { role: 'user', text: text + (attached ? (text ? '\n\n' : '') + attached : ''), shown: docs.length ? text + '\n' + docs.map((f) => '📎 ' + f.name).join('\n') : undefined, images: pending.map(({ mimeType, data }) => ({ mimeType, data })), thumbs: pending.map((p) => p.thumb) };
-  const makeImage = imageMode; imageMode = false; const research = researchMode; researchMode = false; const agentRun = agentMode; agentMode = false; input.placeholder = t('Ask Zolai GPT');
+  const makeImage = imageMode; imageMode = false; const research = researchMode; researchMode = false; const agentRun = agentMode; if (!agentMode) input.placeholder = t('Ask Zolai GPT');
   pending = []; docs = []; drawAttach();
   input.value = ''; input.style.height = 'auto';
   current.messages.push(msg);

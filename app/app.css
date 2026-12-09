@@ -900,3 +900,6 @@ html{font-size:16px}
 .fx-grid button{display:flex;flex-direction:column;align-items:flex-start;padding:9px 12px;border-radius:16px;background:rgba(255,255,255,.07);color:#fff;text-align:left}
 .fx-grid small{opacity:.6;font-size:12px}.fx-grid b{font-weight:500;font-size:15px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .fx-note{font-size:12px;margin:10px 2px 0;color:rgba(255,255,255,.6)}
+
+.mode-chip{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 6px 0 12px;border-radius:16px;background:color-mix(in srgb,var(--accent,#6b4eff) 12%,transparent);color:var(--accent,#6b4eff);font-size:14px;font-weight:500;align-self:center}
+.mode-chip button{position:static;width:24px;height:24px;border:0;border-radius:12px;background:transparent;color:inherit;font-size:13px;cursor:pointer}
