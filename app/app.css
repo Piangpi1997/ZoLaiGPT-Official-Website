@@ -120,8 +120,9 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke
 .favs{display:flex}
 .favs img,.favs i{width:20px;height:20px;border-radius:50%;background:var(--surface);border:2px solid var(--bg);margin-left:-6px;display:block}
 .favs :first-child{margin-left:0}
-.fu{margin-top:12px;border:1px solid var(--line);border-radius:var(--tile);overflow:hidden;background:color-mix(in srgb,var(--surface) 60%,transparent)}
-.fu button{display:flex;gap:12px;width:100%;text-align:left;padding:14px 16px;font-size:15px;line-height:22px}
+.fu{margin-top:14px}
+.fu button{display:flex;gap:14px;width:100%;text-align:left;padding:14px 2px;font-size:16px;line-height:24px;background:none;border-radius:0}
+.fu button:active{background:var(--surface)}
 .fu button+button{border-top:1px solid var(--line)}
 .fu button svg{width:18px;height:18px;margin-top:2px;color:var(--muted)}
 .files{display:flex;flex-direction:column;gap:8px;margin-top:12px}
