@@ -937,31 +937,39 @@ html{font-size:16px}
 .tbl-card th,.tbl-card td{border:0!important;border-top:1px solid var(--line)!important;padding:12px 14px!important;text-align:left}
 .tbl-card th{background:var(--high)}
 .pop-foot{border-top:1px solid var(--line);margin-top:4px;padding:10px 14px 6px;color:var(--muted);font-size:13px;max-width:280px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-/* Liquid-glass tabs (glass.js) — the Android app's GlassSegmentedBar */
-.lg{position:relative;isolation:isolate}
+/* Liquid-glass tabs (glass.js) — the Android app's GlassSegmentedBar: a thick bevelled capsule
+   (outer glass rim, inner lens with a thin edge, a rainbow glint on the rim) that slides and stretches. */
+.lg{position:relative;isolation:isolate;touch-action:pan-y;user-select:none;-webkit-user-select:none}
 .lg>button{position:relative;z-index:1;background:none!important;box-shadow:none!important;transition:color .25s,transform .3s cubic-bezier(.3,1.5,.5,1)}
 .lg>button.on,.lg>button[aria-pressed=true]{transform:scale(1.07);font-weight:600}
-.lg-pill{position:absolute;left:0;top:var(--lg-in,5px);bottom:var(--lg-in,5px);width:0;z-index:0;border-radius:999px;pointer-events:none;opacity:0;transform-origin:center;
-  background:linear-gradient(180deg,rgba(255,255,255,.92),rgba(255,255,255,.62) 55%,rgba(255,255,255,.78));
-  -webkit-backdrop-filter:blur(8px) saturate(1.8);backdrop-filter:blur(8px) saturate(1.8);
-  box-shadow:inset 0 1.5px 0 rgba(255,255,255,1),inset 0 -1.5px 2px rgba(120,110,160,.22),inset 0 0 0 1px rgba(255,255,255,.7),0 0 0 1px rgba(40,30,80,.08),0 6px 16px rgba(40,30,80,.16),0 1px 3px rgba(40,30,80,.12);
-  transition:transform .46s cubic-bezier(.3,1.35,.45,1),width .46s cubic-bezier(.3,1.35,.45,1),opacity .2s,filter .25s}
-.lg-pill::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.5px;pointer-events:none;
-  background:conic-gradient(from var(--lg-a,0deg),rgba(255,120,180,.55),rgba(255,220,120,.4),rgba(120,230,200,.5),rgba(120,170,255,.55),rgba(200,140,255,.5),rgba(255,120,180,.55));
-  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;opacity:.55;animation:lg-spin 9s linear infinite}
-.lg-pill::after{content:"";position:absolute;left:12%;right:12%;top:2px;height:42%;border-radius:999px;background:linear-gradient(180deg,rgba(255,255,255,.85),rgba(255,255,255,0));pointer-events:none}
-@property --lg-a{syntax:"<angle>";inherits:false;initial-value:0deg}
-@keyframes lg-spin{to{--lg-a:360deg}}
-.lg.press .lg-pill{filter:brightness(1.08)}
-.lg.land .lg-pill::after{animation:lg-flash .5s ease-out}
-@keyframes lg-flash{0%{opacity:1;filter:brightness(1.6)}100%{opacity:1;filter:none}}
+.lg-pill{position:absolute;left:0;top:var(--lg-in,4px);bottom:var(--lg-in,4px);width:0;z-index:0;border-radius:999px;pointer-events:none;opacity:0;transform-origin:center;will-change:transform,width;
+  background:linear-gradient(180deg,rgba(255,255,255,.98) 0%,rgba(236,236,240,.92) 48%,rgba(226,226,232,.92) 52%,rgba(246,246,250,.96) 100%);
+  -webkit-backdrop-filter:blur(6px) saturate(1.6);backdrop-filter:blur(6px) saturate(1.6);
+  box-shadow:0 0 0 .5px rgba(0,0,0,.10),0 5px 14px rgba(30,25,60,.18),0 1px 2px rgba(30,25,60,.14),inset 0 1px 0 #fff,inset 0 -1px 1px rgba(0,0,0,.10);
+  transition:transform .5s cubic-bezier(.3,1.35,.45,1),width .5s cubic-bezier(.3,1.35,.45,1),opacity .2s,filter .25s}
+.lg.drag .lg-pill{transition:none}
+/* the inner lens: a smaller capsule with its own thin edge, a little lower than the rim */
+.lg-pill::after{content:"";position:absolute;inset:3px 4px;border-radius:inherit;pointer-events:none;
+  background:linear-gradient(180deg,rgba(225,225,232,.55),rgba(250,250,252,.35));
+  box-shadow:inset 0 0 0 .75px rgba(0,0,0,.10),inset 0 1.5px 2px rgba(0,0,0,.07),0 1px 0 rgba(255,255,255,.9)}
+/* rainbow glint on the right rim and a white glint on the left, drifting slowly */
+.lg-pill::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:radial-gradient(5px 40% at calc(100% - 2px) 50%,rgba(255,140,200,.75),rgba(150,220,255,.6) 45%,rgba(190,255,190,.35) 70%,transparent),
+             radial-gradient(8px 45% at 3px 45%,rgba(255,255,255,.95),transparent);
+  animation:lg-glint 6s ease-in-out infinite alternate}
+@keyframes lg-glint{0%{opacity:.75;filter:hue-rotate(0deg)}100%{opacity:1;filter:hue-rotate(70deg)}}
+.lg.press .lg-pill{filter:brightness(1.05)}
+.lg.drag .lg-pill{box-shadow:0 0 0 .5px rgba(0,0,0,.10),0 10px 22px rgba(30,25,60,.24),inset 0 1px 0 #fff,inset 0 -1px 1px rgba(0,0,0,.10)}
+.lg.land .lg-pill::before{animation:lg-flash .55s ease-out,lg-glint 6s ease-in-out infinite alternate}
+@keyframes lg-flash{0%{filter:brightness(1.8) saturate(1.6)}100%{filter:none}}
 .mm-tabs.lg{--lg-in:3px}
 /* Dark glass (Plans, and the dark theme) */
-.glass-tabs.dark .lg-pill,:root[data-theme=dark] .lg-pill{background:linear-gradient(180deg,rgba(255,255,255,.30),rgba(255,255,255,.10) 55%,rgba(255,255,255,.18));
-  box-shadow:inset 0 1.5px 0 rgba(255,255,255,.45),inset 0 -1.5px 2px rgba(0,0,0,.35),inset 0 0 0 1px rgba(255,255,255,.18),0 6px 18px rgba(0,0,0,.45)}
-.glass-tabs.dark .lg-pill::after,:root[data-theme=dark] .lg-pill::after{background:linear-gradient(180deg,rgba(255,255,255,.35),rgba(255,255,255,0))}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .lg-pill{background:linear-gradient(180deg,rgba(255,255,255,.30),rgba(255,255,255,.10) 55%,rgba(255,255,255,.18));
-  box-shadow:inset 0 1.5px 0 rgba(255,255,255,.45),inset 0 -1.5px 2px rgba(0,0,0,.35),inset 0 0 0 1px rgba(255,255,255,.18),0 6px 18px rgba(0,0,0,.45)}
-  :root:not([data-theme=light]) .lg-pill::after{background:linear-gradient(180deg,rgba(255,255,255,.35),rgba(255,255,255,0))}}
+.glass-tabs.dark .lg-pill{background:linear-gradient(180deg,rgba(255,255,255,.34) 0%,rgba(255,255,255,.14) 48%,rgba(255,255,255,.08) 52%,rgba(255,255,255,.20) 100%);
+  box-shadow:0 0 0 .5px rgba(255,255,255,.35),0 6px 18px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.55),inset 0 -1px 1px rgba(0,0,0,.35)}
+.glass-tabs.dark .lg-pill::after{background:linear-gradient(180deg,rgba(0,0,0,.28),rgba(40,40,60,.22));box-shadow:inset 0 0 0 .75px rgba(255,255,255,.22),inset 0 1.5px 3px rgba(0,0,0,.35),0 1px 0 rgba(255,255,255,.18)}
+.glass-tabs.dark .lg-pill::before{background:radial-gradient(5px 40% at calc(100% - 2px) 50%,rgba(255,140,200,.7),rgba(150,220,255,.55) 45%,rgba(190,255,190,.3) 70%,transparent),radial-gradient(8px 45% at 3px 45%,rgba(255,255,255,.6),transparent)}
+:root[data-theme=dark] .glass-tabs:not(.dark) .lg-pill{background:linear-gradient(180deg,rgba(255,255,255,.30),rgba(255,255,255,.10) 50%,rgba(255,255,255,.18));box-shadow:0 0 0 .5px rgba(255,255,255,.3),0 6px 18px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.5)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .lg:not(.dark) .lg-pill{background:linear-gradient(180deg,rgba(255,255,255,.30),rgba(255,255,255,.10) 50%,rgba(255,255,255,.18));box-shadow:0 0 0 .5px rgba(255,255,255,.3),0 6px 18px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.5)}
+  :root:not([data-theme=light]) .lg:not(.dark) .lg-pill::after{background:linear-gradient(180deg,rgba(0,0,0,.25),rgba(40,40,60,.2));box-shadow:inset 0 0 0 .75px rgba(255,255,255,.2),inset 0 1.5px 3px rgba(0,0,0,.3)}}
 .glass-tabs.dark>button.on{color:#fff}
 @media (prefers-reduced-motion:reduce){.lg-pill,.lg>button{transition:none}.lg-pill::before{animation:none}}
