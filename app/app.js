@@ -7,16 +7,16 @@ import {
   getAuth, onAuthStateChanged, signInWithEmailAndPassword, signInWithPopup,
   GoogleAuthProvider, signOut,
 } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
-import { initFeatures, openLive, openBible, openPdf, closeView, readSSE } from './features.js?v=31';
-import { initScreens, openDiscover, openPlansScreen, prefetchNews } from './screens.js?v=31';
-import { initMore, openProfile, openGems, openAttach, popMenu, rowSheet, gemAvatar, IC } from './more.js?v=31';
-import { openImageViewer } from './imgedit.js?v=31';
-import { initTabs, renderTabbar, openMore, openCharacters, closeTabPages, currentCharacter, characterId, setOwner } from './tabs.js?v=31';
-import { mountCharacter } from './characters.js?v=31';
-import { initStudio, openInterpreter, openPodcast, openCanvas, openVideo, openMusic } from './studio.js?v=31';
-import { initPlugins, openPlugins, enabledPlugins, afterConnect } from './plugins.js?v=31';
-import { initPlatform, openGemStore, openTeams, openTelegram, openComputer, openAdmin, openMcp, openStudy, activeTeam, isAdmin, shareGem } from './platform.js?v=31';
-import { initAgent, learnOn, addMemories, memoryChanged, memorySwitches, syncChanged, chatDeleted, pullAll, runResearch, researchCard, runDueTasks, openTasks, runAgentTask, agentCard, knowledgeOn, openKnowledge } from './agent.js?v=31';
+import { initFeatures, openLive, openBible, openPdf, closeView, readSSE } from './features.js?v=32';
+import { initScreens, openDiscover, openPlansScreen, prefetchNews } from './screens.js?v=32';
+import { initMore, openProfile, openGems, openAttach, popMenu, rowSheet, gemAvatar, IC } from './more.js?v=32';
+import { openImageViewer } from './imgedit.js?v=32';
+import { initTabs, renderTabbar, openMore, openCharacters, closeTabPages, currentCharacter, characterId, setOwner } from './tabs.js?v=32';
+import { mountCharacter } from './characters.js?v=32';
+import { initStudio, openInterpreter, openPodcast, openCanvas, openVideo, openMusic } from './studio.js?v=32';
+import { initPlugins, openPlugins, enabledPlugins, afterConnect } from './plugins.js?v=32';
+import { initPlatform, openGemStore, openTeams, openTelegram, openComputer, openAdmin, openMcp, openStudy, activeTeam, isAdmin, shareGem } from './platform.js?v=32';
+import { initAgent, learnOn, addMemories, memoryChanged, memorySwitches, syncChanged, chatDeleted, pullAll, runResearch, researchCard, runDueTasks, openTasks, runAgentTask, agentCard, knowledgeOn, openKnowledge } from './agent.js?v=32';
 
 // Public web client configuration (the same as /assets/js/auth.js) — not a secret.
 const firebaseConfig = {
@@ -556,7 +556,7 @@ function userNode(m, index) {
     { icon: I.copy, label: L3('Copy', 'Copy', 'Copy'), run: () => navigator.clipboard.writeText(text()).then(() => toast(t('Copied'))).catch(() => {}) },
     { icon: IC.edit, label: L3('Edit', 'ပြင်', 'Khel'), run: () => { if (controller) return; const i = current.messages.indexOf(m); if (i < 0) return; current.messages.splice(i); saveChats(); renderMessages(); input.value = m.text || ''; input.focus(); input.dispatchEvent(new Event('input')); } },
     { icon: I.retry, label: L3('Resend', 'ပြန်ပို့', 'Thot kik'), run: () => { if (controller) return; const i = current.messages.indexOf(m); if (i >= 0) retry(i + 1); } },
-    { icon: '<b class="tt-ic">Tt</b>', label: L3('Select text', 'စာ ရွေးမယ်', 'Laimal teel'), run: () => { const r = document.createRange(); r.selectNodeContents(n); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); } },
+    { icon: '<b class="tt-ic">Tt</b>', label: L3('Select text', 'စာ ရွေးမယ်', 'Laimal teel'), run: () => { n.style.userSelect = n.style.webkitUserSelect = 'text'; const r = document.createRange(); r.selectNodeContents(n); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); } },
     { icon: IC.share, label: L3('Share', 'မျှဝေ', 'Hawmsawn'), run: () => { if (navigator.share) navigator.share({ text: text() }).catch(() => {}); else navigator.clipboard.writeText(text()).then(() => toast(t('Copied'))); } },
     { icon: IC.trash, label: L3('Delete', 'ဖျက်', 'Phiat'), danger: true, run: () => { if (controller) return; const i = current.messages.indexOf(m); if (i < 0) return; current.messages.splice(i, current.messages[i + 1]?.role === 'model' ? 2 : 1); current.updated = Date.now(); saveChats(); renderMessages(); } },
   ]);
@@ -678,7 +678,7 @@ function botNode(m, index) {
         { icon: I.listen, label: L3('Audio overview', 'အသံ အကျဉ်းချုပ်', 'Aw tawh genna'), run: () => openPodcast(m.text, chat?.title || '') },
       );
       popMenu(more, items);
-      if (m.model) { const pop = document.getElementById('pop'); if (pop) pop.append(el('div', 'pop-foot', esc('Used ' + m.model))); }
+      const used = m.used || m.model; if (used) { const pop = document.getElementById('pop'); if (pop) pop.append(el('div', 'pop-foot', esc('Used ' + used))); }
     });
     n.append(a);
   }
@@ -836,7 +836,7 @@ $('#micBtn').onclick = async () => {
       $('#micBtn').classList.remove('rec'); input.placeholder = t('Ask Zolai GPT');
       const rate = ctx.sampleRate; ctx.close().catch(() => {});
       if (!heard) return;
-      const { encodeWav } = await import('./features.js?v=31');
+      const { encodeWav } = await import('./features.js?v=32');
       const form = new FormData();
       form.append('file', new Blob([encodeWav(chunks, rate, 16000)], { type: 'audio/wav' }), 'speech.wav');
       form.append('language', { zom: 'ctd' }[lang] || (AI_LANG[lang] ? lang : 'en'));
@@ -968,7 +968,7 @@ async function ask(research = false, agentRun = false) {
     } else {
       await readSSE(res, (event, d) => {
         if (event === 'text') { bot.text += d.t || ''; paint(); }
-        else if (event === 'meta') { bot.model = d.model && /bible/i.test(d.model) ? d.model : mode === 'auto' ? '' : MODELS.find((m) => m.id === mode)?.name || ''; }
+        else if (event === 'meta') { if (d.model) bot.used = d.model; bot.model = d.model && /bible/i.test(d.model) ? d.model : mode === 'auto' ? '' : MODELS.find((m) => m.id === mode)?.name || ''; }
         else if (event === 'sources') { bot.sources = d.sources || []; paint(); }
         else if (event === 'file' || event === 'action') extra(bot, event, d, paint);
         else if (event === 'error') { bot.error = d.message || t('failed'); }

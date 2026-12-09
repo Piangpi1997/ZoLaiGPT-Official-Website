@@ -2,7 +2,7 @@
 // network first, so a new version shows at once; the saved copy is used only
 // when offline. Fonts and pictures are served from the cache. Answers
 // (/api/*) and sign-in always go to the network.
-const VERSION = 'zgapp-v31';
+const VERSION = 'zgapp-v32';
 const SHELL = ['/app/', '/app/icons/icon-192.png', '/app/icons/apple-touch-icon.png', '/app/fonts/google-sans-flex.woff2', '/app/fonts/instrument-serif.woff2'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(VERSION).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', (e) => {
