@@ -230,13 +230,21 @@ export function openCanvas(text = '', onSave = null) {
 export function openVideo() {
   openView(L('Video', 'ဗီဒီယို', 'Video'), (body) => {
     body.innerHTML = `<div class="page studio vid">
-      <p class="muted">${A.esc(L('Describe a short video (about 8 seconds). Add a photo to bring it to life. Ultra plan.', 'စက္ကန့် ၈ ခန့် ဗီဒီယို ဖော်ပြပါ။ ပုံထည့်ရင် လှုပ်ရှားအောင် လုပ်ပေးမယ်။ Ultra plan လိုပါတယ်။', 'Second 8 val video gen in. Photo koih leh a kilawng ding hi. Ultra plan kisam hi.'))}</p>
+      <p class="muted">${A.esc(L('Describe a video, from 8 seconds up to 1 minute. Add a photo to bring it to life. Ultra plan.', 'စက္ကန့် ၈ ကနေ ၁ မိနစ်အထိ ဗီဒီယို ဖော်ပြပါ။ ပုံထည့်ရင် လှုပ်ရှားအောင် လုပ်ပေးမယ်။ Ultra plan လိုပါတယ်။', 'Second 8 pan minute 1 dong video gen in. Photo koih leh a kilawng ding hi. Ultra plan kisam hi.'))}</p>
       <textarea class="vid-prompt" rows="4" placeholder="${A.esc(L('A drone flies over misty Chin hills at sunrise…', 'နေထွက်ချိန် မြူဆိုင်းနေတဲ့ ချင်းတောင်တန်းပေါ် drone ပျံ…', 'Ni suah hun in Chin mual tung ah drone leng…'))}"></textarea>
       <div class="pod-row"><select class="vid-ratio"><option value="16:9">16:9</option><option value="9:16">9:16</option></select>
+        <select class="vid-len"><option value="8">8 s</option><option value="15">15 s</option><option value="30">30 s</option><option value="60">1 min</option></select>
         <label class="btn vid-photo">${A.esc(L('Photo', 'ပုံ', 'Photo'))}<input type="file" accept="image/*" hidden></label><span class="vid-pname muted"></span>
         <button class="btn dark vid-go">${A.esc(L('Make video', 'ဗီဒီယို ထုတ်', 'Video bawl'))}</button></div>
-      <div class="vid-out"></div></div>`;
+      <p class="muted vid-cost"></p><div class="vid-out"></div></div>`;
     const w = $('.vid', body);
+    // Credits for each length come from the server (8 s ≈ 2,667; 1 min ≈ 19,000).
+    const showCost = () => {
+      const sec = $('.vid-len', w).value, cr = A.credits?.()?.videoCredits?.[sec];
+      const time = { 8: '1–3', 15: '3–6', 30: '6–12', 60: '12–25' }[sec];
+      $('.vid-cost', w).textContent = (cr ? L(`About ${Number(cr).toLocaleString()} credits`, `credits ${Number(cr).toLocaleString()} ခန့်`, `credits ${Number(cr).toLocaleString()} val`) + ' · ' : '') + L(`takes ${time} minutes`, `${time} မိနစ် ကြာမယ်`, `minute ${time} sawt ding`);
+    };
+    $('.vid-len', w).onchange = showCost; showCost();
     let photo = null, ctrl = null, tick = null;
     $('.vid-photo input', w).onchange = async (e) => {
       const f = e.target.files[0]; if (!f) return;
@@ -248,18 +256,19 @@ export function openVideo() {
       if (prompt.length < 3) { A.toast(L('Describe the video first.', 'ဗီဒီယို အရင် ဖော်ပြပါ။', 'Video a masa in gen in.')); return; }
       const out = $('.vid-out', w), go = $('.vid-go', w); go.disabled = true;
       const t0 = Date.now();
-      out.innerHTML = `<div class="research"><div class="rs"><span class="ri"><i class="spin"></i></span><span class="vid-stage">${A.esc(L('Making your video… this takes 1–3 minutes', 'ဗီဒီယို ထုတ်နေတယ်… ၁–၃ မိနစ် ကြာမယ်', 'Video ka bawl lai hi… minute 1–3 sawt ding'))}</span> <span class="vid-time muted"></span></div></div>`;
+      out.innerHTML = `<div class="research"><div class="rs"><span class="ri"><i class="spin"></i></span><span class="vid-stage">${A.esc(L('Making your video…', 'ဗီဒီယို ထုတ်နေတယ်…', 'Video ka bawl lai hi…'))}</span> <span class="vid-part muted"></span> <span class="vid-time muted"></span></div></div>`;
       tick = setInterval(() => { const s = Math.round((Date.now() - t0) / 1000); const t = $('.vid-time', out); if (t) t.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; }, 1000);
       ctrl = new AbortController();
       try {
-        const r = await A.api('/studio/video', { ...json({ prompt, image: photo, aspectRatio: $('.vid-ratio', w).value }), signal: ctrl.signal });
+        const r = await A.api('/studio/video', { ...json({ prompt, image: photo, aspectRatio: $('.vid-ratio', w).value, seconds: Number($('.vid-len', w).value) }), signal: ctrl.signal });
         if (!r.ok) { const m = await problem(r); out.innerHTML = m ? `<p class="err">${A.esc(m)}</p>` : ''; return; }
         await readSSE(r, (ev, d) => {
           if (ev === 'video') {
             const blob = b64ToBlob(d.data, d.mime || 'video/mp4'); const url = URL.createObjectURL(blob);
-            out.innerHTML = `<div class="pod-card"><video controls autoplay loop playsinline src="${url}"></video><button class="btn vid-dl">${A.esc(L('Download', 'ဒေါင်းလုဒ်', 'Download'))}</button></div>`;
+            out.innerHTML = `<div class="pod-card">${d.note ? `<p class="muted">${A.esc(d.note)}</p>` : ''}<video controls autoplay loop playsinline src="${url}"></video><button class="btn vid-dl">${A.esc(L('Download', 'ဒေါင်းလုဒ်', 'Download'))}</button></div>`;
             $('.vid-dl', out).onclick = () => download(blob, 'zolai-video.mp4');
-          } else if (ev === 'usage') A.setLeft?.(d.left);
+          } else if (ev === 'progress' && d.parts > 1) { const x = $('.vid-part', out); if (x) x.textContent = `${d.part} / ${d.parts}`; }
+          else if (ev === 'usage') A.setLeft?.(d.left);
           else if (ev === 'error') out.innerHTML = `<p class="err">${A.esc(d.message)}</p>`;
         });
       } catch (e) { if (e.name !== 'AbortError') out.innerHTML = `<p class="err">${A.esc(L('No connection.', 'အင်တာနက် မရပါ။', 'Internet om lo hi.'))}</p>`; }
