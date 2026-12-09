@@ -209,7 +209,7 @@ class Live {
     const wav = encodeWav(pcm, this.rate, 16000);
     const form = new FormData();
     form.append('file', new Blob([wav], { type: 'audio/wav' }), 'speech.wav');
-    form.append('language', LANG_CODE[A.lang()] || 'en');
+    form.append('language', LANG_CODE[A.lang()] || (['es', 'fr', 'de', 'ja', 'pt', 'hi'].includes(A.lang()) ? A.lang() : 'en'));
     let text = '';
     try {
       const r = await A.api('/transcribe', { method: 'POST', body: form });
@@ -233,7 +233,7 @@ class Live {
     try {
       const r = await A.api('/live', {
         method: 'POST', headers: { 'content-type': 'application/json', accept: 'text/event-stream' },
-        body: JSON.stringify({ messages: history, context: { language: { en: 'English', my: 'Burmese', zom: 'Zomi (Tedim)' }[A.lang()], userName: A.user()?.displayName || undefined, localTime: new Date().toLocaleString('en-GB', { dateStyle: 'full', timeStyle: 'short' }) } }),
+        body: JSON.stringify({ messages: history, context: { language: A.aiLang?.() || { en: 'English', my: 'Burmese', zom: 'Zomi (Tedim)' }[A.lang()] || 'English', userName: A.user()?.displayName || undefined, localTime: new Date().toLocaleString('en-GB', { dateStyle: 'full', timeStyle: 'short' }) } }),
       });
       if (!r.ok || !r.body) { aiLine.remove(); this.fail(await errorText(r)); return; }
       await readSSE(r, (event, d) => {

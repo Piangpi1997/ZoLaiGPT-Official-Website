@@ -7,6 +7,8 @@ export function initMore(helpers) { A = helpers; }
 const $ = (s, r = document) => r.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const L = (en, my, zom) => ({ en, my, zom })[A.lang()] || en;
+// Same list as the Android app. English, Burmese and Zomi change the screens; the others the AI's replies.
+const LANGS = [['zom', 'Zomi (Tedim)'], ['en', 'English'], ['es', 'Spanish'], ['fr', 'French'], ['de', 'German'], ['ja', 'Japanese'], ['pt', 'Portuguese'], ['hi', 'Hindi'], ['my', 'Burmese · မြန်မာ']];
 const S = (d) => `<svg viewBox="0 0 24 24">${d}</svg>`;
 const store = {
   get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } },
@@ -168,7 +170,7 @@ export function openProfile() {
         <div class="pcard-w"><span class="pav" style="${u?.photoURL ? `background-image:url('${u.photoURL.replace(/'/g, '')}')` : ''}">${u?.photoURL ? '' : esc((u?.displayName || u?.email || '?')[0].toUpperCase())}</span><span class="pnm"><b>${esc(u?.displayName || (u?.email || '').split('@')[0])}</b><small>${esc(u?.email || '')}</small></span></div>
         <div class="pgroup">${row(IC.award, L('Plans & credits', 'Plan နဲ့ Credits', 'Plans & credits'), c?.unlimited ? '∞' : L('Buy credits', 'Credits ဝယ်မယ်', 'Buy credits'), 'plans')}</div>
         <div class="pg-sec">Account</div>
-        <div class="pgroup">${row(IC.bookmark, L('Saved info', 'မှတ်ထားတာ', 'Kikhol thu te'), (v('zgapp-saved', []).length || L('None', 'မရှိ', 'Om lo')) + '', 'saved')}${row(IC.globe, L('Language', 'ဘာသာစကား', 'Kampau'), { en: 'English', my: 'မြန်မာ', zom: 'Zomi (Tedim)' }[A.lang()], 'lang')}${row(IC.voice, L('Live voice', 'Live အသံ', 'Live aw'), v('zgapp-voice', 'Aoede'), 'voice')}</div>
+        <div class="pgroup">${row(IC.bookmark, L('Saved info', 'မှတ်ထားတာ', 'Kikhol thu te'), (v('zgapp-saved', []).length || L('None', 'မရှိ', 'Om lo')) + '', 'saved')}${row(IC.globe, L('Language', 'ဘာသာစကား', 'Kampau'), (LANGS.find(([k]) => k === A.lang()) || LANGS[1])[1], 'lang')}${row(IC.voice, L('Live voice', 'Live အသံ', 'Live aw'), v('zgapp-voice', 'Aoede'), 'voice')}</div>
         <div class="pg-sec">${esc(L('Appearance', 'ပုံစံ', 'Deihdan'))}</div>
         <div class="pgroup">${row(IC.moon, L('Theme', 'Theme', 'Muhdan'), { system: L('System', 'ဖုန်းအတိုင်း', 'Phone bang'), light: L('Light', 'အလင်း', 'Vak'), dark: L('Dark', 'အမှောင်', 'Mial') }[v('zgapp-theme', 'system')], 'theme')}${row(IC.tt, L('Text size', 'စာလုံးအရွယ်', 'Laimal lianzah'), { s: L('Small', 'သေး', 'Neu'), m: L('Normal', 'ပုံမှန်', 'Pangngai'), l: L('Large', 'ကြီး', 'Lian') }[v('zgapp-size', 'm')], 'size')}${row(IC.book, 'Tedim Lai Siangtho', v('zgapp-bible2', { v: 'TB77' }).v, 'bible')}</div>
         <div class="pg-sec">${esc(L('Privacy', 'ကိုယ်ရေး', 'Kidalna'))}</div>
@@ -183,7 +185,7 @@ export function openProfile() {
       const r = e.target.closest('[data-r]')?.dataset.r; if (!r) return;
       const pick = (title, opts, cur, set) => rowSheet(title, opts.map(([k, l]) => ({ label: (k === cur ? '✓  ' : '     ') + l, run: () => { set(k); draw(); } })));
       if (r === 'plans') A.openPlans();
-      else if (r === 'lang') pick(L('Language', 'ဘာသာစကား', 'Kampau'), [['en', 'English'], ['my', 'မြန်မာ'], ['zom', 'Zomi (Tedim)']], A.lang(), (k) => A.setLang(k));
+      else if (r === 'lang') pick(L('Language', 'ဘာသာစကား', 'Kampau'), LANGS, A.lang(), (k) => A.setLang(k));
       else if (r === 'voice') pick('Live voice', VOICES.map((x) => [x, x]), v('zgapp-voice', 'Aoede'), (k) => store.set('zgapp-voice', k));
       else if (r === 'theme') pick('Theme', [['system', 'System'], ['light', 'Light'], ['dark', 'Dark']], v('zgapp-theme', 'system'), (k) => { store.set('zgapp-theme', k); A.applyLook(); });
       else if (r === 'size') pick('Text size', [['s', 'Small'], ['m', 'Normal'], ['l', 'Large']], v('zgapp-size', 'm'), (k) => { store.set('zgapp-size', k); A.applyLook(); });

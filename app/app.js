@@ -115,9 +115,10 @@ const EN = {
 let lang = store.get('zgapp-lang', null) || (/^my\b/i.test(navigator.language) ? 'my' : 'en');
 const t = (k) => (T[lang] && T[lang][k]) || EN[k] || k;
 const tx = t;
-const AI_LANG = { en: 'English', my: 'Burmese', zom: 'Zomi (Tedim)' };
+// The app's language. English, Burmese and Zomi change the screens too; the others change only the AI's replies (as in the Android app).
+const AI_LANG = { en: 'English', my: 'Burmese', zom: 'Zomi (Tedim)', es: 'Spanish', fr: 'French', de: 'German', ja: 'Japanese', pt: 'Portuguese', hi: 'Hindi' };
 function applyLang() {
-  document.documentElement.lang = lang === 'my' ? 'my' : lang === 'zom' ? 'ctd' : 'en';
+  document.documentElement.lang = lang === 'zom' ? 'ctd' : AI_LANG[lang] ? lang : 'en';
   document.querySelectorAll('[data-t]').forEach((n) => { n.textContent = t(n.dataset.t); });
   $('#input').placeholder = t('Ask Zolai GPT');
   $('#chatSearch').placeholder = t('Search for chats');
@@ -755,7 +756,7 @@ $('#micBtn').onclick = async () => {
       const { encodeWav } = await import('./features.js?v=26');
       const form = new FormData();
       form.append('file', new Blob([encodeWav(chunks, rate, 16000)], { type: 'audio/wav' }), 'speech.wav');
-      form.append('language', { en: 'en', my: 'my', zom: 'ctd' }[lang]);
+      form.append('language', { zom: 'ctd' }[lang] || (AI_LANG[lang] ? lang : 'en'));
       try {
         const r = await api('/transcribe', { method: 'POST', body: form });
         const j = await r.json().catch(() => ({}));
@@ -926,7 +927,7 @@ $('#installClose').onclick = () => { store.set('zgapp-install-closed', Date.now(
 
 // ---------- Live, Bible, PDF ----------
 initFeatures({
-  api, t, tx, lang: () => lang, toast, openPlans, el, esc, user: () => user, openSheet, closeSheet, closeView, openDiscover: (b) => openDiscover(b),
+  api, t, tx, lang: () => lang, aiLang: () => AI_LANG[lang], toast, openPlans, el, esc, user: () => user, openSheet, closeSheet, closeView, openDiscover: (b) => openDiscover(b),
   study: (v, b, c, n, ref) => openStudy(v, b, c, n, ref),
   voice: () => current?.gem?.voice || store.get('zgapp-voice', 'Aoede'),
   ask: (text) => { if (current?.messages.length || current?.gem) openChat(null); send(text); },
