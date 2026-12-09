@@ -1,5 +1,5 @@
 // ZoLaiGPT web app — Studio: Live Interpreter, Audio Overview (podcast), Canvas, Video.
-import { openView, closeView, readSSE, encodeWav } from './features.js?v=36';
+import { openView, closeView, readSSE, encodeWav } from './features.js?v=37';
 
 let A; // helpers from app.js: api, lang(), aiLang(), toast, esc, md, openPlans, voice()
 export function initStudio(helpers) { A = helpers; }
@@ -25,48 +25,104 @@ async function problem(res) {
 // =====================================================================
 // LIVE INTERPRETER — two people, two languages, one phone between them
 // =====================================================================
-const LANGS = ['English', 'Burmese', 'Zomi (Tedim)', 'Chinese', 'Thai', 'Malay', 'Korean', 'Japanese', 'Hindi', 'Spanish', 'French'];
+const LANGS = [['English', '🇬🇧'], ['Burmese', '🇲🇲'], ['Zomi (Tedim)', '🟢'], ['Chinese', '🇨🇳'], ['Thai', '🇹🇭'], ['Malay', '🇲🇾'], ['Korean', '🇰🇷'], ['Japanese', '🇯🇵'], ['Hindi', '🇮🇳'], ['Spanish', '🇪🇸'], ['French', '🇫🇷'], ['German', '🇩🇪'], ['Indonesian', '🇮🇩'], ['Vietnamese', '🇻🇳'], ['Arabic', '🇸🇦'], ['Portuguese', '🇵🇹'], ['Russian', '🇷🇺']];
+const flag = (l) => (LANGS.find((x) => x[0] === l) || [0, '🌐'])[1];
+const SVG = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const IC = {
+  mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>',
+  stop: '<rect x="7" y="7" width="10" height="10" rx="2" fill="currentColor"/>',
+  vol: '<path d="M4 10v4h4l5 4V6L8 10z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/>',
+  mute: '<path d="M4 10v4h4l5 4V6L8 10z"/><path d="M17 9l5 6M22 9l-5 6"/>',
+  share: '<circle cx="6" cy="12" r="2.5"/><circle cx="17" cy="6" r="2.5"/><circle cx="17" cy="18" r="2.5"/><path d="M8.3 10.8l6.4-3.6M8.3 13.2l6.4 3.6"/>',
+  clear: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
+  swap: '<path d="M7 4v16M7 4L4 7M7 4l3 3M17 20V4M17 20l-3-3M17 20l3-3"/>',
+  copy: '<rect x="8" y="8" width="11" height="12" rx="2"/><path d="M5 16V5a1 1 0 0 1 1-1h9"/>',
+  face: '<path d="M4 5h16v11H9l-5 4z"/>',
+  hands: '<path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M5.6 18.4l2.8-2.8M15.6 8.4l2.8-2.8"/>',
+  send: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+  tr: '<path d="M4 5h9M8.5 3v2c0 4-2 7-5 8.5M6 9c1.5 2.5 4 4 7 4.5M13 20l4-9 4 9M14.5 17h5"/>',
+};
 
 export function openInterpreter() {
   openView(L('Interpreter', 'စကားပြန်', 'Pau lettu'), (body) => {
-    const pick = store.get('zgapp-interp', { a: A.aiLang?.() || 'English', b: 'Burmese', face: false });
+    const pick = store.get('zgapp-interp', { a: A.aiLang?.() || 'English', b: 'Burmese', face: false, speak: true });
+    if (pick.speak == null) pick.speak = true;
     if (pick.a === pick.b) pick.b = pick.a === 'English' ? 'Burmese' : 'English';
-    const opts = (v) => LANGS.map((l) => `<option ${l === v ? 'selected' : ''}>${A.esc(l)}</option>`).join('');
+    const opts = (v) => LANGS.map(([l, f]) => `<option value="${A.esc(l)}" ${l === v ? 'selected' : ''}>${A.esc(l)}</option>`).join('');
+    const side = (s, who) => `<div class="ip-side ${s}"><div class="ip-top"><label class="ip-lang"><span class="ip-flag"></span><select>${opts(pick[s])}</select><i>▾</i></label><small>${A.esc(who)}</small></div>
+        <div class="ip-mid"><div class="ip-last"></div><button class="ip-mic" data-s="${s}" aria-label="Talk"><span class="ip-ring"></span>${SVG(IC.mic)}</button></div></div>`;
     body.innerHTML = `<div class="page interp ${pick.face ? 'face' : ''}">
-      <div class="ip-side b"><select class="ip-lang">${opts(pick.b)}</select><div class="ip-last"></div><button class="ip-mic" data-s="b"><span></span></button></div>
-      <div class="ip-log"></div>
-      <div class="ip-side a"><select class="ip-lang">${opts(pick.a)}</select><div class="ip-last"></div><button class="ip-mic" data-s="a"><span></span></button></div>
-      <div class="ip-bar"><label class="ip-face"><input type="checkbox" ${pick.face ? 'checked' : ''}> ${A.esc(L('Face to face', 'မျက်နှာချင်းဆိုင်', 'Maitang kituak'))}</label>
-        <form class="ip-type"><input placeholder="${A.esc(L('Or type…', 'ဒါမှမဟုတ် ရိုက်ပါ…', 'Ahih kei leh gelh in…'))}"><button>➜</button></form></div>
+      <div class="ip-head"><div><b>${A.esc(L('Interpreter', 'စကားပြန်', 'Pau lettu'))}</b><small>${A.esc(L('Live voice translation', 'အသံနဲ့ တိုက်ရိုက် ဘာသာပြန်', 'Aw tawh let'))}</small></div>
+        <button class="ip-tool speak ${pick.speak ? 'on' : ''}" aria-label="Speak">${SVG(pick.speak ? IC.vol : IC.mute)}</button><button class="ip-tool share" aria-label="Share">${SVG(IC.share)}</button><button class="ip-tool clear" aria-label="Clear">${SVG(IC.clear)}</button></div>
+      ${side('b', L('Them', 'သူတို့', 'Amah'))}
+      <div class="ip-swapw"><button class="ip-swap">${SVG(IC.swap)} ${A.esc(L('Swap', 'လဲမယ်', 'Khek'))}</button></div>
+      <div class="ip-log"><div class="ip-empty"><span>${SVG(IC.tr)}</span><b>${A.esc(L('Talk in your language', 'ကိုယ့်ဘာသာနဲ့ ပြောပါ', 'Na pau in gen in'))}</b><small>${A.esc(L('Tap a microphone and speak. Zolai GPT hears it, translates it and says it aloud for the other person.', 'Mic ကို နှိပ်ပြီး ပြောပါ။ Zolai GPT က ဘာသာပြန်ပြီး တစ်ဖက်လူအတွက် အသံထွက် ဖတ်ပေးပါမယ်။', 'Mic nek in gen in. Zolai GPT in a let in a dang adingin aw tawh a gen ding hi.'))}</small></div></div>
+      ${side('a', L('You', 'ကိုယ်', 'Nang'))}
+      <div class="ip-modes"><button class="ip-mode face ${pick.face ? 'on' : ''}">${SVG(IC.face)} ${A.esc(L('Face to face', 'မျက်နှာချင်းဆိုင်', 'Maitang kituak'))}</button><button class="ip-mode hands">${SVG(IC.mic)} ${A.esc(L('Hands-free', 'လက်မလို', 'Khut kisam lo'))}</button></div>
+      <form class="ip-type"><input placeholder=""><button aria-label="Send">${SVG(IC.send)}</button></form>
     </div>`;
     const w = $('.interp', body);
     const [selB, selA] = [$('.ip-side.b select', w), $('.ip-side.a select', w)];
-    const save = () => { pick.a = selA.value; pick.b = selB.value; store.set('zgapp-interp', pick); };
-    selA.onchange = selB.onchange = save;
-    $('.ip-face input', w).onchange = (e) => { pick.face = e.target.checked; w.classList.toggle('face', pick.face); save(); };
-    const label = (s) => ({ idle: L('Tap to talk', 'နှိပ်ပြီး ပြောပါ', 'Nek in gen in'), rec: L('Listening… tap to stop', 'နားထောင်နေတယ်… ရပ်ရန် နှိပ်ပါ', 'Ka ngai hi… khawlna ding nek in'), busy: L('Translating…', 'ဘာသာပြန်နေတယ်…', 'Ka let lai hi…') })[s];
+    const drawFlags = () => { $('.ip-side.a .ip-flag', w).textContent = flag(selA.value); $('.ip-side.b .ip-flag', w).textContent = flag(selB.value); $('.ip-type input', w).placeholder = `${L('Or type…', 'ဒါမှမဟုတ် ရိုက်ပါ…', 'Ahih kei leh gelh in…')} (${flag(selA.value)} → ${flag(selB.value)})`; };
+    const save = () => { pick.a = selA.value; pick.b = selB.value; store.set('zgapp-interp', pick); drawFlags(); };
+    selA.onchange = selB.onchange = save; drawFlags();
+    $('.ip-swap', w).onclick = () => { const t = selA.value; selA.value = selB.value; selB.value = t; save(); };
+    $('.ip-mode.face', w).onclick = (e) => { pick.face = !pick.face; w.classList.toggle('face', pick.face); e.currentTarget.classList.toggle('on', pick.face); save(); };
+    let handsFree = false;
+    $('.ip-mode.hands', w).onclick = (e) => { handsFree = !handsFree; e.currentTarget.classList.toggle('on', handsFree); if (handsFree && !rec && !busy) listen('a'); if (!handsFree) rec?.stop(true); };
+    $('.speak', w).onclick = (e) => { pick.speak = !pick.speak; e.currentTarget.classList.toggle('on', pick.speak); e.currentTarget.innerHTML = SVG(pick.speak ? IC.vol : IC.mute); save(); if (!pick.speak) stopPlay(); };
+    const turns = [];
+    const transcript = () => turns.map((t) => `${t.fromLang}: ${t.heard}\n${t.toLang}: ${t.text}`).join('\n\n');
+    $('.share', w).onclick = async () => { if (!turns.length) return; const text = transcript(); try { if (navigator.share) await navigator.share({ text }); else { await navigator.clipboard.writeText(text); A.toast(L('Copied', 'Copy ပြီးပါပြီ', 'Copy zo hi')); } } catch {} };
+    $('.clear', w).onclick = () => { turns.length = 0; w.querySelectorAll('.ip-row').forEach((r) => r.remove()); w.querySelectorAll('.ip-last').forEach((x) => x.textContent = ''); $('.ip-empty', w).hidden = false; stopPlay(); };
+
+    const label = (st) => ({ idle: L('Tap the mic to speak', 'Mic ကို နှိပ်ပြီး ပြောပါ', 'Mic nek in gen in'), rec: L('Listening…', 'နားထောင်နေတယ်…', 'Ka ngai hi…'), busy: L('Translating…', 'ဘာသာပြန်နေတယ်…', 'Ka let lai hi…') })[st];
     const mics = [...w.querySelectorAll('.ip-mic')];
-    const setMic = (side, state) => mics.forEach((m) => { const mine = m.dataset.s === side; m.className = 'ip-mic' + (mine ? ' ' + state : ''); m.disabled = state === 'busy' || (state === 'rec' && !mine); m.firstChild.textContent = mine ? label(state) : label('idle'); });
-    mics.forEach((m) => { m.firstChild.textContent = label('idle'); });
+    let busy = false;
+    const setMic = (sd, st) => {
+      busy = st === 'busy';
+      mics.forEach((m) => {
+        const mine = m.dataset.s === sd;
+        m.className = 'ip-mic' + (mine && st !== 'idle' ? ' ' + st : '');
+        m.disabled = st === 'busy' || (st === 'rec' && !mine);
+        m.querySelector('svg').outerHTML = SVG(mine && st === 'rec' ? IC.stop : IC.mic);
+        const last = m.parentElement.querySelector('.ip-last');
+        if (mine && st !== 'idle') { last.dataset.keep = last.dataset.keep ?? last.textContent; last.textContent = label(st); last.classList.add('status'); }
+        else if (last.classList.contains('status')) { last.textContent = last.dataset.keep || ''; delete last.dataset.keep; last.classList.remove('status'); }
+        if (!last.textContent) last.textContent = '';
+      });
+      w.querySelectorAll('.ip-last').forEach((x) => { if (!x.textContent) x.dataset.hint = label('idle'); });
+    };
+    setMic('a', 'idle');
 
     let rec = null, ctx = null, player = null;
-    const stopAll = () => { try { rec?.stop(true); } catch {} try { player?.stop(); } catch {} ctx?.close().catch(() => {}); ctx = null; };
+    const stopPlay = () => { try { player?.stop(); } catch {} player = null; w.querySelectorAll('.ip-play.on').forEach((b) => b.classList.remove('on')); };
+    const stopAll = () => { handsFree = false; try { rec?.stop(true); } catch {} stopPlay(); ctx?.close().catch(() => {}); ctx = null; };
 
-    async function translate(side, payload) {
-      setMic(side, 'busy');
+    async function translate(sd, payload) {
+      setMic(sd, 'busy');
+      let ok = false;
       try {
         const r = await A.api('/studio/interpret', json({ a: selA.value, b: selB.value, ...payload }));
-        if (!r.ok) { const m = await problem(r); if (m) A.toast(m); return; }
+        if (!r.ok) { const m = await problem(r); if (m) A.toast(m); return false; }
         const out = await r.json();
-        if (!out.text) return;
+        if (!out.text) return false;
         const fromSide = out.from === 'b' ? 'b' : 'a', toSide = fromSide === 'a' ? 'b' : 'a';
+        const t = { from: fromSide, heard: out.heard || payload.text || '', text: out.text, fromLang: fromSide === 'a' ? selA.value : selB.value, toLang: fromSide === 'a' ? selB.value : selA.value };
+        turns.push(t);
+        $('.ip-empty', w).hidden = true;
         const row = document.createElement('div'); row.className = 'ip-row ' + fromSide;
-        row.innerHTML = `<small>${A.esc(out.heard || payload.text || '')}</small><b>${A.esc(out.text)}</b>`;
+        row.innerHTML = `<small>${flag(t.fromLang)} ${A.esc(t.heard)}</small><b>${A.esc(t.text)}</b>
+          <div class="ip-acts"><span>${flag(t.toLang)} ${A.esc(t.toLang)}</span><button class="ip-play" aria-label="Listen">${SVG(IC.vol)}</button><button class="ip-copy" aria-label="Copy">${SVG(IC.copy)}</button></div>`;
+        $('.ip-play', row).onclick = (e) => { const b = e.currentTarget; if (b.classList.contains('on')) { stopPlay(); return; } stopPlay(); b.classList.add('on'); speak(t.text).finally(() => b.classList.remove('on')); };
+        $('.ip-copy', row).onclick = async () => { try { await navigator.clipboard.writeText(t.text); A.toast(L('Copied', 'Copy ပြီးပါပြီ', 'Copy zo hi')); } catch {} };
         $('.ip-log', w).prepend(row);
-        $(`.ip-side.${toSide} .ip-last`, w).textContent = out.text;
-        $(`.ip-side.${fromSide} .ip-last`, w).textContent = '';
-        await speak(out.text);
-      } catch { A.toast(L('No connection.', 'အင်တာနက် မရပါ။', 'Internet om lo hi.')); } finally { setMic(side, 'idle'); }
+        const last = $(`.ip-side.${toSide} .ip-last`, w); last.textContent = out.text; delete last.dataset.keep;
+        ok = true;
+        setMic(sd, 'idle');
+        if (pick.speak) { const b = $('.ip-play', row); b.classList.add('on'); await speak(out.text); b.classList.remove('on'); }
+        return true;
+      } catch { A.toast(L('No connection.', 'အင်တာနက် မရပါ။', 'Internet om lo hi.')); return false; } finally { if (!ok) setMic(sd, 'idle'); }
     }
     async function speak(text) {
       try {
@@ -77,27 +133,30 @@ export function openInterpreter() {
         await new Promise((done) => { const s = ctx.createBufferSource(); s.buffer = buf; s.connect(ctx.destination); s.onended = done; player = s; s.start(); });
       } catch {}
     }
-    mics.forEach((m) => m.onclick = async () => {
-      const side = m.dataset.s;
-      if (rec) { rec.stop(); return; }
+    async function listen(sd) {
+      stopPlay();
+      const mic = mics.find((m) => m.dataset.s === sd);
       try {
-        rec = await record((pcm, rate) => {
-          rec = null;
-          if (!pcm) { setMic(side, 'idle'); return; }
+        rec = await record(async (pcm, rate) => {
+          rec = null; mic.style.removeProperty('--lv');
+          if (!pcm) { setMic(sd, 'idle'); if (handsFree) handsFree = false, $('.ip-mode.hands', w).classList.remove('on'); return; }
           const wav = encodeWav(pcm, rate, 16000);
           let s = ''; const u = new Uint8Array(wav); for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode(...u.subarray(i, i + 0x8000));
-          translate(side, { audio: { mimeType: 'audio/wav', data: btoa(s) } });
-        });
-        setMic(side, 'rec');
+          const ok = await translate(sd, { audio: { mimeType: 'audio/wav', data: btoa(s) } });
+          // Hands-free: the other person answers without touching the screen.
+          if (ok && handsFree && w.isConnected) listen(sd === 'a' ? 'b' : 'a');
+        }, (lv) => mic.style.setProperty('--lv', Math.min(1, lv * 9).toFixed(2)));
+        setMic(sd, 'rec');
       } catch { A.toast(L('Allow the microphone to use the interpreter.', 'Microphone ခွင့်ပြုပါ။', 'Microphone phal in.')); }
-    });
-    $('.ip-type', w).onsubmit = (e) => { e.preventDefault(); const i = $('.ip-type input', w); const t = i.value.trim(); if (!t) return; i.value = ''; translate('a', { text: t }); };
+    }
+    mics.forEach((m) => m.onclick = () => { if (rec) { rec.stop(); return; } listen(m.dataset.s); });
+    $('.ip-type', w).onsubmit = (e) => { e.preventDefault(); const i = $('.ip-type input', w); const t = i.value.trim(); if (!t || busy) return; i.value = ''; translate('a', { text: t }); };
     return stopAll;
   }, 'studio-view');
 }
 
 /** Records until stopped or ~1.4 s of silence after speech; calls done(pcmChunks, rate) (null = nothing heard). */
-async function record(done) {
+async function record(done, onLevel) {
   const mic = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
   const ctx = new (window.AudioContext || window.webkitAudioContext)();
   await ctx.resume();
@@ -113,7 +172,7 @@ async function record(done) {
   proc.onaudioprocess = (ev) => {
     const d = ev.inputBuffer.getChannelData(0); let sum = 0; for (let i = 0; i < d.length; i++) sum += d[i] * d[i];
     const rms = Math.sqrt(sum / d.length), ms = d.length / ctx.sampleRate * 1000;
-    chunks.push(new Float32Array(d));
+    chunks.push(new Float32Array(d)); onLevel?.(rms);
     if (rms > Math.max(0.018, floor * 3)) { heard += ms; quiet = 0; } else { if (!heard) floor = floor * 0.95 + rms * 0.05; else quiet += ms; }
     if ((heard > 300 && quiet > 1400) || chunks.length * ms > 30000) finish(false);
   };
@@ -126,44 +185,90 @@ async function record(done) {
 // =====================================================================
 export function openPodcast(source = '', title = '') {
   openView(L('Audio overview', 'အသံ အကျဉ်းချုပ်', 'Aw tawh genna'), (body) => {
-    body.innerHTML = `<div class="page studio pod">
-      <p class="muted">${A.esc(L('Two AI hosts talk through a document, an answer or a topic, like a podcast. Paid plans.', 'AI host နှစ်ယောက်က podcast လို ဆွေးနွေးပေးပါမယ်။ Paid plan လိုပါတယ်။', 'AI host nih in podcast bangin a gen ding uh hi. Paid plan kisam hi.'))}</p>
-      <textarea class="pod-src" rows="8" placeholder="${A.esc(L('Paste text, notes or an article — or write a topic to explain…', 'စာ၊ မှတ်စု ဒါမှမဟုတ် ဆောင်းပါး ထည့်ပါ…', 'Laigelh, note ahih kei leh thupi koih in…'))}"></textarea>
-      <div class="pod-row"><select class="pod-min"><option value="2">2 min</option><option value="4" selected>4 min</option><option value="6">6 min</option></select>
-      <button class="btn dark pod-go">${A.esc(L('Make audio overview', 'Audio ထုတ်မယ်', 'Audio bawl'))}</button></div>
+    const pref = store.get('zgapp-pod', { min: 4, lang: A.aiLang?.() || 'English' });
+    const LANG_OPTS = ['English', 'Burmese', 'Zomi (Tedim)'];
+    if (!LANG_OPTS.includes(pref.lang)) LANG_OPTS.unshift(pref.lang);
+    body.innerHTML = `<div class="page pod2">
+      <div class="pd-hero"><div class="pd-hosts"><span class="h1">A</span><span class="h2">B</span></div>
+        <div class="pd-wave">${'<i></i>'.repeat(28)}</div>
+        <b>${A.esc(L('Turn anything into a podcast', 'ဘာမဆို podcast အဖြစ် ပြောင်းပါ', 'Bangpeuh podcast ah khek in'))}</b>
+        <small>${A.esc(L('Two AI hosts talk your notes, an article or a topic through, in natural voices. Paid plans.', 'AI host နှစ်ယောက်က သင့်မှတ်စု၊ ဆောင်းပါး ဒါမှမဟုတ် ခေါင်းစဉ်ကို သဘာဝ အသံနဲ့ ဆွေးနွေးပေးပါမယ်။ Paid plan လိုပါတယ်။', 'AI host nih in na thu a gen ding uh hi. Paid plan kisam hi.'))}</small></div>
+      <div class="pd-card">
+        <textarea class="pod-src" rows="6" placeholder="${A.esc(L('Paste text, notes or an article — or write a topic to explain…', 'စာ၊ မှတ်စု ဒါမှမဟုတ် ဆောင်းပါး ထည့်ပါ — ဒါမှမဟုတ် ရှင်းပြစေချင်တဲ့ ခေါင်းစဉ် ရေးပါ…', 'Laigelh, note ahih kei leh thupi koih in…'))}"></textarea>
+        <div class="pd-meta"><label class="pd-file">${SVG('<path d="M12 16V4M7 9l5-5 5 5M5 20h14"/>')} ${A.esc(L('Add a file', 'ဖိုင် ထည့်', 'File koih'))}<input type="file" accept=".txt,.md,.csv,.json,.html,.srt,.vtt" hidden></label><span class="pd-count"></span></div>
+      </div>
+      <div class="pd-sec">${A.esc(L('Length', 'အရှည်', 'A sawtna'))}</div>
+      <div class="pd-chips len">${[2, 4, 6].map((m) => `<button data-m="${m}" class="${m === pref.min ? 'on' : ''}">${m} min</button>`).join('')}</div>
+      <div class="pd-sec">${A.esc(L('Language', 'ဘာသာစကား', 'Pau'))}</div>
+      <div class="pd-chips lang">${LANG_OPTS.map((l) => `<button data-l="${A.esc(l)}" class="${l === pref.lang ? 'on' : ''}">${flag(l)} ${A.esc(l)}</button>`).join('')}</div>
+      <button class="pd-go">${SVG('<path d="M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4"/>')} ${A.esc(L('Make audio overview', 'Audio ထုတ်မယ်', 'Audio bawl'))}</button>
       <div class="pod-out"></div></div>`;
-    const w = $('.pod', body);
-    $('.pod-src', w).value = source;
-    let ctrl = null;
-    $('.pod-go', w).onclick = async () => {
-      const text = $('.pod-src', w).value.trim();
+    const w = $('.pod2', body);
+    const src = $('.pod-src', w), count = $('.pd-count', w);
+    const upd = () => { const n = src.value.trim().split(/\s+/).filter(Boolean).length; count.textContent = n ? `${n.toLocaleString()} ${L('words', 'စကားလုံး', 'kammal')}` : ''; };
+    src.value = source; src.oninput = upd; upd();
+    $('.pd-file input', w).onchange = async (e) => { const f = e.target.files[0]; if (!f) return; if (f.size > 3_000_000) { A.toast(L('That file is too big.', 'ဖိုင်ကြီးလွန်းပါတယ်။', 'File a lian lua.')); return; } src.value = (await f.text()).slice(0, 200000); upd(); };
+    w.querySelectorAll('.len button').forEach((b) => { b.onclick = () => { pref.min = Number(b.dataset.m); store.set('zgapp-pod', pref); w.querySelectorAll('.len button').forEach((x) => x.classList.toggle('on', x === b)); }; });
+    w.querySelectorAll('.lang button').forEach((b) => { b.onclick = () => { pref.lang = b.dataset.l; store.set('zgapp-pod', pref); w.querySelectorAll('.lang button').forEach((x) => x.classList.toggle('on', x === b)); }; });
+    let ctrl = null, url = null;
+    $('.pd-go', w).onclick = async () => {
+      const text = src.value.trim();
       if (text.length < 40) { A.toast(L('Add a bit more text (or a topic with a few sentences).', 'စာ နည်းနည်း ထပ်ထည့်ပါ။', 'Laigelh tawm khat behlap in.')); return; }
-      const out = $('.pod-out', w); const go = $('.pod-go', w); go.disabled = true;
-      out.innerHTML = `<div class="research"><div class="rs"><span class="ri"><i class="spin"></i></span><span class="pod-stage">${A.esc(L('Writing the conversation…', 'ဆွေးနွေးချက် ရေးနေတယ်…', 'Kihona ka gelh lai hi…'))}</span></div></div>`;
+      const out = $('.pod-out', w); const go = $('.pd-go', w); go.disabled = true;
+      out.innerHTML = `<div class="pd-make"><div class="pd-eq">${'<i></i>'.repeat(5)}</div><div><b class="pod-stage">${A.esc(L('Writing the conversation…', 'ဆွေးနွေးချက် ရေးနေတယ်…', 'Kihona ka gelh lai hi…'))}</b><div class="pd-prog"><i style="width:8%"></i></div></div></div>`;
+      out.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       ctrl = new AbortController();
       try {
-        const r = await A.api('/studio/podcast', { ...json({ source: text, language: A.aiLang?.(), minutes: Number($('.pod-min', w).value) }), signal: ctrl.signal });
+        const r = await A.api('/studio/podcast', { ...json({ source: text, language: pref.lang, minutes: pref.min }), signal: ctrl.signal });
         if (!r.ok) { const m = await problem(r); out.innerHTML = m ? `<p class="err">${A.esc(m)}</p>` : ''; return; }
         let script = null;
         await readSSE(r, (ev, d) => {
-          if (ev === 'script') { script = d; $('.pod-stage', out).textContent = L('Recording the voices…', 'အသံ သွင်းနေတယ်…', 'Aw ka lak lai hi…'); }
-          else if (ev === 'progress') $('.pod-stage', out).textContent = `${L('Recording the voices…', 'အသံ သွင်းနေတယ်…', 'Aw ka lak lai hi…')} ${d.done + 1}/${d.total}`;
+          if (ev === 'script') { script = d; $('.pod-stage', out).textContent = L('Recording the voices…', 'အသံ သွင်းနေတယ်…', 'Aw ka lak lai hi…'); $('.pd-prog i', out).style.width = '20%'; }
+          else if (ev === 'progress') { $('.pod-stage', out).textContent = `${L('Recording the voices…', 'အသံ သွင်းနေတယ်…', 'Aw ka lak lai hi…')} ${d.done + 1}/${d.total}`; $('.pd-prog i', out).style.width = (20 + 78 * (d.done + 1) / Math.max(1, d.total)) + '%'; }
           else if (ev === 'audio') {
-            const blob = b64ToBlob(d.data, d.mime || 'audio/wav'); const url = URL.createObjectURL(blob);
-            const name = (script?.title || title || 'Audio overview').slice(0, 60);
-            out.innerHTML = `<div class="pod-card"><b>${A.esc(name)}</b><audio controls src="${url}"></audio>
-              <button class="btn pod-dl">${A.esc(L('Download', 'ဒေါင်းလုဒ်', 'Download'))}</button>
-              <details><summary>${A.esc(L('Transcript', 'စာသား', 'Laigelh'))}</summary>${(script?.lines || []).map((l) => `<p><b>${l.s === 'A' ? 'Host' : 'Guest'}:</b> ${A.esc(l.t)}</p>`).join('')}</details></div>`;
-            $('.pod-dl', out).onclick = () => download(blob, name.replace(/[^\p{L}\p{N} _-]+/gu, '') + '.wav');
-            $('audio', out).play().catch(() => {});
+            const blob = b64ToBlob(d.data, d.mime || 'audio/wav'); if (url) URL.revokeObjectURL(url); url = URL.createObjectURL(blob);
+            const name = (script?.title || title || 'Audio overview').slice(0, 80);
+            const lines = script?.lines || [];
+            out.innerHTML = `<div class="pd-player"><div class="pd-ph"><div class="pd-hosts sm"><span class="h1">A</span><span class="h2">B</span></div><div><b>${A.esc(name)}</b><small>${pref.min} min · ${A.esc(pref.lang)}</small></div></div>
+              <audio src="${url}" preload="auto"></audio>
+              <div class="pd-ctl"><button class="pd-back" aria-label="Back 10 s">${SVG('<path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4"/>')}</button><button class="pd-play" aria-label="Play">${SVG('<path d="M8 5v14l11-7z" fill="currentColor"/>')}</button><button class="pd-fwd" aria-label="Forward 10 s">${SVG('<path d="M20 12a8 8 0 1 1-2.4-5.7M20 4v4h-4"/>')}</button></div>
+              <input class="pd-seek" type="range" min="0" max="1000" value="0"><div class="pd-time"><span>0:00</span><button class="pd-speed">1×</button><span class="pd-dur">0:00</span></div>
+              <div class="pd-acts"><button class="pd-dl">${SVG('<path d="M12 4v12M7 11l5 5 5-5M5 20h14"/>')} ${A.esc(L('Download', 'ဒေါင်းလုဒ်', 'Download'))}</button><button class="pd-share">${SVG('<circle cx="6" cy="12" r="2.5"/><circle cx="17" cy="6" r="2.5"/><circle cx="17" cy="18" r="2.5"/><path d="M8.3 10.8l6.4-3.6M8.3 13.2l6.4 3.6"/>')} ${A.esc(L('Share', 'မျှဝေ', 'Share'))}</button></div>
+              ${lines.length ? `<div class="pd-sec">${A.esc(L('Transcript', 'စာသား', 'Laigelh'))}</div><div class="pd-lines">${lines.map((l, i) => `<p data-i="${i}" class="${l.s === 'A' ? 'a' : 'b'}"><b>${l.s === 'A' ? 'Host' : 'Guest'}</b>${A.esc(l.t)}</p>`).join('')}</div>` : ''}</div>`;
+            const au = $('audio', out), play = $('.pd-play', out), seek = $('.pd-seek', out);
+            const fmt = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
+            // Which line is being spoken: estimated from each line's length (the audio is one file).
+            const total = lines.reduce((n, l) => n + l.t.length, 0) || 1; let acc = 0;
+            const starts = lines.map((l) => { const s0 = acc / total; acc += l.t.length; return s0; });
+            const icon = () => { play.innerHTML = SVG(au.paused ? '<path d="M8 5v14l11-7z" fill="currentColor"/>' : '<rect x="6" y="5" width="4" height="14" rx="1" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1" fill="currentColor"/>'); };
+            play.onclick = () => { au.paused ? au.play().catch(() => {}) : au.pause(); };
+            au.onplay = au.onpause = icon;
+            au.onloadedmetadata = () => { $('.pd-dur', out).textContent = fmt(au.duration || 0); };
+            let lastI = -1;
+            au.ontimeupdate = () => {
+              const f = au.duration ? au.currentTime / au.duration : 0;
+              seek.value = String(Math.round(f * 1000)); $('.pd-time span', out).textContent = fmt(au.currentTime);
+              let i = 0; while (i + 1 < starts.length && starts[i + 1] <= f) i++;
+              if (i !== lastI && lines.length) { out.querySelectorAll('.pd-lines p.on').forEach((x) => x.classList.remove('on')); const p = out.querySelector(`.pd-lines p[data-i="${i}"]`); p?.classList.add('on'); lastI = i; }
+            };
+            seek.oninput = () => { if (au.duration) au.currentTime = au.duration * Number(seek.value) / 1000; };
+            $('.pd-back', out).onclick = () => { au.currentTime = Math.max(0, au.currentTime - 10); };
+            $('.pd-fwd', out).onclick = () => { au.currentTime = Math.min(au.duration || 0, au.currentTime + 10); };
+            const speeds = [1, 1.25, 1.5, 2, 0.75]; let si = 0;
+            $('.pd-speed', out).onclick = (e) => { si = (si + 1) % speeds.length; au.playbackRate = speeds[si]; e.target.textContent = speeds[si] + '×'; };
+            out.querySelectorAll('.pd-lines p').forEach((p) => { p.onclick = () => { if (au.duration) { au.currentTime = au.duration * starts[Number(p.dataset.i)] + 0.05; au.play().catch(() => {}); } }; });
+            const fname = name.replace(/[^\p{L}\p{N} _-]+/gu, '') + '.wav';
+            $('.pd-dl', out).onclick = () => download(blob, fname);
+            $('.pd-share', out).onclick = async () => { try { const file = new File([blob], fname, { type: blob.type }); if (navigator.canShare?.({ files: [file] })) await navigator.share({ files: [file], title: name }); else download(blob, fname); } catch {} };
+            au.play().catch(() => {});
           } else if (ev === 'usage') A.setLeft?.(d.left);
           else if (ev === 'error') out.innerHTML = `<p class="err">${A.esc(d.message)}</p>`;
         });
       } catch (e) { if (e.name !== 'AbortError') out.innerHTML = `<p class="err">${A.esc(L('No connection.', 'အင်တာနက် မရပါ။', 'Internet om lo hi.'))}</p>`; }
       finally { go.disabled = false; }
     };
-    if (source) setTimeout(() => $('.pod-go', w).click(), 50);
-    return () => ctrl?.abort();
+    if (source) setTimeout(() => $('.pd-go', w).click(), 50);
+    return () => { ctrl?.abort(); };
   }, 'studio-view');
 }
 
