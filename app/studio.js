@@ -230,7 +230,7 @@ export function openCanvas(text = '', onSave = null) {
 export function openVideo() {
   openView(L('Video', 'ဗီဒီယို', 'Video'), (body) => {
     body.innerHTML = `<div class="page studio vid">
-      <p class="muted">${A.esc(L('Describe a short video (about 8 seconds). Add a photo to bring it to life. Pro and Ultra plans.', 'စက္ကန့် ၈ ခန့် ဗီဒီယို ဖော်ပြပါ။ ပုံထည့်ရင် လှုပ်ရှားအောင် လုပ်ပေးမယ်။ Pro / Ultra plan လိုပါတယ်။', 'Second 8 val video gen in. Photo koih leh a kilawng ding hi. Pro / Ultra plan kisam hi.'))}</p>
+      <p class="muted">${A.esc(L('Describe a short video (about 8 seconds). Add a photo to bring it to life. Ultra plan.', 'စက္ကန့် ၈ ခန့် ဗီဒီယို ဖော်ပြပါ။ ပုံထည့်ရင် လှုပ်ရှားအောင် လုပ်ပေးမယ်။ Ultra plan လိုပါတယ်။', 'Second 8 val video gen in. Photo koih leh a kilawng ding hi. Ultra plan kisam hi.'))}</p>
       <textarea class="vid-prompt" rows="4" placeholder="${A.esc(L('A drone flies over misty Chin hills at sunrise…', 'နေထွက်ချိန် မြူဆိုင်းနေတဲ့ ချင်းတောင်တန်းပေါ် drone ပျံ…', 'Ni suah hun in Chin mual tung ah drone leng…'))}"></textarea>
       <div class="pod-row"><select class="vid-ratio"><option value="16:9">16:9</option><option value="9:16">9:16</option></select>
         <label class="btn vid-photo">${A.esc(L('Photo', 'ပုံ', 'Photo'))}<input type="file" accept="image/*" hidden></label><span class="vid-pname muted"></span>

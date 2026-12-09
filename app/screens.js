@@ -179,12 +179,12 @@ function proLock() {
 const PLAN_INFO = {
   fast: [['Models: Fast, Thinking'], ['Everyday questions, Live talk, translations']],
   pro: [['Models: Fast, Thinking, Pro, GPT Pro'], ['Best for study, writing, code and long files']],
-  ultra: [['Models: Fast, Thinking, Pro, GPT Pro'], ['App builder and first to get new features'], ['A set number of credits every 30 days — not unlimited']],
+  ultra: [['Models: Fast, Thinking, Pro, GPT Pro'], ['App builder, video maker and first to get new features'], ['A set number of credits every 30 days — not unlimited']],
 };
 const WHY = [
   ['⚡', 'Answers without waiting — more credits every month'], ['🧠', 'Thinking, Pro and GPT models for study, work and code'],
   ['🎙️', 'Longer Live voice talks in Zomi, Burmese and English'], ['🖼️', 'Pictures, files, subtitles and PDFs made for you'],
-  ['🔗', 'Read TikTok, Facebook, Instagram and YouTube links'], ['📱', 'Ultra: build your own Android app (APK)'],
+  ['🔗', 'Read TikTok, Facebook, Instagram and YouTube links'], ['📱', 'Ultra: build your own Android app (APK)'], ['🎬', 'Ultra: make short videos from a description or a photo'],
 ];
 // The app's seasonal look (SeasonTheme.kt): Christmas from 30 Nov to 31 Dec (Myanmar/Malaysia time).
 const XMAS_FROM = Date.parse('2026-11-29T16:00:00Z'), XMAS_TO = Date.parse('2026-12-31T16:00:00Z');
