@@ -1,8 +1,8 @@
 // Images (your library) and Projects for the web app, like the Android app.
 // Images live in this browser's IndexedDB (they are too big for localStorage);
 // projects live in localStorage, and a project's chats are ordinary chats tagged with it.
-import { openView, closeView } from './features.js?v=38';
-import { openImageViewer } from './imgedit.js?v=38';
+import { openView, closeView } from './features.js?v=39';
+import { openImageViewer } from './imgedit.js?v=39';
 
 let A = {};
 export function initLibrary(helpers) { A = helpers; }
