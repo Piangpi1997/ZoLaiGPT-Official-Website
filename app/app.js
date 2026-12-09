@@ -7,16 +7,16 @@ import {
   getAuth, onAuthStateChanged, signInWithEmailAndPassword, signInWithPopup,
   GoogleAuthProvider, signOut,
 } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
-import { initFeatures, openLive, openBible, openPdf, closeView, readSSE } from './features.js?v=28';
-import { initScreens, openDiscover, openPlansScreen, prefetchNews } from './screens.js?v=28';
-import { initMore, openProfile, openGems, openAttach, popMenu, rowSheet, gemAvatar, IC } from './more.js?v=28';
-import { openImageViewer } from './imgedit.js?v=28';
-import { initTabs, renderTabbar, openMore, openCharacters, closeTabPages, currentCharacter, characterId, setOwner } from './tabs.js?v=28';
-import { mountCharacter } from './characters.js?v=28';
-import { initStudio, openInterpreter, openPodcast, openCanvas, openVideo, openMusic } from './studio.js?v=28';
-import { initPlugins, openPlugins, enabledPlugins, afterConnect } from './plugins.js?v=28';
-import { initPlatform, openGemStore, openTeams, openTelegram, openComputer, openAdmin, openMcp, openStudy, activeTeam, isAdmin, shareGem } from './platform.js?v=28';
-import { initAgent, learnOn, addMemories, memoryChanged, memorySwitches, syncChanged, chatDeleted, pullAll, runResearch, researchCard, runDueTasks, openTasks, runAgentTask, agentCard, knowledgeOn, openKnowledge } from './agent.js?v=28';
+import { initFeatures, openLive, openBible, openPdf, closeView, readSSE } from './features.js?v=29';
+import { initScreens, openDiscover, openPlansScreen, prefetchNews } from './screens.js?v=29';
+import { initMore, openProfile, openGems, openAttach, popMenu, rowSheet, gemAvatar, IC } from './more.js?v=29';
+import { openImageViewer } from './imgedit.js?v=29';
+import { initTabs, renderTabbar, openMore, openCharacters, closeTabPages, currentCharacter, characterId, setOwner } from './tabs.js?v=29';
+import { mountCharacter } from './characters.js?v=29';
+import { initStudio, openInterpreter, openPodcast, openCanvas, openVideo, openMusic } from './studio.js?v=29';
+import { initPlugins, openPlugins, enabledPlugins, afterConnect } from './plugins.js?v=29';
+import { initPlatform, openGemStore, openTeams, openTelegram, openComputer, openAdmin, openMcp, openStudy, activeTeam, isAdmin, shareGem } from './platform.js?v=29';
+import { initAgent, learnOn, addMemories, memoryChanged, memorySwitches, syncChanged, chatDeleted, pullAll, runResearch, researchCard, runDueTasks, openTasks, runAgentTask, agentCard, knowledgeOn, openKnowledge } from './agent.js?v=29';
 
 // Public web client configuration (the same as /assets/js/auth.js) — not a secret.
 const firebaseConfig = {
@@ -79,7 +79,7 @@ const T = {
     iAgree: 'ကျွန်ုပ် သဘောတူပါတယ်:', terms: 'Terms of Use', and: 'နဲ့', privacy: 'Privacy Policy', createAccount: 'အကောင့်ဖွင့်မယ်',
     gmailOnly: 'Zolai GPT က @gmail.com အကောင့်တွေအတွက် ဖြစ်ပါတယ်။', mistakes: 'Zolai GPT က AI ဖြစ်လို့ မှားနိုင်ပါတယ်။',
     home: 'ပင်မ', more: 'နောက်ထပ်', new: 'အသစ်', newChat: 'Chat အသစ်', searchChats: 'Chat ရှာမယ်', discover: 'သတင်း', gems: 'Gem များ', live: 'Live', bible: 'Tedim Bible', pdf: 'PDF ဘာသာပြန်', plans: 'Plan နဲ့ Credits', recent: 'မကြာသေးခင်က', settingsHelp: 'Setting နဲ့ အကူအညီ',
-    'Ask Zolai GPT': 'Zolai GPT ကို မေးပါ', 'Search for chats': 'Chat ရှာမယ်', Copied: 'Copy ပြီးပါပြီ', Delete: 'ဖျက်', Retry: 'ပြန်ကြိုးစား', sources: 'ရင်းမြစ်',
+    'Ask Zolai GPT': 'Zolai GPT ကို မေးပါ', 'Search for chats': 'Chat ရှာမယ်', Copied: 'Copy ပြီးပါပြီ', Delete: 'ဖျက်', Retry: 'ပြန်ကြိုးစား', sources: 'ရင်းမြစ်', source: 'ရင်းမြစ်',
     'Models': 'Model များ', 'Plans & credits': 'Plan နဲ့ Credits', 'credits left': 'credits ကျန်', 'How to pay': 'ငွေပေးချေနည်း',
     'Send the screenshot on WhatsApp': 'Screenshot ကို WhatsApp ပို့ပါ', 'Signing in…': 'ဝင်နေပါတယ်…', 'Thinking…': 'စဉ်းစားနေတယ်…',
     'Listening…': 'နားထောင်နေတယ်…', 'Language': 'ဘာသာစကား', 'Sign out': 'ထွက်မယ်', 'Install the app': 'App အဖြစ် ထည့်မယ်', 'Android app': 'Android app',
@@ -95,7 +95,7 @@ const T = {
     iAgree: 'Ka pom hi:', terms: 'Zatdan thukhun', and: 'leh', privacy: 'Privacy Policy', createAccount: 'Account bawl in',
     gmailOnly: 'Zolai GPT pen @gmail.com account te adingin hi.', mistakes: 'Zolai GPT pen AI hi a, a khial thei hi.',
     newChat: 'Houlimna thak', searchChats: 'Houlimna zong', discover: 'Thuthak', gems: 'Gem te', live: 'Live', bible: 'Tedim Bible', pdf: 'PDF letna', plans: 'Plan te', recent: 'Tu-in', settingsHelp: 'Setting leh huhna',
-    'Ask Zolai GPT': 'Zolai GPT dong in', 'Search for chats': 'Houlimna zong', Copied: 'Copy zo hi', Delete: 'Phiat', sources: 'a bulpi',
+    'Ask Zolai GPT': 'Zolai GPT dong in', 'Search for chats': 'Houlimna zong', Copied: 'Copy zo hi', Delete: 'Phiat', sources: 'a bulpi', source: 'a bulpi',
     'Plans & credits': 'Plan te leh credits', 'Language': 'Kampau', 'Sign out': 'Paikhia',
     installIos: 'iPhone ah App bang in koih nadingin: a nuai a <b>Share</b> {share} nuai in <b>Add to Home Screen</b> teel in.', installBtn: 'Home screen ah App bang in koih in',
     seePlans: 'Plan te en in', proOnly: 'Aw-in sim pen Pro adingin hi.',
@@ -106,7 +106,7 @@ const EN = {
   iAgree: 'I agree to the', terms: 'Terms of Use', and: 'and', privacy: 'Privacy Policy', createAccount: 'Create an account',
   gmailOnly: 'Zolai GPT is for @gmail.com accounts.', mistakes: 'Zolai GPT is AI and can make mistakes.',
   home: 'Home', more: 'More', new: 'New', newChat: 'New chat', searchChats: 'Search chats', discover: 'Discover', gems: 'Gems', live: 'Live', bible: 'Tedim Bible', pdf: 'Translate PDF', plans: 'Plans & credits', recent: 'Recent', settingsHelp: 'Settings & help',
-  sources: 'sources', agreeFirst: 'Tick the box to agree to the Terms and Privacy Policy first.',
+  sources: 'sources', source: 'source', agreeFirst: 'Tick the box to agree to the Terms and Privacy Policy first.',
   installIos: 'Add Zolai GPT to your iPhone: tap <b>Share</b> {share} below, then <b>Add to Home Screen</b>.', installBtn: 'Install Zolai GPT on this phone',
   noCredits: 'You are out of credits. Get a plan or a top-up to keep going.', seePlans: 'See plans',
   signedOut: 'Your sign-in expired. Please sign in again.', failed: 'Zolai GPT could not handle that request. Try rephrasing it.',
@@ -541,14 +541,46 @@ function scrollDown(force) { const s = $('#scroll'); if (force || s.scrollHeight
 function renderMessages() {
   const box = $('#msgs'); box.innerHTML = '';
   emptyState(!current.messages.length);
-  current.messages.forEach((m, i) => box.append(m.role === 'user' ? userNode(m) : botNode(m, i)));
+  current.messages.forEach((m, i) => box.append(m.role === 'user' ? userNode(m, i) : botNode(m, i)));
   scrollDown(true);
 }
-function userNode(m) {
+function userNode(m, index) {
   const n = el('div', 'msg user');
   for (const src of m.thumbs || []) { const im = el('img'); im.src = src; im.alt = ''; n.append(im); }
   n.append(document.createTextNode(m.shown ?? m.text ?? ''));
+  // Long-press (or right-click): the same menu as the Android app.
+  const text = () => m.shown ?? m.text ?? '';
+  const menu = () => rowSheet('', [
+    { icon: I.copy, label: L3('Copy', 'Copy', 'Copy'), run: () => navigator.clipboard.writeText(text()).then(() => toast(t('Copied'))).catch(() => {}) },
+    { icon: IC.edit, label: L3('Edit', 'ပြင်', 'Khel'), run: () => { if (controller) return; const i = current.messages.indexOf(m); if (i < 0) return; current.messages.splice(i); saveChats(); renderMessages(); input.value = m.text || ''; input.focus(); input.dispatchEvent(new Event('input')); } },
+    { icon: I.retry, label: L3('Resend', 'ပြန်ပို့', 'Thot kik'), run: () => { if (controller) return; const i = current.messages.indexOf(m); if (i >= 0) retry(i + 1); } },
+    { icon: '<b class="tt-ic">Tt</b>', label: L3('Select text', 'စာ ရွေးမယ်', 'Laimal teel'), run: () => { const r = document.createRange(); r.selectNodeContents(n); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); } },
+    { icon: IC.share, label: L3('Share', 'မျှဝေ', 'Hawmsawn'), run: () => { if (navigator.share) navigator.share({ text: text() }).catch(() => {}); else navigator.clipboard.writeText(text()).then(() => toast(t('Copied'))); } },
+    { icon: IC.trash, label: L3('Delete', 'ဖျက်', 'Phiat'), danger: true, run: () => { if (controller) return; const i = current.messages.indexOf(m); if (i < 0) return; current.messages.splice(i, current.messages[i + 1]?.role === 'model' ? 2 : 1); current.updated = Date.now(); saveChats(); renderMessages(); } },
+  ]);
+  let timer;
+  n.oncontextmenu = (e) => { e.preventDefault(); menu(); };
+  n.addEventListener('touchstart', () => { timer = setTimeout(() => { timer = 'fired'; menu(); }, 500); }, { passive: true });
+  n.addEventListener('touchend', (e) => { if (timer === 'fired') e.preventDefault(); clearTimeout(timer); });
+  n.addEventListener('touchmove', () => clearTimeout(timer), { passive: true });
   return n;
+}
+/** Tables as cards, like the Android app: a "Table" header with Copy (tab-separated) and Download (CSV). */
+function tableCards(body) {
+  for (const tb of body.querySelectorAll('table')) {
+    if (tb.closest('.tbl-card')) continue;
+    const card = el('div', 'tbl-card');
+    const head = el('div', 'tbl-head', `<span>${esc(L3('Table', 'ဇယား', 'Table'))}</span>`);
+    const rows = () => [...tb.rows].map((r) => [...r.cells].map((c) => c.textContent.trim()));
+    const b = (icon, label, fn) => { const x = el('button', 'icon-btn', icon); x.title = label; x.setAttribute('aria-label', label); x.onclick = fn; head.append(x); };
+    b(I.copy, 'Copy table', () => navigator.clipboard.writeText(rows().map((r) => r.join('\t')).join('\n')).then(() => toast(t('Copied'))).catch(() => {}));
+    b(I.download, 'Download CSV', () => {
+      const csv = rows().map((r) => r.map((c) => /[",\n]/.test(c) ? `"${c.replace(/"/g, '""')}"` : c).join(',')).join('\n');
+      const u = URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv' })); const a = el('a'); a.href = u; a.download = 'table.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(u), 2000);
+    });
+    const wrap = el('div', 'tbl-wrap');
+    tb.replaceWith(card); wrap.append(tb); card.append(head, wrap);
+  }
 }
 const hostOf = (u) => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return ''; } };
 const fav = (h) => `https://icons.duckduckgo.com/ip3/${encodeURIComponent(h)}.ico`;
@@ -560,7 +592,7 @@ function botNode(m, index) {
   if (m.agent) n.append(agentCard(m.agent));
   const body = el('div', 'md');
   if (m.pending && !m.text && !m.research && !m.agent) body.append(el('div', 'thinking', `<span class="shimmer">${esc(t('Thinking…'))}</span>`));
-  else if (m.text) body.innerHTML = md(m.text);
+  else if (m.text) { body.innerHTML = md(m.text); if (!m.pending) tableCards(body); }
   if (m.pending && m.text) body.classList.add('cursor');
   if (m.text || m.pending) n.append(body);
   if (m.pics?.length) { const g = el('div', 'pics'); for (const src of m.pics) { const a = el('a'); a.href = src; a.download = 'zolai-gpt.png'; a.onclick = (e) => { e.preventDefault(); viewPicture(src); }; const im = el('img'); im.src = src; im.alt = ''; a.append(im); g.append(a); } n.append(g); }
@@ -601,7 +633,7 @@ function botNode(m, index) {
     }
     if (m.sources?.length) {
       const hosts = [...new Set(m.sources.map((s) => hostOf(s.url)).filter(Boolean))].slice(0, 3);
-      const chip = el('button', 'src-chip', `<span class="favs">${hosts.map((h) => `<img src="${fav(h)}" alt="" onerror="this.replaceWith(document.createElement('i'))">`).join('')}</span>${m.sources.length} ${esc(t('sources'))}`);
+      const chip = el('button', 'src-chip', `<span class="favs">${hosts.map((h) => `<img src="${fav(h)}" alt="" onerror="this.replaceWith(document.createElement('i'))">`).join('')}</span>${m.sources.length} ${esc(t(m.sources.length === 1 ? 'source' : 'sources'))}`);
       chip.onclick = () => openSources(m.sources); a.append(chip);
     }
     n.append(a);
@@ -615,7 +647,7 @@ function botNode(m, index) {
 }
 function openSources(sources) {
   const b = el('div');
-  b.append(el('h3', null, `${sources.length} ${esc(t('sources'))}`));
+  b.append(el('h3', null, `${sources.length} ${esc(t(sources.length === 1 ? 'source' : 'sources'))}`));
   const list = el('div', 'src-list');
   for (const s of sources) {
     const h = hostOf(s.url); if (!h) continue;
@@ -626,7 +658,7 @@ function openSources(sources) {
 }
 function updateAt(i) {
   const box = $('#msgs'); const node = box.children[i]; if (!node) return;
-  box.replaceChild(current.messages[i].role === 'user' ? userNode(current.messages[i]) : botNode(current.messages[i], i), node);
+  box.replaceChild(current.messages[i].role === 'user' ? userNode(current.messages[i], i) : botNode(current.messages[i], i), node);
 }
 function updateLast() { updateAt(current.messages.length - 1); scrollDown(); }
 
@@ -760,7 +792,7 @@ $('#micBtn').onclick = async () => {
       $('#micBtn').classList.remove('rec'); input.placeholder = t('Ask Zolai GPT');
       const rate = ctx.sampleRate; ctx.close().catch(() => {});
       if (!heard) return;
-      const { encodeWav } = await import('./features.js?v=28');
+      const { encodeWav } = await import('./features.js?v=29');
       const form = new FormData();
       form.append('file', new Blob([encodeWav(chunks, rate, 16000)], { type: 'audio/wav' }), 'speech.wav');
       form.append('language', { zom: 'ctd' }[lang] || (AI_LANG[lang] ? lang : 'en'));

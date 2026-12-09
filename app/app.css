@@ -914,3 +914,14 @@ html{font-size:16px}
 .spec-tags{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.spec-tags span{font-size:13px;padding:3px 10px;border-radius:12px;background:var(--soft);color:var(--onsoft)}
 .spec-parts{margin:8px 0;padding-left:0;list-style:none}.spec-parts li{padding:5px 0;border-top:1px solid var(--line);font-size:14px}
 .spec-t{display:inline-block;min-width:88px;font-variant-numeric:tabular-nums;color:var(--muted)}
+
+.tbl-card{border:1px solid var(--line);border-radius:16px;overflow:hidden;margin:10px 0;background:var(--surface)}
+.tbl-head{display:flex;align-items:center;gap:2px;padding:4px 6px 4px 14px;color:var(--muted);font-size:14px}
+.tbl-head span{flex:1}
+.tbl-wrap{overflow-x:auto}
+.tbl-card table{margin:0!important;border:0!important;width:100%}
+.tt-ic{display:inline-block;width:24px;text-align:center;font-family:Georgia,serif;font-size:17px}
+.msg.user{-webkit-touch-callout:none}
+.tbl-card table{display:table!important;width:100%!important;border-collapse:collapse}
+.tbl-card th,.tbl-card td{border:0!important;border-top:1px solid var(--line)!important;padding:12px 14px!important;text-align:left}
+.tbl-card th{background:var(--high)}
