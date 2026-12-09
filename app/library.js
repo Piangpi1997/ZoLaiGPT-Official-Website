@@ -1,8 +1,8 @@
 // Images (your library) and Projects for the web app, like the Android app.
 // Images live in this browser's IndexedDB (they are too big for localStorage);
 // projects live in localStorage, and a project's chats are ordinary chats tagged with it.
-import { openView, closeView } from './features.js?v=39';
-import { openImageViewer } from './imgedit.js?v=39';
+import { openView, closeView } from './features.js?v=40';
+import { openImageViewer } from './imgedit.js?v=40';
 
 let A = {};
 export function initLibrary(helpers) { A = helpers; }
@@ -198,4 +198,149 @@ export function moveToProject(chat, done) {
   if (chat.project) add(L('Remove from project', 'Project ထဲက ထုတ်', 'Project panin la khia'), '✕', '#6B7280', () => { delete chat.project; chat.gem = null; });
   add(L('New project…', 'Project အသစ်…', 'Project thak…'), '+', '#5B8DEF', () => setTimeout(() => projectSheet(null, (p) => { chat.project = p.id; chat.gem = gemOf(p); done?.(); }), 300));
   A.openSheet(box);
+}
+
+// ---------- Teach Zomi (read Zomi sentences aloud for the open Zomi voice dataset) ----------
+// Same as the Android app: nothing is sent until the person agrees and presses Send.
+export function openTeach() {
+  openView(L('Teach Zomi', 'Zomi သင်ပေး', 'Zomi hilh'), (body) => {
+    const K = 'zgapp-teach';
+    const st = (() => { try { return JSON.parse(localStorage.getItem(K) || '{}'); } catch { return {}; } })();
+    st.seen ||= []; st.given ||= 0;
+    const keep = () => { try { localStorage.setItem(K, JSON.stringify(st)); } catch {} };
+    let prompt = null, total = 0, stage = 'loading', msg = '', edited = null, wav = null, audio = null, rec = null, level = 0;
+
+    body.innerHTML = '<div class="page tz"></div>';
+    const root = body.querySelector('.tz');
+
+    const intro = () => {
+      root.innerHTML = `<div class="tz-hero"><span>🎙️</span><b>${esc(L('Help Zolai GPT speak Zomi', 'Zolai GPT ကို Zomi စကား သင်ပေးပါ', 'Zolai GPT in Zomi a pau theihna dingin huh in'))}</b>
+        <p>${esc(L('Zolai GPT is building an open Zomi (Tedim) voice and speech dataset, so it can speak Zomi with a real Zomi voice instead of an English accent, and understand spoken Zomi.', 'Zolai GPT က Zomi (Tedim) အသံ dataset ကို တည်ဆောက်နေပါတယ်။ ဒါမှ English လေသံ မဟုတ်ဘဲ Zomi အသံအစစ်နဲ့ ပြောနိုင်ပြီး ပြောတဲ့ Zomi ကိုလည်း နားလည်မှာပါ။', 'Zolai GPT in Zomi aw dataset a bawl hi.'))}</p></div>
+        <div class="tz-card"><p>${esc(L('How it works: you read short Zomi sentences from Zomi Daily and Agape Digest. Each recording you choose to send is stored with a private speaker number (not your name or email) and may be used to train Zolai GPT and shared openly for Zomi language research under CC BY 4.0.', 'Zomi Daily နဲ့ Agape Digest ထဲက Zomi စာကြောင်းတိုတွေကို ဖတ်ပေးရပါမယ်။ ပို့လိုက်တဲ့ အသံတိုင်းကို နာမည်၊ email မပါဘဲ private speaker နံပါတ်နဲ့ပဲ သိမ်းပြီး Zolai GPT ကို train လုပ်ဖို့နဲ့ Zomi ဘာသာ သုတေသနအတွက် CC BY 4.0 နဲ့ မျှဝေနိုင်ပါတယ်။', 'Zomi Daily leh Agape Digest panin Zomi thu tomte na sim ding hi.'))}</p>
+        <p>${esc(L('Please read only in a quiet place, only your own voice, and do not say personal information. You can stop at any time.', 'တိတ်ဆိတ်တဲ့ နေရာမှာ ကိုယ့်အသံနဲ့ပဲ ဖတ်ပါ။ ကိုယ်ရေးအချက်အလက် မပြောပါနဲ့။ ဘယ်အချိန်မဆို ရပ်လို့ ရပါတယ်။', 'Mun daihah na aw mah tawh sim in.'))}</p></div>
+        <button class="tz-go">${esc(L("I agree, let's start", 'သဘောတူပါတယ်၊ စမယ်', 'Ka pom hi, kipan ni'))}</button>`;
+      root.querySelector('.tz-go').onclick = () => { st.consent = true; keep(); next(); };
+    };
+
+    const draw = () => {
+      if (!st.consent) return intro();
+      const text = edited || prompt?.text || '';
+      const big = (icon, title, sub, btn) => `<div class="tz-hero"><span>${icon}</span><b>${esc(title)}</b>${sub ? `<p>${esc(sub)}</p>` : ''}</div>${btn || ''}`;
+      if (stage === 'loading') root.innerHTML = '<div class="tz-load"><i></i></div>';
+      else if (stage === 'closed') root.innerHTML = big('⏳', L('Recording is not open yet. Please check back soon.', 'အသံသွင်းတာ မဖွင့်သေးပါ။ နောက်မှ ပြန်လာကြည့်ပါ။', 'Aw khumna hong nai lo.'));
+      else if (stage === 'done') root.innerHTML = big('🎉', L('You have read every sentence. Thank you!', 'စာကြောင်းအားလုံး ဖတ်ပြီးပါပြီ။ ကျေးဇူးတင်ပါတယ်!', 'Thu khempeuh na sim zo hi. Lungdam!'));
+      else if (stage === 'error') { root.innerHTML = big('⚠️', L("Can't load a sentence right now.", 'စာကြောင်း ယူလို့ မရသေးပါ။', 'Thu la thei lo.'), msg, `<button class="tz-go">${esc(L('Try again', 'ပြန်ကြိုးစား', 'Sin kik'))}</button>`); root.querySelector('.tz-go').onclick = () => next(); }
+      else {
+        root.innerHTML = `<div class="tz-top"><span class="tz-count">🎙️ ${st.given}</span><small>${esc(L('recordings given', 'ပေးပြီးသား အသံ', 'aw na piakte'))}${total ? ' · ' + total.toLocaleString() + ' ' + esc(L('sentences', 'စာကြောင်း', 'thu')) : ''}</small></div>
+          <p class="tz-lead">${esc(L('Read the Zomi sentence aloud in your natural Tedim voice, then send it. Every recording helps Zolai GPT speak and understand Zomi better.', 'Zomi စာကြောင်းကို ကိုယ့်ရဲ့ သဘာဝ Tedim အသံနဲ့ ဖတ်ပြီး ပို့ပါ။', 'Zomi thu na aw takpi tawh sim in, tua khit ciangin khak in.'))}</p>
+          <div class="tz-sent">${prompt?.topic ? `<small>${esc(prompt.topic)}</small>` : ''}<div class="tz-text"></div>
+            <button class="tz-fix">${SV(IC.edit)} ${esc(L('Correct the spelling, then read it', 'စာလုံးပေါင်း ပြင်ပြီးမှ ဖတ်ပါ', 'Laimal khel in'))}</button></div>
+          ${msg ? `<div class="tz-msg"></div>` : ''}
+          <div class="tz-ctl">
+            <button class="tz-skip">${esc(L('Skip', 'ကျော်', 'Khen'))}</button>
+            <button class="tz-mic ${stage}" aria-label="Record"><span class="tz-ring"></span>${stage === 'recording' ? '■' : '🎙️'}</button>
+            <button class="tz-play" ${stage === 'recorded' ? '' : 'disabled'}>${esc(audio ? L('Stop', 'ရပ်', 'Tawp') : L('Listen', 'နားထောင်', 'Ngai'))}</button>
+          </div>
+          <div class="tz-hint">${esc(stage === 'recording' ? L('Recording… tap to stop when you finish the sentence.', 'အသံသွင်းနေတယ်… ပြီးရင် နှိပ်ပြီး ရပ်ပါ။', 'Aw khum lai…') : stage === 'recorded' ? L('Listen back, then send — or record again.', 'ပြန်နားထောင်ပြီး ပို့ပါ — ဒါမှမဟုတ် ပြန်သွင်းပါ။', 'Ngai kik in, khak in.') : stage === 'sending' ? L('Sending…', 'ပို့နေတယ်…', 'Khak lai…') : L('Tap the microphone and read.', 'Mic ကို နှိပ်ပြီး ဖတ်ပါ။', 'Mic nek in sim in.'))}</div>
+          <button class="tz-send" ${stage === 'recorded' ? '' : 'disabled'}>${esc(L('Send recording', 'အသံ ပို့', 'Aw khak'))}</button>
+          <button class="tz-stop">${esc(L('Stop sharing recordings', 'အသံ မျှဝေတာ ရပ်', 'Aw hawm tawp'))}</button>`;
+        root.querySelector('.tz-text').textContent = text;
+        if (msg) root.querySelector('.tz-msg').textContent = msg;
+        root.querySelector('.tz-skip').onclick = () => { if (prompt) { st.seen.push(prompt.id); st.seen = st.seen.slice(-500); keep(); } next(); };
+        root.querySelector('.tz-mic').onclick = () => (stage === 'recording' ? rec?.stop() : record());
+        root.querySelector('.tz-play').onclick = play;
+        root.querySelector('.tz-send').onclick = send;
+        root.querySelector('.tz-fix').onclick = fix;
+        root.querySelector('.tz-stop').onclick = () => { st.consent = false; keep(); stopAll(); draw(); };
+      }
+    };
+
+    const fix = () => {
+      const box = root.querySelector('.tz-sent');
+      box.innerHTML = `<textarea class="tz-edit" rows="3"></textarea><div class="tz-row"><button class="tz-cancel">${esc(L('Cancel', 'မလုပ်တော့', 'Nawl'))}</button><button class="tz-save">${esc(L('Save', 'သိမ်း', 'Khol'))}</button></div>`;
+      const ta = box.querySelector('textarea'); ta.value = edited || prompt.text; ta.focus();
+      box.querySelector('.tz-cancel').onclick = draw;
+      box.querySelector('.tz-save').onclick = () => { const t = ta.value.trim().replace(/\s+/g, ' '); edited = t && t !== prompt.text ? t : null; draw(); };
+    };
+
+    async function next() {
+      stopAll(); stage = 'loading'; msg = ''; edited = null; wav = null; draw();
+      try {
+        const r = await A.api('/dataset/prompt?skip=' + encodeURIComponent(st.seen.join(',')));
+        const j = await r.json();
+        if (!r.ok) throw new Error(j.message || 'Failed');
+        total = j.total || 0; prompt = j.prompt || null;
+        stage = !j.ready ? 'closed' : !prompt ? 'done' : 'ready';
+      } catch (e) { stage = 'error'; msg = e.message || ''; }
+      draw();
+    }
+
+    async function record() {
+      stopAll();
+      let stream;
+      try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }); }
+      catch { A.toast(L('Allow the microphone to record.', 'Mic ကို ခွင့်ပြုပေးပါ။', 'Mic phal in.')); return; }
+      const ctx = new (window.AudioContext || window.webkitAudioContext)(); await ctx.resume();
+      const src = ctx.createMediaStreamSource(stream), proc = ctx.createScriptProcessor(4096, 1, 1);
+      const chunks = []; const start = Date.now();
+      proc.onaudioprocess = (e) => {
+        const d = e.inputBuffer.getChannelData(0); chunks.push(new Float32Array(d));
+        let s = 0; for (const v of d) s += v * v; level = Math.min(1, Math.sqrt(s / d.length) * 8);
+        root.querySelector('.tz-mic')?.style.setProperty('--lv', level.toFixed(2));
+        if (Date.now() - start > 38e3) rec?.stop();
+      };
+      src.connect(proc); proc.connect(ctx.destination);
+      rec = { stop: async () => {
+        rec = null; proc.disconnect(); stream.getTracks().forEach((t) => t.stop());
+        const rate = ctx.sampleRate; ctx.close().catch(() => {});
+        const { encodeWav } = await import('./features.js?v=40');
+        const buf = encodeWav(chunks, rate, 16000);
+        const problem = quality(buf);
+        if (problem) { stage = 'ready'; msg = problem; wav = null; }
+        else { stage = 'recorded'; msg = ''; wav = new Blob([buf], { type: 'audio/wav' }); }
+        draw();
+      } };
+      stage = 'recording'; msg = ''; draw();
+    }
+
+    // Same checks as the Android app: long enough, not too quiet, not distorted.
+    function quality(buf) {
+      const n = (buf.byteLength - 44) / 2; if (n <= 0) return L('Nothing was heard. Read the sentence again.', 'ဘာမှ မကြားရပါ။ ပြန်ဖတ်ပါ။', 'Bangmah za lo.');
+      const v = new DataView(buf, 44); let peak = 0, clip = 0, sum = 0;
+      for (let i = 0; i < n; i++) { const x = Math.abs(v.getInt16(i * 2, true)); if (x > peak) peak = x; if (x >= 32000) clip++; sum += x * x; }
+      const rms = Math.sqrt(sum / n) / 32768, secs = n / 16000;
+      const words = (edited || prompt?.text || '').split(' ').filter(Boolean).length;
+      if (secs < 1) return L('Too short. Read the whole sentence, then tap stop.', 'တိုလွန်းတယ်။ စာကြောင်းအပြည့် ဖတ်ပြီးမှ ရပ်ပါ။', 'Tom lua hi.');
+      if (words > 3 && secs < words * 0.18) return L('That was very fast or cut off. Read the whole sentence at a normal speed.', 'မြန်လွန်း (သို့) ပြတ်သွားတယ်။ ပုံမှန်အမြန်နှုန်းနဲ့ ပြန်ဖတ်ပါ။', 'Manlua hi.');
+      if (peak < 2500 || rms < 0.008) return L('Too quiet. Hold the phone a little closer (about 15–20 cm) and read again.', 'အသံ တိုးလွန်းတယ်။ ဖုန်းကို နည်းနည်း နီးနီး (15–20 cm) ကိုင်ပြီး ပြန်ဖတ်ပါ။', 'Aw neem lua hi.');
+      if (clip > n / 400) return L('Too loud: the sound is distorted. Hold the phone a little further away and read again.', 'အသံ ကျယ်လွန်းပြီး ပျက်နေတယ်။ ဖုန်းကို နည်းနည်း ဝေးဝေး ကိုင်ပြီး ပြန်ဖတ်ပါ။', 'Aw ngaih lua hi.');
+      return null;
+    }
+
+    function play() {
+      if (audio) { stopAll(); draw(); return; }
+      if (!wav) return;
+      audio = new Audio(URL.createObjectURL(wav)); audio.onended = () => { audio = null; draw(); };
+      audio.play().catch(() => { audio = null; }); draw();
+    }
+    function stopAll() { if (audio) { audio.pause(); audio = null; } if (rec) rec.stop(); }
+
+    async function send() {
+      if (!wav || !prompt || !st.consent) return;
+      stopAll(); stage = 'sending'; draw();
+      const form = new FormData();
+      form.append('file', wav, 'voice.wav'); form.append('promptId', prompt.id); form.append('text', edited || prompt.text); form.append('consent', 'yes');
+      try {
+        const r = await A.api('/dataset/voice', { method: 'POST', body: form });
+        const j = await r.json().catch(() => ({}));
+        if (!r.ok) throw new Error(j.message || L('Sending failed. Try again.', 'ပို့လို့ မရပါ။ ပြန်ကြိုးစားပါ။', 'Khak thei lo.'));
+        st.given++; st.seen.push(prompt.id); st.seen = st.seen.slice(-500); keep();
+        A.toast(L('Lungdam! Keep the same quiet place and the same distance from the phone.', 'Lungdam! တိတ်ဆိတ်တဲ့ နေရာ၊ ဖုန်းနဲ့ အကွာအဝေး အတူတူပဲ ဆက်ထားပါ။', 'Lungdam!'));
+        next();
+      } catch (e) { stage = 'recorded'; msg = e.message; draw(); }
+    }
+
+    if (st.consent) next(); else draw();
+    return () => stopAll();
+  }, 'studio-view');
 }

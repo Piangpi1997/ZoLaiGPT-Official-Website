@@ -1306,3 +1306,29 @@ html{font-size:16px}
 .pj-emo button.on{outline:2px solid var(--accent)}
 .pj-col button{width:30px;height:30px;border-radius:50%}
 .pj-col button.on{outline:2px solid var(--text);outline-offset:2px}
+
+/* ---------- Teach Zomi ---------- */
+.tz{display:flex;flex-direction:column;gap:12px;padding-bottom:24px}
+.tz-hero{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:24px 16px;border-radius:22px;background:var(--surface);border:1px solid var(--line)}
+.tz-hero>span{font-size:40px}.tz-hero b{font-size:18px}.tz-hero p{margin:0;color:var(--muted);line-height:1.5;font-size:14px}
+.tz-card{padding:14px 16px;border-radius:18px;background:var(--high);color:var(--text);font-size:14px;line-height:1.55}.tz-card p{margin:0 0 8px}.tz-card p:last-child{margin:0}
+.tz-go,.tz-send{width:100%;padding:14px;border-radius:999px;background:var(--accent);color:var(--on-accent,#fff);font-weight:600;font-size:15px}
+.tz-send:disabled{opacity:.4}
+.tz-stop{align-self:center;color:var(--muted);font-size:13px;text-decoration:underline;padding:6px}
+.tz-load{display:grid;place-items:center;padding:80px}.tz-load i{width:30px;height:30px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--accent);animation:spin 1s linear infinite}
+.tz-top{display:flex;align-items:center;gap:8px}.tz-count{padding:6px 12px;border-radius:999px;background:var(--high);font-weight:600}.tz-top small{color:var(--muted)}
+.tz-lead{margin:0;color:var(--muted);font-size:14px;line-height:1.5}
+.tz-sent{display:flex;flex-direction:column;gap:10px;padding:20px 18px;border-radius:22px;background:var(--surface);border:1px solid var(--line)}
+.tz-sent small{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.05em}
+.tz-text{font-size:22px;line-height:1.5;font-weight:500}
+.tz-fix{align-self:flex-start;display:inline-flex;gap:5px;align-items:center;color:var(--accent);font-size:13px;font-weight:600}.tz-fix svg{width:15px;height:15px}
+.tz-edit{width:100%;box-sizing:border-box;border:1px solid var(--line);background:var(--bg,var(--surface));color:var(--text);border-radius:14px;padding:10px 12px;font:inherit;font-size:17px}
+.tz-row{display:flex;justify-content:flex-end;gap:8px}.tz-row button{padding:8px 16px;border-radius:999px;background:var(--high);color:var(--text)}.tz-row .tz-save{background:var(--accent);color:var(--on-accent,#fff)}
+.tz-msg{padding:10px 14px;border-radius:14px;background:color-mix(in srgb,#ff9800 15%,transparent);font-size:14px;line-height:1.45}
+.tz-ctl{display:flex;align-items:center;justify-content:space-around;padding:8px 0}
+.tz-skip,.tz-play{min-width:84px;padding:10px 14px;border-radius:999px;background:var(--high);color:var(--text);font-size:14px}.tz-play:disabled{opacity:.4}
+.tz-mic{--lv:0;position:relative;width:84px;height:84px;border-radius:50%;background:var(--accent);color:#fff;font-size:30px;display:grid;place-items:center;box-shadow:0 10px 24px -10px var(--accent)}
+.tz-mic.recording{background:#ff4d5e}.tz-mic.sending{opacity:.5}
+.tz-ring{position:absolute;inset:calc(-4px - var(--lv) * 16px);border-radius:50%;border:2px solid color-mix(in srgb,var(--accent) 40%,transparent);transition:inset .08s;pointer-events:none}
+.tz-mic.recording .tz-ring{border-color:rgba(255,77,94,.45);background:rgba(255,77,94,.12)}
+.tz-hint{text-align:center;color:var(--muted);font-size:13.5px}

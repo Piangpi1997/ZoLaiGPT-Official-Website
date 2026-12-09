@@ -7,18 +7,18 @@ import {
   getAuth, onAuthStateChanged, signInWithEmailAndPassword, signInWithPopup,
   GoogleAuthProvider, signOut,
 } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
-import { initFeatures, openLive, openBible, openPdf, closeView, readSSE } from './features.js?v=39';
-import { initScreens, openDiscover, openPlansScreen, prefetchNews } from './screens.js?v=39';
-import { initMore, openProfile, openGems, openAttach, popMenu, rowSheet, gemAvatar, IC } from './more.js?v=39';
-import { openImageViewer } from './imgedit.js?v=39';
-import { initTabs, renderTabbar, openMore, openCharacters, closeTabPages, currentCharacter, characterId, setOwner, meAvatar, meHandle, meAvatarOn } from './tabs.js?v=39';
-import { mountCharacter } from './characters.js?v=39';
-import { initGlass } from './glass.js?v=39';
-import { initStudio, openInterpreter, openPodcast, openCanvas, openVideo, openMusic } from './studio.js?v=39';
-import { initPlugins, openPlugins, enabledPlugins, afterConnect } from './plugins.js?v=39';
-import { initPlatform, openGemStore, openTeams, openTelegram, openComputer, openAdmin, openMcp, openStudy, activeTeam, isAdmin, shareGem } from './platform.js?v=39';
-import { initLibrary, openLibrary, openProjects, keepImage, moveToProject } from './library.js?v=39';
-import { initAgent, learnOn, addMemories, memoryChanged, memorySwitches, syncChanged, chatDeleted, pullAll, runResearch, researchCard, runDueTasks, openTasks, runAgentTask, agentCard, knowledgeOn, openKnowledge } from './agent.js?v=39';
+import { initFeatures, openLive, openBible, openPdf, closeView, readSSE } from './features.js?v=40';
+import { initScreens, openDiscover, openPlansScreen, prefetchNews } from './screens.js?v=40';
+import { initMore, openProfile, openGems, openAttach, popMenu, rowSheet, gemAvatar, IC } from './more.js?v=40';
+import { openImageViewer } from './imgedit.js?v=40';
+import { initTabs, renderTabbar, openMore, openCharacters, closeTabPages, currentCharacter, characterId, setOwner, meAvatar, meHandle, meAvatarOn } from './tabs.js?v=40';
+import { mountCharacter } from './characters.js?v=40';
+import { initGlass } from './glass.js?v=40';
+import { initStudio, openInterpreter, openPodcast, openCanvas, openVideo, openMusic } from './studio.js?v=40';
+import { initPlugins, openPlugins, enabledPlugins, afterConnect } from './plugins.js?v=40';
+import { initPlatform, openGemStore, openTeams, openTelegram, openComputer, openAdmin, openMcp, openStudy, activeTeam, isAdmin, shareGem } from './platform.js?v=40';
+import { initLibrary, openLibrary, openProjects, openTeach, keepImage, moveToProject } from './library.js?v=40';
+import { initAgent, learnOn, addMemories, memoryChanged, memorySwitches, syncChanged, chatDeleted, pullAll, runResearch, researchCard, runDueTasks, openTasks, runAgentTask, agentCard, knowledgeOn, openKnowledge } from './agent.js?v=40';
 
 // Public web client configuration (the same as /assets/js/auth.js) — not a secret.
 const firebaseConfig = {
@@ -840,7 +840,7 @@ $('#micBtn').onclick = async () => {
       $('#micBtn').classList.remove('rec'); input.placeholder = t('Ask Zolai GPT');
       const rate = ctx.sampleRate; ctx.close().catch(() => {});
       if (!heard) return;
-      const { encodeWav } = await import('./features.js?v=39');
+      const { encodeWav } = await import('./features.js?v=40');
       const form = new FormData();
       form.append('file', new Blob([encodeWav(chunks, rate, 16000)], { type: 'audio/wav' }), 'speech.wav');
       form.append('language', { zom: 'ctd' }[lang] || (AI_LANG[lang] ? lang : 'en'));
@@ -1080,7 +1080,7 @@ initAgent({
   setLeft: (left) => { if (credits && Number.isFinite(left)) credits.left = left; },
 });
 initLibrary({
-  lang: () => lang, esc, toast, user: () => user, openSheet, closeSheet, chats: () => chats,
+  api, lang: () => lang, esc, toast, user: () => user, openSheet, closeSheet, chats: () => chats,
   chatsChanged: () => { saveChats(); renderChatList(); },
   openChat: (id) => { closeTabPages(); openChat(id); }, startImage: () => { closeTabPages(); openChat(null); startImage(); },
   startProject: (gem) => { closeTabPages(); closeView(); openChat(null, gem); input.focus(); },
@@ -1092,7 +1092,7 @@ initTabs({
   openGemStore: () => { closeTabPages(); openGemStore(); }, openTeams: () => { closeTabPages(); openTeams(); }, openTelegram: () => { closeTabPages(); openTelegram(); }, openComputer: () => { closeTabPages(); openComputer(); }, openAdmin: () => { closeTabPages(); openAdmin(); }, openMcp: () => { closeTabPages(); openMcp(); },
   openDiscover: (b) => { closeTabPages(); openDiscover(b); }, openGems: () => { closeTabPages(); openGems(); },
   openBible: () => { closeTabPages(); openBible(); }, openPlans: () => { closeTabPages(); openPlans(); },
-  openLibrary: () => { closeTabPages(); openLibrary(); }, openProjects: () => { closeTabPages(); openProjects(); },
+  openLibrary: () => { closeTabPages(); openLibrary(); }, openTeach: () => { closeTabPages(); openTeach(); }, openProjects: () => { closeTabPages(); openProjects(); },
   openProfile: () => { closeTabPages(); openProfile(); }, openPdf: () => { closeTabPages(); openPdf(); }, openLive: () => { closeTabPages(); openLive(); },
 });
 
