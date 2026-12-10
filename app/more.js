@@ -1,7 +1,7 @@
 // Zolai GPT web app — Profile (settings), Gems, the "+" attach sheet and the
 // chat menus, as in the Android app.
-import { openView, closeView } from './features.js?v=47';
-import { openGemStore, shareGem } from './platform.js?v=47';
+import { openView, closeView } from './features.js?v=48';
+import { openGemStore, shareGem } from './platform.js?v=48';
 let A;
 export function initMore(helpers) { A = helpers; }
 const $ = (s, r = document) => r.querySelector(s);
@@ -191,14 +191,16 @@ export function openProfile() {
         ${meCard(c)}
         <label class="psearch"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg><input type="search" autocomplete="off" placeholder="${esc(L('Search settings', 'Setting ရှာ', 'Setting zong'))}"></label>
         <div class="pgroup">${row(IC.award, L('Plans & credits', 'Plan နဲ့ Credits', 'Plans & credits'), c?.unlimited ? '∞' : L('Buy credits', 'Credits ဝယ်မယ်', 'Buy credits'), 'plans')}${row(IC.usage, L('Usage', 'အသုံးပြုမှု', 'Zatna'), c?.unlimited ? '∞' : (c ? Math.round(c.left || 0).toLocaleString() + ' ' + L('left', 'ကျန်', 'om') : ''), 'usage')}</div>
-        <div class="pg-sec">Account</div>
-        <div class="pgroup">${row(IC.bookmark, L('Saved info', 'မှတ်ထားတာ', 'Kikhol thu te'), (v('zgapp-saved', []).length || L('None', 'မရှိ', 'Om lo')) + '', 'saved')}${row(IC.globe, L('Language', 'ဘာသာစကား', 'Kampau'), (LANGS.find(([k]) => k === A.lang()) || LANGS[1])[1], 'lang')}${row(IC.voice, L('Live voice', 'Live အသံ', 'Live aw'), v('zgapp-voice', 'Aoede'), 'voice')}${row(IC.voice, L('AI personality', 'AI ပုံစံ', 'AI ziadan'), persLabel(v('zgapp-personality', 'Default')), 'pers')}</div>
-        <div class="pg-sec">${esc(L('Appearance', 'ပုံစံ', 'Deihdan'))}</div>
-        <div class="pgroup">${row(IC.moon, L('Theme', 'Theme', 'Muhdan'), { system: L('System', 'ဖုန်းအတိုင်း', 'Phone bang'), light: L('Light', 'အလင်း', 'Vak'), dark: L('Dark', 'အမှောင်', 'Mial') }[v('zgapp-theme', 'system')], 'theme')}${row(IC.tt, L('Text size', 'စာလုံးအရွယ်', 'Laimal lianzah'), { s: L('Small', 'သေး', 'Neu'), m: L('Normal', 'ပုံမှန်', 'Pangngai'), l: L('Large', 'ကြီး', 'Lian') }[v('zgapp-size', 'm')], 'size')}${row(IC.palette, L('Chat colour', 'Chat အရောင်', 'Chat rong'), L(...(TINTS.find((x) => x[0] === v('zgapp-tint', 'purple')) || TINTS[0])[2]), 'tint', `<span class="tint-dot" style="background:${(TINTS.find((x) => x[0] === v('zgapp-tint', 'purple')) || TINTS[0])[1]}"></span>`)}${row(IC.book, 'Tedim Lai Siangtho', v('zgapp-bible2', { v: 'TB77' }).v, 'bible')}${row(IC.book, L('Verse of the day on home', 'ပင်မမှာ ယနေ့ ကျမ်းချက်', 'Inn ah tuni Lai Siangtho'), v('zgapp-votd', true) ? L('On', 'ဖွင့်', 'On') : L('Off', 'ပိတ်', 'Off'), 'votd')}</div>
-        <div class="pg-sec">${esc(L('Privacy', 'ကိုယ်ရေး', 'Kidalna'))}</div>
-        <div class="pgroup">${row(IC.shield, L('Privacy & terms', 'Privacy နဲ့ စည်းကမ်း', 'Privacy leh thukhun'), '', 'privacy')}${row(IC.bookmark, L('Export my data', 'ကိုယ့် data ထုတ်ယူ', 'Ka data la khia'), 'JSON', 'export')}</div>
+        <div class="pg-sec">${esc(L('Account', 'အကောင့်', 'Account'))}</div>
+        <div class="pgroup">${row(IC.globe, L('Language', 'ဘာသာစကား', 'Kampau'), (LANGS.find(([k]) => k === A.lang()) || LANGS[1])[1], 'lang')}${row(IC.bookmark, L('Saved info', 'မှတ်ထားတာ', 'Kikhol thu te'), (v('zgapp-saved', []).length || L('None', 'မရှိ', 'Om lo')) + '', 'saved')}</div>
+        <div class="pg-sec">${esc(L('Look', 'ပုံစံ', 'Deihdan'))}</div>
+        <div class="pgroup">${row(IC.moon, L('Theme', 'Theme', 'Muhdan'), { system: L('System', 'ဖုန်းအတိုင်း', 'Phone bang'), light: L('Light', 'အလင်း', 'Vak'), dark: L('Dark', 'အမှောင်', 'Mial') }[v('zgapp-theme', 'system')], 'theme')}${row(IC.tt, L('Text size', 'စာလုံးအရွယ်', 'Laimal lianzah'), { s: L('Small', 'သေး', 'Neu'), m: L('Normal', 'ပုံမှန်', 'Pangngai'), l: L('Large', 'ကြီး', 'Lian') }[v('zgapp-size', 'm')], 'size')}${row(IC.palette, L('Chat colour', 'Chat အရောင်', 'Chat rong'), L(...(TINTS.find((x) => x[0] === v('zgapp-tint', 'purple')) || TINTS[0])[2]), 'tint', `<span class="tint-dot" style="background:${(TINTS.find((x) => x[0] === v('zgapp-tint', 'purple')) || TINTS[0])[1]}"></span>`)}${row(IC.book, L('Verse of the day on home', 'ပင်မမှာ ယနေ့ ကျမ်းချက်', 'Inn ah tuni Lai Siangtho'), v('zgapp-votd', true) ? L('On', 'ဖွင့်', 'On') : L('Off', 'ပိတ်', 'Off'), 'votd')}</div>
+        <div class="pg-sec">${esc(L('AI and voice', 'AI နဲ့ အသံ', 'AI le aw'))}</div>
+        <div class="pgroup">${row(IC.voice, L('AI personality', 'AI ပုံစံ', 'AI ziadan'), persLabel(v('zgapp-personality', 'Default')), 'pers')}${row(IC.voice, L('Live voice', 'Live အသံ', 'Live aw'), v('zgapp-voice', 'Aoede'), 'voice')}${row(IC.book, 'Tedim Lai Siangtho', v('zgapp-bible2', { v: 'TB77' }).v, 'bible')}</div>
+        <div class="pg-sec">${esc(L('Data and privacy', 'Data နဲ့ ကိုယ်ရေး', 'Data le kidalna'))}</div>
+        <div class="pgroup">${row(IC.bookmark, L('Export my data', 'ကိုယ့် data ထုတ်ယူ', 'Ka data la khia'), 'JSON', 'export')}${row(IC.shield, L('Privacy & terms', 'Privacy နဲ့ စည်းကမ်း', 'Privacy leh thukhun'), '', 'privacy')}</div>
         <div class="pg-sec">${esc(L('Help', 'အကူအညီ', 'Huhna'))}</div>
-        <div class="pgroup">${row(IC.help, L('Help centre', 'အကူအညီ', 'Huhna mun'), '', 'help')}${row(IC.phone, 'Android app', '4.1.0', 'android')}${row(IC.info, 'About Zolai GPT', 'Web · 4.1', 'about')}</div>
+        <div class="pgroup">${row(IC.help, L('Help centre', 'အကူအညီ', 'Huhna mun'), '', 'help')}${row(IC.info, L("What's new", 'အသစ်တွေ', 'A thak te'), 'v48', 'news')}${row(IC.phone, 'Android app', '4.5.3', 'android')}${row(IC.info, 'About Zolai GPT', 'Web · 4.1', 'about')}</div>
         <div class="pgroup">${row(IC.out, L('Sign out', 'ထွက်မယ်', 'Paikhia'), '', 'out').replace('class="prow"', 'class="prow danger"')}</div>
       </div>`;
       // Settings search: hide rows that do not match, and groups left empty.
@@ -229,6 +231,7 @@ export function openProfile() {
       else if (r === 'bible') { closeView(); A.openBible(); }
       else if (r === 'saved') savedInfo(draw);
       else if (r === 'export') exportData();
+      else if (r === 'news') whatsNew();
       else if (r === 'pers') pick(L('AI personality', 'AI ပုံစံ', 'AI ziadan'), PERS.map((k) => [k, persLabel(k)]), v('zgapp-personality', 'Default'), (k) => store.set('zgapp-personality', k));
       else if (r === 'votd') { const on = !v('zgapp-votd', true); store.set('zgapp-votd', on); if (!on) document.querySelector('#empty .votd')?.remove(); draw(); }
       else if (r === 'sc-projects') A.openProjects();
@@ -266,6 +269,20 @@ function meCard(c) {
       <span class="pr-go">${esc(L('Usage', 'အသုံးပြုမှု', 'Zatna'))} ›</span></button>
     <div class="pscs">${sc('projects', S2('<path d="M3.5 7.5a2 2 0 0 1 2-2h4l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/>'), 'Projects')}${sc('images', S2('<rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="9" cy="10" r="1.8"/><path d="M20.5 16l-5-5-9 9"/>'), L('Images', 'ပုံများ', 'Lim te'))}${sc('notebook', S2('<path d="M9 4h6l-1 6 3 3H7l3-3zM12 13v7"/>'), 'Notebook')}${sc('gems', S2('<path d="M6 4h12l3 5-9 11L3 9z"/><path d="M3 9h18"/>'), 'Gems')}${sc('teams', S2('<circle cx="9" cy="9" r="3"/><circle cx="17" cy="10" r="2.5"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0M14 19a4 4 0 0 1 7 0"/>'), L('Teams', 'Team', 'Team'))}</div>
     <div class="pstats">${stat(chats.filter((x) => x.updated >= month.getTime()).length, L('chats this month', 'ဒီလ chat', 'tu kha chat'))}${stat(chats.reduce((n, x) => n + x.messages.filter((m) => m.role === 'user').length, 0), L('questions', 'မေးခွန်း', 'dotna'))}${stat(notes, L('pinned notes', 'Pin မှတ်စု', 'pin te'))}${stat('🔥 ' + bibleStreak(), L('Bible streak', 'Bible streak', 'Bible streak'))}</div>`;
+}
+function whatsNew() {
+  const w = document.createElement('div');
+  const items = [
+    ['v48', L("Settings in clear groups, What's new", 'Settings အုပ်စုသစ်၊ အသစ်တွေ', 'Settings, A thak te')],
+    ['v47', L('Maths formulas, Python Run, Bible reading plans', 'သင်္ချာ ပုံသေနည်း၊ Python Run၊ Bible ဖတ်ရှုမှု plan', 'Maths, Python Run, Bible simna plan')],
+    ['v46', L('Code cards: colours, line numbers, Run, Preview, Explain', 'Code card: အရောင်၊ နံပါတ်၊ Run၊ Preview၊ ရှင်းပြ', 'Code card: Run, Preview, Genna')],
+    ['v45', L('Verse of the day, Bible streak, read-along, AI personality', 'ယနေ့ ကျမ်းချက်၊ Bible streak၊ Read-along၊ AI ပုံစံ', 'Tuni Lai Siangtho, streak, read-along, AI ziadan')],
+    ['v44', L('Intent preview, Profile credits ring and stats, export my data', 'Intent preview၊ Profile credits ring၊ data ထုတ်ယူ', 'Intent preview, Profile, data la khia')],
+    ['v43', L('Today in 60 seconds, Notebook, selection bar, question scrubber', 'ဒီနေ့ ၆၀ စက္ကန့်၊ Notebook၊ စာရွေး bar၊ Scrubber', 'Tuni seconds 60, Notebook, scrubber')],
+    ['v42', L('Search everything (Ctrl+K), change answer, undo delete, Bible timeline', 'အားလုံး ရှာ (Ctrl+K)၊ အဖြေ ပြင်၊ Undo၊ Bible timeline', 'Khempeuh zong, Undo, Bible hunbawl')],
+  ];
+  w.innerHTML = `<h3>${esc(L("What's new", 'အသစ်တွေ', 'A thak te'))}</h3>` + items.map(([v, t]) => `<div class="vrow" style="cursor:default"><span><b>${esc(v)}</b><small>${esc(t)}</small></span></div>`).join('');
+  A.openSheet(w);
 }
 // Export my data: chats, saved info, notebook, projects and bookmarks, as one JSON file.
 function exportData() {
