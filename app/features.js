@@ -2,8 +2,9 @@
 // Everything goes through the same signed-in /api/* calls as the Android app.
 let A; // helpers from app.js: api, t, tx, lang(), toast, openPlans, el, esc, user(), ask(text)
 
-import { openTimeline } from './timeline.js?v=44';
-import { byId as characterById, drawCharacter } from './characters.js?v=44';
+import { openTimeline } from './timeline.js?v=45';
+import { recordRead, streak, chaptersRead } from './bibleday.js?v=45';
+import { byId as characterById, drawCharacter } from './characters.js?v=45';
 export function initFeatures(helpers) { A = helpers; }
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -478,7 +479,12 @@ export function openBible() {
     $('.prev', body).onclick = () => move(-1); $('.next', body).onclick = () => move(1);
     $('.rd-title', body).onclick = pickBook;
     $('.ver-pill', body).onclick = versionsPage;
-    $('.more', body).onclick = () => { menu.hidden = !menu.hidden; };
+    $('.more', body).onclick = () => {
+      menu.hidden = !menu.hidden;
+      let st = menu.querySelector('.rd-streak'); if (!st) { st = document.createElement('div'); st.className = 'rd-streak'; menu.prepend(st); }
+      const n = streak();
+      st.textContent = `🔥 ${L(`${n}-day streak`, `${n} ရက် ဆက်တိုက်`, `ni ${n} kizom`)} · ${L(`${chaptersRead()} chapters read`, `အခန်း ${chaptersRead()} ဖတ်ပြီး`, `cang ${chaptersRead()} sim zo`)}`;
+    };
     menu.onclick = (e) => { const m = e.target.closest('button')?.dataset.m; menu.hidden = true; if (m === 'marks') marks(); if (m === 'versions') versionsPage(); if (m === 'news') A.openDiscover(true); if (m === 'timeline') openTimeline(A, (b, c) => { pos = { ...pos, b, c }; load(); }); };
     $('.search', body).onclick = search;
     $('.theme', body).onclick = () => { prefs.theme = { normal: 'sepia', sepia: 'night', night: 'normal' }[prefs.theme]; apply(); };
@@ -781,7 +787,7 @@ export function openBible() {
           if (!r.ok) throw await errorText(r);
           ch = await r.json(); bibleCache.set(key, ch);
         }
-        verses.innerHTML = '';
+        verses.innerHTML = ''; recordRead(pos.b, pos.c);
         verses.lang = dl ? dl.lang : pos.v === 'BJB' ? 'my' : pos.v === 'KJV' ? 'en' : 'ctd';
         verses.dir = dl?.rtl ? 'rtl' : 'ltr';
         let words = 0;

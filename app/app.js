@@ -7,20 +7,21 @@ import {
   getAuth, onAuthStateChanged, signInWithEmailAndPassword, signInWithPopup,
   GoogleAuthProvider, signOut,
 } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
-import { initFeatures, openLive, openBible, openPdf, closeView, readSSE } from './features.js?v=44';
-import { initScreens, openDiscover, openPlansScreen, prefetchNews } from './screens.js?v=44';
-import { initNotebook, openNotebook, pin as pinNote, PIN_IC } from './notebook.js?v=44';
-import { initMore, openProfile, openGems, openAttach, popMenu, rowSheet, gemAvatar, IC } from './more.js?v=44';
-import { openImageViewer } from './imgedit.js?v=44';
-import { initTabs, renderTabbar, openMore, openCharacters, closeTabPages, currentCharacter, characterId, setOwner, meAvatar, meHandle, meAvatarOn, HUB, openHub } from './tabs.js?v=44';
-import { mountCharacter } from './characters.js?v=44';
-import { initGlass } from './glass.js?v=44';
-import { initStudio, openInterpreter, openPodcast, openCanvas, openVideo, openMusic } from './studio.js?v=44';
-import { initPlugins, openPlugins, enabledPlugins, afterConnect } from './plugins.js?v=44';
-import { initPlatform, openGemStore, openTeams, openTelegram, openComputer, openAdmin, openMcp, openStudy, activeTeam, isAdmin, shareGem } from './platform.js?v=44';
-import { initUsage, openUsage } from './usage.js?v=44';
-import { initLibrary, openLibrary, openProjects, openTeach, keepImage, moveToProject } from './library.js?v=44';
-import { initAgent, learnOn, addMemories, memoryChanged, memorySwitches, syncChanged, chatDeleted, pullAll, runResearch, researchCard, runDueTasks, openTasks, runAgentTask, agentCard, knowledgeOn, openKnowledge } from './agent.js?v=44';
+import { initFeatures, openLive, openBible, openPdf, closeView, readSSE } from './features.js?v=45';
+import { initScreens, openDiscover, openPlansScreen, prefetchNews } from './screens.js?v=45';
+import { homeVerse } from './bibleday.js?v=45';
+import { initNotebook, openNotebook, pin as pinNote, PIN_IC } from './notebook.js?v=45';
+import { initMore, openProfile, openGems, openAttach, popMenu, rowSheet, gemAvatar, IC } from './more.js?v=45';
+import { openImageViewer } from './imgedit.js?v=45';
+import { initTabs, renderTabbar, openMore, openCharacters, closeTabPages, currentCharacter, characterId, setOwner, meAvatar, meHandle, meAvatarOn, HUB, openHub } from './tabs.js?v=45';
+import { mountCharacter } from './characters.js?v=45';
+import { initGlass } from './glass.js?v=45';
+import { initStudio, openInterpreter, openPodcast, openCanvas, openVideo, openMusic } from './studio.js?v=45';
+import { initPlugins, openPlugins, enabledPlugins, afterConnect } from './plugins.js?v=45';
+import { initPlatform, openGemStore, openTeams, openTelegram, openComputer, openAdmin, openMcp, openStudy, activeTeam, isAdmin, shareGem } from './platform.js?v=45';
+import { initUsage, openUsage } from './usage.js?v=45';
+import { initLibrary, openLibrary, openProjects, openTeach, keepImage, moveToProject } from './library.js?v=45';
+import { initAgent, learnOn, addMemories, memoryChanged, memorySwitches, syncChanged, chatDeleted, pullAll, runResearch, researchCard, runDueTasks, openTasks, runAgentTask, agentCard, knowledgeOn, openKnowledge } from './agent.js?v=45';
 
 // Public web client configuration (the same as /assets/js/auth.js) — not a secret.
 const firebaseConfig = {
@@ -140,6 +141,7 @@ function drawLangRow(row) {
   }
 }
 function greet() {
+  document.querySelector('#empty .votd')?.remove();
   if (current?.gem) {
     const g = current.gem;
     $('#emptyMark').innerHTML = gemAvatar(g, 64);
@@ -153,6 +155,7 @@ function greet() {
   $('#hello').textContent = lang === 'my' ? `မင်္ဂလာပါ${name ? ' ' + name : ''}၊ ဘာကူညီပေးရမလဲ?`
     : lang === 'zom' ? `${name ? 'Hi ' + name : 'Chibai'}, bang kong panpih thei diam?`
     : `${name ? 'Hi ' + name : 'Hi there'}, what can I help with?`;
+  if (user && store.get('zgapp-votd', true)) setTimeout(() => homeVerse(helpers, $('#empty')), 0);
 }
 
 let toastTimer;
@@ -780,6 +783,24 @@ function updateLast() { updateAt(current.messages.length - 1); scrollDown(); }
 // ---------- Read aloud (Pro, like the app) ----------
 let reading = null, audio = null;
 function stopReading() { if (audio) { audio.pause(); audio = null; } const was = reading; reading = null; if (was && current) { const i = current.messages.indexOf(was); if (i >= 0) updateAt(i); } }
+// Read-along: highlight the paragraph being spoken (estimated from its share of the text).
+function followAlong(a, index) {
+  const node = $('#msgs').children[index]; if (!node) return;
+  const blocks = [...node.querySelectorAll('.md p, .md li, .md h1, .md h2, .md h3, .md h4, .md blockquote, .md td')].filter((b) => !b.querySelector('p, li'));
+  if (!blocks.length) return;
+  let sum = 0; const ends = blocks.map((b) => (sum += Math.max(1, b.textContent.length)));
+  const total = Math.min(sum, 1200);
+  let last = -1;
+  a.ontimeupdate = () => {
+    if (!a.duration || !isFinite(a.duration)) return;
+    const pos = (a.currentTime / a.duration) * total;
+    const i = Math.max(0, ends.findIndex((e) => e >= pos));
+    if (i === last) return;
+    blocks[last]?.classList.remove('ra-on'); blocks[i].classList.add('ra-on'); last = i;
+    const r = blocks[i].getBoundingClientRect();
+    if (r.top < 70 || r.bottom > innerHeight - 160) blocks[i].scrollIntoView({ block: 'center', behavior: 'smooth' });
+  };
+}
 async function readAloud(m, index) {
   if (reading === m) { stopReading(); return; }
   stopReading(); reading = m; updateAt(index);
@@ -789,6 +810,7 @@ async function readAloud(m, index) {
     if (!r.ok) throw new Error();
     audio = new Audio(URL.createObjectURL(await r.blob()));
     audio.onended = () => stopReading();
+    followAlong(audio, index);
     if (reading === m) await audio.play();
   } catch { reading = null; updateAt(index); toast(t('failed')); }
 }
@@ -907,7 +929,7 @@ $('#micBtn').onclick = async () => {
       $('#micBtn').classList.remove('rec'); input.placeholder = t('Ask Zolai GPT');
       const rate = ctx.sampleRate; ctx.close().catch(() => {});
       if (!heard) return;
-      const { encodeWav } = await import('./features.js?v=44');
+      const { encodeWav } = await import('./features.js?v=45');
       const form = new FormData();
       form.append('file', new Blob([encodeWav(chunks, rate, 16000)], { type: 'audio/wav' }), 'speech.wav');
       form.append('language', { zom: 'ctd' }[lang] || (AI_LANG[lang] ? lang : 'en'));
@@ -1034,6 +1056,7 @@ async function ask(research = false, agentRun = false) {
       localTime: now.toLocaleString('en-GB', { dateStyle: 'full', timeStyle: 'short' }),
       timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
       plugins: enabledPlugins(), knowledge: knowledgeOn() || undefined, team: activeTeam() || undefined,
+      personality: store.get('zgapp-personality', 'Default') === 'Default' ? undefined : store.get('zgapp-personality'),
     },
   };
   let frame = 0;

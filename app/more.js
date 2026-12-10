@@ -1,7 +1,7 @@
 // Zolai GPT web app — Profile (settings), Gems, the "+" attach sheet and the
 // chat menus, as in the Android app.
-import { openView, closeView } from './features.js?v=44';
-import { openGemStore, shareGem } from './platform.js?v=44';
+import { openView, closeView } from './features.js?v=45';
+import { openGemStore, shareGem } from './platform.js?v=45';
 let A;
 export function initMore(helpers) { A = helpers; }
 const $ = (s, r = document) => r.querySelector(s);
@@ -192,9 +192,9 @@ export function openProfile() {
         <label class="psearch"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg><input type="search" autocomplete="off" placeholder="${esc(L('Search settings', 'Setting ရှာ', 'Setting zong'))}"></label>
         <div class="pgroup">${row(IC.award, L('Plans & credits', 'Plan နဲ့ Credits', 'Plans & credits'), c?.unlimited ? '∞' : L('Buy credits', 'Credits ဝယ်မယ်', 'Buy credits'), 'plans')}${row(IC.usage, L('Usage', 'အသုံးပြုမှု', 'Zatna'), c?.unlimited ? '∞' : (c ? Math.round(c.left || 0).toLocaleString() + ' ' + L('left', 'ကျန်', 'om') : ''), 'usage')}</div>
         <div class="pg-sec">Account</div>
-        <div class="pgroup">${row(IC.bookmark, L('Saved info', 'မှတ်ထားတာ', 'Kikhol thu te'), (v('zgapp-saved', []).length || L('None', 'မရှိ', 'Om lo')) + '', 'saved')}${row(IC.globe, L('Language', 'ဘာသာစကား', 'Kampau'), (LANGS.find(([k]) => k === A.lang()) || LANGS[1])[1], 'lang')}${row(IC.voice, L('Live voice', 'Live အသံ', 'Live aw'), v('zgapp-voice', 'Aoede'), 'voice')}</div>
+        <div class="pgroup">${row(IC.bookmark, L('Saved info', 'မှတ်ထားတာ', 'Kikhol thu te'), (v('zgapp-saved', []).length || L('None', 'မရှိ', 'Om lo')) + '', 'saved')}${row(IC.globe, L('Language', 'ဘာသာစကား', 'Kampau'), (LANGS.find(([k]) => k === A.lang()) || LANGS[1])[1], 'lang')}${row(IC.voice, L('Live voice', 'Live အသံ', 'Live aw'), v('zgapp-voice', 'Aoede'), 'voice')}${row(IC.voice, L('AI personality', 'AI ပုံစံ', 'AI ziadan'), persLabel(v('zgapp-personality', 'Default')), 'pers')}</div>
         <div class="pg-sec">${esc(L('Appearance', 'ပုံစံ', 'Deihdan'))}</div>
-        <div class="pgroup">${row(IC.moon, L('Theme', 'Theme', 'Muhdan'), { system: L('System', 'ဖုန်းအတိုင်း', 'Phone bang'), light: L('Light', 'အလင်း', 'Vak'), dark: L('Dark', 'အမှောင်', 'Mial') }[v('zgapp-theme', 'system')], 'theme')}${row(IC.tt, L('Text size', 'စာလုံးအရွယ်', 'Laimal lianzah'), { s: L('Small', 'သေး', 'Neu'), m: L('Normal', 'ပုံမှန်', 'Pangngai'), l: L('Large', 'ကြီး', 'Lian') }[v('zgapp-size', 'm')], 'size')}${row(IC.palette, L('Chat colour', 'Chat အရောင်', 'Chat rong'), L(...(TINTS.find((x) => x[0] === v('zgapp-tint', 'purple')) || TINTS[0])[2]), 'tint', `<span class="tint-dot" style="background:${(TINTS.find((x) => x[0] === v('zgapp-tint', 'purple')) || TINTS[0])[1]}"></span>`)}${row(IC.book, 'Tedim Lai Siangtho', v('zgapp-bible2', { v: 'TB77' }).v, 'bible')}</div>
+        <div class="pgroup">${row(IC.moon, L('Theme', 'Theme', 'Muhdan'), { system: L('System', 'ဖုန်းအတိုင်း', 'Phone bang'), light: L('Light', 'အလင်း', 'Vak'), dark: L('Dark', 'အမှောင်', 'Mial') }[v('zgapp-theme', 'system')], 'theme')}${row(IC.tt, L('Text size', 'စာလုံးအရွယ်', 'Laimal lianzah'), { s: L('Small', 'သေး', 'Neu'), m: L('Normal', 'ပုံမှန်', 'Pangngai'), l: L('Large', 'ကြီး', 'Lian') }[v('zgapp-size', 'm')], 'size')}${row(IC.palette, L('Chat colour', 'Chat အရောင်', 'Chat rong'), L(...(TINTS.find((x) => x[0] === v('zgapp-tint', 'purple')) || TINTS[0])[2]), 'tint', `<span class="tint-dot" style="background:${(TINTS.find((x) => x[0] === v('zgapp-tint', 'purple')) || TINTS[0])[1]}"></span>`)}${row(IC.book, 'Tedim Lai Siangtho', v('zgapp-bible2', { v: 'TB77' }).v, 'bible')}${row(IC.book, L('Verse of the day on home', 'ပင်မမှာ ယနေ့ ကျမ်းချက်', 'Inn ah tuni Lai Siangtho'), v('zgapp-votd', true) ? L('On', 'ဖွင့်', 'On') : L('Off', 'ပိတ်', 'Off'), 'votd')}</div>
         <div class="pg-sec">${esc(L('Privacy', 'ကိုယ်ရေး', 'Kidalna'))}</div>
         <div class="pgroup">${row(IC.shield, L('Privacy & terms', 'Privacy နဲ့ စည်းကမ်း', 'Privacy leh thukhun'), '', 'privacy')}${row(IC.bookmark, L('Export my data', 'ကိုယ့် data ထုတ်ယူ', 'Ka data la khia'), 'JSON', 'export')}</div>
         <div class="pg-sec">${esc(L('Help', 'အကူအညီ', 'Huhna'))}</div>
@@ -229,6 +229,8 @@ export function openProfile() {
       else if (r === 'bible') { closeView(); A.openBible(); }
       else if (r === 'saved') savedInfo(draw);
       else if (r === 'export') exportData();
+      else if (r === 'pers') pick(L('AI personality', 'AI ပုံစံ', 'AI ziadan'), PERS.map((k) => [k, persLabel(k)]), v('zgapp-personality', 'Default'), (k) => store.set('zgapp-personality', k));
+      else if (r === 'votd') { const on = !v('zgapp-votd', true); store.set('zgapp-votd', on); if (!on) document.querySelector('#empty .votd')?.remove(); draw(); }
       else if (r === 'sc-projects') A.openProjects();
       else if (r === 'sc-images') A.openLibrary();
       else if (r === 'sc-notebook') A.openNotebook();
@@ -242,6 +244,10 @@ export function openProfile() {
     };
   });
 }
+const bibleStreak = () => { try { const d = new Set(JSON.parse(localStorage.getItem('zgapp-bible-days') || '[]')); const f = (t) => { const x = new Date(t); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`; }; let n = 0, t = Date.now(); if (!d.has(f(t))) t -= 864e5; while (d.has(f(t))) { n++; t -= 864e5; } return n; } catch { return 0; } };
+// AI personality: the server knows these names (lib/context.ts PERSONALITY).
+const PERS = ['Default', 'Friendly', 'Teacher', 'Bible study', 'Kids', 'Calm', 'Short and direct'];
+const persLabel = (k) => ({ Default: L('Default', 'ပုံမှန်', 'A tavuan'), Friendly: L('Friendly', 'ရင်းနှီး', 'Lawm bang'), Teacher: L('Teacher', 'ဆရာ', 'Sia'), 'Bible study': L('Bible study', 'ကျမ်းစာ လေ့လာ', 'Lai Siangtho sinna'), Kids: L('Kids', 'ကလေး', 'Naupang'), Calm: L('Calm', 'အေးဆေး', 'Nem'), 'Short and direct': L('Short and direct', 'တိုတို တိုက်ရိုက်', 'Tom le tangtak') })[k] || k;
 // Profile top: credits ring, quick shortcuts and private stats.
 function meCard(c) {
   const left = c?.left ?? 0, used = c?.used ?? 0, total = Math.max(1, left + used);
@@ -259,7 +265,7 @@ function meCard(c) {
       <span class="pr-t"><b>${c?.unlimited ? '∞' : esc(left.toLocaleString())} ${esc(L('credits left', 'credits ကျန်', 'credits om lai'))}</b><small>${esc((c?.plan ? c.plan[0].toUpperCase() + c.plan.slice(1) : 'Free') + (days != null ? ' · ' + L(`renews in ${days} days`, `${days} ရက်နေရင် သက်တမ်းတိုး`, `ni ${days} ah thak`) : ''))}</small></span>
       <span class="pr-go">${esc(L('Usage', 'အသုံးပြုမှု', 'Zatna'))} ›</span></button>
     <div class="pscs">${sc('projects', S2('<path d="M3.5 7.5a2 2 0 0 1 2-2h4l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/>'), 'Projects')}${sc('images', S2('<rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="9" cy="10" r="1.8"/><path d="M20.5 16l-5-5-9 9"/>'), L('Images', 'ပုံများ', 'Lim te'))}${sc('notebook', S2('<path d="M9 4h6l-1 6 3 3H7l3-3zM12 13v7"/>'), 'Notebook')}${sc('gems', S2('<path d="M6 4h12l3 5-9 11L3 9z"/><path d="M3 9h18"/>'), 'Gems')}${sc('teams', S2('<circle cx="9" cy="9" r="3"/><circle cx="17" cy="10" r="2.5"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0M14 19a4 4 0 0 1 7 0"/>'), L('Teams', 'Team', 'Team'))}</div>
-    <div class="pstats">${stat(chats.filter((x) => x.updated >= month.getTime()).length, L('chats this month', 'ဒီလ chat', 'tu kha chat'))}${stat(chats.reduce((n, x) => n + x.messages.filter((m) => m.role === 'user').length, 0), L('questions', 'မေးခွန်း', 'dotna'))}${stat(notes, L('pinned notes', 'Pin မှတ်စု', 'pin te'))}</div>`;
+    <div class="pstats">${stat(chats.filter((x) => x.updated >= month.getTime()).length, L('chats this month', 'ဒီလ chat', 'tu kha chat'))}${stat(chats.reduce((n, x) => n + x.messages.filter((m) => m.role === 'user').length, 0), L('questions', 'မေးခွန်း', 'dotna'))}${stat(notes, L('pinned notes', 'Pin မှတ်စု', 'pin te'))}${stat('🔥 ' + bibleStreak(), L('Bible streak', 'Bible streak', 'Bible streak'))}</div>`;
 }
 // Export my data: chats, saved info, notebook, projects and bookmarks, as one JSON file.
 function exportData() {
