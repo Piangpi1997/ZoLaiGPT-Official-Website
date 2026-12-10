@@ -1,6 +1,6 @@
 // Zolai GPT web app — screens copied from the Android app: Discover (Thuthak),
 // Bible news + Study library, and Plans & credits.
-import { openView, closeView } from './features.js?v=49';
+import { openView, closeView } from './features.js?v=50';
 let A;
 export function initScreens(helpers) { A = helpers; }
 const $ = (s, r = document) => r.querySelector(s);
@@ -94,12 +94,30 @@ export function openDiscover(bible = false) {
         const img = s.image ? `<img src="${esc(s.image)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : '';
         const ago = s.published ? agoText(s.published) : (s.when || '');
         c.innerHTML = `<button class="st-main">${img}<div class="when">${i === 0 ? esc(L('Trending now', 'လူကြိုက်များနေ', 'Tu-in a lar')) : esc(ago)}</div><h3 class="serif">${esc(s.title)}</h3>${s.summary ? `<p>${esc(s.summary)}</p>` : ''}</button>
-          <div class="st-meta"><span>${i === 0 && ago ? esc(ago) + ' · ' : ''}${esc(s.source || host(s.url))}</span><button class="st-listen"><svg viewBox="0 0 24 24"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4.5" height="6.5" rx="2"/><rect x="16.5" y="14" width="4.5" height="6.5" rx="2"/></svg><span>${esc(L('Listen', 'နားထောင်', 'Ngai'))}</span></button><button class="st-share" aria-label="Share"><svg viewBox="0 0 24 24"><circle cx="18" cy="5.5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="18.5" r="2.5"/><path d="M8.2 10.8l7.6-4M8.2 13.2l7.6 4"/></svg></button></div>
+          <div class="st-meta"><span>${i === 0 && ago ? esc(ago) + ' · ' : ''}${esc(s.source || host(s.url))}${s.also?.length ? ` · ${esc(s.also[0].source)}${s.also.length > 1 ? ' +' + (s.also.length - 1) : ''}` : ''}</span><button class="st-listen"><svg viewBox="0 0 24 24"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4.5" height="6.5" rx="2"/><rect x="16.5" y="14" width="4.5" height="6.5" rx="2"/></svg><span>${esc(L('Listen', 'နားထောင်', 'Ngai'))}</span></button><button class="st-share" aria-label="Share"><svg viewBox="0 0 24 24"><circle cx="18" cy="5.5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="18.5" r="2.5"/><path d="M8.2 10.8l7.6-4M8.2 13.2l7.6 4"/></svg></button></div>
           <a class="st-src" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(L('Read at the source', 'မူရင်းမှာ ဖတ်မယ်', 'A bulpi ah sim'))} ↗</a>`;
         c.querySelector('.st-main').onclick = () => {
           closeView();
           A.ask(L(`Tell me more about this story: ${s.title}\n${s.url}`, `ဒီသတင်းအကြောင်း အသေးစိတ် ပြောပြပါ: ${s.title}\n${s.url}`, `Hih thuthak tawh kisai a kicing zaw in gen in: ${s.title}\n${s.url}`));
         };
+        // Grouped story: the same news from other sources, so differences can be read.
+        if (s.also?.length) {
+          const more = document.createElement('button'); more.className = 'st-also';
+          more.textContent = L(`${s.also.length + 1} sources`, `သတင်းရင်းမြစ် ${s.also.length + 1} ခု`, `Source ${s.also.length + 1}`);
+          more.onclick = () => {
+            const w = document.createElement('div');
+            w.innerHTML = `<h3>${esc(L('What sources say', 'သတင်းရင်းမြစ်တွေ ဘာပြောလဲ', 'Source te in bang gen'))}</h3>`;
+            for (const x of [{ source: s.source, url: s.url, title: s.title }, ...s.also]) {
+              const a = document.createElement('a'); a.className = 'vrow'; a.href = x.url; a.target = '_blank'; a.rel = 'noopener noreferrer';
+              a.innerHTML = `<span><b>${esc(x.source || host(x.url))}</b><small>${esc(x.title)}</small></span>`; w.append(a);
+            }
+            const ask = document.createElement('button'); ask.className = 'btn dark'; ask.style.marginTop = '12px';
+            ask.textContent = L('Compare them for me', 'နှိုင်းယှဉ်ပေးပါ', 'Kiteh in en sak in');
+            ask.onclick = () => { A.closeSheet(); closeView(); A.ask(L('Compare how these sources report this story. Say what they agree on and where they differ:\n', 'ဒီသတင်းကို သတင်းရင်းမြစ်တွေ ဘယ်လို ရေးလဲ နှိုင်းယှဉ်ပါ။ တူတာနဲ့ ကွဲတာ ပြောပါ:\n', 'Hih thu source te in a gelh dan kiteh in en in:\n') + [s, ...s.also].map((x) => `- ${x.source}: ${x.title} ${x.url}`).join('\n')); };
+            w.append(ask); A.openSheet(w);
+          };
+          c.querySelector('.st-meta').after(more);
+        }
         c.querySelector('.st-share').onclick = () => { if (navigator.share) navigator.share({ title: s.title, url: s.url }).catch(() => {}); else navigator.clipboard.writeText(s.url).then(() => A.toast('Copied')); };
         const lb = c.querySelector('.st-listen');
         lb.onclick = () => listenStory(lb, `${s.title}. ${s.summary || ''}`);

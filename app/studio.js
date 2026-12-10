@@ -1,5 +1,5 @@
 // ZoLaiGPT web app — Studio: Live Interpreter, Audio Overview (podcast), Canvas, Video.
-import { openView, closeView, readSSE, encodeWav } from './features.js?v=49';
+import { openView, closeView, readSSE, encodeWav } from './features.js?v=50';
 
 let A; // helpers from app.js: api, lang(), aiLang(), toast, esc, md, openPlans, voice()
 export function initStudio(helpers) { A = helpers; }

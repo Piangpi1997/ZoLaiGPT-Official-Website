@@ -1512,3 +1512,16 @@ html{font-size:16px}
 /* Bible side by side */
 .verses .vt2{display:block;margin:4px 0 2px;padding-left:10px;border-left:3px solid color-mix(in srgb,var(--accent) 45%,transparent);font-size:.86em;opacity:.78}
 .verses .vt2::before{content:attr(data-v) " · ";font-size:.75em;font-weight:600;opacity:.7}
+.st-also{display:inline-flex;align-items:center;border:1px solid var(--line);background:var(--surface);color:var(--text);font:inherit;font-size:13px;padding:5px 12px;border-radius:999px;margin:2px 0 8px;cursor:pointer}
+a.vrow{text-decoration:none;color:inherit}
+/* Coding class */
+.cls-note{margin:0 2px 14px;font-size:14px}
+.cls-c{background:var(--surface);border-radius:20px;padding:14px;margin-bottom:14px}
+.cls-h{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:8px}
+.cls-h b{font-size:17px}.cls-h small{color:var(--muted)}
+.cls-bar{height:6px;border-radius:3px;background:var(--high);overflow:hidden;margin-bottom:8px}
+.cls-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--c1),var(--c2))}
+.cls-l{display:flex;align-items:center;gap:12px;width:100%;border:0;background:none;color:var(--text);font:inherit;text-align:left;padding:9px 4px;border-radius:12px;cursor:pointer}
+.cls-l:hover{background:var(--high)}
+.cls-n{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:600;background:var(--high)}
+.cls-l.done .cls-n{background:var(--c1);color:#fff}

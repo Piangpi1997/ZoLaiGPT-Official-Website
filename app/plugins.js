@@ -1,7 +1,7 @@
 // ZoLaiGPT web app — Plugins (connectors): live data and apps Zolai GPT can use.
 // The catalog comes from the server (GET /api/plugins); the switched-on list is kept
 // here and sent with each chat as context.plugins.
-import { openView } from './features.js?v=49';
+import { openView } from './features.js?v=50';
 
 let A; // helpers from app.js: api, lang(), toast, esc
 export function initPlugins(helpers) { A = helpers; }

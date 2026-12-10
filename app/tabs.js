@@ -1,8 +1,8 @@
 // The tab bar (Home, your character, pinned places, More), the More grid and the
 // Characters page — the same as the Android app (feature/shell/Tabs.kt,
 // feature/more/MoreScreen.kt, feature/avatar/CharactersScreen.kt).
-import { CHARACTERS, byId, mountCharacter } from './characters.js?v=49';
-import { rowSheet } from './more.js?v=49';
+import { CHARACTERS, byId, mountCharacter } from './characters.js?v=50';
+import { rowSheet } from './more.js?v=50';
 
 let H = null; // helpers from app.js
 const get = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } };
@@ -37,6 +37,7 @@ export const HUB = [
   { id: 'gems', label: ['Gems', 'Gem များ', 'Gem te'], note: ['Helpers for one job', 'အလုပ်တစ်ခုအတွက် အကူ', 'Nasep khat panpihna'], icon: svg('<path d="M6 4h12l3 5-9 11L3 9z"/><path d="M3 9h18"/>') },
   { id: 'bible', label: ['Tedim Bible', 'Tedim Bible', 'Tedim Bible'], note: ['Read and ask', 'ဖတ်ပြီး မေးပါ', 'Sim in, dong in'], icon: svg('<path d="M3 5.5c3-1 6-1 9 1 3-2 6-2 9-1v13c-3-1-6-1-9 1-3-2-6-2-9-1z"/><path d="M12 6.5v13"/>') },
   { id: 'plans', label: ['Plans', 'Plan များ', 'Plan te'], note: ['Credits and upgrades', 'Credits နဲ့ upgrade', 'Credits le upgrade'], icon: svg('<path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8-4.3-4.1 5.9-.8z"/>') },
+  { id: 'coding', label: ['Coding class', 'Coding သင်တန်း', 'Coding sinna'], note: ['Learn Python, web and Android step by step', 'Python၊ Web၊ Android အဆင့်လိုက် သင်', 'Python, web, Android sin'], icon: svg('<path d="M8 8l-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14"/>') },
   { id: 'teach', label: ['Teach Zomi', 'Zomi သင်ပေး', 'Zomi hilh'], note: ['Help the AI learn Zomi', 'AI ကို Zomi သင်ပေးပါ', 'AI in Zomi a sin nading'], icon: svg('<path d="M2.5 9L12 4.5 21.5 9 12 13.5z"/><path d="M6.5 11v5c3 2.5 8 2.5 11 0v-5"/>') },
   { id: 'customize', label: ['Customize', 'စိတ်ကြိုက်', 'Kibawlna'], note: ['Theme, voice, language', 'Theme၊ အသံ၊ ဘာသာစကား', 'Theme, aw, pau'], icon: svg('<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/>') },
   { id: 'help', label: ['Help', 'အကူအညီ', 'Panpihna'], note: ['Questions and support', 'မေးခွန်းနဲ့ အကူအညီ', 'Dotna le panpihna'], icon: svg('<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8v.3"/>') },
@@ -85,7 +86,7 @@ function go(id) {
 export function openHub(id) {
   const soon = () => H.toast(L('This is in the Android app for now.', 'ဒါက လောလောဆယ် Android app မှာ ရှိပါတယ်။', 'Tu in Android app ah om hi.'));
   const run = {
-    projects: () => H.openProjects(), library: () => H.openLibrary(), teach: () => H.openTeach(),
+    projects: () => H.openProjects(), coding: () => H.openCodingClass(), library: () => H.openLibrary(), teach: () => H.openTeach(),
     discover: () => H.openDiscover(false), gems: () => H.openGems(), bible: () => H.openBible(), plans: () => H.openPlans(),
     customize: () => H.openProfile(), help: () => window.open('/contact/', '_blank'), pdf: () => H.openPdf(),
     research: () => H.startResearch(), scheduled: () => H.openTasks(),
@@ -109,7 +110,7 @@ function page(selected, build) {
 
 /** Each place's two-tone icon colours and the More groups — the same as Android (MoreScreen.kt). */
 const HUB_COLORS = {
-  projects: ['#5B8DEF', '#3A5CCC'], library: ['#FF8A65', '#E0457B'], discover: ['#26C6DA', '#1E88E5'], interpreter: ['#4DB6AC', '#00897B'],
+  projects: ['#5B8DEF', '#3A5CCC'], coding: ['#26A69A', '#00695C'], library: ['#FF8A65', '#E0457B'], discover: ['#26C6DA', '#1E88E5'], interpreter: ['#4DB6AC', '#00897B'],
   podcast: ['#BA68C8', '#7B1FA2'], canvas: ['#FFB74D', '#F57C00'], video: ['#EF5350', '#C2185B'], agent: ['#7E57C2', '#4527A0'],
   knowledge: ['#66BB6A', '#2E7D32'], music: ['#F06292', '#8E24AA'], plugins: ['#29B6F6', '#5E35B1'], research: ['#42A5F5', '#283593'],
   scheduled: ['#FFCA28', '#EF6C00'], store: ['#EC407A', '#AD1457'], teams: ['#26A69A', '#00695C'], computer: ['#78909C', '#37474F'],
@@ -121,7 +122,7 @@ const HUB_GROUPS = [
   [['Create', 'ဖန်တီး', 'Bawl'], ['library', 'video', 'music', 'canvas', 'podcast', 'projects']],
   [['Ask & research', 'မေး / သုတေသန', 'Dotna'], ['research', 'agent', 'discover', 'knowledge', 'interpreter', 'computer', 'pdf']],
   [['Connect', 'ချိတ်ဆက်', 'Zopna'], ['plugins', 'mcp', 'telegram', 'teams', 'scheduled']],
-  [['Yours', 'ကိုယ်ပိုင်', 'Na mah'], ['gems', 'store', 'bible', 'teach', 'plans', 'customize', 'help', 'admin']],
+  [['Yours', 'ကိုယ်ပိုင်', 'Na mah'], ['gems', 'store', 'bible', 'coding', 'teach', 'plans', 'customize', 'help', 'admin']],
 ];
 const FACE = svg('<circle cx="12" cy="12" r="9"/><path d="M9 10h.01M15 10h.01M8.5 14.5a4.5 4.5 0 0 0 7 0"/>');
 const CHEV = svg('<path d="M9 6l6 6-6 6"/>');
