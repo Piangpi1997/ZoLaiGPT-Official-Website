@@ -1,7 +1,7 @@
 // Zolai GPT web app — Profile (settings), Gems, the "+" attach sheet and the
 // chat menus, as in the Android app.
-import { openView, closeView } from './features.js?v=43';
-import { openGemStore, shareGem } from './platform.js?v=43';
+import { openView, closeView } from './features.js?v=44';
+import { openGemStore, shareGem } from './platform.js?v=44';
 let A;
 export function initMore(helpers) { A = helpers; }
 const $ = (s, r = document) => r.querySelector(s);
@@ -188,6 +188,7 @@ export function openProfile() {
     const draw = () => {
       body.innerHTML = `<div class="page profile">
         <div class="pcard-w"><span class="pav" style="${u?.photoURL ? `background-image:url('${u.photoURL.replace(/'/g, '')}')` : ''}">${u?.photoURL ? '' : esc((u?.displayName || u?.email || '?')[0].toUpperCase())}</span><span class="pnm"><b>${esc(u?.displayName || (u?.email || '').split('@')[0])}</b><small>${esc(u?.email || '')}</small></span></div>
+        ${meCard(c)}
         <label class="psearch"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg><input type="search" autocomplete="off" placeholder="${esc(L('Search settings', 'Setting ရှာ', 'Setting zong'))}"></label>
         <div class="pgroup">${row(IC.award, L('Plans & credits', 'Plan နဲ့ Credits', 'Plans & credits'), c?.unlimited ? '∞' : L('Buy credits', 'Credits ဝယ်မယ်', 'Buy credits'), 'plans')}${row(IC.usage, L('Usage', 'အသုံးပြုမှု', 'Zatna'), c?.unlimited ? '∞' : (c ? Math.round(c.left || 0).toLocaleString() + ' ' + L('left', 'ကျန်', 'om') : ''), 'usage')}</div>
         <div class="pg-sec">Account</div>
@@ -195,7 +196,7 @@ export function openProfile() {
         <div class="pg-sec">${esc(L('Appearance', 'ပုံစံ', 'Deihdan'))}</div>
         <div class="pgroup">${row(IC.moon, L('Theme', 'Theme', 'Muhdan'), { system: L('System', 'ဖုန်းအတိုင်း', 'Phone bang'), light: L('Light', 'အလင်း', 'Vak'), dark: L('Dark', 'အမှောင်', 'Mial') }[v('zgapp-theme', 'system')], 'theme')}${row(IC.tt, L('Text size', 'စာလုံးအရွယ်', 'Laimal lianzah'), { s: L('Small', 'သေး', 'Neu'), m: L('Normal', 'ပုံမှန်', 'Pangngai'), l: L('Large', 'ကြီး', 'Lian') }[v('zgapp-size', 'm')], 'size')}${row(IC.palette, L('Chat colour', 'Chat အရောင်', 'Chat rong'), L(...(TINTS.find((x) => x[0] === v('zgapp-tint', 'purple')) || TINTS[0])[2]), 'tint', `<span class="tint-dot" style="background:${(TINTS.find((x) => x[0] === v('zgapp-tint', 'purple')) || TINTS[0])[1]}"></span>`)}${row(IC.book, 'Tedim Lai Siangtho', v('zgapp-bible2', { v: 'TB77' }).v, 'bible')}</div>
         <div class="pg-sec">${esc(L('Privacy', 'ကိုယ်ရေး', 'Kidalna'))}</div>
-        <div class="pgroup">${row(IC.shield, L('Privacy & terms', 'Privacy နဲ့ စည်းကမ်း', 'Privacy leh thukhun'), '', 'privacy')}</div>
+        <div class="pgroup">${row(IC.shield, L('Privacy & terms', 'Privacy နဲ့ စည်းကမ်း', 'Privacy leh thukhun'), '', 'privacy')}${row(IC.bookmark, L('Export my data', 'ကိုယ့် data ထုတ်ယူ', 'Ka data la khia'), 'JSON', 'export')}</div>
         <div class="pg-sec">${esc(L('Help', 'အကူအညီ', 'Huhna'))}</div>
         <div class="pgroup">${row(IC.help, L('Help centre', 'အကူအညီ', 'Huhna mun'), '', 'help')}${row(IC.phone, 'Android app', '4.1.0', 'android')}${row(IC.info, 'About Zolai GPT', 'Web · 4.1', 'about')}</div>
         <div class="pgroup">${row(IC.out, L('Sign out', 'ထွက်မယ်', 'Paikhia'), '', 'out').replace('class="prow"', 'class="prow danger"')}</div>
@@ -227,6 +228,12 @@ export function openProfile() {
       else if (r === 'tint') chatColours(draw);
       else if (r === 'bible') { closeView(); A.openBible(); }
       else if (r === 'saved') savedInfo(draw);
+      else if (r === 'export') exportData();
+      else if (r === 'sc-projects') A.openProjects();
+      else if (r === 'sc-images') A.openLibrary();
+      else if (r === 'sc-notebook') A.openNotebook();
+      else if (r === 'sc-gems') openGems();
+      else if (r === 'sc-teams') A.openTeams();
       else if (r === 'privacy') window.open('/privacy-policy', '_blank');
       else if (r === 'help') window.open('/guides/how-to-use-zolaigpt', '_blank');
       else if (r === 'android') location.href = '/apps/zolaigpt-android/';
@@ -234,6 +241,34 @@ export function openProfile() {
       else if (r === 'out') A.signOut();
     };
   });
+}
+// Profile top: credits ring, quick shortcuts and private stats.
+function meCard(c) {
+  const left = c?.left ?? 0, used = c?.used ?? 0, total = Math.max(1, left + used);
+  const pct = c?.unlimited ? 1 : Math.min(1, left / total);
+  const days = c?.planUntil ? Math.max(0, Math.ceil((c.planUntil - Date.now()) / 864e5)) : null;
+  const R = 26, C = 2 * Math.PI * R;
+  const chats = A.allChats?.() || [];
+  const month = new Date(); month.setDate(1); month.setHours(0, 0, 0, 0);
+  let notes = 0; try { notes = JSON.parse(localStorage.getItem('zgapp-notebook-' + (A.user()?.uid || 'x')) || '[]').length; } catch {}
+  const stat = (n, l) => `<span><b>${esc(String(n))}</b><small>${esc(l)}</small></span>`;
+  const sc = (id, icon, l) => `<button class="psc" data-r="sc-${id}"><span>${icon}</span><small>${esc(l)}</small></button>`;
+  const S2 = (d) => `<svg viewBox="0 0 24 24">${d}</svg>`;
+  return `<button class="pring" data-r="usage">
+      <svg viewBox="0 0 64 64" class="ring"><circle cx="32" cy="32" r="${R}"/><circle cx="32" cy="32" r="${R}" class="on" stroke-dasharray="${(C * pct).toFixed(1)} ${C.toFixed(1)}"/></svg>
+      <span class="pr-t"><b>${c?.unlimited ? '∞' : esc(left.toLocaleString())} ${esc(L('credits left', 'credits ကျန်', 'credits om lai'))}</b><small>${esc((c?.plan ? c.plan[0].toUpperCase() + c.plan.slice(1) : 'Free') + (days != null ? ' · ' + L(`renews in ${days} days`, `${days} ရက်နေရင် သက်တမ်းတိုး`, `ni ${days} ah thak`) : ''))}</small></span>
+      <span class="pr-go">${esc(L('Usage', 'အသုံးပြုမှု', 'Zatna'))} ›</span></button>
+    <div class="pscs">${sc('projects', S2('<path d="M3.5 7.5a2 2 0 0 1 2-2h4l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/>'), 'Projects')}${sc('images', S2('<rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="9" cy="10" r="1.8"/><path d="M20.5 16l-5-5-9 9"/>'), L('Images', 'ပုံများ', 'Lim te'))}${sc('notebook', S2('<path d="M9 4h6l-1 6 3 3H7l3-3zM12 13v7"/>'), 'Notebook')}${sc('gems', S2('<path d="M6 4h12l3 5-9 11L3 9z"/><path d="M3 9h18"/>'), 'Gems')}${sc('teams', S2('<circle cx="9" cy="9" r="3"/><circle cx="17" cy="10" r="2.5"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0M14 19a4 4 0 0 1 7 0"/>'), L('Teams', 'Team', 'Team'))}</div>
+    <div class="pstats">${stat(chats.filter((x) => x.updated >= month.getTime()).length, L('chats this month', 'ဒီလ chat', 'tu kha chat'))}${stat(chats.reduce((n, x) => n + x.messages.filter((m) => m.role === 'user').length, 0), L('questions', 'မေးခွန်း', 'dotna'))}${stat(notes, L('pinned notes', 'Pin မှတ်စု', 'pin te'))}</div>`;
+}
+// Export my data: chats, saved info, notebook, projects and bookmarks, as one JSON file.
+function exportData() {
+  const out = { app: 'Zolai GPT web', exported: new Date().toISOString(), account: A.user()?.email || '', data: {} };
+  try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k.startsWith('zgapp-')) { try { out.data[k] = JSON.parse(localStorage.getItem(k)); } catch { out.data[k] = localStorage.getItem(k); } } } } catch {}
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(out, null, 2)], { type: 'application/json' }));
+  a.download = `zolai-gpt-data-${new Date().toISOString().slice(0, 10)}.json`; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
 }
 function savedInfo(after) {
   const w = document.createElement('div');

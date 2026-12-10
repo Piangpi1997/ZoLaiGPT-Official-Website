@@ -1433,3 +1433,24 @@ html{font-size:16px}
 .scrub button{position:absolute;right:3px;width:8px;height:8px;margin-top:-4px;border:0;padding:0;border-radius:50%;background:var(--muted);opacity:.35;pointer-events:auto;cursor:pointer;transition:.15s}
 .scrub button.on{opacity:1;background:var(--accent);transform:scale(1.35)}
 .scrub button::after{content:"";position:absolute;inset:-8px}
+/* Intent preview above the composer */
+.intent{display:flex;align-items:center;flex-wrap:nowrap;gap:6px;overflow:hidden;white-space:nowrap;font-size:12.5px;color:var(--muted);padding:0 14px 6px;mask-image:linear-gradient(90deg,#000 88%,transparent)}
+.intent[hidden]{display:none}
+.intent i{font-style:normal;opacity:.6}
+.intent .in-mode{display:inline-flex;align-items:center;gap:4px;border:0;background:var(--high);color:var(--text);font:inherit;font-size:12.5px;padding:3px 9px 3px 7px;border-radius:999px;cursor:pointer}
+.intent .in-mode svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8}
+/* Profile: credits ring, shortcuts, stats */
+.pring{display:flex;align-items:center;gap:14px;width:100%;border:0;background:var(--surface);color:var(--text);font:inherit;text-align:left;border-radius:20px;padding:12px 16px;margin:12px 0 10px;cursor:pointer}
+.pring .ring{width:56px;height:56px;flex:none;transform:rotate(-90deg)}
+.pring .ring circle{fill:none;stroke:var(--high);stroke-width:7}
+.pring .ring circle.on{stroke:var(--accent);stroke-linecap:round}
+.pr-t{flex:1;min-width:0}.pr-t b{display:block;font-size:16px}.pr-t small{color:var(--muted);font-size:12.5px}
+.pr-go{color:var(--accent);font-size:13.5px;font-weight:500;white-space:nowrap}
+.pscs{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:10px}
+.psc{display:flex;flex-direction:column;align-items:center;gap:5px;border:0;background:none;color:var(--text);font:inherit;padding:6px 0;border-radius:14px;cursor:pointer;min-width:0}
+.psc span{width:46px;height:46px;border-radius:15px;background:var(--surface);display:grid;place-items:center}
+.psc svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.psc small{font-size:11.5px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pstats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.pstats span{background:var(--surface);border-radius:16px;padding:10px 8px;text-align:center}
+.pstats b{display:block;font-size:18px}.pstats small{color:var(--muted);font-size:11.5px}

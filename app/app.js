@@ -7,20 +7,20 @@ import {
   getAuth, onAuthStateChanged, signInWithEmailAndPassword, signInWithPopup,
   GoogleAuthProvider, signOut,
 } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
-import { initFeatures, openLive, openBible, openPdf, closeView, readSSE } from './features.js?v=43';
-import { initScreens, openDiscover, openPlansScreen, prefetchNews } from './screens.js?v=43';
-import { initNotebook, openNotebook, pin as pinNote, PIN_IC } from './notebook.js?v=43';
-import { initMore, openProfile, openGems, openAttach, popMenu, rowSheet, gemAvatar, IC } from './more.js?v=43';
-import { openImageViewer } from './imgedit.js?v=43';
-import { initTabs, renderTabbar, openMore, openCharacters, closeTabPages, currentCharacter, characterId, setOwner, meAvatar, meHandle, meAvatarOn, HUB, openHub } from './tabs.js?v=43';
-import { mountCharacter } from './characters.js?v=43';
-import { initGlass } from './glass.js?v=43';
-import { initStudio, openInterpreter, openPodcast, openCanvas, openVideo, openMusic } from './studio.js?v=43';
-import { initPlugins, openPlugins, enabledPlugins, afterConnect } from './plugins.js?v=43';
-import { initPlatform, openGemStore, openTeams, openTelegram, openComputer, openAdmin, openMcp, openStudy, activeTeam, isAdmin, shareGem } from './platform.js?v=43';
-import { initUsage, openUsage } from './usage.js?v=43';
-import { initLibrary, openLibrary, openProjects, openTeach, keepImage, moveToProject } from './library.js?v=43';
-import { initAgent, learnOn, addMemories, memoryChanged, memorySwitches, syncChanged, chatDeleted, pullAll, runResearch, researchCard, runDueTasks, openTasks, runAgentTask, agentCard, knowledgeOn, openKnowledge } from './agent.js?v=43';
+import { initFeatures, openLive, openBible, openPdf, closeView, readSSE } from './features.js?v=44';
+import { initScreens, openDiscover, openPlansScreen, prefetchNews } from './screens.js?v=44';
+import { initNotebook, openNotebook, pin as pinNote, PIN_IC } from './notebook.js?v=44';
+import { initMore, openProfile, openGems, openAttach, popMenu, rowSheet, gemAvatar, IC } from './more.js?v=44';
+import { openImageViewer } from './imgedit.js?v=44';
+import { initTabs, renderTabbar, openMore, openCharacters, closeTabPages, currentCharacter, characterId, setOwner, meAvatar, meHandle, meAvatarOn, HUB, openHub } from './tabs.js?v=44';
+import { mountCharacter } from './characters.js?v=44';
+import { initGlass } from './glass.js?v=44';
+import { initStudio, openInterpreter, openPodcast, openCanvas, openVideo, openMusic } from './studio.js?v=44';
+import { initPlugins, openPlugins, enabledPlugins, afterConnect } from './plugins.js?v=44';
+import { initPlatform, openGemStore, openTeams, openTelegram, openComputer, openAdmin, openMcp, openStudy, activeTeam, isAdmin, shareGem } from './platform.js?v=44';
+import { initUsage, openUsage } from './usage.js?v=44';
+import { initLibrary, openLibrary, openProjects, openTeach, keepImage, moveToProject } from './library.js?v=44';
+import { initAgent, learnOn, addMemories, memoryChanged, memorySwitches, syncChanged, chatDeleted, pullAll, runResearch, researchCard, runDueTasks, openTasks, runAgentTask, agentCard, knowledgeOn, openKnowledge } from './agent.js?v=44';
 
 // Public web client configuration (the same as /assets/js/auth.js) — not a secret.
 const firebaseConfig = {
@@ -907,7 +907,7 @@ $('#micBtn').onclick = async () => {
       $('#micBtn').classList.remove('rec'); input.placeholder = t('Ask Zolai GPT');
       const rate = ctx.sampleRate; ctx.close().catch(() => {});
       if (!heard) return;
-      const { encodeWav } = await import('./features.js?v=43');
+      const { encodeWav } = await import('./features.js?v=44');
       const form = new FormData();
       form.append('file', new Blob([encodeWav(chunks, rate, 16000)], { type: 'audio/wav' }), 'speech.wav');
       form.append('language', { zom: 'ctd' }[lang] || (AI_LANG[lang] ? lang : 'en'));
@@ -924,6 +924,26 @@ $('#micBtn').onclick = async () => {
 // ---------- Sending ----------
 let controller = null;
 const input = $('#input');
+// Intent preview: while typing, one quiet line says what will happen (mode, context, cost). Tap the mode to change it.
+function drawIntent(empty) {
+  let bar = document.getElementById('intent');
+  if (!bar) { bar = el('div', 'intent'); bar.id = 'intent'; $('#composer').before(bar); }
+  if (empty || controller) { bar.hidden = true; return; }
+  const parts = [];
+  const m = MODELS.find((x) => x.id === mode);
+  const what = imageMode ? [I.image, L3('Make an image', 'ပုံ ဖန်တီး', 'Lim bawl')] : researchMode ? [I.globe, 'Deep research'] : agentMode ? [I.auto, 'Agent'] : [m?.icon || I.auto, m?.name || 'Auto'];
+  parts.push(`<button type="button" class="in-mode">${what[0]}<span>${esc(what[1])}</span></button>`);
+  const chip = (txt) => parts.push(`<span>${esc(txt)}</span>`);
+  if (current?.gem?.project) chip('📁 ' + current.gem.project); else if (current?.gem) chip('💎 ' + current.gem.name);
+  if (store.get('zgapp-saved', []).length || learnOn()) chip(L3('Memory', 'Memory', 'Memory'));
+  const files = pending.length + docs.length; if (files) chip(files + ' ' + L3(files === 1 ? 'file' : 'files', 'ဖိုင်', 'file'));
+  if (knowledgeOn()) chip('Knowledge'); if (activeTeam()) chip('Team');
+  if (mode === 'gpt' && !imageMode && !researchMode) chip(L3('No web', 'Web မပါ', 'Web om lo'));
+  const cost = !imageMode && !researchMode && !agentMode && credits?.costs?.[mode];
+  if (cost && !credits?.unlimited) chip(`~${cost} credits`);
+  bar.innerHTML = parts.join('<i>·</i>'); bar.hidden = false;
+  bar.querySelector('.in-mode').onclick = () => { if (!imageMode && !researchMode && !agentMode) $('#modelBtn').click(); };
+}
 function updateSend() {
   const b = $('#sendBtn');
   const empty = !input.value.trim() && !pending.length && !docs.length;
@@ -931,6 +951,7 @@ function updateSend() {
   b.setAttribute('aria-label', controller ? 'Stop' : empty ? 'Live' : 'Send');
   b.innerHTML = controller ? I.stop : empty ? I.wave : I.up;
   if (typeof refreshTabbar === 'function') refreshTabbar();
+  drawIntent(empty);
 }
 input.addEventListener('input', () => { input.style.height = 'auto'; input.style.height = Math.min(168, input.scrollHeight) + 'px'; updateSend(); });
 input.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && matchMedia('(pointer:fine)').matches) { e.preventDefault(); $('#composer').requestSubmit(); } });
@@ -1107,7 +1128,7 @@ function applyLook() {
 }
 applyLook();
 const helpers = {
-  api, t, tx, lang: () => lang, toast, openPlans, openUsage, el, esc, user: () => user, openSheet, closeSheet, closeView, openBible, openDiscover,
+  api, t, tx, lang: () => lang, toast, openPlans, openUsage, el, esc, openProjects: () => openProjects(), openLibrary: () => openLibrary(), openNotebook: () => openNotebook(), openTeams: () => openTeams(), allChats: () => chats, user: () => user, openSheet, closeSheet, closeView, openBible, openDiscover,
   voice: () => current?.gem?.voice || store.get('zgapp-voice', 'Aoede'),
   credits: () => credits, reloadCredits: async () => { await loadCredits(); return credits; },
   ask: (text) => { if (current?.messages.length || current?.gem) openChat(null); send(text); },
