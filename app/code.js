@@ -40,6 +40,8 @@ export function codeCards(body) {
     const isJs = ['js', 'javascript'].includes(lang) && !/\b(require\(|import\s.+from|process\.|fs\.)/.test(src);
     if (isWeb) btn(IC.eye, L('Preview', 'ကြည့်', 'En'), () => preview(card, src, lang));
     if (isJs) btn(IC.run, 'Run', () => runJs(card, src));
+    const isPy = ['python', 'py'].includes(lang) && !/\binput\s*\(/.test(src);
+    if (isPy) btn(IC.run, 'Run', () => runPy(card, src));
     btn(IC.ask, L('Explain', 'ရှင်းပြ', 'Genna'), () => O.send(L(`Explain this code line by line, simply:\n\`\`\`${lang}\n${src.slice(0, 6000)}\n\`\`\``, `ဒီ code ကို တစ်ကြောင်းချင်း လွယ်လွယ် ရှင်းပြပါ:\n\`\`\`${lang}\n${src.slice(0, 6000)}\n\`\`\``, `Hih code a kam khat ciat in baihtakin gen in:\n\`\`\`${lang}\n${src.slice(0, 6000)}\n\`\`\``)));
     btn(IC.dl, 'Download', () => {
       const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([src], { type: 'text/plain' }));
@@ -93,4 +95,55 @@ addEventListener('error',e=>send('err',e.message));addEventListener('unhandledre
 <\/script><script>(async()=>{try{${src.replace(/<\/script/gi, '<\\/script')}\n}catch(e){send('err',e.message);return}send('end')})()<\/script>`;
   f.srcdoc = boot; document.body.append(f);
   setTimeout(() => { if (f.isConnected) { lines.push(L('⏱ Stopped after 5 seconds', '⏱ ၅ စက္ကန့်ပြည့်လို့ ရပ်လိုက်ပြီ', '⏱ Seconds 5 ah tawp')); done(); } }, 5000);
+}
+
+// ---------- Python: Pyodide in one hidden sandboxed frame, kept warm after the first run ----------
+const PYODIDE = 'https://cdn.jsdelivr.net/pyodide/v0.26.4/full/';
+let pyFrame = null, pyReady = null;
+function pyHost() {
+  if (pyReady) return pyReady;
+  pyReady = new Promise((ok, bad) => {
+    pyFrame = document.createElement('iframe'); pyFrame.setAttribute('sandbox', 'allow-scripts'); pyFrame.style.display = 'none';
+    pyFrame.srcdoc = `<script src="${PYODIDE}pyodide.js"><\/script><script>
+let py;
+const ready = (typeof loadPyodide === 'function' ? loadPyodide({ indexURL: ${JSON.stringify(PYODIDE)} }) : Promise.reject(new Error('offline'))).then((p) => { py = p; parent.postMessage({ t: 'ready' }, '*'); }).catch((e) => parent.postMessage({ t: 'fail', v: String(e) }, '*'));
+addEventListener('message', async (e) => {
+  const { id, code } = e.data || {}; if (!id) return;
+  const send = (t, v) => parent.postMessage({ id, t, v }, '*');
+  await ready; if (!py) return send('err', 'Python could not load');
+  py.setStdout({ batched: (s) => send('log', s) }); py.setStderr({ batched: (s) => send('log', '⚠ ' + s) });
+  try { await py.loadPackagesFromImports(code); const r = await py.runPythonAsync(code); if (r !== undefined && r !== null) send('log', String(r)); send('end'); }
+  catch (err) { send('err', String(err.message || err).split('\\n').filter(Boolean).slice(-3).join('\\n')); }
+});
+<\/script>`;
+    const on = (e) => { if (e.source !== pyFrame.contentWindow) return; if (e.data?.t === 'ready') { removeEventListener('message', on); pyFrame.dataset.ok = '1'; ok(); } if (e.data?.t === 'fail') { removeEventListener('message', on); pyReady = null; pyFrame.remove(); bad(new Error(e.data.v)); } };
+    addEventListener('message', on);
+    document.body.append(pyFrame);
+    setTimeout(() => { if (pyFrame && !pyFrame.dataset.ok) on({ source: pyFrame.contentWindow, data: { t: 'fail', v: 'timeout' } }); }, 45000);
+  });
+  return pyReady;
+}
+async function runPy(card, src) {
+  const o = outBox(card); o.innerHTML = `<pre class="cc-log"></pre>`;
+  const log = o.querySelector('.cc-log');
+  log.textContent = pyFrame ? '…' : L('Starting Python (first time takes a few seconds)…', 'Python စတင်နေ (ပထမဆုံးအကြိမ် စက္ကန့်အနည်းငယ်)…', 'Python kipan (a masa in second tawm)…');
+  try { await pyHost(); } catch (e) { log.textContent = '❌ ' + L('Python could not start. Check the internet and try again.', 'Python မစနိုင်ပါ။ Internet စစ်ပြီး ထပ်စမ်းပါ။', 'Python kipan thei lo. Internet en in, sin kik in.'); return; }
+  const id = Math.random().toString(36).slice(2), lines = [];
+  let timer;
+  const done = (fix) => {
+    clearTimeout(timer); removeEventListener('message', on);
+    log.textContent = lines.join('\n') || L('(no output)', '(output မရှိ)', '(output om lo)');
+    if (fix) { const b = document.createElement('button'); b.className = 'cc-fix'; b.textContent = L('Fix this error', 'ဒီ error ကို ပြင်ပေး', 'Hih error bawlpha in'); b.onclick = () => O.send(`This Python code fails with:\n${fix}\n\n\`\`\`python\n${src.slice(0, 6000)}\n\`\`\`\nFind the cause and show the fix.`); o.append(b); }
+  };
+  const on = (e) => {
+    if (e.source !== pyFrame?.contentWindow || e.data?.id !== id) return;
+    if (e.data.t === 'log') { lines.push(e.data.v); log.textContent = lines.join('\n'); }
+    if (e.data.t === 'err') { lines.push('❌ ' + e.data.v); done(e.data.v); }
+    if (e.data.t === 'end') done();
+  };
+  addEventListener('message', on);
+  log.textContent = '…';
+  pyFrame.contentWindow.postMessage({ id, code: src }, '*');
+  // A runaway loop: stop waiting and reset the frame so the next run starts clean.
+  timer = setTimeout(() => { lines.push(L('⏱ Stopped after 30 seconds', '⏱ ၃၀ စက္ကန့်ပြည့်လို့ ရပ်လိုက်ပြီ', '⏱ Seconds 30 ah tawp')); done(); pyFrame?.remove(); pyFrame = null; pyReady = null; }, 30000);
 }

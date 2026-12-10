@@ -1492,3 +1492,15 @@ html{font-size:16px}
 .hljs-deletion{color:#e45649}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .hljs-keyword,:root:not([data-theme=light]) .hljs-built_in{color:#c678dd}:root:not([data-theme=light]) .hljs-string{color:#98c379}:root:not([data-theme=light]) .hljs-number,:root:not([data-theme=light]) .hljs-attr,:root:not([data-theme=light]) .hljs-literal{color:#d19a66}:root:not([data-theme=light]) .hljs-title,:root:not([data-theme=light]) .hljs-title.function_{color:#61afef}:root:not([data-theme=light]) .hljs-type,:root:not([data-theme=light]) .hljs-tag,:root:not([data-theme=light]) .hljs-name,:root:not([data-theme=light]) .hljs-title.class_{color:#e5c07b}:root:not([data-theme=light]) .hljs-variable,:root:not([data-theme=light]) .hljs-params{color:#e06c75}}
 :root[data-theme=dark] .hljs-keyword,:root[data-theme=dark] .hljs-built_in{color:#c678dd}:root[data-theme=dark] .hljs-string{color:#98c379}:root[data-theme=dark] .hljs-number,:root[data-theme=dark] .hljs-attr,:root[data-theme=dark] .hljs-literal{color:#d19a66}:root[data-theme=dark] .hljs-title,:root[data-theme=dark] .hljs-title.function_{color:#61afef}:root[data-theme=dark] .hljs-type,:root[data-theme=dark] .hljs-tag,:root[data-theme=dark] .hljs-name,:root[data-theme=dark] .hljs-title.class_{color:#e5c07b}:root[data-theme=dark] .hljs-variable,:root[data-theme=dark] .hljs-params{color:#e06c75}
+/* Maths */
+.mx-d{overflow-x:auto;overflow-y:hidden;padding:4px 0;margin:8px 0}
+.mx:not(.mx-on){font-family:ui-monospace,Menlo,monospace;font-size:.9em;opacity:.8}
+.md .katex{font-size:1.08em}
+/* Bible reading plans */
+.rp-now{background:var(--high);border-radius:18px;padding:14px 16px;margin:6px 0 14px;display:flex;flex-direction:column;gap:6px}
+.rp-now small{color:var(--muted);font-size:12.5px}
+.rp-now b{font-size:17px}
+.rp-bar{height:6px;border-radius:3px;background:var(--surface);overflow:hidden}
+.rp-bar i{display:block;height:100%;background:var(--accent);border-radius:3px}
+.rp-act{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+.rp-act .btn{padding:8px 14px;font-size:14px}
