@@ -2,9 +2,10 @@
 // Everything goes through the same signed-in /api/* calls as the Android app.
 let A; // helpers from app.js: api, t, tx, lang(), toast, openPlans, el, esc, user(), ask(text)
 
-import { openTimeline } from './timeline.js?v=54';
-import { recordRead, streak, chaptersRead, openReadingPlans } from './bibleday.js?v=54';
-import { byId as characterById, drawCharacter } from './characters.js?v=54';
+import { openCrossRefs } from './xrefs.js?v=55';
+import { openTimeline } from './timeline.js?v=55';
+import { recordRead, streak, chaptersRead, openReadingPlans } from './bibleday.js?v=55';
+import { byId as characterById, drawCharacter } from './characters.js?v=55';
 export function initFeatures(helpers) { A = helpers; }
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -520,6 +521,7 @@ export function openBible() {
         ['share', '<circle cx="6" cy="12" r="2.5"/><circle cx="17" cy="6" r="2.5"/><circle cx="17" cy="18" r="2.5"/><path d="M8.3 10.8l6.4-3.6M8.3 13.2l6.4 3.6"/>', L('Share', 'မျှဝေမယ်', 'Share')],
         ['compare', '<path d="M7 4v16M7 4l-3 3M7 4l3 3M17 20V4M17 20l-3-3M17 20l3-3"/>', L('Compare', 'နှိုင်းယှဉ်', 'Teh')],
         ['study', '<path d="M3 9l9-5 9 5-9 5z"/><path d="M7 11.5V16c2.5 2 7.5 2 10 0v-4.5"/>', L('Study', 'လေ့လာ', 'Sin')],
+        ['xrefs', '<circle cx="12" cy="12" r="2.5"/><circle cx="5" cy="6" r="2"/><circle cx="19" cy="6" r="2"/><circle cx="5" cy="18" r="2"/><circle cx="19" cy="18" r="2"/><path d="M10 10.7L6.6 7.3M14 10.7l3.4-3.4M10 13.3l-3.4 3.4M14 13.3l3.4 3.4"/>', L('Cross-refs', 'ဆက်စပ်', 'Kizom')],
         ['explain', '<path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>', L('Explain', 'ရှင်းပြ', 'Hilhcian')],
       ];
       const box = w.querySelector('.vs-tiles');
@@ -544,6 +546,7 @@ export function openBible() {
         if (k === 'share') { const text = `${t} — ${r} (${ver})`; try { if (navigator.share) await navigator.share({ text }); else { await navigator.clipboard.writeText(text); A.toast(L('Copied', 'Copy ပြီးပါပြီ', 'Copy zo hi')); } } catch {} }
         if (k === 'compare') { A.closeView(); A.ask(L(`Compare ${r} in different Bible versions: "${t}"`, `${r} ကို ကျမ်းစာ ဗားရှင်းအမျိုးမျိုးနဲ့ နှိုင်းယှဉ်ပြပါ: "${t}"`, `${r} Lai Siangtho version tuamtuam tawh teh in: "${t}"`)); }
         if (k === 'study') A.study?.(dlById(pos.v) ? 'KJV' : pos.v, pos.b, pos.c, i + 1, `${r} (${pos.v})`);
+        if (k === 'xrefs') openCrossRefs(A, { version: dlById(pos.v) ? 'KJV' : pos.v, book: pos.b, chapter: pos.c, verse: i + 1, ref: r, name, isNT: (code) => (bookList || []).findIndex((x) => x.code === code) >= 39, go: (b2, c2, n2) => { pos = { ...pos, b: b2, c: c2 }; load(n2); } });
         if (k === 'explain') { A.closeView(); A.ask(L(`Explain ${r}: "${t}"`, `${r} ကို ရှင်းပြပါ: "${t}"`, `${r} hilhcian in: "${t}"`)); }
         unpick();
       };
