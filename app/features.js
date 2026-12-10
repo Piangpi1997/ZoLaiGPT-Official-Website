@@ -2,7 +2,8 @@
 // Everything goes through the same signed-in /api/* calls as the Android app.
 let A; // helpers from app.js: api, t, tx, lang(), toast, openPlans, el, esc, user(), ask(text)
 
-import { byId as characterById, drawCharacter } from './characters.js?v=41';
+import { openTimeline } from './timeline.js?v=42';
+import { byId as characterById, drawCharacter } from './characters.js?v=42';
 export function initFeatures(helpers) { A = helpers; }
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -459,6 +460,7 @@ export function openBible() {
         <div class="rd-menu" hidden>
           <button data-m="marks">${ICON('<path d="M7 4h10v16l-5-3.5L7 20z"/>')}<span>${L('Bookmarks', 'မှတ်ထားတာများ', 'Kikhol munte te')}</span></button>
           <button data-m="versions">${ICON('<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.6 2.5 14.4 0 17M12 3.5c-2.5 2.6-2.5 14.4 0 17"/>')}<span>${L('Versions', 'ဗားရှင်းများ', 'Version te')}</span></button>
+          <button data-m="timeline">${ICON('<path d="M4 12h16M7 8v8M12 6v12M17 9v6"/>')}<span>${L('Timeline B.C.–A.D.', 'အချိန်ဇယား BC–AD', 'Hunbawl BC–AD')}</span></button>
           <button data-m="news">${ICON('<rect x="3.5" y="5" width="17" height="14" rx="2"/><path d="M3.5 10h17M9 10v9"/>')}<span>${L('Bible news', 'ကျမ်းစာ သတင်း', 'Lai Siangtho thu')}</span></button>
         </div>
         <div class="rd-scroll"><div class="rd-page"><div class="rd-label"></div><div class="rd-num serif"></div><div class="verses"></div><div class="rd-copy"></div></div></div>
@@ -477,7 +479,7 @@ export function openBible() {
     $('.rd-title', body).onclick = pickBook;
     $('.ver-pill', body).onclick = versionsPage;
     $('.more', body).onclick = () => { menu.hidden = !menu.hidden; };
-    menu.onclick = (e) => { const m = e.target.closest('button')?.dataset.m; menu.hidden = true; if (m === 'marks') marks(); if (m === 'versions') versionsPage(); if (m === 'news') A.openDiscover(true); };
+    menu.onclick = (e) => { const m = e.target.closest('button')?.dataset.m; menu.hidden = true; if (m === 'marks') marks(); if (m === 'versions') versionsPage(); if (m === 'news') A.openDiscover(true); if (m === 'timeline') openTimeline(A, (b, c) => { pos = { ...pos, b, c }; load(); }); };
     $('.search', body).onclick = search;
     $('.theme', body).onclick = () => { prefs.theme = { normal: 'sepia', sepia: 'night', night: 'normal' }[prefs.theme]; apply(); };
     $('.tt', body).onclick = settings;

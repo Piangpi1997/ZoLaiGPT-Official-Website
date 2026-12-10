@@ -1,7 +1,7 @@
 // Zolai GPT web app — Profile (settings), Gems, the "+" attach sheet and the
 // chat menus, as in the Android app.
-import { openView, closeView } from './features.js?v=41';
-import { openGemStore, shareGem } from './platform.js?v=41';
+import { openView, closeView } from './features.js?v=42';
+import { openGemStore, shareGem } from './platform.js?v=42';
 let A;
 export function initMore(helpers) { A = helpers; }
 const $ = (s, r = document) => r.querySelector(s);
@@ -188,6 +188,7 @@ export function openProfile() {
     const draw = () => {
       body.innerHTML = `<div class="page profile">
         <div class="pcard-w"><span class="pav" style="${u?.photoURL ? `background-image:url('${u.photoURL.replace(/'/g, '')}')` : ''}">${u?.photoURL ? '' : esc((u?.displayName || u?.email || '?')[0].toUpperCase())}</span><span class="pnm"><b>${esc(u?.displayName || (u?.email || '').split('@')[0])}</b><small>${esc(u?.email || '')}</small></span></div>
+        <label class="psearch"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg><input type="search" autocomplete="off" placeholder="${esc(L('Search settings', 'Setting ရှာ', 'Setting zong'))}"></label>
         <div class="pgroup">${row(IC.award, L('Plans & credits', 'Plan နဲ့ Credits', 'Plans & credits'), c?.unlimited ? '∞' : L('Buy credits', 'Credits ဝယ်မယ်', 'Buy credits'), 'plans')}${row(IC.usage, L('Usage', 'အသုံးပြုမှု', 'Zatna'), c?.unlimited ? '∞' : (c ? Math.round(c.left || 0).toLocaleString() + ' ' + L('left', 'ကျန်', 'om') : ''), 'usage')}</div>
         <div class="pg-sec">Account</div>
         <div class="pgroup">${row(IC.bookmark, L('Saved info', 'မှတ်ထားတာ', 'Kikhol thu te'), (v('zgapp-saved', []).length || L('None', 'မရှိ', 'Om lo')) + '', 'saved')}${row(IC.globe, L('Language', 'ဘာသာစကား', 'Kampau'), (LANGS.find(([k]) => k === A.lang()) || LANGS[1])[1], 'lang')}${row(IC.voice, L('Live voice', 'Live အသံ', 'Live aw'), v('zgapp-voice', 'Aoede'), 'voice')}</div>
@@ -199,7 +200,20 @@ export function openProfile() {
         <div class="pgroup">${row(IC.help, L('Help centre', 'အကူအညီ', 'Huhna mun'), '', 'help')}${row(IC.phone, 'Android app', '4.1.0', 'android')}${row(IC.info, 'About Zolai GPT', 'Web · 4.1', 'about')}</div>
         <div class="pgroup">${row(IC.out, L('Sign out', 'ထွက်မယ်', 'Paikhia'), '', 'out').replace('class="prow"', 'class="prow danger"')}</div>
       </div>`;
+      // Settings search: hide rows that do not match, and groups left empty.
+      const q = body.querySelector('.psearch input');
+      const filter = () => {
+        const k = q.value.trim().toLowerCase();
+        body.querySelectorAll('.pgroup').forEach((g) => {
+          let any = false;
+          g.querySelectorAll('.prow').forEach((r) => { const on = !k || r.textContent.toLowerCase().includes(k); r.hidden = !on; any ||= on; });
+          g.hidden = !any;
+          const sec = g.previousElementSibling; if (sec?.classList.contains('pg-sec')) sec.hidden = !any;
+        });
+      };
+      q.value = query; q.oninput = () => { query = q.value; filter(); }; filter();
     };
+    let query = '';
     draw();
     body.onclick = (e) => {
       const r = e.target.closest('[data-r]')?.dataset.r; if (!r) return;
