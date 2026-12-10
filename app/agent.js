@@ -1,6 +1,6 @@
 // Memory, chat sync, Deep Research and scheduled tasks for the web app — the
 // same features and server routes as the Android app (/api/me, /api/research, /api/tasks).
-import { openView, readSSE } from './features.js?v=53';
+import { openView, readSSE } from './features.js?v=54';
 
 let A = null; // helpers from app.js
 const get = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } };

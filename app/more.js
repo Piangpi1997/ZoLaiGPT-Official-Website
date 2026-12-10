@@ -1,7 +1,7 @@
 // Zolai GPT web app — Profile (settings), Gems, the "+" attach sheet and the
 // chat menus, as in the Android app.
-import { openView, closeView } from './features.js?v=53';
-import { openGemStore, shareGem } from './platform.js?v=53';
+import { openView, closeView } from './features.js?v=54';
+import { openGemStore, shareGem } from './platform.js?v=54';
 let A;
 export function initMore(helpers) { A = helpers; }
 const $ = (s, r = document) => r.querySelector(s);
@@ -200,7 +200,7 @@ export function openProfile() {
         <div class="pg-sec">${esc(L('Data and privacy', 'Data နဲ့ ကိုယ်ရေး', 'Data le kidalna'))}</div>
         <div class="pgroup">${row(IC.bookmark, L('Export my data', 'ကိုယ့် data ထုတ်ယူ', 'Ka data la khia'), 'JSON', 'export')}${row(IC.shield, L('Privacy & terms', 'Privacy နဲ့ စည်းကမ်း', 'Privacy leh thukhun'), '', 'privacy')}</div>
         <div class="pg-sec">${esc(L('Help', 'အကူအညီ', 'Huhna'))}</div>
-        <div class="pgroup">${row(IC.help, L('Help centre', 'အကူအညီ', 'Huhna mun'), '', 'help')}${row(IC.info, L("What's new", 'အသစ်တွေ', 'A thak te'), 'v53', 'news')}${row(IC.phone, 'Android app', '4.5.3', 'android')}${row(IC.info, 'About Zolai GPT', 'Web · 4.1', 'about')}</div>
+        <div class="pgroup">${row(IC.help, L('Help centre', 'အကူအညီ', 'Huhna mun'), '', 'help')}${row(IC.info, L("What's new", 'အသစ်တွေ', 'A thak te'), 'v54', 'news')}${row(IC.phone, 'Android app', '4.5.3', 'android')}${row(IC.info, 'About Zolai GPT', 'Web · 4.1', 'about')}</div>
         <div class="pgroup">${row(IC.out, L('Sign out', 'ထွက်မယ်', 'Paikhia'), '', 'out').replace('class="prow"', 'class="prow danger"')}</div>
       </div>`;
       // Settings search: hide rows that do not match, and groups left empty.
@@ -275,6 +275,7 @@ function meCard(c) {
 function whatsNew() {
   const w = document.createElement('div');
   const items = [
+    ['v54', L('Living cards: weather, exchange rates, crypto and stock prices and air quality refresh themselves when you reopen a chat', 'Living cards: ရာသီဥတု၊ ငွေလဲနှုန်း၊ ဈေးနှုန်း၊ လေထု card တွေ chat ပြန်ဖွင့်ရင် အလိုလို update', 'Living cards: chat na hong kik ciangin amah in update hi')],
     ['v53', L('Tap any word in an answer: meaning here, English / Burmese / Zomi, how to say it, Ask about this', 'အဖြေထဲက စကားလုံး နှိပ်ရင် အဓိပ္ပာယ်၊ English/မြန်မာ/Zomi၊ အသံထွက်၊ ဒီအကြောင်းမေး', 'Dawnna sung kammal hen in: a deihna, English/Kawlpau/Zolai')],
     ['v52', L('Zoomable answers: long answers open short; tap Deeper for the outline, then all', 'အဖြေရှည်တွေကို အတိုအရင်ပြ၊ Deeper နှိပ်ရင် အဓိကချက်၊ ပြီးရင် အပြည့်', 'Dawnna sau te a tom in kilang; Deeper ah a thupi, tua khit a bup')],
     ['v51', L('Admin speed dashboard: time to first word per model; faster long chats', 'Admin speed dashboard: model တစ်ခုစီ ပထမစကားလုံး ရောက်ချိန်၊ chat ရှည်တွေ ပိုမြန်', 'Admin speed dashboard; chat sau te a manlang zaw hi')],
