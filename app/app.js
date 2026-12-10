@@ -7,24 +7,24 @@ import {
   getAuth, onAuthStateChanged, signInWithEmailAndPassword, signInWithPopup,
   GoogleAuthProvider, signOut,
 } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
-import { initFeatures, openLive, openBible, openPdf, closeView, openView, readSSE } from './features.js?v=51';
-import { initScreens, openDiscover, openPlansScreen, prefetchNews } from './screens.js?v=51';
-import { protectMath, restoreMath, renderMath } from './math.js?v=51';
-import { initCode, codeCards } from './code.js?v=51';
-import { openCodingClass } from './coding.js?v=51';
-import { homeVerse } from './bibleday.js?v=51';
-import { initNotebook, openNotebook, pin as pinNote, PIN_IC } from './notebook.js?v=51';
-import { initMore, openProfile, openGems, openAttach, popMenu, rowSheet, gemAvatar, IC } from './more.js?v=51';
-import { openImageViewer } from './imgedit.js?v=51';
-import { initTabs, renderTabbar, openMore, openCharacters, closeTabPages, currentCharacter, characterId, setOwner, meAvatar, meHandle, meAvatarOn, HUB, openHub } from './tabs.js?v=51';
-import { mountCharacter } from './characters.js?v=51';
-import { initGlass } from './glass.js?v=51';
-import { initStudio, openInterpreter, openPodcast, openCanvas, openVideo, openMusic } from './studio.js?v=51';
-import { initPlugins, openPlugins, enabledPlugins, afterConnect } from './plugins.js?v=51';
-import { initPlatform, openGemStore, openTeams, openTelegram, openComputer, openAdmin, openMcp, openStudy, activeTeam, isAdmin, shareGem } from './platform.js?v=51';
-import { initUsage, openUsage } from './usage.js?v=51';
-import { initLibrary, openLibrary, openProjects, openTeach, keepImage, moveToProject } from './library.js?v=51';
-import { initAgent, learnOn, addMemories, memoryChanged, memorySwitches, syncChanged, chatDeleted, pullAll, runResearch, researchCard, runDueTasks, openTasks, runAgentTask, agentCard, knowledgeOn, openKnowledge } from './agent.js?v=51';
+import { initFeatures, openLive, openBible, openPdf, closeView, openView, readSSE } from './features.js?v=52';
+import { initScreens, openDiscover, openPlansScreen, prefetchNews } from './screens.js?v=52';
+import { protectMath, restoreMath, renderMath } from './math.js?v=52';
+import { initCode, codeCards } from './code.js?v=52';
+import { openCodingClass } from './coding.js?v=52';
+import { homeVerse } from './bibleday.js?v=52';
+import { initNotebook, openNotebook, pin as pinNote, PIN_IC } from './notebook.js?v=52';
+import { initMore, openProfile, openGems, openAttach, popMenu, rowSheet, gemAvatar, IC } from './more.js?v=52';
+import { openImageViewer } from './imgedit.js?v=52';
+import { initTabs, renderTabbar, openMore, openCharacters, closeTabPages, currentCharacter, characterId, setOwner, meAvatar, meHandle, meAvatarOn, HUB, openHub } from './tabs.js?v=52';
+import { mountCharacter } from './characters.js?v=52';
+import { initGlass } from './glass.js?v=52';
+import { initStudio, openInterpreter, openPodcast, openCanvas, openVideo, openMusic } from './studio.js?v=52';
+import { initPlugins, openPlugins, enabledPlugins, afterConnect } from './plugins.js?v=52';
+import { initPlatform, openGemStore, openTeams, openTelegram, openComputer, openAdmin, openMcp, openStudy, activeTeam, isAdmin, shareGem } from './platform.js?v=52';
+import { initUsage, openUsage } from './usage.js?v=52';
+import { initLibrary, openLibrary, openProjects, openTeach, keepImage, moveToProject } from './library.js?v=52';
+import { initAgent, learnOn, addMemories, memoryChanged, memorySwitches, syncChanged, chatDeleted, pullAll, runResearch, researchCard, runDueTasks, openTasks, runAgentTask, agentCard, knowledgeOn, openKnowledge } from './agent.js?v=52';
 
 // Public web client configuration (the same as /assets/js/auth.js) — not a secret.
 const firebaseConfig = {
@@ -708,6 +708,33 @@ function swipeLang(body, m, index) {
     viewIn(m, index, next);
   }, { passive: true });
 }
+// Zoomable answers: a long answer in an old chat opens short (its first lines); "Deeper" shows the outline, then all.
+const freshAnswers = new WeakSet();
+const ZOOM = ['short', 'outline', 'full'];
+function zoomable(n, body, m, index) {
+  const parts = [...body.children].filter((x) => !x.classList.contains('tr-chip'));
+  if ((body.textContent || '').length < 1400 || parts.length < 5) return;
+  const level = m.zoom || (freshAnswers.has(m) || !store.get('zgapp-zoom', true) ? 'full' : 'short');
+  const isHead = (x) => /^H[1-4]$/.test(x.tagName);
+  // Short: the opening blocks up to ~300 characters. Outline: those, plus every heading and the block after it.
+  const keep = new Set(); let len = 0;
+  for (const x of parts) { if (len >= 300 && keep.size) break; keep.add(x); if (!isHead(x)) len += x.textContent.length; }
+  if (level === 'outline') parts.forEach((x, i) => { if (isHead(x)) { keep.add(x); if (parts[i + 1]) keep.add(parts[i + 1]); } });
+  if (level !== 'full') parts.forEach((x) => { if (!keep.has(x)) x.classList.add('zh'); });
+  const hidden = parts.filter((x) => x.classList.contains('zh')).length;
+  const set = (z) => { m.zoom = z; saveChats(); updateAt(index); };
+  const bar = el('div', 'zoom-bar');
+  const chip = (z, label) => { const b = el('button', z === level ? 'on' : '', esc(label)); b.onclick = () => set(z); bar.append(b); };
+  chip('short', L3('Short', 'အတို', 'A tom'));
+  chip('outline', L3('Outline', 'အဓိကချက်', 'A thupi'));
+  chip('full', L3('Full', 'အပြည့်', 'A bup'));
+  n.insertBefore(bar, body);
+  if (level !== 'full' && hidden) {
+    const more = el('button', 'zoom-more', `${esc(L3('Deeper', 'ပိုအသေးစိတ်', 'Thuk zaw'))} <small>· ${hidden} ${esc(L3('more parts', 'အပိုင်း ကျန်', 'a dang om'))}</small> ↓`);
+    more.onclick = () => set(ZOOM[ZOOM.indexOf(level) + 1]);
+    n.insertBefore(more, body.nextSibling);
+  }
+}
 function botNode(m, index) {
   const n = el('div', 'msg bot');
   const mark = el('img', 'bot-mark'); mark.src = '/assets/brand/zolaigpt-mark-dark-512.webp'; mark.alt = ''; n.append(mark);
@@ -723,6 +750,7 @@ function botNode(m, index) {
   }
   if (m.pending && m.text) body.classList.add('cursor');
   if (m.text || m.pending) n.append(body);
+  if (m.text && !m.pending && !m.view) zoomable(n, body, m, index);
   if (m.pics?.length) { const g = el('div', 'pics'); for (const src of m.pics) { const a = el('a'); a.href = src; a.download = 'zolai-gpt.png'; a.onclick = (e) => { e.preventDefault(); viewPicture(src); }; const im = el('img'); im.src = src; im.alt = ''; a.append(im); g.append(a); } n.append(g); }
   if (m.files?.length) {
     const f = el('div', 'files');
@@ -968,7 +996,7 @@ $('#micBtn').onclick = async () => {
       $('#micBtn').classList.remove('rec'); input.placeholder = t('Ask Zolai GPT');
       const rate = ctx.sampleRate; ctx.close().catch(() => {});
       if (!heard) return;
-      const { encodeWav } = await import('./features.js?v=51');
+      const { encodeWav } = await import('./features.js?v=52');
       const form = new FormData();
       form.append('file', new Blob([encodeWav(chunks, rate, 16000)], { type: 'audio/wav' }), 'speech.wav');
       form.append('language', { zom: 'ctd' }[lang] || (AI_LANG[lang] ? lang : 'en'));
@@ -1077,7 +1105,7 @@ function extra(bot, event, d, paint) {
   paint();
 }
 async function ask(research = false, agentRun = false) {
-  const bot = { role: 'model', text: '', pending: true };
+  const bot = { role: 'model', text: '', pending: true }; freshAnswers.add(bot);
   current.messages.push(bot);
   $('#msgs').append(botNode(bot, current.messages.length - 1)); scrollDown(true);
   controller = new AbortController(); updateSend();
