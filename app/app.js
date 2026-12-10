@@ -7,18 +7,19 @@ import {
   getAuth, onAuthStateChanged, signInWithEmailAndPassword, signInWithPopup,
   GoogleAuthProvider, signOut,
 } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
-import { initFeatures, openLive, openBible, openPdf, closeView, readSSE } from './features.js?v=40';
-import { initScreens, openDiscover, openPlansScreen, prefetchNews } from './screens.js?v=40';
-import { initMore, openProfile, openGems, openAttach, popMenu, rowSheet, gemAvatar, IC } from './more.js?v=40';
-import { openImageViewer } from './imgedit.js?v=40';
-import { initTabs, renderTabbar, openMore, openCharacters, closeTabPages, currentCharacter, characterId, setOwner, meAvatar, meHandle, meAvatarOn } from './tabs.js?v=40';
-import { mountCharacter } from './characters.js?v=40';
-import { initGlass } from './glass.js?v=40';
-import { initStudio, openInterpreter, openPodcast, openCanvas, openVideo, openMusic } from './studio.js?v=40';
-import { initPlugins, openPlugins, enabledPlugins, afterConnect } from './plugins.js?v=40';
-import { initPlatform, openGemStore, openTeams, openTelegram, openComputer, openAdmin, openMcp, openStudy, activeTeam, isAdmin, shareGem } from './platform.js?v=40';
-import { initLibrary, openLibrary, openProjects, openTeach, keepImage, moveToProject } from './library.js?v=40';
-import { initAgent, learnOn, addMemories, memoryChanged, memorySwitches, syncChanged, chatDeleted, pullAll, runResearch, researchCard, runDueTasks, openTasks, runAgentTask, agentCard, knowledgeOn, openKnowledge } from './agent.js?v=40';
+import { initFeatures, openLive, openBible, openPdf, closeView, readSSE } from './features.js?v=41';
+import { initScreens, openDiscover, openPlansScreen, prefetchNews } from './screens.js?v=41';
+import { initMore, openProfile, openGems, openAttach, popMenu, rowSheet, gemAvatar, IC } from './more.js?v=41';
+import { openImageViewer } from './imgedit.js?v=41';
+import { initTabs, renderTabbar, openMore, openCharacters, closeTabPages, currentCharacter, characterId, setOwner, meAvatar, meHandle, meAvatarOn } from './tabs.js?v=41';
+import { mountCharacter } from './characters.js?v=41';
+import { initGlass } from './glass.js?v=41';
+import { initStudio, openInterpreter, openPodcast, openCanvas, openVideo, openMusic } from './studio.js?v=41';
+import { initPlugins, openPlugins, enabledPlugins, afterConnect } from './plugins.js?v=41';
+import { initPlatform, openGemStore, openTeams, openTelegram, openComputer, openAdmin, openMcp, openStudy, activeTeam, isAdmin, shareGem } from './platform.js?v=41';
+import { initUsage, openUsage } from './usage.js?v=41';
+import { initLibrary, openLibrary, openProjects, openTeach, keepImage, moveToProject } from './library.js?v=41';
+import { initAgent, learnOn, addMemories, memoryChanged, memorySwitches, syncChanged, chatDeleted, pullAll, runResearch, researchCard, runDueTasks, openTasks, runAgentTask, agentCard, knowledgeOn, openKnowledge } from './agent.js?v=41';
 
 // Public web client configuration (the same as /assets/js/auth.js) — not a secret.
 const firebaseConfig = {
@@ -461,8 +462,9 @@ $('#dSearch').onclick = () => { const b = $('#searchBox'); b.hidden = !b.hidden;
 $('#moreBtn').onclick = (e) => {
   const anchor = e.currentTarget;
   const settings = { icon: IC.gear, label: t('settingsHelp'), run: openProfile };
-  if (!current?.messages.length) { popMenu(anchor, [settings]); return; }
-  popMenu(anchor, [...chatActions(current), { icon: IC.feedback, label: L3('Feedback', 'အကြံပြုချက်', 'Thugen'), run: () => window.open('/contact/', '_blank') }, settings], current.title);
+  const usage = { icon: IC.usage, label: L3('Usage', 'အသုံးပြုမှု', 'Zatna'), run: openUsage };
+  if (!current?.messages.length) { popMenu(anchor, [usage, settings]); return; }
+  popMenu(anchor, [...chatActions(current), usage, { icon: IC.feedback, label: L3('Feedback', 'အကြံပြုချက်', 'Thugen'), run: () => window.open('/contact/', '_blank') }, settings], current.title);
 };
 
 // ---------- Chats (kept on this device, per account) ----------
@@ -840,7 +842,7 @@ $('#micBtn').onclick = async () => {
       $('#micBtn').classList.remove('rec'); input.placeholder = t('Ask Zolai GPT');
       const rate = ctx.sampleRate; ctx.close().catch(() => {});
       if (!heard) return;
-      const { encodeWav } = await import('./features.js?v=40');
+      const { encodeWav } = await import('./features.js?v=41');
       const form = new FormData();
       form.append('file', new Blob([encodeWav(chunks, rate, 16000)], { type: 'audio/wav' }), 'speech.wav');
       form.append('language', { zom: 'ctd' }[lang] || (AI_LANG[lang] ? lang : 'en'));
@@ -1040,7 +1042,7 @@ function applyLook() {
 }
 applyLook();
 const helpers = {
-  api, t, tx, lang: () => lang, toast, openPlans, el, esc, user: () => user, openSheet, closeSheet, closeView, openBible, openDiscover,
+  api, t, tx, lang: () => lang, toast, openPlans, openUsage, el, esc, user: () => user, openSheet, closeSheet, closeView, openBible, openDiscover,
   voice: () => current?.gem?.voice || store.get('zgapp-voice', 'Aoede'),
   credits: () => credits, reloadCredits: async () => { await loadCredits(); return credits; },
   ask: (text) => { if (current?.messages.length || current?.gem) openChat(null); send(text); },
@@ -1078,6 +1080,17 @@ initAgent({
   chats: () => chats, removeChat: (c) => { chats = chats.filter((x) => x !== c); if (c === current) openChat(null); },
   chatsChanged: () => { store.set(chatKey(), chats); renderChatList(); if (current && !current.messages.length) return; if (current) renderMessages(); },
   setLeft: (left) => { if (credits && Number.isFinite(left)) credits.left = left; },
+});
+initUsage({
+  lang: () => lang, esc, openSheet, closeSheet, openPlans, current: () => current, mode: () => mode,
+  savedInfo: () => store.get('zgapp-saved', []), credits: () => credits, reloadCredits: async () => { await loadCredits(); return credits; },
+  summarise: () => {
+    const old = current; if (!old?.messages.length) return;
+    const lines = old.messages.filter((m) => m.text).map((m) => (m.role === 'user' ? 'Me: ' : 'Zolai GPT: ') + m.text);
+    let text = ''; for (let i = lines.length - 1; i >= 0 && text.length < 6000; i--) text = lines[i] + '\n\n' + text;
+    closeView(); openChat(null, old.gem || null); if (old.project) current.project = old.project;
+    send(L3('Here is our earlier chat (the latest part). Give a short summary of what matters, then keep helping me from there.', 'ဒါက အရင် chat (နောက်ဆုံးအပိုင်း) ပါ။ အရေးကြီးတာကို အတိုချုပ်ပြီး အဲဒီကနေ ဆက်ကူညီပေးပါ။', 'Hih pen houlimna masa ahi hi. Tomkaina gen inla, tua panin hong huh suak in.') + '\n\n---\n' + text.trim());
+  },
 });
 initLibrary({
   api, lang: () => lang, esc, toast, user: () => user, openSheet, closeSheet, chats: () => chats,

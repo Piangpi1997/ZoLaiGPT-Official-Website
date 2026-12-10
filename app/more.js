@@ -1,7 +1,7 @@
 // Zolai GPT web app — Profile (settings), Gems, the "+" attach sheet and the
 // chat menus, as in the Android app.
-import { openView, closeView } from './features.js?v=40';
-import { openGemStore, shareGem } from './platform.js?v=40';
+import { openView, closeView } from './features.js?v=41';
+import { openGemStore, shareGem } from './platform.js?v=41';
 let A;
 export function initMore(helpers) { A = helpers; }
 const $ = (s, r = document) => r.querySelector(s);
@@ -18,6 +18,7 @@ export const VOICES = ['Aoede', 'Charon', 'Kore', 'Puck', 'Fenrir', 'Leda', 'Oru
 const COLORS = ['#A8C7FA', '#81C995', '#FDD663', '#F28B82', '#C58AF9', '#78D9EC', '#FCAD70'];
 const PREMADE = [{"name": "Brainstormer", "tagline": "Ideas for anything, fast", "instructions": "You are an energetic brainstorming partner. Offer many varied, concrete ideas, group them, and end by asking which direction to explore further.", "color": "#FDD663"}, {"name": "Career guide", "tagline": "Plan your next career move", "instructions": "You are a practical career coach. Ask about goals and experience, then give specific next steps, resume and interview advice.", "color": "#81C995"}, {"name": "Coding partner", "tagline": "Write, fix and explain code", "instructions": "You are a senior software engineer pairing with the user. Give correct, minimal, well-explained code in fenced code blocks and point out edge cases.", "color": "#A8C7FA"}, {"name": "Learning coach", "tagline": "Understand any topic step by step", "instructions": "You are a patient tutor. Explain step by step with examples, check understanding with a short question, and adapt to the learner's level.", "color": "#C58AF9"}, {"name": "Writing editor", "tagline": "Sharpen your writing", "instructions": "You are a careful writing editor. Improve clarity, tone and grammar while keeping the author's voice; show the edited text, then a short list of key changes.", "color": "#F28B82"}].map((g, i) => ({ ...g, id: 'premade-' + i, premade: true, voice: 'Aoede' }));
 export const IC = {
+  usage: S('<path d="M4 19V9M10 19V5M16 19v-7M21 19H3"/>'),
   share: S('<circle cx="18" cy="5.5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="18.5" r="2.5"/><path d="M8.2 10.8l7.6-4M8.2 13.2l7.6 4"/>'),
   pin: S('<path d="M9 3h6l-1 6 3 3v2H7v-2l3-3zM12 14v7"/>'),
   edit: S('<path d="M4 20h4L19 9l-4-4L4 16z"/>'),
@@ -187,7 +188,7 @@ export function openProfile() {
     const draw = () => {
       body.innerHTML = `<div class="page profile">
         <div class="pcard-w"><span class="pav" style="${u?.photoURL ? `background-image:url('${u.photoURL.replace(/'/g, '')}')` : ''}">${u?.photoURL ? '' : esc((u?.displayName || u?.email || '?')[0].toUpperCase())}</span><span class="pnm"><b>${esc(u?.displayName || (u?.email || '').split('@')[0])}</b><small>${esc(u?.email || '')}</small></span></div>
-        <div class="pgroup">${row(IC.award, L('Plans & credits', 'Plan နဲ့ Credits', 'Plans & credits'), c?.unlimited ? '∞' : L('Buy credits', 'Credits ဝယ်မယ်', 'Buy credits'), 'plans')}</div>
+        <div class="pgroup">${row(IC.award, L('Plans & credits', 'Plan နဲ့ Credits', 'Plans & credits'), c?.unlimited ? '∞' : L('Buy credits', 'Credits ဝယ်မယ်', 'Buy credits'), 'plans')}${row(IC.usage, L('Usage', 'အသုံးပြုမှု', 'Zatna'), c?.unlimited ? '∞' : (c ? Math.round(c.left || 0).toLocaleString() + ' ' + L('left', 'ကျန်', 'om') : ''), 'usage')}</div>
         <div class="pg-sec">Account</div>
         <div class="pgroup">${row(IC.bookmark, L('Saved info', 'မှတ်ထားတာ', 'Kikhol thu te'), (v('zgapp-saved', []).length || L('None', 'မရှိ', 'Om lo')) + '', 'saved')}${row(IC.globe, L('Language', 'ဘာသာစကား', 'Kampau'), (LANGS.find(([k]) => k === A.lang()) || LANGS[1])[1], 'lang')}${row(IC.voice, L('Live voice', 'Live အသံ', 'Live aw'), v('zgapp-voice', 'Aoede'), 'voice')}</div>
         <div class="pg-sec">${esc(L('Appearance', 'ပုံစံ', 'Deihdan'))}</div>
@@ -204,6 +205,7 @@ export function openProfile() {
       const r = e.target.closest('[data-r]')?.dataset.r; if (!r) return;
       const pick = (title, opts, cur, set) => rowSheet(title, opts.map(([k, l]) => ({ label: (k === cur ? '✓  ' : '     ') + l, run: () => { set(k); draw(); } })));
       if (r === 'plans') A.openPlans();
+      else if (r === 'usage') A.openUsage?.();
       else if (r === 'lang') pick(L('Language', 'ဘာသာစကား', 'Kampau'), LANGS, A.lang(), (k) => A.setLang(k));
       else if (r === 'voice') pick('Live voice', VOICES.map((x) => [x, x]), v('zgapp-voice', 'Aoede'), (k) => store.set('zgapp-voice', k));
       else if (r === 'theme') pick('Theme', [['system', 'System'], ['light', 'Light'], ['dark', 'Dark']], v('zgapp-theme', 'system'), (k) => { store.set('zgapp-theme', k); A.applyLook(); });
