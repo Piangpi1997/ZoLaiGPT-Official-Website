@@ -1525,3 +1525,5 @@ a.vrow{text-decoration:none;color:inherit}
 .cls-l:hover{background:var(--high)}
 .cls-n{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:600;background:var(--high)}
 .cls-l.done .cls-n{background:var(--c1);color:#fff}
+.adm-t .spd{font-weight:700;font-size:15px;white-space:nowrap}.adm-t .spd small{font-weight:400;color:var(--muted);font-size:11.5px}
+.adm-t .spd.good{color:#0f9d58}.adm-t .spd.mid{color:#e37400}.adm-t .spd.bad{color:#d93025}

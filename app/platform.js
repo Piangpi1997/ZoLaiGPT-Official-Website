@@ -1,6 +1,6 @@
 // ZoLaiGPT web app — Gem Store, Team / Church workspaces (with group chat), Telegram and Viber,
 // Bible Study AI, MCP servers, Computer use and the owner's dashboard. Same server routes as the Android app.
-import { openView, readSSE } from './features.js?v=50';
+import { openView, readSSE } from './features.js?v=51';
 
 let A; // helpers from app.js: api, lang(), aiLang(), toast, esc, md, openSheet, closeSheet, startGem
 export function initPlatform(helpers) { A = helpers; }
@@ -450,6 +450,8 @@ export function openAdmin() {
           </div>
           <div class="pg-sec">${A.esc(L('Payments to approve (KBZPay, WavePay, AYA Pay)', 'အတည်ပြုရန် ငွေပေးချေမှုများ', 'Pia te'))}</div>
           <div class="adm-claims">${cl.claims.map((c) => `<div class="rc"><div><b>${A.esc(c.email)} · ${A.esc(c.name)}</b><small>${A.esc(c.wallet)} · ${A.esc(c.ref)} · ${Number(c.amount).toLocaleString()} ${A.esc(c.currency)} · ${new Date(c.at).toLocaleString()}</small></div><span><button class="pill-btn ok" data-id="${c.id}">✓</button><button class="pill-btn no" data-id="${c.id}">✕</button></span></div>`).join('') || `<p class="muted">${A.esc(L('None waiting.', 'မရှိပါ။', 'Om lo.'))}</p>`}</div>
+          <div class="pg-sec">${A.esc(L('Speed: time to first word (goal p50 under 0.7 s)', 'အမြန်နှုန်း: ပထမစာလုံး ရောက်ချိန် (ပန်းတိုင် p50 < 0.7s)', 'Manlakna'))}</div>
+          <div class="adm-t">${(u.speed || []).map((x) => `<div class="rc"><div><b>${A.esc(x.model)}</b><small>${x.answers} ${A.esc(L('answers', 'အဖြေ', 'dawnna'))} · ${A.esc(L('full answer', 'အဖြေ အပြည့်', 'a bup'))} p50 ${(x.totalP50 / 1000).toFixed(1)}s</small></div><span class="spd ${!x.firstP50 ? '' : x.firstP50 <= 700 ? 'good' : x.firstP50 <= 1500 ? 'mid' : 'bad'}">${x.firstP50 ? (x.firstP50 / 1000).toFixed(2) + 's' : '—'}<small> p95 ${x.firstP95 ? (x.firstP95 / 1000).toFixed(1) + 's' : '—'}</small></span></div>`).join('') || `<p class="muted">${A.esc(L('No answers since this server started.', 'Server စပြီးကတည်းက အဖြေ မရှိသေးပါ။', 'Dawnna om nai lo.'))}</p>`}</div>
           <div class="pg-sec">${A.esc(L('Features', 'Feature များ', 'Feature te'))}</div>
           <div class="adm-t">${u.features.map((f) => `<div class="rc"><div><b>${A.esc(f.name)}</b><small>${f.requests} · ${f.avgMs} ms</small></div><span>${f.errors ? `<b class="bad">${f.errors} err</b>` : ''}</span></div>`).join('')}</div>
           <div class="pg-sec">${A.esc(L('Recent errors', 'Error များ', 'Error te'))}</div>

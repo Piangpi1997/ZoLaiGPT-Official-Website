@@ -7,24 +7,24 @@ import {
   getAuth, onAuthStateChanged, signInWithEmailAndPassword, signInWithPopup,
   GoogleAuthProvider, signOut,
 } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
-import { initFeatures, openLive, openBible, openPdf, closeView, openView, readSSE } from './features.js?v=50';
-import { initScreens, openDiscover, openPlansScreen, prefetchNews } from './screens.js?v=50';
-import { protectMath, restoreMath, renderMath } from './math.js?v=50';
-import { initCode, codeCards } from './code.js?v=50';
-import { openCodingClass } from './coding.js?v=50';
-import { homeVerse } from './bibleday.js?v=50';
-import { initNotebook, openNotebook, pin as pinNote, PIN_IC } from './notebook.js?v=50';
-import { initMore, openProfile, openGems, openAttach, popMenu, rowSheet, gemAvatar, IC } from './more.js?v=50';
-import { openImageViewer } from './imgedit.js?v=50';
-import { initTabs, renderTabbar, openMore, openCharacters, closeTabPages, currentCharacter, characterId, setOwner, meAvatar, meHandle, meAvatarOn, HUB, openHub } from './tabs.js?v=50';
-import { mountCharacter } from './characters.js?v=50';
-import { initGlass } from './glass.js?v=50';
-import { initStudio, openInterpreter, openPodcast, openCanvas, openVideo, openMusic } from './studio.js?v=50';
-import { initPlugins, openPlugins, enabledPlugins, afterConnect } from './plugins.js?v=50';
-import { initPlatform, openGemStore, openTeams, openTelegram, openComputer, openAdmin, openMcp, openStudy, activeTeam, isAdmin, shareGem } from './platform.js?v=50';
-import { initUsage, openUsage } from './usage.js?v=50';
-import { initLibrary, openLibrary, openProjects, openTeach, keepImage, moveToProject } from './library.js?v=50';
-import { initAgent, learnOn, addMemories, memoryChanged, memorySwitches, syncChanged, chatDeleted, pullAll, runResearch, researchCard, runDueTasks, openTasks, runAgentTask, agentCard, knowledgeOn, openKnowledge } from './agent.js?v=50';
+import { initFeatures, openLive, openBible, openPdf, closeView, openView, readSSE } from './features.js?v=51';
+import { initScreens, openDiscover, openPlansScreen, prefetchNews } from './screens.js?v=51';
+import { protectMath, restoreMath, renderMath } from './math.js?v=51';
+import { initCode, codeCards } from './code.js?v=51';
+import { openCodingClass } from './coding.js?v=51';
+import { homeVerse } from './bibleday.js?v=51';
+import { initNotebook, openNotebook, pin as pinNote, PIN_IC } from './notebook.js?v=51';
+import { initMore, openProfile, openGems, openAttach, popMenu, rowSheet, gemAvatar, IC } from './more.js?v=51';
+import { openImageViewer } from './imgedit.js?v=51';
+import { initTabs, renderTabbar, openMore, openCharacters, closeTabPages, currentCharacter, characterId, setOwner, meAvatar, meHandle, meAvatarOn, HUB, openHub } from './tabs.js?v=51';
+import { mountCharacter } from './characters.js?v=51';
+import { initGlass } from './glass.js?v=51';
+import { initStudio, openInterpreter, openPodcast, openCanvas, openVideo, openMusic } from './studio.js?v=51';
+import { initPlugins, openPlugins, enabledPlugins, afterConnect } from './plugins.js?v=51';
+import { initPlatform, openGemStore, openTeams, openTelegram, openComputer, openAdmin, openMcp, openStudy, activeTeam, isAdmin, shareGem } from './platform.js?v=51';
+import { initUsage, openUsage } from './usage.js?v=51';
+import { initLibrary, openLibrary, openProjects, openTeach, keepImage, moveToProject } from './library.js?v=51';
+import { initAgent, learnOn, addMemories, memoryChanged, memorySwitches, syncChanged, chatDeleted, pullAll, runResearch, researchCard, runDueTasks, openTasks, runAgentTask, agentCard, knowledgeOn, openKnowledge } from './agent.js?v=51';
 
 // Public web client configuration (the same as /assets/js/auth.js) — not a secret.
 const firebaseConfig = {
@@ -968,7 +968,7 @@ $('#micBtn').onclick = async () => {
       $('#micBtn').classList.remove('rec'); input.placeholder = t('Ask Zolai GPT');
       const rate = ctx.sampleRate; ctx.close().catch(() => {});
       if (!heard) return;
-      const { encodeWav } = await import('./features.js?v=50');
+      const { encodeWav } = await import('./features.js?v=51');
       const form = new FormData();
       form.append('file', new Blob([encodeWav(chunks, rate, 16000)], { type: 'audio/wav' }), 'speech.wav');
       form.append('language', { zom: 'ctd' }[lang] || (AI_LANG[lang] ? lang : 'en'));
