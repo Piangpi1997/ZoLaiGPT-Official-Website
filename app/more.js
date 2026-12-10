@@ -1,7 +1,7 @@
 // Zolai GPT web app — Profile (settings), Gems, the "+" attach sheet and the
 // chat menus, as in the Android app.
-import { openView, closeView } from './features.js?v=52';
-import { openGemStore, shareGem } from './platform.js?v=52';
+import { openView, closeView } from './features.js?v=53';
+import { openGemStore, shareGem } from './platform.js?v=53';
 let A;
 export function initMore(helpers) { A = helpers; }
 const $ = (s, r = document) => r.querySelector(s);
@@ -196,11 +196,11 @@ export function openProfile() {
         <div class="pg-sec">${esc(L('Look', 'ပုံစံ', 'Deihdan'))}</div>
         <div class="pgroup">${row(IC.moon, L('Theme', 'Theme', 'Muhdan'), { system: L('System', 'ဖုန်းအတိုင်း', 'Phone bang'), light: L('Light', 'အလင်း', 'Vak'), dark: L('Dark', 'အမှောင်', 'Mial') }[v('zgapp-theme', 'system')], 'theme')}${row(IC.tt, L('Text size', 'စာလုံးအရွယ်', 'Laimal lianzah'), { s: L('Small', 'သေး', 'Neu'), m: L('Normal', 'ပုံမှန်', 'Pangngai'), l: L('Large', 'ကြီး', 'Lian') }[v('zgapp-size', 'm')], 'size')}${row(IC.palette, L('Chat colour', 'Chat အရောင်', 'Chat rong'), L(...(TINTS.find((x) => x[0] === v('zgapp-tint', 'purple')) || TINTS[0])[2]), 'tint', `<span class="tint-dot" style="background:${(TINTS.find((x) => x[0] === v('zgapp-tint', 'purple')) || TINTS[0])[1]}"></span>`)}${row(IC.book, L('Verse of the day on home', 'ပင်မမှာ ယနေ့ ကျမ်းချက်', 'Inn ah tuni Lai Siangtho'), v('zgapp-votd', true) ? L('On', 'ဖွင့်', 'On') : L('Off', 'ပိတ်', 'Off'), 'votd')}</div>
         <div class="pg-sec">${esc(L('AI and voice', 'AI နဲ့ အသံ', 'AI le aw'))}</div>
-        <div class="pgroup">${row(IC.voice, L('AI personality', 'AI ပုံစံ', 'AI ziadan'), persLabel(v('zgapp-personality', 'Default')), 'pers')}${row(IC.tt, L('Long answers in old chats', 'Chat ဟောင်းက အဖြေရှည်', 'Chat lui dawnna sau'), v('zgapp-zoom', true) ? L('Short first', 'အတိုအရင်', 'A tom masa') : L('Full', 'အပြည့်', 'A bup'), 'zoom')}${row(IC.voice, L('Live voice', 'Live အသံ', 'Live aw'), v('zgapp-voice', 'Aoede'), 'voice')}${row(IC.book, 'Tedim Lai Siangtho', v('zgapp-bible2', { v: 'TB77' }).v, 'bible')}</div>
+        <div class="pgroup">${row(IC.voice, L('AI personality', 'AI ပုံစံ', 'AI ziadan'), persLabel(v('zgapp-personality', 'Default')), 'pers')}${row(IC.tt, L('Long answers in old chats', 'Chat ဟောင်းက အဖြေရှည်', 'Chat lui dawnna sau'), v('zgapp-zoom', true) ? L('Short first', 'အတိုအရင်', 'A tom masa') : L('Full', 'အပြည့်', 'A bup'), 'zoom')}${row(IC.book, L('Tap a word for its meaning', 'စကားလုံး နှိပ်ရင် အဓိပ္ပာယ်', 'Kammal hen leh a deihna'), v('zgapp-lens', true) ? L('On', 'ဖွင့်', 'On') : L('Off', 'ပိတ်', 'Off'), 'lens')}${row(IC.voice, L('Live voice', 'Live အသံ', 'Live aw'), v('zgapp-voice', 'Aoede'), 'voice')}${row(IC.book, 'Tedim Lai Siangtho', v('zgapp-bible2', { v: 'TB77' }).v, 'bible')}</div>
         <div class="pg-sec">${esc(L('Data and privacy', 'Data နဲ့ ကိုယ်ရေး', 'Data le kidalna'))}</div>
         <div class="pgroup">${row(IC.bookmark, L('Export my data', 'ကိုယ့် data ထုတ်ယူ', 'Ka data la khia'), 'JSON', 'export')}${row(IC.shield, L('Privacy & terms', 'Privacy နဲ့ စည်းကမ်း', 'Privacy leh thukhun'), '', 'privacy')}</div>
         <div class="pg-sec">${esc(L('Help', 'အကူအညီ', 'Huhna'))}</div>
-        <div class="pgroup">${row(IC.help, L('Help centre', 'အကူအညီ', 'Huhna mun'), '', 'help')}${row(IC.info, L("What's new", 'အသစ်တွေ', 'A thak te'), 'v52', 'news')}${row(IC.phone, 'Android app', '4.5.3', 'android')}${row(IC.info, 'About Zolai GPT', 'Web · 4.1', 'about')}</div>
+        <div class="pgroup">${row(IC.help, L('Help centre', 'အကူအညီ', 'Huhna mun'), '', 'help')}${row(IC.info, L("What's new", 'အသစ်တွေ', 'A thak te'), 'v53', 'news')}${row(IC.phone, 'Android app', '4.5.3', 'android')}${row(IC.info, 'About Zolai GPT', 'Web · 4.1', 'about')}</div>
         <div class="pgroup">${row(IC.out, L('Sign out', 'ထွက်မယ်', 'Paikhia'), '', 'out').replace('class="prow"', 'class="prow danger"')}</div>
       </div>`;
       // Settings search: hide rows that do not match, and groups left empty.
@@ -233,6 +233,7 @@ export function openProfile() {
       else if (r === 'export') exportData();
       else if (r === 'news') whatsNew();
       else if (r === 'pers') pick(L('AI personality', 'AI ပုံစံ', 'AI ziadan'), PERS.map((k) => [k, persLabel(k)]), v('zgapp-personality', 'Default'), (k) => store.set('zgapp-personality', k));
+      else if (r === 'lens') { store.set('zgapp-lens', !v('zgapp-lens', true)); draw(); }
       else if (r === 'zoom') { store.set('zgapp-zoom', !v('zgapp-zoom', true)); draw(); }
       else if (r === 'votd') { const on = !v('zgapp-votd', true); store.set('zgapp-votd', on); if (!on) document.querySelector('#empty .votd')?.remove(); draw(); }
       else if (r === 'sc-projects') A.openProjects();
@@ -274,6 +275,7 @@ function meCard(c) {
 function whatsNew() {
   const w = document.createElement('div');
   const items = [
+    ['v53', L('Tap any word in an answer: meaning here, English / Burmese / Zomi, how to say it, Ask about this', 'အဖြေထဲက စကားလုံး နှိပ်ရင် အဓိပ္ပာယ်၊ English/မြန်မာ/Zomi၊ အသံထွက်၊ ဒီအကြောင်းမေး', 'Dawnna sung kammal hen in: a deihna, English/Kawlpau/Zolai')],
     ['v52', L('Zoomable answers: long answers open short; tap Deeper for the outline, then all', 'အဖြေရှည်တွေကို အတိုအရင်ပြ၊ Deeper နှိပ်ရင် အဓိကချက်၊ ပြီးရင် အပြည့်', 'Dawnna sau te a tom in kilang; Deeper ah a thupi, tua khit a bup')],
     ['v51', L('Admin speed dashboard: time to first word per model; faster long chats', 'Admin speed dashboard: model တစ်ခုစီ ပထမစကားလုံး ရောက်ချိန်၊ chat ရှည်တွေ ပိုမြန်', 'Admin speed dashboard; chat sau te a manlang zaw hi')],
     ['v50', L('Coding class (Python, Web, Android, SQL); news from many sources in one card', 'Coding သင်တန်း (Python၊ Web၊ Android၊ SQL)၊ သတင်းရင်းမြစ် အများကို card တစ်ခုတည်းမှာ', 'Coding sinna; thuthak source tampi card khat ah')],

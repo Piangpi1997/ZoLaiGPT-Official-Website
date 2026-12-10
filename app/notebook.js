@@ -60,6 +60,7 @@ function selectionBar() {
       bar.innerHTML = '';
       for (const [n, l] of [['English', 'English'], ['မြန်မာ', 'Burmese (Myanmar)'], ['Zomi', 'Zomi (Tedim)']]) b(n, () => { hide(); O.send(`Translate into ${l}: "${text}"`); });
     });
+    if (text.length <= 60) b(L('Meaning', 'အဓိပ္ပာယ်', 'A deihna'), () => { hide(); const ctx = (getSelection()?.anchorNode?.parentElement?.closest('p, li, td, h1, h2, h3, h4') || {}).textContent || ''; getSelection()?.removeAllRanges(); O.lens?.(text, ctx.trim().slice(0, 600)); });
     b('Pin', () => { hide(); pin(text); getSelection()?.removeAllRanges(); });
     b('Copy', () => { hide(); navigator.clipboard.writeText(text).then(() => A.toast(A.t('Copied'))).catch(() => {}); });
   };

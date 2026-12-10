@@ -1536,3 +1536,17 @@ a.vrow{text-decoration:none;color:inherit}
 @keyframes zin{from{opacity:.3}to{opacity:1}}
 .zoom-more{display:flex;align-items:center;gap:6px;margin:4px 0 2px;border:1px solid var(--line,rgba(127,127,127,.25));background:none;color:inherit;font:inherit;font-size:14px;font-weight:600;padding:8px 14px;border-radius:999px;cursor:pointer}
 .zoom-more small{font-weight:400;opacity:.6}
+/* Tap-a-word lens */
+::highlight(lens){background:var(--soft);color:var(--onsoft)}
+.lens{padding:4px 2px 8px}
+.lens-h{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.lens-h b{font-size:26px;line-height:34px}
+.lens-say{opacity:.6;font-size:14px}
+.lens-m{margin:4px 0 12px;font-size:16px}
+.lens-r{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line)}
+.lens-l{flex:0 0 92px;font-size:13px;opacity:.65}
+.lens-t{flex:1;font-weight:600;min-width:0;overflow-wrap:anywhere}
+.lens-r .icon-btn{width:34px;height:34px;font-size:15px}
+.lens-a{display:flex;gap:8px;margin-top:14px}
+.lens-a .btn{flex:1}
+.lens-load{padding:18px 0}
