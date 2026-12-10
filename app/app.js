@@ -7,19 +7,20 @@ import {
   getAuth, onAuthStateChanged, signInWithEmailAndPassword, signInWithPopup,
   GoogleAuthProvider, signOut,
 } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
-import { initFeatures, openLive, openBible, openPdf, closeView, readSSE } from './features.js?v=42';
-import { initScreens, openDiscover, openPlansScreen, prefetchNews } from './screens.js?v=42';
-import { initMore, openProfile, openGems, openAttach, popMenu, rowSheet, gemAvatar, IC } from './more.js?v=42';
-import { openImageViewer } from './imgedit.js?v=42';
-import { initTabs, renderTabbar, openMore, openCharacters, closeTabPages, currentCharacter, characterId, setOwner, meAvatar, meHandle, meAvatarOn, HUB, openHub } from './tabs.js?v=42';
-import { mountCharacter } from './characters.js?v=42';
-import { initGlass } from './glass.js?v=42';
-import { initStudio, openInterpreter, openPodcast, openCanvas, openVideo, openMusic } from './studio.js?v=42';
-import { initPlugins, openPlugins, enabledPlugins, afterConnect } from './plugins.js?v=42';
-import { initPlatform, openGemStore, openTeams, openTelegram, openComputer, openAdmin, openMcp, openStudy, activeTeam, isAdmin, shareGem } from './platform.js?v=42';
-import { initUsage, openUsage } from './usage.js?v=42';
-import { initLibrary, openLibrary, openProjects, openTeach, keepImage, moveToProject } from './library.js?v=42';
-import { initAgent, learnOn, addMemories, memoryChanged, memorySwitches, syncChanged, chatDeleted, pullAll, runResearch, researchCard, runDueTasks, openTasks, runAgentTask, agentCard, knowledgeOn, openKnowledge } from './agent.js?v=42';
+import { initFeatures, openLive, openBible, openPdf, closeView, readSSE } from './features.js?v=43';
+import { initScreens, openDiscover, openPlansScreen, prefetchNews } from './screens.js?v=43';
+import { initNotebook, openNotebook, pin as pinNote, PIN_IC } from './notebook.js?v=43';
+import { initMore, openProfile, openGems, openAttach, popMenu, rowSheet, gemAvatar, IC } from './more.js?v=43';
+import { openImageViewer } from './imgedit.js?v=43';
+import { initTabs, renderTabbar, openMore, openCharacters, closeTabPages, currentCharacter, characterId, setOwner, meAvatar, meHandle, meAvatarOn, HUB, openHub } from './tabs.js?v=43';
+import { mountCharacter } from './characters.js?v=43';
+import { initGlass } from './glass.js?v=43';
+import { initStudio, openInterpreter, openPodcast, openCanvas, openVideo, openMusic } from './studio.js?v=43';
+import { initPlugins, openPlugins, enabledPlugins, afterConnect } from './plugins.js?v=43';
+import { initPlatform, openGemStore, openTeams, openTelegram, openComputer, openAdmin, openMcp, openStudy, activeTeam, isAdmin, shareGem } from './platform.js?v=43';
+import { initUsage, openUsage } from './usage.js?v=43';
+import { initLibrary, openLibrary, openProjects, openTeach, keepImage, moveToProject } from './library.js?v=43';
+import { initAgent, learnOn, addMemories, memoryChanged, memorySwitches, syncChanged, chatDeleted, pullAll, runResearch, researchCard, runDueTasks, openTasks, runAgentTask, agentCard, knowledgeOn, openKnowledge } from './agent.js?v=43';
 
 // Public web client configuration (the same as /assets/js/auth.js) — not a secret.
 const firebaseConfig = {
@@ -470,8 +471,9 @@ $('#moreBtn').onclick = (e) => {
   const settings = { icon: IC.gear, label: t('settingsHelp'), run: openProfile };
   const usage = { icon: IC.usage, label: L3('Usage', 'အသုံးပြုမှု', 'Zatna'), run: openUsage };
   const find = { icon: SEARCH_IC, label: L3('Search everything', 'အားလုံး ရှာ', 'Khempeuh zong'), run: openPalette };
-  if (!current?.messages.length) { popMenu(anchor, [find, usage, settings]); return; }
-  popMenu(anchor, [find, ...chatActions(current), usage, { icon: IC.feedback, label: L3('Feedback', 'အကြံပြုချက်', 'Thugen'), run: () => window.open('/contact/', '_blank') }, settings], current.title);
+  const note = { icon: PIN_IC, label: 'Notebook', run: openNotebook };
+  if (!current?.messages.length) { popMenu(anchor, [find, note, usage, settings]); return; }
+  popMenu(anchor, [find, ...chatActions(current), note, usage, { icon: IC.feedback, label: L3('Feedback', 'အကြံပြုချက်', 'Thugen'), run: () => window.open('/contact/', '_blank') }, settings], current.title);
 };
 
 // ---------- Command palette: one search for tools, chats and settings (Ctrl+K) ----------
@@ -485,6 +487,7 @@ function openPalette() {
     { icon: I.plus, label: L3('New chat', 'Chat အသစ်', 'Houlimna thak'), keys: 'new chat', run: () => openChat(null) },
     { icon: IC.gear, label: t('settingsHelp'), keys: 'settings profile account theme language', run: openProfile },
     { icon: IC.usage, label: L3('Usage', 'အသုံးပြုမှု', 'Zatna'), keys: 'usage credits memory limit', run: openUsage },
+    { icon: PIN_IC, label: 'Notebook', keys: 'notebook pin notes saved', run: openNotebook },
     ...HUB.filter((h) => h.id !== 'admin').map((h) => ({ icon: h.icon, label: L(h.label), sub: L(h.note), keys: [...h.label, ...h.note, h.id].join(' '), run: () => openHub(h.id) })),
   ];
   const draw = () => {
@@ -729,6 +732,7 @@ function botNode(m, index) {
         { icon: I.copy, label: L3('Copy text', 'စာ Copy', 'Laimal copy'), run: () => navigator.clipboard.writeText(m.text).then(() => toast(t('Copied'))).catch(() => {}) },
         { icon: I.canvas, label: L3('Open in Canvas', 'Canvas မှာ ဖွင့်', 'Canvas ah hong'), run: () => openCanvas(m.text, (tx) => { m.text = tx; chat.updated = Date.now(); saveChats(); if (chat === current) updateAt(index); }) },
         { icon: I.listen, label: L3('Audio overview', 'အသံ အကျဉ်းချုပ်', 'Aw tawh genna'), run: () => openPodcast(m.text, chat?.title || '') },
+        { icon: PIN_IC, label: L3('Pin to Notebook', 'Notebook ထဲ Pin', 'Notebook ah pin'), run: () => pinNote(m.text) },
         { icon: I.write, label: L3('Change this answer…', 'ဒီအဖြေကို ပြင်…', 'Hih dawnna khel…'), run: () => setTimeout(() => popMenu(more, adjustItems(), L3('Change answer', 'အဖြေ ပြင်', 'Dawnna khel')), 0) },
       );
       popMenu(more, items);
@@ -903,7 +907,7 @@ $('#micBtn').onclick = async () => {
       $('#micBtn').classList.remove('rec'); input.placeholder = t('Ask Zolai GPT');
       const rate = ctx.sampleRate; ctx.close().catch(() => {});
       if (!heard) return;
-      const { encodeWav } = await import('./features.js?v=42');
+      const { encodeWav } = await import('./features.js?v=43');
       const form = new FormData();
       form.append('file', new Blob([encodeWav(chunks, rate, 16000)], { type: 'audio/wav' }), 'speech.wav');
       form.append('language', { zom: 'ctd' }[lang] || (AI_LANG[lang] ? lang : 'en'));
@@ -1111,6 +1115,7 @@ const helpers = {
   setLang: (k) => { lang = k; store.set('zgapp-lang', k); applyLang(); }, applyLook, memoryChanged, memorySwitches, signOut: async () => { closeView(); await signOut(auth); },
 };
 initScreens(helpers); initMore(helpers); initGlass();
+initNotebook(helpers, { send: (q) => send(q), chatTitle: () => current?.title, chatId: () => current?.id, openChat: (id) => { if (chats.some((c) => c.id === id)) { closeView(); openChat(id); renderChatList(); } else toast(L3('That chat was deleted', 'အဲဒီ chat ဖျက်ပြီးပါပြီ', 'Tua houlimna phiat zo')); } });
 // Offline mode: a thin bar while there is no internet (saved chats can still be read).
 (() => {
   const bar = document.createElement('div');

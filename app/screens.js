@@ -1,6 +1,6 @@
 // Zolai GPT web app — screens copied from the Android app: Discover (Thuthak),
 // Bible news + Study library, and Plans & credits.
-import { openView, closeView } from './features.js?v=42';
+import { openView, closeView } from './features.js?v=43';
 let A;
 export function initScreens(helpers) { A = helpers; }
 const $ = (s, r = document) => r.querySelector(s);
@@ -71,6 +71,23 @@ export function openDiscover(bible = false) {
     function render(stories) {
       if (!stories.length) { list.innerHTML = `<p class="muted" style="text-align:center;padding:40px 0">${esc(L('No stories right now.', 'သတင်း မရှိသေးပါ။', 'Thu om nai lo hi.'))}</p>`; return; }
       list.innerHTML = '';
+      // "Today in 60 seconds": the top stories as swipeable cards, plus one short audio briefing.
+      if (!bible && stories.length >= 3) {
+        const top = stories.slice(0, 5);
+        const w = document.createElement('section'); w.className = 'brief';
+        w.innerHTML = `<div class="brief-h"><b>${esc(L('Today in 60 seconds', 'ဒီနေ့ ၆၀ စက္ကန့်', 'Tuni seconds 60 sung'))}</b><button class="brief-play"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor" stroke="none"/></svg><span>${esc(L('Listen', 'နားထောင်', 'Ngai'))}</span></button></div><div class="brief-row"></div>`;
+        const row = w.querySelector('.brief-row');
+        top.forEach((s, i) => {
+          const c = document.createElement('button'); c.className = 'brief-card';
+          if (s.image) c.style.backgroundImage = `linear-gradient(180deg,rgba(0,0,0,.05),rgba(0,0,0,.75)),url("${s.image.replace(/"/g, '')}")`;
+          c.innerHTML = `<small>${i + 1}/${top.length} · ${esc(s.source || host(s.url))}</small><b>${esc(s.title)}</b>`;
+          c.onclick = () => { closeView(); A.ask(L(`Tell me more about this story: ${s.title}\n${s.url}`, `ဒီသတင်းအကြောင်း အသေးစိတ် ပြောပြပါ: ${s.title}\n${s.url}`, `Hih thuthak tawh kisai a kicing zaw in gen in: ${s.title}\n${s.url}`)); };
+          row.append(c);
+        });
+        const play = w.querySelector('.brief-play');
+        play.onclick = () => listenStory(play, top.map((s, i) => `${i + 1}. ${s.title}.`).join(' '));
+        list.append(w);
+      }
       stories.forEach((s, i) => {
         // The app's story card: tap it and Zolai GPT explains the story in your language.
         const c = document.createElement('article'); c.className = 'story card';
