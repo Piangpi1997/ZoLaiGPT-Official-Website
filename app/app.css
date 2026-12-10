@@ -1462,3 +1462,33 @@ html{font-size:16px}
 .votd:hover{background:var(--high)}
 .rd-streak{padding:10px 14px 8px;font-size:13px;color:var(--muted);border-bottom:1px solid var(--line)}
 .md .ra-on{background:color-mix(in srgb,var(--accent) 16%,transparent);border-radius:8px;box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 16%,transparent);transition:background .3s}
+/* Code cards */
+.code-card{border:1px solid var(--line);border-radius:16px;overflow:hidden;margin:12px 0;background:var(--high)}
+.cc-head{display:flex;align-items:center;gap:2px;padding:4px 6px 4px 14px;border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--high) 70%,var(--surface))}
+.cc-name{flex:1;min-width:0;font:600 12.5px/1.2 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cc-head button{display:inline-flex;align-items:center;gap:4px;border:0;background:none;color:var(--text);font:inherit;font-size:12.5px;padding:6px 8px;border-radius:8px;cursor:pointer}
+.cc-head button:hover{background:rgba(127,127,127,.14)}
+.cc-head button.ok{color:#0f9d58}
+.cc-head svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.cc-head button span{display:none}
+@media (min-width:600px){.cc-head button span{display:inline}}
+.code-card pre{margin:0;border-radius:0;background:none;font-size:13px;line-height:1.55}
+.code-card pre code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px}
+.code-card pre.cc-lines{display:flex;gap:14px;padding-left:10px}
+.cc-gutter{flex:none;white-space:pre;text-align:right;color:var(--muted);opacity:.55;user-select:none;font:13px/1.55 ui-monospace,SFMono-Regular,Menlo,monospace;min-width:calc(var(--digits,2) * 1ch)}
+.code-card pre.cc-lines code{flex:1 0 auto;white-space:pre;line-height:1.55}
+.cc-out{border-top:1px solid var(--line);background:var(--surface);padding:10px}
+.cc-log{margin:0;white-space:pre-wrap;font:12.5px/1.5 ui-monospace,Menlo,monospace;max-height:260px;overflow:auto}
+.cc-frame{width:100%;height:320px;border:0;border-radius:10px;background:#fff}
+.cc-fix{margin-top:8px;border:0;background:var(--accent);color:var(--onaccent);font:inherit;font-size:13px;padding:7px 14px;border-radius:999px;cursor:pointer}
+.hljs-keyword,.hljs-selector-tag,.hljs-built_in,.hljs-doctag{color:#a626a4}
+.hljs-string,.hljs-attr .hljs-string,.hljs-regexp,.hljs-addition{color:#50a14f}
+.hljs-number,.hljs-literal,.hljs-attr,.hljs-attribute{color:#b76b01}
+.hljs-comment,.hljs-quote{color:#8a8f98;font-style:italic}
+.hljs-title,.hljs-title.function_,.hljs-section{color:#4078f2}
+.hljs-type,.hljs-title.class_,.hljs-tag,.hljs-name{color:#c18401}
+.hljs-variable,.hljs-template-variable,.hljs-params{color:#e45649}
+.hljs-meta,.hljs-symbol,.hljs-bullet,.hljs-link{color:#0184bc}
+.hljs-deletion{color:#e45649}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .hljs-keyword,:root:not([data-theme=light]) .hljs-built_in{color:#c678dd}:root:not([data-theme=light]) .hljs-string{color:#98c379}:root:not([data-theme=light]) .hljs-number,:root:not([data-theme=light]) .hljs-attr,:root:not([data-theme=light]) .hljs-literal{color:#d19a66}:root:not([data-theme=light]) .hljs-title,:root:not([data-theme=light]) .hljs-title.function_{color:#61afef}:root:not([data-theme=light]) .hljs-type,:root:not([data-theme=light]) .hljs-tag,:root:not([data-theme=light]) .hljs-name,:root:not([data-theme=light]) .hljs-title.class_{color:#e5c07b}:root:not([data-theme=light]) .hljs-variable,:root:not([data-theme=light]) .hljs-params{color:#e06c75}}
+:root[data-theme=dark] .hljs-keyword,:root[data-theme=dark] .hljs-built_in{color:#c678dd}:root[data-theme=dark] .hljs-string{color:#98c379}:root[data-theme=dark] .hljs-number,:root[data-theme=dark] .hljs-attr,:root[data-theme=dark] .hljs-literal{color:#d19a66}:root[data-theme=dark] .hljs-title,:root[data-theme=dark] .hljs-title.function_{color:#61afef}:root[data-theme=dark] .hljs-type,:root[data-theme=dark] .hljs-tag,:root[data-theme=dark] .hljs-name,:root[data-theme=dark] .hljs-title.class_{color:#e5c07b}:root[data-theme=dark] .hljs-variable,:root[data-theme=dark] .hljs-params{color:#e06c75}
