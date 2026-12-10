@@ -1,7 +1,7 @@
 // Zolai GPT web app — Profile (settings), Gems, the "+" attach sheet and the
 // chat menus, as in the Android app.
-import { openView, closeView } from './features.js?v=55';
-import { openGemStore, shareGem } from './platform.js?v=55';
+import { openView, closeView } from './features.js?v=56';
+import { openGemStore, shareGem } from './platform.js?v=56';
 let A;
 export function initMore(helpers) { A = helpers; }
 const $ = (s, r = document) => r.querySelector(s);
@@ -200,7 +200,7 @@ export function openProfile() {
         <div class="pg-sec">${esc(L('Data and privacy', 'Data နဲ့ ကိုယ်ရေး', 'Data le kidalna'))}</div>
         <div class="pgroup">${row(IC.bookmark, L('Export my data', 'ကိုယ့် data ထုတ်ယူ', 'Ka data la khia'), 'JSON', 'export')}${row(IC.shield, L('Privacy & terms', 'Privacy နဲ့ စည်းကမ်း', 'Privacy leh thukhun'), '', 'privacy')}</div>
         <div class="pg-sec">${esc(L('Help', 'အကူအညီ', 'Huhna'))}</div>
-        <div class="pgroup">${row(IC.help, L('Help centre', 'အကူအညီ', 'Huhna mun'), '', 'help')}${row(IC.info, L("What's new", 'အသစ်တွေ', 'A thak te'), 'v55', 'news')}${row(IC.phone, 'Android app', '4.5.3', 'android')}${row(IC.info, 'About Zolai GPT', 'Web · 4.1', 'about')}</div>
+        <div class="pgroup">${row(IC.help, L('Help centre', 'အကူအညီ', 'Huhna mun'), '', 'help')}${row(IC.info, L("What's new", 'အသစ်တွေ', 'A thak te'), 'v56', 'news')}${row(IC.phone, 'Android app', '4.5.3', 'android')}${row(IC.info, 'About Zolai GPT', 'Web · 4.1', 'about')}</div>
         <div class="pgroup">${row(IC.out, L('Sign out', 'ထွက်မယ်', 'Paikhia'), '', 'out').replace('class="prow"', 'class="prow danger"')}</div>
       </div>`;
       // Settings search: hide rows that do not match, and groups left empty.
@@ -275,6 +275,7 @@ function meCard(c) {
 function whatsNew() {
   const w = document.createElement('div');
   const items = [
+    ['v56', L('Instant answers: a question that means the same as a recent one is answered at once (⚡); Regenerate always makes a new one', 'ချက်ချင်းအဖြေ: အဓိပ္ပာယ်တူ မေးခွန်းကို ချက်ချင်းဖြေ (⚡)၊ Regenerate ဆိုရင် အသစ်အမြဲ', 'Pai pah dawnna (⚡); Regenerate in a thak')],
     ['v55', L('Bible cross references: tap a verse, then Cross-refs for a map of linked verses; tap one to jump there', 'ကျမ်းစာ ဆက်စပ်ကျမ်းချက်: ကျမ်းချက်နှိပ် → ဆက်စပ်၊ map ပေါ်က တစ်ခုနှိပ်ရင် အဲဒီကို ရောက်', 'Lai Siangtho kizom: tang hen in, Kizom ah map; hen leh tua ah tung')],
     ['v54', L('Living cards: weather, exchange rates, crypto and stock prices and air quality refresh themselves when you reopen a chat', 'Living cards: ရာသီဥတု၊ ငွေလဲနှုန်း၊ ဈေးနှုန်း၊ လေထု card တွေ chat ပြန်ဖွင့်ရင် အလိုလို update', 'Living cards: chat na hong kik ciangin amah in update hi')],
     ['v53', L('Tap any word in an answer: meaning here, English / Burmese / Zomi, how to say it, Ask about this', 'အဖြေထဲက စကားလုံး နှိပ်ရင် အဓိပ္ပာယ်၊ English/မြန်မာ/Zomi၊ အသံထွက်၊ ဒီအကြောင်းမေး', 'Dawnna sung kammal hen in: a deihna, English/Kawlpau/Zolai')],
