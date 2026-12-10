@@ -1504,3 +1504,11 @@ html{font-size:16px}
 .rp-bar i{display:block;height:100%;background:var(--accent);border-radius:3px}
 .rp-act{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
 .rp-act .btn{padding:8px 14px;font-size:14px}
+/* Answer in another language */
+.tr-chip{display:inline-flex;align-items:center;gap:6px;border:0;background:var(--soft,var(--high));color:var(--onsoft,var(--text));font:inherit;font-size:12.5px;padding:5px 11px 5px 8px;border-radius:999px;margin:0 0 8px;cursor:pointer}
+.tr-chip svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8}
+.md.sw-l{animation:swl .25s}.md.sw-r{animation:swr .25s}
+@keyframes swl{50%{transform:translateX(-14px);opacity:.5}}@keyframes swr{50%{transform:translateX(14px);opacity:.5}}
+/* Bible side by side */
+.verses .vt2{display:block;margin:4px 0 2px;padding-left:10px;border-left:3px solid color-mix(in srgb,var(--accent) 45%,transparent);font-size:.86em;opacity:.78}
+.verses .vt2::before{content:attr(data-v) " · ";font-size:.75em;font-weight:600;opacity:.7}

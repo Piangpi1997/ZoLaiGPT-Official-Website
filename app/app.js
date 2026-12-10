@@ -7,23 +7,23 @@ import {
   getAuth, onAuthStateChanged, signInWithEmailAndPassword, signInWithPopup,
   GoogleAuthProvider, signOut,
 } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
-import { initFeatures, openLive, openBible, openPdf, closeView, readSSE } from './features.js?v=48';
-import { initScreens, openDiscover, openPlansScreen, prefetchNews } from './screens.js?v=48';
-import { protectMath, restoreMath, renderMath } from './math.js?v=48';
-import { initCode, codeCards } from './code.js?v=48';
-import { homeVerse } from './bibleday.js?v=48';
-import { initNotebook, openNotebook, pin as pinNote, PIN_IC } from './notebook.js?v=48';
-import { initMore, openProfile, openGems, openAttach, popMenu, rowSheet, gemAvatar, IC } from './more.js?v=48';
-import { openImageViewer } from './imgedit.js?v=48';
-import { initTabs, renderTabbar, openMore, openCharacters, closeTabPages, currentCharacter, characterId, setOwner, meAvatar, meHandle, meAvatarOn, HUB, openHub } from './tabs.js?v=48';
-import { mountCharacter } from './characters.js?v=48';
-import { initGlass } from './glass.js?v=48';
-import { initStudio, openInterpreter, openPodcast, openCanvas, openVideo, openMusic } from './studio.js?v=48';
-import { initPlugins, openPlugins, enabledPlugins, afterConnect } from './plugins.js?v=48';
-import { initPlatform, openGemStore, openTeams, openTelegram, openComputer, openAdmin, openMcp, openStudy, activeTeam, isAdmin, shareGem } from './platform.js?v=48';
-import { initUsage, openUsage } from './usage.js?v=48';
-import { initLibrary, openLibrary, openProjects, openTeach, keepImage, moveToProject } from './library.js?v=48';
-import { initAgent, learnOn, addMemories, memoryChanged, memorySwitches, syncChanged, chatDeleted, pullAll, runResearch, researchCard, runDueTasks, openTasks, runAgentTask, agentCard, knowledgeOn, openKnowledge } from './agent.js?v=48';
+import { initFeatures, openLive, openBible, openPdf, closeView, readSSE } from './features.js?v=49';
+import { initScreens, openDiscover, openPlansScreen, prefetchNews } from './screens.js?v=49';
+import { protectMath, restoreMath, renderMath } from './math.js?v=49';
+import { initCode, codeCards } from './code.js?v=49';
+import { homeVerse } from './bibleday.js?v=49';
+import { initNotebook, openNotebook, pin as pinNote, PIN_IC } from './notebook.js?v=49';
+import { initMore, openProfile, openGems, openAttach, popMenu, rowSheet, gemAvatar, IC } from './more.js?v=49';
+import { openImageViewer } from './imgedit.js?v=49';
+import { initTabs, renderTabbar, openMore, openCharacters, closeTabPages, currentCharacter, characterId, setOwner, meAvatar, meHandle, meAvatarOn, HUB, openHub } from './tabs.js?v=49';
+import { mountCharacter } from './characters.js?v=49';
+import { initGlass } from './glass.js?v=49';
+import { initStudio, openInterpreter, openPodcast, openCanvas, openVideo, openMusic } from './studio.js?v=49';
+import { initPlugins, openPlugins, enabledPlugins, afterConnect } from './plugins.js?v=49';
+import { initPlatform, openGemStore, openTeams, openTelegram, openComputer, openAdmin, openMcp, openStudy, activeTeam, isAdmin, shareGem } from './platform.js?v=49';
+import { initUsage, openUsage } from './usage.js?v=49';
+import { initLibrary, openLibrary, openProjects, openTeach, keepImage, moveToProject } from './library.js?v=49';
+import { initAgent, learnOn, addMemories, memoryChanged, memorySwitches, syncChanged, chatDeleted, pullAll, runResearch, researchCard, runDueTasks, openTasks, runAgentTask, agentCard, knowledgeOn, openKnowledge } from './agent.js?v=49';
 
 // Public web client configuration (the same as /assets/js/auth.js) — not a secret.
 const firebaseConfig = {
@@ -677,6 +677,36 @@ function branchChat(index) {
   chats.unshift(copy); saveChats(); openChat(copy.id, copy.gem); renderChatList?.();
   toast(L3('Branched into a new chat', 'Chat အသစ်မှာ ခွဲဆက်ပြီ', 'Houlimna thak ah zom zo'));
 }
+// Swipe an answer (or use ⋯ → Translate here) to read it in English, Burmese or Zomi; each translation is kept with the chat.
+const TR = [[null, 'Original'], ['English', 'English'], ['Burmese', 'မြန်မာ'], ['Zomi (Tedim)', 'Zomi']];
+async function viewIn(m, index, to) {
+  if (!to || m.tr?.[to]) { m.view = to; saveChats(); updateAt(index); return; }
+  toast(L3('Translating…', 'ဘာသာပြန်နေ…', 'Let lai…'));
+  try {
+    const r = await api('/studio/translate', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text: m.text.slice(0, 12000), to }) });
+    if (r.status === 402) { toast(t('noCredits') || 'No credits'); openPlans(); return; }
+    if (!r.ok) throw Object.assign(new Error(), { status: r.status });
+    const d = await r.json(); if (!d.text) throw new Error();
+    m.tr = { ...(m.tr || {}), [to]: d.text }; m.view = to; saveChats(); updateAt(index);
+  } catch (e) {
+    // Older server without /studio/translate: ask in the chat instead (works for the last answer).
+    if (e.status === 404 && index === current.messages.length - 1) send(`Translate your last answer into ${to}.`);
+    else toast(t('failed'));
+  }
+}
+function swipeLang(body, m, index) {
+  let x0 = 0, y0 = 0, t0 = 0;
+  body.addEventListener('touchstart', (e) => { const p = e.touches[0]; x0 = p.clientX; y0 = p.clientY; t0 = Date.now(); }, { passive: true });
+  body.addEventListener('touchend', (e) => {
+    const p = e.changedTouches[0]; const dx = p.clientX - x0, dy = p.clientY - y0;
+    if (Date.now() - t0 > 600 || Math.abs(dx) < 70 || Math.abs(dy) > 40 || e.target.closest('pre, table, .mx-d, .tbl-card')) return;
+    if (getSelection()?.toString()) return;
+    const at = TR.findIndex((x) => x[0] === (m.view || null));
+    const next = TR[(at + (dx < 0 ? 1 : TR.length - 1)) % TR.length][0];
+    body.classList.add(dx < 0 ? 'sw-l' : 'sw-r');
+    viewIn(m, index, next);
+  }, { passive: true });
+}
 function botNode(m, index) {
   const n = el('div', 'msg bot');
   const mark = el('img', 'bot-mark'); mark.src = '/assets/brand/zolaigpt-mark-dark-512.webp'; mark.alt = ''; n.append(mark);
@@ -685,7 +715,11 @@ function botNode(m, index) {
   if (m.agent) n.append(agentCard(m.agent));
   const body = el('div', 'md');
   if (m.pending && !m.text && !m.research && !m.agent) body.append(el('div', 'thinking', `<span class="shimmer">${esc(t('Thinking…'))}</span>`));
-  else if (m.text) { body.innerHTML = md(m.text); if (!m.pending) { tableCards(body); codeCards(body); renderMath(body); } }
+  else if (m.text) {
+    const shown = (m.view && m.tr?.[m.view]) || m.text;
+    body.innerHTML = md(shown); if (!m.pending) { tableCards(body); codeCards(body); renderMath(body); swipeLang(body, m, index); }
+    if (m.view && m.tr?.[m.view]) { const chip = el('button', 'tr-chip', `${I.globe}<span>${esc(TR.find((x) => x[0] === m.view)?.[1] || m.view)} · ${esc(L3('Show original', 'မူရင်း ပြ', 'A bulpi'))}</span>`); chip.onclick = () => viewIn(m, index, null); body.prepend(chip); }
+  }
   if (m.pending && m.text) body.classList.add('cursor');
   if (m.text || m.pending) n.append(body);
   if (m.pics?.length) { const g = el('div', 'pics'); for (const src of m.pics) { const a = el('a'); a.href = src; a.download = 'zolai-gpt.png'; a.onclick = (e) => { e.preventDefault(); viewPicture(src); }; const im = el('img'); im.src = src; im.alt = ''; a.append(im); g.append(a); } n.append(g); }
@@ -738,6 +772,7 @@ function botNode(m, index) {
         { icon: I.copy, label: L3('Copy text', 'စာ Copy', 'Laimal copy'), run: () => navigator.clipboard.writeText(m.text).then(() => toast(t('Copied'))).catch(() => {}) },
         { icon: I.canvas, label: L3('Open in Canvas', 'Canvas မှာ ဖွင့်', 'Canvas ah hong'), run: () => openCanvas(m.text, (tx) => { m.text = tx; chat.updated = Date.now(); saveChats(); if (chat === current) updateAt(index); }) },
         { icon: I.listen, label: L3('Audio overview', 'အသံ အကျဉ်းချုပ်', 'Aw tawh genna'), run: () => openPodcast(m.text, chat?.title || '') },
+        { icon: I.globe, label: L3('Translate here', 'ဒီမှာ ဘာသာပြန်', 'Hih ah let'), run: () => setTimeout(() => popMenu(more, TR.map(([k, l]) => ({ icon: (m.view || null) === k ? I.check : I.globe, label: k ? l : L3('Original', 'မူရင်း', 'A bulpi'), run: () => viewIn(m, index, k) })), L3('Swipe the answer to switch', 'အဖြေကို ပွတ်ဆွဲပြီးလည်း ပြောင်းလို့ရ', 'Dawnna khoih in khel thei')), 0) },
         { icon: PIN_IC, label: L3('Pin to Notebook', 'Notebook ထဲ Pin', 'Notebook ah pin'), run: () => pinNote(m.text) },
         { icon: I.write, label: L3('Change this answer…', 'ဒီအဖြေကို ပြင်…', 'Hih dawnna khel…'), run: () => setTimeout(() => popMenu(more, adjustItems(), L3('Change answer', 'အဖြေ ပြင်', 'Dawnna khel')), 0) },
       );
@@ -932,7 +967,7 @@ $('#micBtn').onclick = async () => {
       $('#micBtn').classList.remove('rec'); input.placeholder = t('Ask Zolai GPT');
       const rate = ctx.sampleRate; ctx.close().catch(() => {});
       if (!heard) return;
-      const { encodeWav } = await import('./features.js?v=48');
+      const { encodeWav } = await import('./features.js?v=49');
       const form = new FormData();
       form.append('file', new Blob([encodeWav(chunks, rate, 16000)], { type: 'audio/wav' }), 'speech.wav');
       form.append('language', { zom: 'ctd' }[lang] || (AI_LANG[lang] ? lang : 'en'));

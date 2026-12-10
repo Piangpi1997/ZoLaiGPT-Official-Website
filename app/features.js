@@ -2,9 +2,9 @@
 // Everything goes through the same signed-in /api/* calls as the Android app.
 let A; // helpers from app.js: api, t, tx, lang(), toast, openPlans, el, esc, user(), ask(text)
 
-import { openTimeline } from './timeline.js?v=48';
-import { recordRead, streak, chaptersRead, openReadingPlans } from './bibleday.js?v=48';
-import { byId as characterById, drawCharacter } from './characters.js?v=48';
+import { openTimeline } from './timeline.js?v=49';
+import { recordRead, streak, chaptersRead, openReadingPlans } from './bibleday.js?v=49';
+import { byId as characterById, drawCharacter } from './characters.js?v=49';
 export function initFeatures(helpers) { A = helpers; }
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -724,8 +724,9 @@ export function openBible() {
         <div class="size-row"><span>A</span><input type="range" min="15" max="28" step="1" value="${prefs.size}"><span class="big">A</span></div>
         <div class="set-l">${L('Line spacing', 'စာကြောင်းကြား', 'Tangthu kikal')}</div>${chips('space', [['tight', L('Tight', 'ကျဉ်း', 'Kinai')], ['normal', L('Normal', 'ပုံမှန်', 'Pangngai')], ['loose', L('Loose', 'ကျယ်', 'Kigamla')]])}
         <div class="set-l">${L('Colour', 'အရောင်', 'Rong')}</div>${chips('theme', [['normal', L('Normal', 'ပုံမှန်', 'Pangngai')], ['sepia', L('Sepia', 'စက္ကူရောင်', 'Laidal')], ['night', L('Night', 'ည', 'Zan')]])}
-        <div class="set-l">${L('Layout', 'ဖတ်ပုံစံ', 'Simdan')}</div>${chips('layout', [['scroll', L('Scroll', 'ဆွဲဖတ်', 'Khaikhia')], ['book', L('Book (pages)', 'စာအုပ် (စာမျက်နှာ)', 'Laibu (lai lehna)')]])}`;
-      w.onclick = (e) => { const b = e.target.closest('button[data-k]'); if (!b) return; prefs[b.dataset.k] = b.dataset.v; b.parentElement.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b)); apply(); };
+        <div class="set-l">${L('Layout', 'ဖတ်ပုံစံ', 'Simdan')}</div>${chips('layout', [['scroll', L('Scroll', 'ဆွဲဖတ်', 'Khaikhia')], ['book', L('Book (pages)', 'စာအုပ် (စာမျက်နှာ)', 'Laibu (lai lehna)')]])}
+        <div class="set-l">${L('Compare with (side by side)', 'ယှဉ်ဖတ် (ဘာသာ ၂ ခု)', 'Kiteh in sim')}</div>${chips('pair', [['', L('Off', 'ပိတ်', 'Off')], ...Object.keys(versionInfo).filter((v) => v !== pos.v).map((v) => [v, v])])}`;
+      w.onclick = (e) => { const b = e.target.closest('button[data-k]'); if (!b) return; prefs[b.dataset.k] = b.dataset.v; if (b.dataset.k === 'pair') { store.set('zgapp-bible-prefs', prefs); load(); } b.parentElement.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b)); apply(); };
       $('input', w).oninput = (e) => { prefs.size = Number(e.target.value); apply(); };
       A.openSheet(w);
     }
@@ -806,6 +807,17 @@ export function openBible() {
           const hl = store.get('zgapp-hl', {})[hlKey(i)]; if (hl) p.style.setProperty('--hl', hl);
           verses.append(p);
         });
+        // Side by side: the same chapter in a second version under each verse.
+        if (prefs.pair && prefs.pair !== pos.v && versionInfo[prefs.pair]) {
+          const want = `${prefs.pair}/${pos.b}/${pos.c}`;
+          (async () => {
+            let ch2 = bibleCache.get(want);
+            if (!ch2) { const r2 = await A.api(`/bible/${want}`).catch(() => null); if (!r2?.ok) return; ch2 = await r2.json(); bibleCache.set(want, ch2); }
+            if (`${prefs.pair}/${pos.b}/${pos.c}` !== want) return;
+            verses.querySelectorAll('p[data-n]').forEach((p) => { const t2 = ch2.verses?.[+p.dataset.n]; if (!t2 || p.querySelector('.vt2')) return; const sp = document.createElement('span'); sp.className = 'vt2'; sp.textContent = t2; sp.lang = prefs.pair === 'BJB' ? 'my' : prefs.pair === 'KJV' ? 'en' : 'ctd'; sp.dataset.v = prefs.pair; p.append(sp); });
+            if (prefs.layout === 'book') pageNo();
+          })();
+        }
         $('.rd-time span', body).textContent = `${Math.max(1, Math.round(words / 200))} min`;
         $('.rd-copy', body).textContent = ch.copyright || '';
         sc.scrollTo(0, 0);

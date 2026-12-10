@@ -1,7 +1,7 @@
 // Zolai GPT web app — Profile (settings), Gems, the "+" attach sheet and the
 // chat menus, as in the Android app.
-import { openView, closeView } from './features.js?v=48';
-import { openGemStore, shareGem } from './platform.js?v=48';
+import { openView, closeView } from './features.js?v=49';
+import { openGemStore, shareGem } from './platform.js?v=49';
 let A;
 export function initMore(helpers) { A = helpers; }
 const $ = (s, r = document) => r.querySelector(s);
@@ -200,7 +200,7 @@ export function openProfile() {
         <div class="pg-sec">${esc(L('Data and privacy', 'Data နဲ့ ကိုယ်ရေး', 'Data le kidalna'))}</div>
         <div class="pgroup">${row(IC.bookmark, L('Export my data', 'ကိုယ့် data ထုတ်ယူ', 'Ka data la khia'), 'JSON', 'export')}${row(IC.shield, L('Privacy & terms', 'Privacy နဲ့ စည်းကမ်း', 'Privacy leh thukhun'), '', 'privacy')}</div>
         <div class="pg-sec">${esc(L('Help', 'အကူအညီ', 'Huhna'))}</div>
-        <div class="pgroup">${row(IC.help, L('Help centre', 'အကူအညီ', 'Huhna mun'), '', 'help')}${row(IC.info, L("What's new", 'အသစ်တွေ', 'A thak te'), 'v48', 'news')}${row(IC.phone, 'Android app', '4.5.3', 'android')}${row(IC.info, 'About Zolai GPT', 'Web · 4.1', 'about')}</div>
+        <div class="pgroup">${row(IC.help, L('Help centre', 'အကူအညီ', 'Huhna mun'), '', 'help')}${row(IC.info, L("What's new", 'အသစ်တွေ', 'A thak te'), 'v49', 'news')}${row(IC.phone, 'Android app', '4.5.3', 'android')}${row(IC.info, 'About Zolai GPT', 'Web · 4.1', 'about')}</div>
         <div class="pgroup">${row(IC.out, L('Sign out', 'ထွက်မယ်', 'Paikhia'), '', 'out').replace('class="prow"', 'class="prow danger"')}</div>
       </div>`;
       // Settings search: hide rows that do not match, and groups left empty.
@@ -273,6 +273,7 @@ function meCard(c) {
 function whatsNew() {
   const w = document.createElement('div');
   const items = [
+    ['v49', L('Swipe an answer to read it in English, Burmese or Zomi; Bible side by side', 'အဖြေကို ပွတ်ဆွဲပြီး ဘာသာပြောင်း၊ Bible ယှဉ်ဖတ်', 'Dawnna khoih in pau khel, Bible kiteh in sim')],
     ['v48', L("Settings in clear groups, What's new", 'Settings အုပ်စုသစ်၊ အသစ်တွေ', 'Settings, A thak te')],
     ['v47', L('Maths formulas, Python Run, Bible reading plans', 'သင်္ချာ ပုံသေနည်း၊ Python Run၊ Bible ဖတ်ရှုမှု plan', 'Maths, Python Run, Bible simna plan')],
     ['v46', L('Code cards: colours, line numbers, Run, Preview, Explain', 'Code card: အရောင်၊ နံပါတ်၊ Run၊ Preview၊ ရှင်းပြ', 'Code card: Run, Preview, Genna')],
