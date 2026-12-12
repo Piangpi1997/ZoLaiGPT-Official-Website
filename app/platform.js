@@ -437,7 +437,7 @@ export function openAdmin() {
     const draw = async () => {
       body.innerHTML = `<div class="page"><p class="muted">…</p></div>`;
       try {
-        const [s, u, cl] = await Promise.all([call('/app/admin/stats'), call('/app/admin/usage'), call('/app/admin/claims?status=pending')]);
+        const [s, u, cl, ln] = await Promise.all([call('/app/admin/stats'), call('/app/admin/usage'), call('/app/admin/claims?status=pending'), call('/app/admin/learning').catch(() => null)]);
         const money = (o) => Object.entries(o.amount || {}).map(([c, v]) => `${v} ${c}`).join(' + ') || '0';
         body.innerHTML = `<div class="page adm">
           <div class="adm-grid">
@@ -450,6 +450,9 @@ export function openAdmin() {
           </div>
           <div class="pg-sec">${A.esc(L('Payments to approve (KBZPay, WavePay, AYA Pay)', 'အတည်ပြုရန် ငွေပေးချေမှုများ', 'Pia te'))}</div>
           <div class="adm-claims">${cl.claims.map((c) => `<div class="rc"><div><b>${A.esc(c.email)} · ${A.esc(c.name)}</b><small>${A.esc(c.wallet)} · ${A.esc(c.ref)} · ${Number(c.amount).toLocaleString()} ${A.esc(c.currency)} · ${new Date(c.at).toLocaleString()}</small></div><span><button class="pill-btn ok" data-id="${c.id}">✓</button><button class="pill-btn no" data-id="${c.id}">✕</button></span></div>`).join('') || `<p class="muted">${A.esc(L('None waiting.', 'မရှိပါ။', 'Om lo.'))}</p>`}</div>
+          ${ln ? `<div class="pg-sec">${A.esc(L('Learning: what people gave (personal data removed)', 'Learning: ပေးထားတာများ (ကိုယ်ရေး ဖယ်ပြီး)', 'Learning: mite piak'))}</div>
+          <div class="adm-grid"><div><b>${ln.pending}</b><small>${A.esc(L('to review', 'စစ်ရန်', 'en ding'))}</small></div><div><b>${ln.approved}</b><small>${A.esc(L('approved', 'အတည်ပြုပြီး', 'pom zo'))} (+${ln.approvedThisWeek} ${A.esc(L('this week', 'ဒီအပတ်', 'tu kal'))})</small></div><div><b>${Object.entries(ln.byKind || {}).map(([k, n]) => `${n} ${A.esc(k)}`).join(' · ') || '—'}</b><small>${A.esc(L('approved by kind', 'အမျိုးအစားအလိုက်', 'a kind in'))}</small></div></div>
+          <div class="adm-learn">${(ln.items || []).map((it) => `<div class="rc lrn-rv" data-id="${A.esc(it.id)}"><div><b>${A.esc(it.kind)}${it.language ? ' · ' + A.esc(it.language) : ''}</b><small>${new Date(it.at).toLocaleString()}</small><p class="lrn-q"><b>Q</b> ${A.esc((it.question || '').slice(0, 400))}</p><p class="lrn-q"><b>A</b> ${A.esc((it.answer || '').slice(0, 600))}</p>${it.after ? `<p class="lrn-q"><b>→</b> ${A.esc(it.after.slice(0, 800))}</p>` : ''}</div><span><button class="pill-btn lrn-ok" title="Approve">✓</button><button class="pill-btn lrn-fix" title="Approve with my fix">✎</button><button class="pill-btn lrn-no" title="Reject">✕</button></span></div>`).join('') || `<p class="muted">${A.esc(L('Nothing to review.', 'စစ်စရာ မရှိပါ။', 'En ding om lo.'))}</p>`}</div>` : ''}
           <div class="pg-sec">${A.esc(L('Speed: time to first word (goal p50 under 0.7 s)', 'အမြန်နှုန်း: ပထမစာလုံး ရောက်ချိန် (ပန်းတိုင် p50 < 0.7s)', 'Manlakna'))}</div>
           <div class="adm-t">${(u.speed || []).map((x) => `<div class="rc"><div><b>${A.esc(x.model)}</b><small>${x.answers} ${A.esc(L('answers', 'အဖြေ', 'dawnna'))} · ${A.esc(L('full answer', 'အဖြေ အပြည့်', 'a bup'))} p50 ${(x.totalP50 / 1000).toFixed(1)}s</small></div><span class="spd ${!x.firstP50 ? '' : x.firstP50 <= 700 ? 'good' : x.firstP50 <= 1500 ? 'mid' : 'bad'}">${x.firstP50 ? (x.firstP50 / 1000).toFixed(2) + 's' : '—'}<small> p95 ${x.firstP95 ? (x.firstP95 / 1000).toFixed(1) + 's' : '—'}</small></span></div>`).join('') || `<p class="muted">${A.esc(L('No answers since this server started.', 'Server စပြီးကတည်းက အဖြေ မရှိသေးပါ။', 'Dawnna om nai lo.'))}</p>`}</div>
           ${u.cache ? `<div class="pg-sec">${A.esc(L('Answer cache', 'Answer cache', 'Answer cache'))}</div><div class="adm-t"><div class="rc"><div><b>${u.cache.exact + u.cache.similar}</b><small>${A.esc(L('answers with no AI cost', 'AI မကုန်ဘဲ ဖြေတာ', 'AI zang lo dawnna'))}: ${u.cache.exact} exact · ${u.cache.similar} same meaning (${u.cache.lookups} checked)</small></div></div></div>` : ''}
@@ -463,6 +466,13 @@ export function openAdmin() {
           <div class="adm-t">${(s.crashes?.top || []).map((c) => `<div class="rc"><div><b>${A.esc(c.signature)}</b><small>${A.esc(c.version)}</small></div><span>${c.count}</span></div>`).join('') || '<p class="muted">—</p>'}</div>
           <button class="btn glass adm-tg">Telegram webhook setup</button><button class="btn glass adm-vb">Viber webhook setup</button></div>`;
         body.querySelectorAll('.ok,.no').forEach((b) => { b.onclick = async () => { b.disabled = true; try { A.toast((await call(`/app/admin/claims/${b.dataset.id}`, json('POST', { approve: b.classList.contains('ok') }))).message); } catch (e) { A.toast(e.message); } draw(); }; });
+        body.querySelectorAll('.lrn-rv').forEach((r) => {
+          const it = (ln?.items || []).find((x) => x.id === r.dataset.id);
+          const go = async (action, fix) => { r.querySelectorAll('button').forEach((b) => { b.disabled = true; }); try { await call('/app/admin/learning', json('POST', { id: r.dataset.id, action, fix })); r.remove(); } catch (e) { A.toast(e.message); r.querySelectorAll('button').forEach((b) => { b.disabled = false; }); } };
+          r.querySelector('.lrn-ok').onclick = () => go('approve');
+          r.querySelector('.lrn-no').onclick = () => go('reject');
+          r.querySelector('.lrn-fix').onclick = () => { const f = prompt(L('Your fixed text', 'ပြင်ထားတဲ့ စာ', 'Na khel'), it?.after || it?.answer || ''); if (f?.trim()) go('approve', f.trim()); };
+        });
         body.querySelectorAll('.blk').forEach((b) => { b.onclick = async () => { const on = b.textContent === 'Block'; if (on && !confirm('Block ' + b.dataset.e + '?')) return; try { await call('/app/admin/block', json('POST', { email: b.dataset.e, on })); } catch (e) { A.toast(e.message); } draw(); }; });
         body.querySelector('.adm-vb').onclick = async () => { try { A.toast('Webhook: ' + (await call('/telegram/viber/setup', json('POST'))).url); } catch (e) { A.toast(e.message); } };
         body.querySelector('.adm-tg').onclick = async () => { try { A.toast('Webhook: ' + (await call('/telegram/setup', json('POST'))).url); } catch (e) { A.toast(e.message); } };
