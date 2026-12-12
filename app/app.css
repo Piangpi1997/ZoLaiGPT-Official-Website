@@ -1591,3 +1591,11 @@ a.vrow{text-decoration:none;color:inherit}
 .xr-text{font-size:15px;line-height:23px;margin-top:4px}
 .xr-why{font-size:13px;opacity:.65;margin-top:3px}
 .bot-instant{font-size:12px;opacity:.6;margin:-2px 0 4px}
+/* Learning engine: Help improve sheet, Fix the Zomi, What I gave, admin review queue */
+.lrn-sheet h3{margin:0 0 10px}.lrn-sheet p{line-height:1.5;font-size:14px;margin:0 0 10px}
+.lrn-edit{width:100%;box-sizing:border-box;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:inherit;padding:10px;font:inherit;resize:vertical}
+.lrn-row{display:flex;gap:10px;justify-content:flex-end;margin-top:12px}
+.lrn .rc{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--line,rgba(127,127,127,.15))}
+.lrn .rc>div{min-width:0;display:flex;flex-direction:column}.lrn .rc small{color:var(--muted);font-size:12px}
+.lrn-q{margin:4px 0 0;font-size:13px;color:var(--muted);overflow-wrap:anywhere;white-space:pre-wrap}
+.adm .lrn-rv span{display:flex;gap:6px;flex-shrink:0}

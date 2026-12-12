@@ -25,6 +25,7 @@ import { initStudio, openInterpreter, openPodcast, openCanvas, openVideo, openMu
 import { initPlugins, openPlugins, enabledPlugins, afterConnect } from './plugins.js?v=56';
 import { initPlatform, openGemStore, openTeams, openTelegram, openComputer, openAdmin, openMcp, openStudy, activeTeam, isAdmin, shareGem } from './platform.js?v=56';
 import { initUsage, openUsage } from './usage.js?v=56';
+import { initLearn, give as learnGive, fixZomi } from './learn.js?v=56';
 import { initLibrary, openLibrary, openProjects, openTeach, keepImage, moveToProject } from './library.js?v=56';
 import { initAgent, learnOn, addMemories, memoryChanged, memorySwitches, syncChanged, chatDeleted, pullAll, runResearch, researchCard, runDueTasks, openTasks, runAgentTask, agentCard, knowledgeOn, openKnowledge } from './agent.js?v=56';
 
@@ -780,8 +781,8 @@ function botNode(m, index) {
   if (!m.pending) {
     const a = el('div', 'actions');
     const btn = (icon, label, fn, on) => { const b = el('button', 'icon-btn' + (on ? ' on' : ''), icon); b.setAttribute('aria-label', label); b.title = label; b.onclick = fn; a.append(b); return b; };
-    btn(I.like, 'Good response', () => { m.vote = m.vote === 1 ? 0 : 1; saveChats(); updateAt(index); }, m.vote === 1);
-    btn(I.dislike, 'Bad response', () => { m.vote = m.vote === -1 ? 0 : -1; saveChats(); updateAt(index); }, m.vote === -1);
+    btn(I.like, 'Good response', () => { m.vote = m.vote === 1 ? 0 : 1; saveChats(); updateAt(index); if (m.vote) learn(current, 'vote', index, { vote: 1 }); }, m.vote === 1);
+    btn(I.dislike, 'Bad response', () => { m.vote = m.vote === -1 ? 0 : -1; saveChats(); updateAt(index); if (m.vote) learn(current, 'vote', index, { vote: -1 }); }, m.vote === -1);
     const last = index === current.messages.length - 1;
     if (last) btn(I.retry, L3('Regenerate', 'ပြန်ဖြေ', 'Dawng kik'), () => retry(index));
     if (m.text) {
@@ -803,10 +804,11 @@ function botNode(m, index) {
       const items = [{ icon: I.branch, label: L3('Branch in new chat', 'Chat အသစ်မှာ ခွဲဆက်', 'Houlimna thak ah zom'), run: () => branchChat(index) }];
       if (m.text) items.push(
         { icon: I.copy, label: L3('Copy text', 'စာ Copy', 'Laimal copy'), run: () => navigator.clipboard.writeText(m.text).then(() => toast(t('Copied'))).catch(() => {}) },
-        { icon: I.canvas, label: L3('Open in Canvas', 'Canvas မှာ ဖွင့်', 'Canvas ah hong'), run: () => openCanvas(m.text, (tx) => { m.text = tx; chat.updated = Date.now(); saveChats(); if (chat === current) updateAt(index); }) },
+        { icon: I.canvas, label: L3('Open in Canvas', 'Canvas မှာ ဖွင့်', 'Canvas ah hong'), run: () => openCanvas(m.text, (tx) => { const before = m.text; m.text = tx; chat.updated = Date.now(); saveChats(); if (chat === current) updateAt(index); if (tx.trim() !== before.trim()) learn(chat, 'edit', index, { answer: before, after: tx }); }) },
         { icon: I.listen, label: L3('Audio overview', 'အသံ အကျဉ်းချုပ်', 'Aw tawh genna'), run: () => openPodcast(m.text, chat?.title || '') },
         { icon: I.globe, label: L3('Translate here', 'ဒီမှာ ဘာသာပြန်', 'Hih ah let'), run: () => setTimeout(() => popMenu(more, TR.map(([k, l]) => ({ icon: (m.view || null) === k ? I.check : I.globe, label: k ? l : L3('Original', 'မူရင်း', 'A bulpi'), run: () => viewIn(m, index, k) })), L3('Swipe the answer to switch', 'အဖြေကို ပွတ်ဆွဲပြီးလည်း ပြောင်းလို့ရ', 'Dawnna khoih in khel thei')), 0) },
         { icon: PIN_IC, label: L3('Pin to Notebook', 'Notebook ထဲ Pin', 'Notebook ah pin'), run: () => pinNote(m.text) },
+        { icon: I.write, label: L3('Fix the Zomi', 'Zomi ကို ပြင်ပေး', 'Zomi khel'), run: () => fixZomi(questionBefore(chat, index), m.text) },
         { icon: I.write, label: L3('Change this answer…', 'ဒီအဖြေကို ပြင်…', 'Hih dawnna khel…'), run: () => setTimeout(() => popMenu(more, adjustItems(), L3('Change answer', 'အဖြေ ပြင်', 'Dawnna khel')), 0) },
       );
       popMenu(more, items);
@@ -1092,6 +1094,7 @@ async function createImage(msg) {
 }
 function retry(index) {
   if (controller) return;
+  if (current.messages[index]?.role !== 'user') learn(current, 'regenerate', index);
   current.messages.splice(index);
   if (!current.messages.length || current.messages[current.messages.length - 1].role !== 'user') return renderMessages();
   renderMessages(); ask(false, false, true);
@@ -1295,6 +1298,19 @@ initTabs({
   openLibrary: () => { closeTabPages(); openLibrary(); }, openTeach: () => { closeTabPages(); openTeach(); }, openProjects: () => { closeTabPages(); openProjects(); },
   openProfile: () => { closeTabPages(); openProfile(); }, openCodingClass: () => { closeTabPages(); openCodingClass(helpers); }, openPdf: () => { closeTabPages(); openPdf(); }, openLive: () => { closeTabPages(); openLive(); },
 });
+
+// Learning engine: signals go only when "Help improve Zolai GPT" is on, and never from a chat in a
+// project or a team, or while an account connector (Gmail, Drive, GitHub) or Knowledge is on (see learn.js).
+function questionBefore(chat, index) {
+  for (let j = index - 1; j >= 0; j--) if (chat?.messages[j]?.role === 'user') return chat.messages[j].text || '';
+  return '';
+}
+function learn(chat, kind, index, extra = {}) {
+  if (!chat || chat.project || activeTeam() || (enabledPlugins() || []).some((id) => /_account$/.test(id)) || knowledgeOn()) return;
+  const m = chat.messages[index]; if (!m?.text) return;
+  learnGive(kind, { question: questionBefore(chat, index), answer: m.text, ...extra });
+}
+initLearn({ api, lang: () => lang, esc, toast, openSheet, closeSheet });
 
 // ---------- Start ----------
 applyLang(); setModelLabel(); updateSend();
