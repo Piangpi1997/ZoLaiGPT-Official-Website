@@ -175,7 +175,7 @@ function footer() {
 </div>
 <div><h2>Explore</h2><ul><li><a href="/apps/">Apps</a></li><li><a href="/chat/">AI Chat (demo)</a></li><li><a href="/guides/">Learning Center</a></li></ul></div>
 <div><h2>Project</h2><ul><li><a href="/about/">About</a></li><li><a href="/contact/">Contact</a></li><li><a href="/guides/editorial-standards">Editorial standards</a></li><li><a href="/guides/check-app-availability">Download safety</a></li></ul></div>
-<div><h2>Legal (drafts)</h2><ul><li><a href="/privacy-policy.html">Privacy Policy</a></li><li><a href="/privacy-bm.html" lang="ms">Privasi (BM)</a></li><li><a href="/terms-of-use.html">Terms of Use</a></li></ul></div>
+<div><h2>Legal</h2><ul><li><a href="/privacy-policy.html">Privacy Policy</a></li><li><a href="/privacy-bm.html" lang="ms">Privasi (BM)</a></li><li><a href="/terms-of-use.html">Terms of Use</a></li></ul></div>
 </div>
 <div class="footer-bottom"><span>© <span data-year>${BUILD_DATE.slice(0, 4)}</span> ZoLaiGPT · Independent project, not an incorporated company.</span><span>Chat is a local demo · No live AI connected</span></div>
 </div>
@@ -456,7 +456,7 @@ ${shots.length ? `<section class="section section--tight" aria-labelledby="shots
 
 <section class="section section--tight"><div class="container two-col">
 <div class="card"><h2 class="h-sm">Requirements &amp; installation</h2>${app.requirements.length ? `<ul class="feature-list mt-4">${app.requirements.map(r => `<li>${esc(r)}</li>`).join('')}</ul>` : '<p class="mt-4">Requirements will be published with the first release.</p>'}${app.installation.length ? `<ul class="feature-list mt-4">${app.installation.map(r => `<li>${esc(r)}</li>`).join('')}</ul>` : ''}${dl.some(d => d.sha256) ? `<p class="note-small mt-4">Before installing, compare the SHA-256 checksum above. <a class="text-link" href="/guides/source-zip-verification">How to verify</a></p>` : ''}</div>
-<div class="card"><h2 class="h-sm">Privacy &amp; support</h2><p class="mt-4">${esc(app.privacyNote)}</p><ul class="feature-list mt-4">${app.privacyUrl ? `<li><a class="text-link" href="${app.privacyUrl}">Privacy Policy (draft)</a></li>` : '<li>App privacy notice: not yet published</li>'}${app.termsUrl ? `<li><a class="text-link" href="${app.termsUrl}">Terms of Use (draft)</a></li>` : ''}<li>Support: <a class="text-link" href="mailto:${esc(app.supportEmail)}">${esc(app.supportEmail)}</a></li></ul></div>
+<div class="card"><h2 class="h-sm">Privacy &amp; support</h2><p class="mt-4">${esc(app.privacyNote)}</p><ul class="feature-list mt-4">${app.privacyUrl ? `<li><a class="text-link" href="${app.privacyUrl}">Privacy Policy</a></li>` : '<li>App privacy notice: not yet published</li>'}${app.termsUrl ? `<li><a class="text-link" href="${app.termsUrl}">Terms of Use</a></li>` : ''}<li>Support: <a class="text-link" href="mailto:${esc(app.supportEmail)}">${esc(app.supportEmail)}</a></li></ul></div>
 </div></section>
 
 <section class="section section--tight" aria-labelledby="changelog-title"><div class="container">
@@ -490,7 +490,7 @@ function aboutPage() {
 <h2>Languages and translation</h2>
 <p>English is the primary language of this website. Myanmar interface text comes from the original reviewed dictionary. Zomi (Tedim) text is a draft that requires fluent-speaker review, and newer text remains in English until reviewed. We would rather show English than an unverified translation.</p>
 <h2>Advertising</h2>
-<p>The homepage and learning guides include Google's AdSense code and an ownership-verification tag for the site's existing AdSense account. Advertising decisions, eligibility and approval are made by Google; nothing on this site promises approval or income. See the <a href="/privacy-policy.html">Privacy Policy (draft)</a>.</p>
+<p>The homepage and learning guides include Google's AdSense code and an ownership-verification tag for the site's existing AdSense account. Advertising decisions, eligibility and approval are made by Google; nothing on this site promises approval or income. See the <a href="/privacy-policy.html">Privacy Policy</a>.</p>
 <h2>Corrections</h2>
 <p>Found something inaccurate? Please <a href="/contact/">contact us</a> — see our <a href="/guides/editorial-standards">editorial standards</a> for how corrections are handled.</p>
 </div></section>`;
@@ -508,7 +508,7 @@ function contactPage() {
 <a class="card card--link contact-card reveal" style="--delay:.12s" href="${esc(pick('Discord').href)}" target="_blank" rel="noopener noreferrer"><div class="card__icon">${icon('message')}</div><h2 class="h-sm">Discord</h2><p>Community conversation. Invite links can expire.</p><span class="value">Join the server ↗</span></a>
 </div>
 <div class="card mt-6"><h2 class="h-sm">Social profiles</h2><p class="mt-4">${t('contactbody')}</p><div class="socials">${social.map(s => `<a href="${esc(s.href)}" aria-label="${esc(s.name)}" title="${esc(s.name)}"${s.href.startsWith('mailto:') ? '' : ' target="_blank" rel="noopener noreferrer"'}><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="${s.path}"/></svg></a>`).join('')}</div></div>
-<div class="notice notice--info mt-6">${icon('info')}<p>Please do not send passwords, ID documents or payment details. ZoLaiGPT never asks for them. Messages you send by email or social platforms are handled under those services' own privacy policies and the draft <a class="text-link" href="/privacy-policy.html">ZoLaiGPT Privacy Policy</a>.</p></div>
+<div class="notice notice--info mt-6">${icon('info')}<p>Please do not send passwords, ID documents or payment details. ZoLaiGPT never asks for them. Messages you send by email or social platforms are handled under those services' own privacy policies and the <a class="text-link" href="/privacy-policy.html">ZoLaiGPT Privacy Policy</a>.</p></div>
 </div></section>`;
   return page({title: 'Contact — ZoLaiGPT', active: 'contact', description: 'Contact the ZoLaiGPT project by email, GitHub, Discord or social media.', canonical: `${SITE}/contact/`, jsonld: [breadcrumbLd([['Contact', '/contact/']])]}, body);
 }
