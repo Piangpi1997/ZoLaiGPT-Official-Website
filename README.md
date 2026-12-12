@@ -1,11 +1,11 @@
-# ZoLaiGPT — Official Website
+# Zolai GPT — Official Website
 
 Source for https://zolaigptofficial.com/, deployed by Cloudflare Pages from `main`
 (repository root, no build step). Feature branches get automatic Pages preview deployments.
 
-ZoLaiGPT is an independent multilingual AI and technology project (English, Myanmar,
+Zolai GPT is an independent multilingual AI and technology project (English, Myanmar,
 Zomi (Tedim)) operated by an individual publisher. The web app at `/app/` is a live AI chat:
-it signs people in with Google (Firebase) and talks to the ZoLaiGPT AI server through the
+it signs people in with Google (Firebase) and talks to the Zolai GPT AI server through the
 same-origin proxy in `functions/api/`. No API keys are in this repository.
 
 ## Run locally

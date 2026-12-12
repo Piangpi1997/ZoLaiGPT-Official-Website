@@ -1,14 +1,14 @@
 {
   "id": "zolaigpt-android",
   "slug": "zolaigpt-android",
-  "name": "ZoLaiGPT for Android",
+  "name": "Zolai GPT for Android",
   "tagline": "A multilingual AI assistant for English, Myanmar and Zomi (Tedim) — developer test build for Android.",
   "category": "AI assistant",
   "featured": true,
   "order": 1,
   "status": "beta",
   "pricing": "free",
-  "description": "ZoLaiGPT for Android is the mobile app of the ZoLaiGPT project: chat, Live voice conversations, the Tedim Bible, pictures, files, subtitles and reading of social links (TikTok, Facebook, Instagram, YouTube), in English, Myanmar and Zomi (Tedim). This is a developer test build (beta): it is signed with the Android debug key, not a release key, and is meant for testing. It is installed as an APK from this website and may change. Free accounts get 100 one-time credits; optional plans add more credits and models.",
+  "description": "Zolai GPT for Android is the mobile app of the Zolai GPT project: chat, Live voice conversations, the Tedim Bible, pictures, files, subtitles and reading of social links (TikTok, Facebook, Instagram, YouTube), in English, Myanmar and Zomi (Tedim). This is a developer test build (beta): it is signed with the Android debug key, not a release key, and is meant for testing. It is installed as an APK from this website and may change. Free accounts get 100 one-time credits; optional plans add more credits and models.",
   "features": [
     "Chat in English, Myanmar and Zomi (Tedim), with Fast, Thinking and Pro models",
     "Live voice conversations with an animated assistant",
@@ -51,7 +51,7 @@
       "date": "2026-12-08",
       "channel": "beta",
       "notes": [
-        "Released together with the new ZoLaiGPT app for Windows and Linux"
+        "Released together with the new Zolai GPT app for Windows and Linux"
       ]
     },
     {
@@ -99,7 +99,7 @@
     "This is a test build signed with the Android debug key. Install it only if you are comfortable testing pre-release software.",
     "Download the APK and wait until the whole file (about 110 MB) has finished.",
     "Open it and allow installs from your browser or Files app when Android asks.",
-    "Install, open ZoLaiGPT and sign in with your Gmail account.",
+    "Install, open Zolai GPT and sign in with your Gmail account.",
     "To update later, open the new APK and tap Update — your chats stay. Only if Android says “package conflicts”, uninstall the old app once and install again."
   ],
   "faq": [
@@ -123,7 +123,7 @@
   "supportEmail": "thangdeihpiang21@gmail.com",
   "privacyUrl": "/privacy-policy.html",
   "termsUrl": "/terms-of-use.html",
-  "privacyNote": "The app's own Privacy Policy and Terms of Use are in the app (Settings → Privacy & terms). Chats are stored on your phone unless you turn on Sync; your messages are sent to the ZoLaiGPT server to get answers.",
+  "privacyNote": "The app's own Privacy Policy and Terms of Use are in the app (Settings → Privacy & terms). Chats are stored on your phone unless you turn on Sync; your messages are sent to the Zolai GPT server to get answers.",
   "downloads": [
     {
       "label": "Download test build 4.5.3",

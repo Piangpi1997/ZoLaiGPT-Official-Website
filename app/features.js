@@ -1,4 +1,4 @@
-// ZoLaiGPT web app — Live (voice + camera), Bible reader and PDF translation.
+// Zolai GPT web app — Live (voice + camera), Bible reader and PDF translation.
 // Everything goes through the same signed-in /api/* calls as the Android app.
 let A; // helpers from app.js: api, t, tx, lang(), toast, openPlans, el, esc, user(), ask(text)
 
@@ -37,7 +37,7 @@ async function errorText(res) {
 }
 
 // =====================================================================
-// LIVE — talk with ZoLaiGPT; it can see through the camera
+// LIVE — talk with Zolai GPT; it can see through the camera
 // =====================================================================
 export function openLive() {
   openView('Live', (body) => {
@@ -293,7 +293,7 @@ class Live {
       const v = this.ui.video; v.srcObject = this.cam; v.hidden = false; await v.play().catch(() => {});
       v.classList.toggle('mirror', this.facing === 'user');
       this.camOn = true; this.ui.cam.classList.add('on'); this.ui.flip.hidden = false; this.root.querySelector('.live').classList.add('with-cam');
-    } catch { A.toast(L('Allow the camera to let ZoLaiGPT see.', 'ကင်မရာ ခွင့်ပြုပါ။', 'Camera phal in.')); }
+    } catch { A.toast(L('Allow the camera to let Zolai GPT see.', 'ကင်မရာ ခွင့်ပြုပါ။', 'Camera phal in.')); }
   }
   stopCamera(keepUi) {
     this.cam?.getTracks().forEach((t) => t.stop()); this.cam = null;

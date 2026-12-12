@@ -1,20 +1,20 @@
-<!--meta {"out":"guides/multilingual-ai-review.html","lang":"en","title":"How to review multilingual AI answers responsibly | ZoLaiGPT Learning Guides","description":"A practical framework for checking English, Myanmar and Zomi AI replies without inventing verified translations.","canonical":"https://zolaigptofficial.com/guides/multilingual-ai-review","robots":null,"adsense":true,"section":"learn","scripts":[],"mainClass":"guide-wrap"} -->
+<!--meta {"out":"guides/multilingual-ai-review.html","lang":"en","title":"How to review multilingual AI answers responsibly | Zolai GPT Learning Guides","description":"A practical framework for checking English, Myanmar and Zomi AI replies without inventing verified translations.","canonical":"https://zolaigptofficial.com/guides/multilingual-ai-review","robots":null,"adsense":true,"section":"learn","scripts":[],"mainClass":"guide-wrap"} -->
 <p class="guide-label">Multilingual AI literacy · Learning resource</p>
 <h1>How to review multilingual AI answers responsibly</h1>
 <p class="guide-lede">A language selector is just the beginning. Learn how to check meaning, factual accuracy, dialect quality and honest fallback behavior.</p>
 <div class="guide-status"><strong>How to use this guide:</strong> This educational text was prepared with AI assistance and reviewed against the linked reference materials. It is not a software security certification, an approved translation, or a substitute for checking the current official instructions. Report corrections by email.</div>
 <article class="guide-body"><h2>Why language selection is not the same as language quality</h2>
-<p>An AI interface can show “English,” “Myanmar,” and “Zomi (Tedim)” in a selector while its underlying model has uneven ability to answer in each language. ZoLaiGPT presents those languages as the project's areas of focus; that does not guarantee full AI competence. A responsible multilingual product should distinguish <em>the user’s requested language</em> from <em>the language actually produced</em>, and should never rename a Burmese response as Zomi.</p>
+<p>An AI interface can show “English,” “Myanmar,” and “Zomi (Tedim)” in a selector while its underlying model has uneven ability to answer in each language. Zolai GPT presents those languages as the project's areas of focus; that does not guarantee full AI competence. A responsible multilingual product should distinguish <em>the user’s requested language</em> from <em>the language actually produced</em>, and should never rename a Burmese response as Zomi.</p>
 <h2>Build a tiny evaluation set before you ship</h2>
 <p>Start with a spreadsheet or notebook, not a large synthetic training dataset. Record the prompt, selected language, actual response, whether the answer is correct, and what a fluent reviewer says. Use a few deliberately different tasks: greeting, factual question, translation, ambiguity, and a question whose answer has not been announced yet. A model that handles greetings may still invent release dates.</p>
 <h3>Example review table</h3>
 <pre>Selected: English
-Prompt: Which three languages does ZoLaiGPT focus on?
+Prompt: Which three languages does Zolai GPT focus on?
 Expected fact: English, Myanmar (Burmese), Zomi (Tedim)
 Check: accuracy and no unsupported claim
 
 Selected: Myanmar
-Prompt: ZoLaiGPT ရဲ့ အဓိက ဘာသာစကားတွေက ဘာတွေလဲ။
+Prompt: Zolai GPT ရဲ့ အဓိက ဘာသာစကားတွေက ဘာတွေလဲ။
 Check: Myanmar script, accurate fact, natural wording
 
 Selected: Zomi (Tedim)

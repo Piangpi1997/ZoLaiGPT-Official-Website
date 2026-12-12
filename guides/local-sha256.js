@@ -1,4 +1,4 @@
-/* ZoLaiGPT learning tool: all file hashing happens in this browser.
+/* Zolai GPT learning tool: all file hashing happens in this browser.
    No network calls, uploads, cookies or local storage. 32 MiB safety cap for phones. */
 (() => {
   'use strict';

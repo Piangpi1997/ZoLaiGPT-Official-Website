@@ -1,4 +1,4 @@
-// ZoLaiGPT web app — Studio: Live Interpreter, Audio Overview (podcast), Canvas, Video.
+// Zolai GPT web app — Studio: Live Interpreter, Audio Overview (podcast), Canvas, Video.
 import { openView, closeView, readSSE, encodeWav } from './features.js?v=56';
 
 let A; // helpers from app.js: api, lang(), aiLang(), toast, esc, md, openPlans, voice()
@@ -273,7 +273,7 @@ export function openPodcast(source = '', title = '') {
 }
 
 // =====================================================================
-// CANVAS — a document or code you edit together with ZoLaiGPT
+// CANVAS — a document or code you edit together with Zolai GPT
 // =====================================================================
 const codeOnly = (t) => /^\s*```[\w+-]*\n[\s\S]*\n```\s*$/.test(t) && (t.match(/```/g) || []).length === 2;
 

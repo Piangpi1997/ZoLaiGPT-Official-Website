@@ -1,4 +1,4 @@
-// Firebase Auth for the ZoLaiGPT website.
+// Firebase Auth for the Zolai GPT website.
 // Uses the same Firebase project as the ZOLAI GPT Android app, so one account
 // works on the website and in the app.
 // The firebaseConfig below is public client configuration: the apiKey is a
