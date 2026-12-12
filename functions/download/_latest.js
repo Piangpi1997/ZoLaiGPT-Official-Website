@@ -18,11 +18,13 @@ export const MIN_VERSION_CODE = 0;
 export const ROLLOUT_PERCENT = 100;
 
 export const FALLBACK = {
-  version: '3.9.1',
-  versionCode: 21,
-  file: 'ZoLaiGPT-3.9.1-test-build.apk',
-  url: `${RELEASES}android-v3.9.1/Zolai-GPT-next-debug.3.apk`,
-  sha256: 'f9a5197b2d92d2f3a1e590c9541de12cc34278f3502fd40069dc1a8555e23fcc',
+  version: '4.5.3',
+  versionCode: 35,
+  file: 'ZoLaiGPT-4.5.3.apk',
+  url: `${RELEASES}android-v4.5.3/ZoLaiGPT-4.5.3.apk`,
+  sha256: '5ab37ead8d3e96a1e192c98cf28ac32395546b80da81bf8c147229ce2ff42999',
+  size: 109317012,
+  certificateSha256: '7effb8c75aa96e6ebe76f4565a14f68a285f82fe2d6f56ed4252f4ddab44211b',
 };
 
 export async function latestAndroid() {

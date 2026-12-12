@@ -22,6 +22,6 @@ export function initQuickChat(){
  }
  form.addEventListener('submit',e=>{e.preventDefault();send(input.value)});
  panel.querySelectorAll('[data-prompt]').forEach(b=>b.addEventListener('click',()=>send(b.textContent,b.dataset.prompt)));
- append('Welcome to the ZoLaiGPT preview. Ask about our languages, mission or app status — replies are local demo content, not live AI.','assistant');
+ append('Welcome to the Zolai GPT preview. Ask about our languages, mission or app status — replies are local demo content, not live AI.','assistant');
  window.addEventListener('pagehide',()=>{clearTimeout(timer);timer=null;busy(false)});
 }

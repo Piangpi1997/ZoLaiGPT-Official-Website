@@ -1,16 +1,21 @@
-# ZoLaiGPT — Official Website
+# Zolai GPT — Official Website
 
 Source for https://zolaigptofficial.com/, deployed by Cloudflare Pages from `main`
 (repository root, no build step). Feature branches get automatic Pages preview deployments.
 
-ZoLaiGPT is an independent multilingual AI and technology project (English, Myanmar,
-Zomi (Tedim)) operated by an individual publisher. The AI chat is a local scripted demo;
-no live AI provider is connected and no API keys are in this repository.
+Zolai GPT is an independent multilingual AI and technology project (English, Myanmar,
+Zomi (Tedim)) operated by an individual publisher. The web app at `/app/` is a live AI chat:
+it signs people in with Google (Firebase) and talks to the Zolai GPT AI server through the
+same-origin proxy in `functions/api/`. No API keys are in this repository.
 
 ## Run locally
 
+Pages are edited directly as HTML. When you change a guide or a legal page, make the same
+change in its copy under `src/legacy/`. Do not run `scripts/build-site.mjs`: it is out of
+date and would overwrite the current pages with older ones (it now refuses to run without
+`--force`).
+
 ```sh
-node scripts/build-site.mjs        # regenerate pages from templates/content
 python3 -m http.server 8080        # then open http://localhost:8080/
 python3 tools/verify-site.py       # static QA checks
 ```
@@ -22,7 +27,7 @@ use the `.html` URL locally.)
 
 | Path | Purpose |
 |---|---|
-| `scripts/build-site.mjs` | Zero-dependency static generator (layout, pages, sitemap). |
+| `scripts/build-site.mjs` | Old static generator. Out of date; do not run (see above). |
 | `content/apps/*.json` | Apps directory data — see `docs/APP-RELEASE-PROCESS.md`. |
 | `content/updates.json`, `content/social.json` | Verified updates and social links. |
 | `src/legacy/` | Bodies of the learning guides and draft legal pages. |

@@ -1,4 +1,4 @@
-// GET, HEAD and POST /download/android — the newest ZoLaiGPT for Android APK,
+// GET, HEAD and POST /download/android — the newest Zolai GPT for Android APK,
 // served from this domain. The file lives in this repository's public GitHub
 // Releases (Cloudflare Pages cannot host files over 25 MiB); this function
 // streams it through so visitors only see zolaigptofficial.com and a clean

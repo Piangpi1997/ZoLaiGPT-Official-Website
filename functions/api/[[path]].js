@@ -1,4 +1,4 @@
-// /api/* — the ZoLaiGPT web app (/app/) talks to the same AI server as the
+// /api/* — the Zolai GPT web app (/app/) talks to the same AI server as the
 // Android app through this same-origin pass-through, so the browser never
 // needs cross-origin access to the server.
 //
