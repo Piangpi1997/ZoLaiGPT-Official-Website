@@ -1300,13 +1300,13 @@ initTabs({
 });
 
 // Learning engine: signals go only when "Help improve Zolai GPT" is on, and never from a chat in a
-// project or a team, or one that used connectors or Knowledge (learn.js says what is sent).
+// project or a team, or while an account connector (Gmail, Drive, GitHub) or Knowledge is on (see learn.js).
 function questionBefore(chat, index) {
   for (let j = index - 1; j >= 0; j--) if (chat?.messages[j]?.role === 'user') return chat.messages[j].text || '';
   return '';
 }
 function learn(chat, kind, index, extra = {}) {
-  if (!chat || chat.project || activeTeam() || enabledPlugins().length || knowledgeOn()) return;
+  if (!chat || chat.project || activeTeam() || (enabledPlugins() || []).some((id) => /_account$/.test(id)) || knowledgeOn()) return;
   const m = chat.messages[index]; if (!m?.text) return;
   learnGive(kind, { question: questionBefore(chat, index), answer: m.text, ...extra });
 }
