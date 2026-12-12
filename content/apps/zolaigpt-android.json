@@ -8,13 +8,13 @@
   "order": 1,
   "status": "beta",
   "pricing": "free",
-  "description": "ZoLaiGPT for Android is the mobile app of the ZoLaiGPT project: chat, Live voice conversations, the Tedim Bible, pictures, files, subtitles and reading of social links (TikTok, Facebook, Instagram, YouTube), in English, Myanmar and Zomi (Tedim). This is a developer test build (beta): it is signed with the Android debug key, not a release key, and is meant for testing. It is installed as an APK from this website and may change. Free accounts get 100 credits every month; optional plans add more credits and models.",
+  "description": "ZoLaiGPT for Android is the mobile app of the ZoLaiGPT project: chat, Live voice conversations, the Tedim Bible, pictures, files, subtitles and reading of social links (TikTok, Facebook, Instagram, YouTube), in English, Myanmar and Zomi (Tedim). This is a developer test build (beta): it is signed with the Android debug key, not a release key, and is meant for testing. It is installed as an APK from this website and may change. Free accounts get 100 one-time credits; optional plans add more credits and models.",
   "features": [
     "Chat in English, Myanmar and Zomi (Tedim), with Fast, Thinking and Pro models",
     "Live voice conversations with an animated assistant",
     "Tedim Bible, pictures, files, PDFs and translated subtitles",
     "Reads public TikTok, Facebook, Instagram, X and YouTube links",
-    "Free: 100 credits every month; optional paid plans"
+    "Free: 100 one-time credits; optional paid plans"
   ],
   "icon": "/assets/brand/zolaigpt-icon-256.webp",
   "platforms": {
@@ -24,11 +24,63 @@
   },
   "requirements": [
     "Android 10 or newer",
-    "About 172 MB of free space for the download",
+    "About 110 MB of free space for the download",
     "A Gmail account to sign in",
     "An internet connection"
   ],
   "releases": [
+    {
+      "version": "4.5.3",
+      "date": "2026-12-10",
+      "channel": "beta",
+      "notes": [
+        "Fixes in the new Teams and Computer use screens"
+      ]
+    },
+    {
+      "version": "4.5.0",
+      "date": "2026-12-09",
+      "channel": "beta",
+      "notes": [
+        "Plan prices in ringgit, kyat, Singapore dollar and other currencies",
+        "Ultra shown as a set number of credits, not unlimited"
+      ]
+    },
+    {
+      "version": "4.4.0",
+      "date": "2026-12-08",
+      "channel": "beta",
+      "notes": [
+        "Released together with the new ZoLaiGPT app for Windows and Linux"
+      ]
+    },
+    {
+      "version": "4.2.0",
+      "date": "2026-12-07",
+      "channel": "beta",
+      "notes": [
+        "Simpler Plans page and a prompt when credits run out",
+        "Answer estimates for each plan",
+        "Faster, cheaper replies"
+      ]
+    },
+    {
+      "version": "4.1.0",
+      "date": "2026-12-01",
+      "channel": "beta",
+      "notes": [
+        "Live can see through the camera",
+        "Mood-orb companion in Live"
+      ]
+    },
+    {
+      "version": "4.0.3",
+      "date": "2026-12-01",
+      "channel": "beta",
+      "notes": [
+        "4.0.1 to 4.0.3: fixed sign-in going back to the welcome screen, seasonal Plans theme, GPT Pro name"
+      ]
+    },
     {
       "version": "3.9.1",
       "date": "2026-11-23",
@@ -45,7 +97,7 @@
   "screenshots": [],
   "installation": [
     "This is a test build signed with the Android debug key. Install it only if you are comfortable testing pre-release software.",
-    "Download the APK and wait until the whole file (about 172 MB) has finished.",
+    "Download the APK and wait until the whole file (about 110 MB) has finished.",
     "Open it and allow installs from your browser or Files app when Android asks.",
     "Install, open ZoLaiGPT and sign in with your Gmail account.",
     "To update later, open the new APK and tap Update — your chats stay. Only if Android says “package conflicts”, uninstall the old app once and install again."
@@ -69,19 +121,19 @@
     }
   ],
   "supportEmail": "thangdeihpiang21@gmail.com",
-  "privacyUrl": null,
-  "termsUrl": null,
-  "privacyNote": "The app's own Privacy Policy and Terms of Use are in the app (Settings → Privacy & terms). Chats are stored on your phone; messages are sent to the ZoLaiGPT server only to get answers.",
+  "privacyUrl": "/privacy-policy.html",
+  "termsUrl": "/terms-of-use.html",
+  "privacyNote": "The app's own Privacy Policy and Terms of Use are in the app (Settings → Privacy & terms). Chats are stored on your phone unless you turn on Sync; your messages are sent to the ZoLaiGPT server to get answers.",
   "downloads": [
     {
-      "label": "Download test build 3.9.1",
+      "label": "Download test build 4.5.3",
       "url": "/download/android",
       "type": "apk",
       "signed": true,
       "signing": "debug",
       "certificate": "CN=Android Debug, O=Android, C=US",
       "certificateSha256": "7E:FF:B8:C7:5A:A9:6E:6E:BE:76:F4:56:5A:14:F6:8A:28:5F:82:FE:2D:6F:56:ED:42:52:F4:DD:AB:44:21:1B",
-      "sha256": "f9a5197b2d92d2f3a1e590c9541de12cc34278f3502fd40069dc1a8555e23fcc"
+      "sha256": "5ab37ead8d3e96a1e192c98cf28ac32395546b80da81bf8c147229ce2ff42999"
     }
   ]
 }

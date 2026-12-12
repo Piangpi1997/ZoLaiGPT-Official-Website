@@ -3,7 +3,12 @@
 // Renders every website page from shared layout + content files and writes the
 // deploy-ready HTML into the repository root, which Cloudflare Pages serves as-is.
 //
-//   node scripts/build-site.mjs
+//   node scripts/build-site.mjs --force
+//
+// OUT OF DATE (Dec 2026): the live pages (home, /app/, apps, guides, legal) are now edited by
+// hand. This generator still holds the old layout, so running it overwrites them with an older
+// header, footer and wording. It refuses to run unless --force is given. Bring it up to date
+// before using it again.
 //
 // Sources: content/apps/*.json, content/updates.json, content/social.json,
 // src/legacy/*.html (guides and legal drafts), assets/js/translations.js.
@@ -16,6 +21,11 @@ const SITE = 'https://zolaigptofficial.com';
 const ADSENSE_CLIENT = 'ca-pub-7075005129832926'; // Existing verified account. Do not change.
 const BUILD_DATE = process.env.BUILD_DATE || new Date().toISOString().slice(0, 10);
 const ASSET_V = '20261123c';
+if (!process.argv.includes('--force')) {
+  console.error('build-site.mjs is out of date and would overwrite the hand-edited pages with older ones.\n' +
+    'Edit the HTML files directly (and keep src/legacy/ in sync). Run with --force only after updating this script.');
+  process.exit(1);
+}
 // Version every CSS/JS file a page pulls in (not only site.css/site.js): the old design used the
 // same file names, and browsers kept serving their cached old copies of tokens.css, site-config.js…
 for (const dir of ['assets/js', 'assets/css']) for (const f of fs.readdirSync(path.join(ROOT, dir))) {
@@ -163,7 +173,7 @@ function footer() {
 <p>${t('footerline')} An independent multilingual AI and technology project for English, Myanmar and Zomi (Tedim).</p>
 <div class="socials" aria-label="Social media">${soc}</div>
 </div>
-<div><h2>Explore</h2><ul><li><a href="/apps/">Apps</a></li><li><a href="/chat/">AI Chat (demo)</a></li><li><a href="/guides/">Learning Center</a></li><li><a href="/#updates">Updates</a></li></ul></div>
+<div><h2>Explore</h2><ul><li><a href="/apps/">Apps</a></li><li><a href="/chat/">AI Chat (demo)</a></li><li><a href="/guides/">Learning Center</a></li></ul></div>
 <div><h2>Project</h2><ul><li><a href="/about/">About</a></li><li><a href="/contact/">Contact</a></li><li><a href="/guides/editorial-standards">Editorial standards</a></li><li><a href="/guides/check-app-availability">Download safety</a></li></ul></div>
 <div><h2>Legal (drafts)</h2><ul><li><a href="/privacy-policy.html">Privacy Policy</a></li><li><a href="/privacy-bm.html" lang="ms">Privasi (BM)</a></li><li><a href="/terms-of-use.html">Terms of Use</a></li></ul></div>
 </div>
