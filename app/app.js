@@ -481,7 +481,9 @@ $('#moreBtn').onclick = (e) => {
   const find = { icon: SEARCH_IC, label: L3('Search everything', 'အားလုံး ရှာ', 'Khempeuh zong'), run: openPalette };
   const note = { icon: PIN_IC, label: 'Notebook', run: openNotebook };
   if (!current?.messages.length) { popMenu(anchor, [find, note, usage, settings]); return; }
-  popMenu(anchor, [find, ...chatActions(current), note, usage, { icon: IC.feedback, label: L3('Feedback', 'အကြံပြုချက်', 'Thugen'), run: () => window.open('/contact/', '_blank') }, settings], current.title);
+  const inChat = { icon: SEARCH_IC, label: L3('Find in chat', 'Chat ထဲမှာ ရှာ', 'Houlimna sungah zong'), run: openFindBar };
+  const filesHere = { icon: IC.file, label: L3('Uploaded files', 'တင်ထားတဲ့ ဖိုင်များ', 'File khak te'), run: openChatFiles };
+  popMenu(anchor, [find, inChat, ...chatActions(current), filesHere, note, usage, { icon: IC.feedback, label: L3('Feedback', 'အကြံပြုချက်', 'Thugen'), run: () => window.open('/contact/', '_blank') }, settings], current.title);
 };
 
 // ---------- Command palette: one search for tools, chats and settings (Ctrl+K) ----------
@@ -522,6 +524,60 @@ function openPalette() {
 }
 document.addEventListener('keydown', (e) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openPalette(); } });
 
+// ---------- Find in chat: a bar under the header; ↑ ↓ go through the messages that match (as on Android) ----------
+function openFindBar() {
+  let bar = document.getElementById('findBar');
+  if (!bar) {
+    bar = el('div', 'find-bar'); bar.id = 'findBar';
+    bar.innerHTML = `${SEARCH_IC}<input type="search" autocomplete="off"><span class="find-n"></span><button class="icon-btn small" data-d="1" aria-label="Previous">↑</button><button class="icon-btn small" data-d="-1" aria-label="Next">↓</button><button class="icon-btn small find-x" aria-label="Close">✕</button>`;
+    $('#scroll').before(bar);
+  }
+  const input = bar.querySelector('input'), count = bar.querySelector('.find-n');
+  input.placeholder = L3('Find in this chat', 'ဒီ chat ထဲမှာ ရှာ', 'Hih houlimna sungah zong');
+  let hits = [], at = 0;
+  const clear = () => document.querySelectorAll('#msgs > .msg.find-on').forEach((x) => x.classList.remove('find-on'));
+  const show = () => {
+    clear();
+    count.textContent = hits.length ? `${hits.length - at}/${hits.length}` : (input.value.trim() ? '0/0' : '');
+    const n = hits[hits.length - 1 - at]; if (!n) return;
+    n.classList.add('find-on'); n.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  };
+  const search = () => {
+    const q = input.value.trim().toLowerCase(); at = 0;
+    hits = q ? [...document.querySelectorAll('#msgs > .msg')].filter((n) => n.textContent.toLowerCase().includes(q)) : [];
+    show();
+  };
+  input.oninput = search;
+  input.onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); if (hits.length) { at = (at + (e.shiftKey ? -1 : 1) + hits.length) % hits.length; show(); } } else if (e.key === 'Escape') close(); };
+  bar.querySelectorAll('[data-d]').forEach((b) => { b.onclick = () => { if (!hits.length) return; at = (at + Number(b.dataset.d) + hits.length) % hits.length; show(); }; });
+  const close = () => { clear(); bar.hidden = true; input.value = ''; count.textContent = ''; };
+  bar.querySelector('.find-x').onclick = close;
+  bar.hidden = false; input.value = ''; count.textContent = ''; setTimeout(() => input.focus(), 30);
+}
+// ---------- Uploaded files: pictures and files in this chat; tap one to go to its message ----------
+function openChatFiles() {
+  if (!current) return;
+  const box = el('div', 'cf');
+  const rows = [];
+  current.messages.forEach((m, i) => {
+    for (const src of m.thumbs || []) rows.push({ i, img: src, name: L3('Picture', 'ပုံ', 'Lim') });
+    for (const line of (m.shown || '').split('\n')) if (line.startsWith('📎 ')) rows.push({ i, name: line.slice(2).trim() });
+    for (const f of m.files || []) rows.push({ i, name: f.name, size: f.size, url: f.url });
+  });
+  box.innerHTML = `<div class="cf-t">${esc(L3('Uploaded files', 'တင်ထားတဲ့ ဖိုင်များ', 'File khak te'))}</div>`;
+  if (!rows.length) box.append(el('p', 'muted cf-none', esc(L3('No pictures or files in this chat yet.', 'ဒီ chat ထဲမှာ ပုံ၊ ဖိုင် မရှိသေးပါ။', 'Hih houlimna ah lim le file om nai lo.'))));
+  for (const r of rows) {
+    const b = el('button', 'cf-row', `${r.img ? `<img src="${esc(r.img)}" alt="">` : `<span class="ext">${esc((r.name.split('.').pop() || 'file').slice(0, 4).toUpperCase())}</span>`}<span><b>${esc(r.name)}</b>${r.size ? `<small>${Math.max(1, Math.round(r.size / 1024))} KB</small>` : ''}</span>`);
+    b.onclick = () => {
+      closeSheet();
+      const n = $('#msgs').children[r.i]; if (!n) return;
+      n.scrollIntoView({ block: 'center', behavior: 'smooth' }); n.classList.add('find-on'); setTimeout(() => n.classList.remove('find-on'), 1600);
+    };
+    box.append(b);
+  }
+  openSheet(box);
+}
+
 // ---------- Chats (kept on this device, per account) ----------
 let chats = [], current = null;
 const chatKey = () => 'zgapp-chats-' + (user?.uid || 'x');
@@ -534,6 +590,7 @@ function saveChats() {
   syncChanged(chats);
 }
 function openChat(id, gem) {
+  const fb = document.getElementById('findBar'); if (fb) fb.hidden = true;
   current = chats.find((c) => c.id === id) || { id: 'c' + Date.now().toString(36), title: '', messages: [], updated: Date.now(), gem: gem || null };
   if (gem?.project && !current.project) current.project = gem.project;
   imageMode = false; stopReading(); renderMessages(); closeDrawer(); greet(); updateSend();
