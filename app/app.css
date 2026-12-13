@@ -1591,3 +1591,19 @@ a.vrow{text-decoration:none;color:inherit}
 .xr-text{font-size:15px;line-height:23px;margin-top:4px}
 .xr-why{font-size:13px;opacity:.65;margin-top:3px}
 .bot-instant{font-size:12px;opacity:.6;margin:-2px 0 4px}
+/* Find in chat bar, and the Uploaded files sheet */
+.find-bar{display:flex;align-items:center;gap:6px;margin:0 12px 6px;padding:6px 10px;border-radius:16px;background:var(--high)}
+.find-bar[hidden]{display:none}
+.find-bar svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;flex:none;opacity:.7}
+.find-bar input{flex:1;min-width:0;border:0;background:transparent;color:inherit;font:inherit;outline:0}
+.find-bar .find-n{font-size:13px;opacity:.7;min-width:34px;text-align:right}
+.msg.find-on{outline:2px solid var(--accent,#d97757);outline-offset:4px;border-radius:12px}
+.cf-t{font-weight:600;font-size:18px;margin:0 4px 10px}
+.cf-none{margin:8px 4px}
+.cf-row{display:flex;align-items:center;gap:12px;width:100%;padding:10px 6px;border:0;background:none;color:inherit;font:inherit;text-align:left;border-radius:12px;cursor:pointer}
+.cf-row:hover{background:var(--high)}
+.cf-row img,.cf-row .ext{width:44px;height:44px;border-radius:10px;object-fit:cover;flex:none}
+.cf-row .ext{display:grid;place-items:center;background:var(--high);font-size:11px;font-weight:700}
+.cf-row span:last-child{display:flex;flex-direction:column;min-width:0}
+.cf-row b{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cf-row small{opacity:.6}
