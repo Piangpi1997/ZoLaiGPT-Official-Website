@@ -1725,3 +1725,6 @@ a.vrow{text-decoration:none;color:inherit}
 .dc-top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:17px}.dc-badge{font-size:12px;color:#188038}.dc-ex{margin-top:4px;opacity:.85}
 .dc-acts{display:flex;gap:8px;margin-top:8px}.dc-acts button{border:1px solid var(--line);background:none;color:inherit;border-radius:999px;padding:4px 12px;font:inherit}.dc-acts button.on{background:var(--text);color:var(--bg)}
 .dc-add summary{list-style:none;display:inline-flex;cursor:pointer}.dc-add summary::-webkit-details-marker{display:none}.dc-add[open]{display:flex;flex-direction:column;gap:8px}
+.mem-out{display:flex;flex-direction:column;gap:10px;margin-top:12px}.mem-ask{align-self:flex-start}
+.mem-hit{display:flex;flex-direction:column;gap:3px;text-align:left;border:0;border-radius:16px;background:var(--high);color:inherit;font:inherit;padding:12px 14px;cursor:pointer}
+.mem-hit small{opacity:.65}.mem-hit span{display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-wrap}
