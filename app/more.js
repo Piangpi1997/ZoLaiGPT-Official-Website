@@ -1,8 +1,8 @@
 // Zolai GPT web app — Profile (settings), Gems, the "+" attach sheet and the
 // chat menus, as in the Android app.
-import { improveOn, openMyData } from './learn.js?v=86';
-import { openView, closeView } from './features.js?v=86';
-import { openGemStore, shareGem } from './platform.js?v=86';
+import { improveOn, openMyData } from './learn.js?v=87';
+import { openView, closeView } from './features.js?v=87';
+import { openGemStore, shareGem } from './platform.js?v=87';
 let A;
 export function initMore(helpers) { A = helpers; }
 const $ = (s, r = document) => r.querySelector(s);
@@ -252,7 +252,7 @@ export function openProfile() {
         <div class="pg-sec">${esc(L('Data and privacy', 'Data နဲ့ ကိုယ်ရေး', 'Data le kidalna'))}</div>
         <div class="pgroup">${row(IC.shield, L('Help improve Zolai GPT', 'Zolai GPT ကို ကူညီ', 'Zolai GPT huh'), improveOn() ? L('On', 'ဖွင့်', 'On') : L('Off', 'ပိတ်', 'Off'), 'improve')}${row(IC.bookmark, L('Export my data', 'ကိုယ့် data ထုတ်ယူ', 'Ka data la khia'), 'JSON', 'export')}${row(IC.shield, L('Privacy & terms', 'Privacy နဲ့ စည်းကမ်း', 'Privacy leh thukhun'), '', 'privacy')}</div>
         <div class="pg-sec">${esc(L('Help', 'အကူအညီ', 'Huhna'))}</div>
-        <div class="pgroup">${row(IC.help, L('Help centre', 'အကူအညီ', 'Huhna mun'), '', 'help')}${row(IC.info, L("What's new", 'အသစ်တွေ', 'A thak te'), 'v86', 'news')}${row(IC.phone, 'Android app', '4.6.0', 'android')}${row(IC.info, 'About Zolai GPT', 'Web · 4.1', 'about')}</div>
+        <div class="pgroup">${row(IC.help, L('Help centre', 'အကူအညီ', 'Huhna mun'), '', 'help')}${row(IC.info, L("What's new", 'အသစ်တွေ', 'A thak te'), 'v87', 'news')}${row(IC.phone, 'Android app', '4.6.0', 'android')}${row(IC.info, 'About Zolai GPT', 'Web · 4.1', 'about')}</div>
         <div class="pgroup">${row(IC.out, L('Sign out', 'ထွက်မယ်', 'Paikhia'), '', 'out').replace('class="prow"', 'class="prow danger"')}</div>
       </div>`;
       // Settings search: hide rows that do not match, and groups left empty.
@@ -330,6 +330,7 @@ function meCard(c) {
 function whatsNew() {
   const w = document.createElement('div');
   const items = [
+    ['v87', L('Context bar: under the chat name, chips show what the AI uses in this chat (project, Memory, Knowledge, Team, Web). Tap one to switch it off for this chat only.', 'Context bar: chat နာမည်အောက်မှာ AI က ဒီ chat မှာ ဘာတွေ သုံးနေလဲ (project, Memory, Knowledge, Team, Web) ပြတယ်။ နှိပ်ရင် ဒီ chat မှာပဲ ပိတ်လို့ရ။', 'AI in a zat te en thei, off thei.')],
     ['v86', L('Timeline scrubber: in a long chat, drag the dotted rail on the right edge to jump between your questions; a bubble shows which one you are on.', 'Timeline scrubber: chat ရှည်ရင် ညာဘက်အစွန်းက အစက်တန်းကို ဆွဲပြီး မေးခွန်းတွေကြား ခုန်လို့ရ။ ဘယ်မေးခွန်းလဲဆိုတာ bubble နဲ့ ပြတယ်။', 'Houlimna sau ah a dotna te kikal ah tawm thei.')],
     ['v85', L('Chat options: in a chat’s ⋮ menu, pick answer length, tone, answer language and web search for that chat only.', 'Chat options: chat ရဲ့ ⋮ menu ထဲမှာ အဲဒီ chat အတွက်ပဲ အဖြေအရှည်၊ ပုံစံ၊ ဘာသာ၊ web search ကို ရွေးလို့ရပြီ။', 'Houlimna khat ciat adingin options.')],
     ['v84', L('Haptics: on phones, a light tick when you send, when you stop and when an answer ends. Turn it off in Profile › Vibrate on send and answer.', 'Haptics: ဖုန်းမှာ ပို့တဲ့အချိန်၊ ရပ်တဲ့အချိန်နဲ့ အဖြေပြီးတဲ့အချိန် နည်းနည်း တုန်ခါတယ်။ Profile ထဲမှာ ပိတ်လို့ရတယ်။', 'Thot ciangin ling.')],

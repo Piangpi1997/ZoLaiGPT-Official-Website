@@ -1746,3 +1746,6 @@ a.vrow{text-decoration:none;color:inherit}
 .scrub b{position:absolute;left:7px;width:6px;height:6px;margin-top:-3px;border-radius:50%;background:var(--muted);opacity:.55;transition:transform .15s,opacity .15s}
 .scrub b.on{background:var(--accent);opacity:1;transform:scale(1.5)}.scrub.drag i{opacity:1}
 .scrub-tip{position:fixed;z-index:21;max-width:min(260px,70vw);padding:6px 10px;border-radius:10px;background:var(--text);color:var(--bg);font-size:13px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none;box-shadow:0 4px 16px rgba(0,0,0,.18)}
+.ctxbar{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 16px 6px;flex:none}.ctxbar[hidden]{display:none}
+.ctx-chip{flex:none;border:1px solid var(--line);background:none;color:inherit;font:inherit;font-size:12px;padding:3px 10px;border-radius:999px;opacity:.85;cursor:pointer;white-space:nowrap}
+.ctx-chip.off{opacity:.45;text-decoration:line-through}

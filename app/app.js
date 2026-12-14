@@ -7,30 +7,30 @@ import {
   getAuth, onAuthStateChanged, signInWithEmailAndPassword, signInWithPopup,
   GoogleAuthProvider, signOut,
 } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
-import { initFeatures, openLive, openBible, openPdf, closeView, openView, readSSE } from './features.js?v=86';
-import { initScreens, openDiscover, openPlansScreen, prefetchNews } from './screens.js?v=86';
-import { protectMath, restoreMath, renderMath } from './math.js?v=86';
-import { initCode, codeCards } from './code.js?v=86';
-import { openCodingClass } from './coding.js?v=86';
-import { initOffline, openOffline } from './offline.js?v=86';
-import { homeVerse } from './bibleday.js?v=86';
-import { initLearn, teach, suggestBetter } from './learn.js?v=86';
-import { initLiveCards, addCard, cardsNode } from './livecards.js?v=86';
-import { initLens, openLens } from './lens.js?v=86';
-import { initNotebook, openNotebook, pin as pinNote, PIN_IC } from './notebook.js?v=86';
-import { initMemory, openAskChats } from './memory.js?v=86';
-import { initScrubber } from './scrubber.js?v=86';
-import { initMore, openProfile, openGems, openAttach, popMenu, rowSheet, gemAvatar, IC } from './more.js?v=86';
-import { openImageViewer } from './imgedit.js?v=86';
-import { initTabs, renderTabbar, openMore, openCharacters, closeTabPages, currentCharacter, characterId, setOwner, meAvatar, meHandle, meAvatarOn, HUB, openHub } from './tabs.js?v=86';
-import { mountCharacter } from './characters.js?v=86';
-import { initGlass } from './glass.js?v=86';
-import { initStudio, openInterpreter, openPodcast, openCanvas, openVideo, openMusic, openRumorCheck, openDocHelper, openFactCheck, openFamilyTree, openBibleClass, openDictionary } from './studio.js?v=86';
-import { initPlugins, openPlugins, enabledPlugins, afterConnect } from './plugins.js?v=86';
-import { initPlatform, openGemStore, openTeams, openTelegram, openComputer, openAdmin, openMcp, openStudy, activeTeam, isAdmin, shareGem } from './platform.js?v=86';
-import { initUsage, openUsage } from './usage.js?v=86';
-import { initLibrary, openLibrary, openProjects, openTeach, keepImage, moveToProject } from './library.js?v=86';
-import { initAgent, learnOn, addMemories, memoryChanged, memorySwitches, syncChanged, chatDeleted, pullAll, runResearch, researchCard, runDueTasks, openTasks, runAgentTask, agentCard, draftCards, followJob, AGENT_TEMPLATES, knowledgeOn, openKnowledge } from './agent.js?v=86';
+import { initFeatures, openLive, openBible, openPdf, closeView, openView, readSSE } from './features.js?v=87';
+import { initScreens, openDiscover, openPlansScreen, prefetchNews } from './screens.js?v=87';
+import { protectMath, restoreMath, renderMath } from './math.js?v=87';
+import { initCode, codeCards } from './code.js?v=87';
+import { openCodingClass } from './coding.js?v=87';
+import { initOffline, openOffline } from './offline.js?v=87';
+import { homeVerse } from './bibleday.js?v=87';
+import { initLearn, teach, suggestBetter } from './learn.js?v=87';
+import { initLiveCards, addCard, cardsNode } from './livecards.js?v=87';
+import { initLens, openLens } from './lens.js?v=87';
+import { initNotebook, openNotebook, pin as pinNote, PIN_IC } from './notebook.js?v=87';
+import { initMemory, openAskChats } from './memory.js?v=87';
+import { initScrubber } from './scrubber.js?v=87';
+import { initMore, openProfile, openGems, openAttach, popMenu, rowSheet, gemAvatar, IC } from './more.js?v=87';
+import { openImageViewer } from './imgedit.js?v=87';
+import { initTabs, renderTabbar, openMore, openCharacters, closeTabPages, currentCharacter, characterId, setOwner, meAvatar, meHandle, meAvatarOn, HUB, openHub } from './tabs.js?v=87';
+import { mountCharacter } from './characters.js?v=87';
+import { initGlass } from './glass.js?v=87';
+import { initStudio, openInterpreter, openPodcast, openCanvas, openVideo, openMusic, openRumorCheck, openDocHelper, openFactCheck, openFamilyTree, openBibleClass, openDictionary } from './studio.js?v=87';
+import { initPlugins, openPlugins, enabledPlugins, afterConnect } from './plugins.js?v=87';
+import { initPlatform, openGemStore, openTeams, openTelegram, openComputer, openAdmin, openMcp, openStudy, activeTeam, isAdmin, shareGem } from './platform.js?v=87';
+import { initUsage, openUsage } from './usage.js?v=87';
+import { initLibrary, openLibrary, openProjects, openTeach, keepImage, moveToProject } from './library.js?v=87';
+import { initAgent, learnOn, addMemories, memoryChanged, memorySwitches, syncChanged, chatDeleted, pullAll, runResearch, researchCard, runDueTasks, openTasks, runAgentTask, agentCard, draftCards, followJob, AGENT_TEMPLATES, knowledgeOn, openKnowledge } from './agent.js?v=87';
 
 // Public web client configuration (the same as /assets/js/auth.js) — not a secret.
 const firebaseConfig = {
@@ -573,7 +573,7 @@ function chatOptions(c) {
     const b = e.target.closest('button[data-k]'); if (!b) return;
     if (b.dataset.v) o[b.dataset.k] = b.dataset.v; else delete o[b.dataset.k];
     if (Object.keys(o).length) c.opts = o; else delete c.opts;
-    saveChats(); draw();
+    saveChats(); draw(); drawCtx();
   };
   draw(); openSheet(w);
 }
@@ -1107,7 +1107,7 @@ $('#micBtn').onclick = async () => {
       $('#micBtn').classList.remove('rec'); input.placeholder = t('Ask Zolai GPT');
       const rate = ctx.sampleRate; ctx.close().catch(() => {});
       if (!heard) return;
-      const { encodeWav } = await import('./features.js?v=86');
+      const { encodeWav } = await import('./features.js?v=87');
       const form = new FormData();
       form.append('file', new Blob([encodeWav(chunks, rate, 16000)], { type: 'audio/wav' }), 'speech.wav');
       form.append('language', { zom: 'ctd' }[lang] || (AI_LANG[lang] ? lang : 'en'));
@@ -1120,6 +1120,44 @@ $('#micBtn').onclick = async () => {
     },
   };
 };
+
+// ---------- Context bar: what the AI uses in this chat; tap a chip to switch it off here ----------
+const ctxOff = (k) => !!current?.opts?.off?.includes(k);
+function drawCtx() {
+  let bar = document.getElementById('ctxbar');
+  if (!bar) { bar = el('div', 'ctxbar'); bar.id = 'ctxbar'; $('#scroll').before(bar); }
+  if (!current?.messages.length) { bar.hidden = true; return; }
+  const o = current.opts || {};
+  const chips = [];
+  const proj = current.project?.name || current.gem?.project;
+  if (proj) chips.push({ t: '📁 ' + proj, info: L3(`This chat is in the project “${proj}”; its instructions apply.`, `ဒီ chat က “${proj}” project ထဲမှာ ရှိလို့ project ညွှန်ကြားချက်တွေ သက်ရောက်တယ်။`, `Project “${proj}” sung ah om hi.`) });
+  else if (current.gem) chips.push({ t: '💎 ' + current.gem.name, info: L3('This chat uses a Gem.', 'ဒီ chat က Gem သုံးတယ်။', 'Gem zang hi.') });
+  if (store.get('zgapp-saved', []).length || learnOn()) chips.push({ k: 'memory', t: '🧠 ' + L3('Memory', 'Memory', 'Memory') });
+  if (knowledgeOn()) chips.push({ k: 'knowledge', t: '📚 Knowledge' });
+  if (activeTeam()) chips.push({ k: 'team', t: '👥 Team' });
+  if (mode !== 'gpt') chips.push({ k: 'web', t: '🌐 Web', off: o.web === 'off' });
+  if (o.length) chips.push({ t: o.length === 'short' ? L3('Short answers', 'အဖြေတို', 'Dawnna tom') : L3('Long answers', 'အဖြေရှည်', 'Dawnna sau'), opts: true });
+  if (o.lang) chips.push({ t: o.lang, opts: true });
+  if (o.tone) chips.push({ t: o.tone, opts: true });
+  if (!chips.length) { bar.hidden = true; return; }
+  bar.hidden = false; bar.innerHTML = '';
+  for (const c of chips) {
+    const off = c.k === 'web' ? c.off : c.k && ctxOff(c.k);
+    const b = el('button', 'ctx-chip' + (off ? ' off' : ''), esc(c.t)); b.type = 'button';
+    if (c.k) b.title = off ? L3('Off in this chat · tap to turn on', 'ဒီ chat မှာ ပိတ်ထား · နှိပ်ရင် ဖွင့်', 'Off · on nadingin nuai in') : L3('Used in this chat · tap to turn off here', 'ဒီ chat မှာ သုံးနေ · နှိပ်ရင် ဒီမှာ ပိတ်', 'Zang hi · off nadingin nuai in');
+    b.onclick = () => {
+      if (c.info) { toast(c.info); return; }
+      if (c.opts) { chatOptions(current); return; }
+      const opts = current.opts || (current.opts = {});
+      if (c.k === 'web') { if (opts.web === 'off') delete opts.web; else opts.web = 'off'; }
+      else { const list = new Set(opts.off || []); if (list.has(c.k)) list.delete(c.k); else list.add(c.k); if (list.size) opts.off = [...list]; else delete opts.off; }
+      if (!Object.keys(opts).length) delete current.opts;
+      saveChats(); drawCtx();
+      toast(off ? L3(`${c.t} is on for this chat`, `${c.t} ဒီ chat မှာ ဖွင့်ပြီ`, `${c.t} on`) : L3(`${c.t} is off for this chat`, `${c.t} ဒီ chat မှာ ပိတ်ပြီ`, `${c.t} off`));
+    };
+    bar.append(b);
+  }
+}
 
 // ---------- Sending ----------
 let controller = null;
@@ -1135,9 +1173,9 @@ function drawIntent(empty) {
   parts.push(`<button type="button" class="in-mode">${what[0]}<span>${esc(what[1])}</span></button>`);
   const chip = (txt) => parts.push(`<span>${esc(txt)}</span>`);
   if (current?.gem?.project) chip('📁 ' + current.gem.project); else if (current?.gem) chip('💎 ' + current.gem.name);
-  if (store.get('zgapp-saved', []).length || learnOn()) chip(L3('Memory', 'Memory', 'Memory'));
+  if ((store.get('zgapp-saved', []).length || learnOn()) && !ctxOff('memory')) chip(L3('Memory', 'Memory', 'Memory'));
   const files = pending.length + docs.length; if (files) chip(files + ' ' + L3(files === 1 ? 'file' : 'files', 'ဖိုင်', 'file'));
-  if (knowledgeOn()) chip('Knowledge'); if (activeTeam()) chip('Team');
+  if (knowledgeOn() && !ctxOff('knowledge')) chip('Knowledge'); if (activeTeam() && !ctxOff('team')) chip('Team');
   if (mode === 'gpt' && !imageMode && !researchMode) chip(L3('No web', 'Web မပါ', 'Web om lo'));
   const cost = !imageMode && !researchMode && !agentMode && credits?.costs?.[mode];
   if (cost && !credits?.unlimited) chip(`~${cost} credits`);
@@ -1151,7 +1189,7 @@ function updateSend() {
   b.setAttribute('aria-label', controller ? 'Stop' : empty ? 'Live' : 'Send');
   b.innerHTML = controller ? I.stop : empty ? I.wave : I.up;
   if (typeof refreshTabbar === 'function') refreshTabbar();
-  drawIntent(empty);
+  drawIntent(empty); drawCtx();
 }
 input.addEventListener('input', () => { input.style.height = 'auto'; input.style.height = Math.min(168, input.scrollHeight) + 'px'; updateSend(); if (agentMode) drawAttach(); });
 input.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && matchMedia('(pointer:fine)').matches) { e.preventDefault(); $('#composer').requestSubmit(); } });
@@ -1243,12 +1281,12 @@ async function ask(research = false, agentRun = false, fresh = false) {
   const body = {
     messages: history, mode, gem: current.gem ? { name: current.gem.name, instructions: current.gem.instructions } : null,
     context: {
-      savedInfo: store.get('zgapp-saved', []), learn: learnOn(),
+      savedInfo: ctxOff('memory') ? [] : store.get('zgapp-saved', []), learn: !ctxOff('memory') && learnOn(),
       language: current.opts?.lang || AI_LANG[lang], userName: user?.displayName || undefined,
       length: current.opts?.length || undefined, noWeb: current.opts?.web === 'off' || undefined,
       localTime: now.toLocaleString('en-GB', { dateStyle: 'full', timeStyle: 'short' }),
       timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
-      plugins: enabledPlugins(), knowledge: knowledgeOn() || undefined, team: activeTeam() || undefined,
+      plugins: enabledPlugins(), knowledge: (!ctxOff('knowledge') && knowledgeOn()) || undefined, team: (!ctxOff('team') && activeTeam()) || undefined,
       personality: current.opts?.tone || (store.get('zgapp-personality', 'Default') === 'Default' ? undefined : store.get('zgapp-personality')),
       fresh: fresh || undefined,
     },
