@@ -1777,3 +1777,18 @@ a.vrow{text-decoration:none;color:inherit}
 .step-tick{position:absolute;inset:0 auto 0 0;width:44px;border:0;background:none;cursor:pointer;z-index:1}
 .md ol.steps>li.ticked{opacity:.55}.md ol.steps>li.ticked::before{content:"✓";background:#0F9D58;color:#fff}
 .md ol.steps>li.ticked>p,.md ol.steps>li.ticked{text-decoration:line-through;text-decoration-color:color-mix(in srgb,currentColor 40%,transparent)}
+.md a.wl{color:var(--link);text-decoration:none;border-bottom:1px solid color-mix(in srgb,var(--link) 30%,transparent)}
+.md a.wl:hover{border-bottom-color:currentColor}
+.md sup.cite{line-height:0;margin-left:1px}
+.md sup.cite button{border:0;background:color-mix(in srgb,var(--link) 14%,transparent);color:var(--link);font:inherit;font-size:10.5px;font-weight:600;padding:1px 5px;margin:0 1px;border-radius:6px;cursor:pointer;vertical-align:super;line-height:1.3;min-width:18px}
+.cite-card .cc-n{font-weight:700;color:var(--link);margin-bottom:8px}
+.cc-src{display:flex;gap:12px;align-items:center;padding:12px;border-radius:14px;background:var(--high);color:inherit;text-decoration:none}
+.cc-src img{width:22px;height:22px;border-radius:6px}.cc-src span{flex:1;min-width:0}.cc-src b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis}.cc-src small{opacity:.6}.cc-src i{font-style:normal;opacity:.6}
+.cc-why{margin-top:12px}.cc-why span{display:block;font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;opacity:.6;margin-bottom:6px}
+.cc-why q{display:block;padding:8px 12px;margin:0 0 6px;border-left:3px solid var(--link);background:color-mix(in srgb,var(--link) 7%,transparent);border-radius:0 10px 10px 0;line-height:1.5;quotes:none}
+.cc-note{font-size:12.5px;margin-top:10px}
+.term-card h3{margin:0 0 10px;font-family:Georgia,'Times New Roman',serif;font-weight:500;font-size:24px}
+.tc-img{float:right;max-width:38%;max-height:160px;border-radius:10px;margin:0 0 8px 12px;object-fit:cover}
+.tc-desc{opacity:.65;font-style:italic;margin:0 0 6px}.tc-text{line-height:1.6;margin:0 0 10px}
+.tc-wiki{display:inline-block;color:var(--link);text-decoration:none;font-weight:500;margin-bottom:12px}
+.term-card .tc-ask{display:block;width:100%;clear:both;margin-top:6px}
