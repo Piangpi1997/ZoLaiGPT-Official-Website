@@ -1,5 +1,5 @@
 // Zolai GPT web app — Studio: Live Interpreter, Audio Overview (podcast), Canvas, Video.
-import { openView, closeView, readSSE, encodeWav } from './features.js?v=69';
+import { openView, closeView, readSSE, encodeWav } from './features.js?v=70';
 
 let A; // helpers from app.js: api, lang(), aiLang(), toast, esc, md, openPlans, voice()
 export function initStudio(helpers) { A = helpers; }
@@ -541,6 +541,16 @@ async function shrinkPhoto(file) {
   c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
   return c.toDataURL('image/jpeg', 0.85).split(',')[1];
 }
+// A deadline as a calendar file (.ics): opens in the phone's or computer's calendar, reminds a day before.
+function remind(x, kind) {
+  const day = x.iso.replace(/-/g, ''), next = new Date(Date.parse(x.iso) + 864e5).toISOString().slice(0, 10).replace(/-/g, '');
+  const esc = (t) => String(t || '').replace(/([,;\\])/g, '\\$1').replace(/\n/g, ' ');
+  const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Zolai GPT//Document Helper//EN', 'BEGIN:VEVENT', `UID:${Date.now()}@zolaigpt`,
+    `DTSTAMP:${new Date().toISOString().replace(/[-:]/g, '').slice(0, 15)}Z`, `DTSTART;VALUE=DATE:${day}`, `DTEND;VALUE=DATE:${next}`,
+    `SUMMARY:${esc(x.what)}`, `DESCRIPTION:${esc(kind)}`, 'BEGIN:VALARM', 'TRIGGER:-P1D', 'ACTION:DISPLAY', `DESCRIPTION:${esc(x.what)}`, 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' })); a.download = 'reminder.ics'; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
 export function openDocHelper() {
   openView(L('Document Helper', 'စာရွက်စာတမ်း အကူ', 'Laikhak huhna'), (body) => {
     body.innerHTML = `<div class="page rc dh">
@@ -568,10 +578,27 @@ export function openDocHelper() {
         const sec = (t, items) => (items?.length ? `<div class="pg-sec">${A.esc(t)}</div><ul class="rc-tips">${items.map((x) => `<li>${A.esc(x)}</li>`).join('')}</ul>` : '');
         out.innerHTML = `<div class="rc-v" style="--c:#1A73E8"><b>${A.esc(d.kind || L('Document', 'စာရွက်စာတမ်း', 'Laikhak'))}</b><p>${A.esc(d.summary)}</p></div>`
           + sec(L('Key points', 'အဓိကအချက်', 'A thupi'), d.points)
-          + (d.dates?.length ? `<div class="pg-sec">${A.esc(L('Dates and deadlines', 'ရက်စွဲ / နောက်ဆုံးရက်', 'Ni te'))}</div><ol class="sp-tl">${d.dates.map((x) => `<li><b>${A.esc(x.when)}</b><span>${A.esc(x.what)}</span></li>`).join('')}</ol>` : '')
+          + (d.dates?.length ? `<div class="pg-sec">${A.esc(L('Dates and deadlines', 'ရက်စွဲ / နောက်ဆုံးရက်', 'Ni te'))}</div><ol class="sp-tl">${d.dates.map((x) => `<li><b>${A.esc(x.when)}</b><span>${A.esc(x.what)}</span>${x.iso ? `<button class="btn glass sm dh-rem" data-i="${d.dates.indexOf(x)}">⏰ ${A.esc(L('Add reminder', 'သတိပေးချက် ထည့်', 'Phawkna koih'))}</button>` : ''}</li>`).join('')}</ol>` : '')
           + (d.actions?.length ? `<div class="pg-sec">${A.esc(L('What to do', 'ဘာလုပ်ရမလဲ', 'Bang hih ding'))}</div><ol class="rc-tips">${d.actions.map((x) => `<li>${A.esc(x)}</li>`).join('')}</ol>` : '')
           + (d.careful?.length ? `<div class="rc-v" style="--c:#E37400;margin-top:12px"><b>⚠ ${A.esc(L('Be careful', 'သတိထားပါ', 'Kidawm in'))}</b><p>${d.careful.map(A.esc).join('<br>')}</p></div>` : '')
+          + `<div class="pg-sec">${A.esc(L('Draft a reply', 'ပြန်စာ ရေး', 'Dawnna laikhak'))}</div>
+            <input class="rc-in dh-wish" maxlength="1000" placeholder="${A.esc(L('What do you want to say? (optional)', 'ဘာပြောချင်လဲ (မထည့်လည်းရ)', 'Bang gen nuam na hi a?'))}">
+            <div class="dh-langs">${['Malay', 'English', 'Thai', 'Burmese'].map((x) => `<button class="btn glass sm dh-to" data-to="${x}">${x}</button>`).join('')}</div>
+            <div class="dh-reply"></div>`
           + `<p class="muted" style="font-size:13px">${A.esc(L('This is help to understand, not legal advice. For important papers, check with the office that sent it.', 'နားလည်ဖို့ အကူပါ၊ ဥပဒေ အကြံဉာဏ် မဟုတ်ပါ။ အရေးကြီးရင် ပို့တဲ့ ရုံးကို မေးပါ။', 'Theihsiam nadingin ahi.'))}</p>`;
+        out.querySelectorAll('.dh-rem').forEach((b) => { b.onclick = () => remind(d.dates[+b.dataset.i], d.kind); });
+        const docText = [d.kind, d.summary, ...(d.points || []), ...(d.dates || []).map((x) => `${x.when}: ${x.what}`)].join('\n');
+        out.querySelectorAll('.dh-to').forEach((b) => { b.onclick = async () => {
+          const box = $('.dh-reply', out); box.innerHTML = `<p class="muted shimmer">${A.esc(L('Writing…', 'ရေးနေ…', 'Gelh lai…'))}</p>`;
+          try {
+            const r2 = await A.api('/studio/document/reply', json({ doc: docText, wish: $('.dh-wish', out).value.trim(), to: b.dataset.to }));
+            const x = await r2.json().catch(() => ({}));
+            if (!r2.ok) { box.innerHTML = `<p class="err-box">${A.esc(x.message || 'Could not write it.')}</p>`; if (r2.status === 402) A.openPlans(); return; }
+            box.innerHTML = `<pre class="dh-out"></pre><button class="btn glass sm dh-copy">${A.esc(L('Copy', 'Copy', 'Copy'))}</button>`;
+            $('.dh-out', box).textContent = x.text;
+            $('.dh-copy', box).onclick = () => navigator.clipboard.writeText(x.text).then(() => A.toast(L('Copied', 'Copy ပြီး', 'Copy zo'))).catch(() => {});
+          } catch { box.innerHTML = `<p class="err-box">${A.esc(L('Could not write it.', 'မရေးနိုင်ပါ။', 'Gelh thei lo.'))}</p>`; }
+        }; });
       } catch { out.innerHTML = `<p class="err-box">${A.esc(L('Could not read it. Check your connection.', 'မဖတ်နိုင်ပါ။', 'Sim thei lo.'))}</p>`; }
       finally { go.disabled = false; }
     };

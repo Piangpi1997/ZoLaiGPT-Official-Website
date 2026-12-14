@@ -1691,3 +1691,6 @@ a.vrow{text-decoration:none;color:inherit}
 .kh-f{display:flex;flex-direction:column;gap:4px;margin:6px 0}.kh-f span{font-size:13px;color:var(--muted)}
 .kh-row{display:flex;gap:8px;margin-top:10px}
 .kh .kh-q{margin-bottom:8px}
+.dh-rem{margin-top:4px;align-self:flex-start}
+.dh-langs{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.dh-out{white-space:pre-wrap;word-break:break-word;font:inherit;background:var(--high);border-radius:12px;padding:12px;margin:6px 0}
