@@ -1730,3 +1730,11 @@ a.vrow{text-decoration:none;color:inherit}
 .mem-hit small{opacity:.65}.mem-hit span{display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-wrap}
 
 .bmap{display:flex;flex-direction:column;gap:8px;padding:4px 4px 16px}.bmap-row{display:flex;flex-direction:column;gap:2px;text-align:left;border:0;border-radius:14px;background:var(--high);color:inherit;font:inherit;padding:10px 12px;cursor:pointer}.bmap-row.on{box-shadow:inset 0 0 0 2px var(--accent)}.bmap-row small{opacity:.65}.bmap-row span{opacity:.85;font-size:14px}
+.bm-chips{display:flex;gap:6px;overflow-x:auto;padding:6px 0 10px;scrollbar-width:none}.bm-chips button{flex:none;border:1px solid var(--line);background:none;color:inherit;font:inherit;border-radius:999px;padding:6px 12px;white-space:nowrap}.bm-chips button.on{background:var(--c);border-color:var(--c);color:#fff}
+.bm-map{border-radius:18px;overflow:hidden;background:var(--high);min-height:120px}.bm-svg{display:block;width:100%;height:auto}
+.bm-sea{fill:#BFD9EA}.bm-land{fill:#F1E7D0;stroke:#C9B48A}.bm-river{fill:none;stroke:#8FBBD8}
+.bm-stop{cursor:pointer;opacity:.45}.bm-stop.past{opacity:1}.bm-stop text{fill:#3B3226;font-family:inherit;paint-order:stroke;stroke:#F1E7D0;stroke-width:.35em}.bm-stop.on circle{stroke:#fff;stroke-width:.4%}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .bm-sea{fill:#1E2F3D}:root:not([data-theme=light]) .bm-land{fill:#3A352B;stroke:#5A5140}:root:not([data-theme=light]) .bm-river{stroke:#3E6684}:root:not([data-theme=light]) .bm-stop text{fill:#EDE3CF;stroke:#3A352B}}
+:root[data-theme=dark] .bm-sea{fill:#1E2F3D}:root[data-theme=dark] .bm-land{fill:#3A352B;stroke:#5A5140}:root[data-theme=dark] .bm-river{stroke:#3E6684}:root[data-theme=dark] .bm-stop text{fill:#EDE3CF;stroke:#3A352B}
+.bm-ctl{display:flex;align-items:center;justify-content:center;gap:14px;margin:12px 0}.bm-ctl>button:not(.btn){width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:none;color:inherit;font-size:22px}
+.bm-cap{border-radius:16px;background:var(--high);padding:12px 14px}.bm-cap p{margin:4px 0 8px}.bm-when{font-size:12px;opacity:.65;margin-bottom:4px}.bm-credit{font-size:11px;margin-top:8px}
