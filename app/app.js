@@ -7,29 +7,29 @@ import {
   getAuth, onAuthStateChanged, signInWithEmailAndPassword, signInWithPopup,
   GoogleAuthProvider, signOut,
 } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
-import { initFeatures, openLive, openBible, openPdf, closeView, openView, readSSE } from './features.js?v=84';
-import { initScreens, openDiscover, openPlansScreen, prefetchNews } from './screens.js?v=84';
-import { protectMath, restoreMath, renderMath } from './math.js?v=84';
-import { initCode, codeCards } from './code.js?v=84';
-import { openCodingClass } from './coding.js?v=84';
-import { initOffline, openOffline } from './offline.js?v=84';
-import { homeVerse } from './bibleday.js?v=84';
-import { initLearn, teach, suggestBetter } from './learn.js?v=84';
-import { initLiveCards, addCard, cardsNode } from './livecards.js?v=84';
-import { initLens, openLens } from './lens.js?v=84';
-import { initNotebook, openNotebook, pin as pinNote, PIN_IC } from './notebook.js?v=84';
-import { initMemory, openAskChats } from './memory.js?v=84';
-import { initMore, openProfile, openGems, openAttach, popMenu, rowSheet, gemAvatar, IC } from './more.js?v=84';
-import { openImageViewer } from './imgedit.js?v=84';
-import { initTabs, renderTabbar, openMore, openCharacters, closeTabPages, currentCharacter, characterId, setOwner, meAvatar, meHandle, meAvatarOn, HUB, openHub } from './tabs.js?v=84';
-import { mountCharacter } from './characters.js?v=84';
-import { initGlass } from './glass.js?v=84';
-import { initStudio, openInterpreter, openPodcast, openCanvas, openVideo, openMusic, openRumorCheck, openDocHelper, openFactCheck, openFamilyTree, openBibleClass, openDictionary } from './studio.js?v=84';
-import { initPlugins, openPlugins, enabledPlugins, afterConnect } from './plugins.js?v=84';
-import { initPlatform, openGemStore, openTeams, openTelegram, openComputer, openAdmin, openMcp, openStudy, activeTeam, isAdmin, shareGem } from './platform.js?v=84';
-import { initUsage, openUsage } from './usage.js?v=84';
-import { initLibrary, openLibrary, openProjects, openTeach, keepImage, moveToProject } from './library.js?v=84';
-import { initAgent, learnOn, addMemories, memoryChanged, memorySwitches, syncChanged, chatDeleted, pullAll, runResearch, researchCard, runDueTasks, openTasks, runAgentTask, agentCard, draftCards, followJob, AGENT_TEMPLATES, knowledgeOn, openKnowledge } from './agent.js?v=84';
+import { initFeatures, openLive, openBible, openPdf, closeView, openView, readSSE } from './features.js?v=85';
+import { initScreens, openDiscover, openPlansScreen, prefetchNews } from './screens.js?v=85';
+import { protectMath, restoreMath, renderMath } from './math.js?v=85';
+import { initCode, codeCards } from './code.js?v=85';
+import { openCodingClass } from './coding.js?v=85';
+import { initOffline, openOffline } from './offline.js?v=85';
+import { homeVerse } from './bibleday.js?v=85';
+import { initLearn, teach, suggestBetter } from './learn.js?v=85';
+import { initLiveCards, addCard, cardsNode } from './livecards.js?v=85';
+import { initLens, openLens } from './lens.js?v=85';
+import { initNotebook, openNotebook, pin as pinNote, PIN_IC } from './notebook.js?v=85';
+import { initMemory, openAskChats } from './memory.js?v=85';
+import { initMore, openProfile, openGems, openAttach, popMenu, rowSheet, gemAvatar, IC } from './more.js?v=85';
+import { openImageViewer } from './imgedit.js?v=85';
+import { initTabs, renderTabbar, openMore, openCharacters, closeTabPages, currentCharacter, characterId, setOwner, meAvatar, meHandle, meAvatarOn, HUB, openHub } from './tabs.js?v=85';
+import { mountCharacter } from './characters.js?v=85';
+import { initGlass } from './glass.js?v=85';
+import { initStudio, openInterpreter, openPodcast, openCanvas, openVideo, openMusic, openRumorCheck, openDocHelper, openFactCheck, openFamilyTree, openBibleClass, openDictionary } from './studio.js?v=85';
+import { initPlugins, openPlugins, enabledPlugins, afterConnect } from './plugins.js?v=85';
+import { initPlatform, openGemStore, openTeams, openTelegram, openComputer, openAdmin, openMcp, openStudy, activeTeam, isAdmin, shareGem } from './platform.js?v=85';
+import { initUsage, openUsage } from './usage.js?v=85';
+import { initLibrary, openLibrary, openProjects, openTeach, keepImage, moveToProject } from './library.js?v=85';
+import { initAgent, learnOn, addMemories, memoryChanged, memorySwitches, syncChanged, chatDeleted, pullAll, runResearch, researchCard, runDueTasks, openTasks, runAgentTask, agentCard, draftCards, followJob, AGENT_TEMPLATES, knowledgeOn, openKnowledge } from './agent.js?v=85';
 
 // Public web client configuration (the same as /assets/js/auth.js) — not a secret.
 const firebaseConfig = {
@@ -554,6 +554,28 @@ function openChat(id, gem) {
 }
 const L3 = (en, my, zom) => ({ en, my, zom })[lang] || en;
 // Share a chat: a read-only link anyone can open (a copy taken now), or the text itself.
+/** Per-chat options: answer length, tone, language and web search, for this chat only (same as Android). */
+function chatOptions(c) {
+  const o = c.opts || {};
+  const groups = [
+    ['length', L3('Answer length', 'အဖြေ အရှည်', 'Dawnna sau'), [['', L3('Auto', 'အလိုအလျောက်', 'Auto')], ['short', L3('Short', 'တို', 'Tom')], ['long', L3('Long', 'ရှည်', 'Sau')]]],
+    ['tone', L3('Tone', 'ပုံစံ', 'Ziadan'), [['', L3('Same as Profile', 'Profile အတိုင်း', 'Profile bang')], ['Friendly', L3('Friendly', 'ရင်းနှီး', 'Lawm bang')], ['Teacher', L3('Teacher', 'ဆရာ', 'Sia')], ['Bible study', L3('Bible study', 'ကျမ်းစာ လေ့လာ', 'Lai Siangtho sinna')], ['Kids', L3('Kids', 'ကလေး', 'Naupang')], ['Calm', L3('Calm', 'အေးဆေး', 'Nem')], ['Short and direct', L3('Short and direct', 'တိုတို တိုက်ရိုက်', 'Tom le tangtak')]]],
+    ['lang', L3('Answer language', 'အဖြေ ဘာသာ', 'Dawnna pau'), [['', L3('App language', 'App ဘာသာ', 'App pau')], ['English', 'English'], ['Burmese', 'မြန်မာ'], ['Zomi (Tedim)', 'Zomi']]],
+    ['web', L3('Web search', 'Web ရှာဖွေ', 'Web zonna'), [['', L3('On', 'ဖွင့်', 'On')], ['off', L3('Off', 'ပိတ်', 'Off')]]],
+  ];
+  const w = el('div', 'copts');
+  const draw = () => {
+    w.innerHTML = `<h3>${esc(L3('Chat options', 'ဒီ chat ရဲ့ options', 'Houlimna options'))}</h3><p class="muted">${esc(L3('Only for this chat. Everything else follows your Profile.', 'ဒီ chat အတွက်ပဲ။ ကျန်တာ Profile အတိုင်း။', 'Hih houlimna adingbek.'))}</p>` +
+      groups.map(([k, label, opts]) => `<div class="set-l">${esc(label)}</div><div class="chips-row">${opts.map(([v, l]) => `<button data-k="${k}" data-v="${esc(v)}" class="${(o[k] || '') === v ? 'on' : ''}">${esc(l)}</button>`).join('')}</div>`).join('');
+  };
+  w.onclick = (e) => {
+    const b = e.target.closest('button[data-k]'); if (!b) return;
+    if (b.dataset.v) o[b.dataset.k] = b.dataset.v; else delete o[b.dataset.k];
+    if (Object.keys(o).length) c.opts = o; else delete c.opts;
+    saveChats(); draw();
+  };
+  draw(); openSheet(w);
+}
 function shareChat(c) {
   const asText = () => { const text = c.messages.map((m) => (m.role === 'user' ? '🙂 ' : '🤖 ') + (m.text || '')).join('\n\n'); if (navigator.share) navigator.share({ title: c.title, text }).catch(() => {}); else navigator.clipboard.writeText(text).then(() => toast(t('Copied'))); };
   rowSheet(L3('Share chat', 'Chat မျှဝေ', 'Houlimna hawmsawn'), [
@@ -612,6 +634,7 @@ function chatActions(c) {
   return [
     ...(fam > 1 ? [{ icon: I.branch, label: L3(`Branches (${fam})`, `Branch များ (${fam})`, `Zomna (${fam})`), run: () => openBranchMap(c) }] : []),
     { icon: IC.share, label: L3('Share chat', 'Chat မျှဝေ', 'Houlimna hawmsawn'), run: () => shareChat(c) },
+    { icon: IC.gear, label: L3('Chat options', 'ဒီ chat ရဲ့ options', 'Houlimna options') + (c.opts && Object.keys(c.opts).length ? ' •' : ''), run: () => chatOptions(c) },
     { icon: IC.pin, label: c.pinned ? L3('Unpin', 'Pin ဖြုတ်', 'Pin phiat') : 'Pin', run: () => { c.pinned = !c.pinned; saveChats(); renderChatList(); } },
     { icon: IC.edit, label: L3('Rename', 'နာမည်ပြောင်း', 'Min khel'), run: () => { const n = prompt(L3('Rename', 'နာမည်ပြောင်း', 'Min khel'), c.title); if (n && n.trim()) { c.title = n.trim().slice(0, 80); saveChats(); renderChatList(); } } },
     { icon: IC.archive, label: c.project ? L3('Move or remove project', 'Project ပြောင်း', 'Project khel') : L3('Move to project', 'Project ထဲ ရွှေ့', 'Project ah suan'), run: () => moveToProject(c, () => { saveChats(); renderChatList(); if (c === current) { $('#headName').textContent = c.gem ? c.gem.name : 'Zolai GPT'; $('#modelName').hidden = !!c.gem; } }) },
@@ -1083,7 +1106,7 @@ $('#micBtn').onclick = async () => {
       $('#micBtn').classList.remove('rec'); input.placeholder = t('Ask Zolai GPT');
       const rate = ctx.sampleRate; ctx.close().catch(() => {});
       if (!heard) return;
-      const { encodeWav } = await import('./features.js?v=84');
+      const { encodeWav } = await import('./features.js?v=85');
       const form = new FormData();
       form.append('file', new Blob([encodeWav(chunks, rate, 16000)], { type: 'audio/wav' }), 'speech.wav');
       form.append('language', { zom: 'ctd' }[lang] || (AI_LANG[lang] ? lang : 'en'));
@@ -1220,11 +1243,12 @@ async function ask(research = false, agentRun = false, fresh = false) {
     messages: history, mode, gem: current.gem ? { name: current.gem.name, instructions: current.gem.instructions } : null,
     context: {
       savedInfo: store.get('zgapp-saved', []), learn: learnOn(),
-      language: AI_LANG[lang], userName: user?.displayName || undefined,
+      language: current.opts?.lang || AI_LANG[lang], userName: user?.displayName || undefined,
+      length: current.opts?.length || undefined, noWeb: current.opts?.web === 'off' || undefined,
       localTime: now.toLocaleString('en-GB', { dateStyle: 'full', timeStyle: 'short' }),
       timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
       plugins: enabledPlugins(), knowledge: knowledgeOn() || undefined, team: activeTeam() || undefined,
-      personality: store.get('zgapp-personality', 'Default') === 'Default' ? undefined : store.get('zgapp-personality'),
+      personality: current.opts?.tone || (store.get('zgapp-personality', 'Default') === 'Default' ? undefined : store.get('zgapp-personality')),
       fresh: fresh || undefined,
     },
   };
