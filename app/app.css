@@ -1749,3 +1749,9 @@ a.vrow{text-decoration:none;color:inherit}
 .ctxbar{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 16px 6px;flex:none}.ctxbar[hidden]{display:none}
 .ctx-chip{flex:none;border:1px solid var(--line);background:none;color:inherit;font:inherit;font-size:12px;padding:3px 10px;border-radius:999px;opacity:.85;cursor:pointer;white-space:nowrap}
 .ctx-chip.off{opacity:.45;text-decoration:line-through}
+.hm-ev{padding:10px 10px 10px 12px;border-radius:14px;background:var(--high);margin:0 0 8px;border-left:3px solid var(--c)}
+.hm-t b{display:block;font-weight:600}.hm-t small{display:block;opacity:.6;font-size:12px;margin-top:1px}.hm-t em{display:block;font-style:normal;font-size:12.5px;margin-top:5px;padding:5px 8px;border-radius:8px;background:color-mix(in srgb,var(--c) 12%,transparent)}
+.hm-refs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
+.hm-ref{border:1px solid color-mix(in srgb,var(--c) 40%,transparent);background:color-mix(in srgb,var(--c) 10%,transparent);color:inherit;font:inherit;font-size:12px;padding:5px 2px;border-radius:9px;cursor:pointer;line-height:1.25;min-width:0;overflow-wrap:anywhere}
+.hm-ref i{display:block;font-style:normal;font-size:10.5px;opacity:.65}
+.hm-none{text-align:center;opacity:.3;align-self:center}
