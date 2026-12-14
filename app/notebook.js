@@ -9,7 +9,7 @@ const S = (d) => `<svg viewBox="0 0 24 24">${d}</svg>`;
 export const PIN_IC = S('<path d="M9 4h6l-1 6 3 3H7l3-3zM12 13v7"/>');
 
 /** opts: { send(text), chatTitle(), chatId(), openChat(id) } */
-export function initNotebook(helpers, opts) { A = helpers; O = opts; selectionBar(); scrubber(); }
+export function initNotebook(helpers, opts) { A = helpers; O = opts; selectionBar();  }
 
 export function pin(text) {
   const t = String(text || '').trim(); if (!t) return;
@@ -80,33 +80,3 @@ function selectionBar() {
   document.getElementById('scroll')?.addEventListener('scroll', hide, { passive: true });
 }
 
-// ---------- Scrubber: one dot per question on the right edge; tap to jump ----------
-function scrubber() {
-  const box = document.getElementById('msgs'), sc = document.getElementById('scroll'); if (!box || !sc) return;
-  const rail = A.el('div', 'scrub'); rail.hidden = true; document.body.append(rail);
-  let t = 0;
-  const draw = () => {
-    const qs = [...box.querySelectorAll(':scope > .msg.user')];
-    rail.hidden = qs.length < 4; if (rail.hidden) return;
-    const total = Math.max(1, sc.scrollHeight);
-    rail.innerHTML = '';
-    for (const q of qs) {
-      const d = A.el('button'); d.title = q.textContent.slice(0, 80);
-      d.style.top = (q.offsetTop / total * 100).toFixed(2) + '%';
-      d.onclick = () => sc.scrollTo({ top: q.offsetTop - 12, behavior: 'smooth' });
-      rail.append(d);
-    }
-    mark();
-  };
-  const mark = () => {
-    if (rail.hidden) return;
-    const qs = [...box.querySelectorAll(':scope > .msg.user')]; let on = 0;
-    qs.forEach((q, i) => { if (q.offsetTop <= sc.scrollTop + sc.clientHeight / 3) on = i; });
-    [...rail.children].forEach((d, i) => d.classList.toggle('on', i === on));
-  };
-  new MutationObserver(() => { clearTimeout(t); t = setTimeout(draw, 250); }).observe(box, { childList: true });
-  sc.addEventListener('scroll', mark, { passive: true });
-  addEventListener('resize', () => { clearTimeout(t); t = setTimeout(draw, 250); });
-  // Hide while another screen covers the chat.
-  setInterval(() => { if (!rail.hidden && !box.isConnected) rail.hidden = true; }, 2000);
-}

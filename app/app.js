@@ -7,29 +7,30 @@ import {
   getAuth, onAuthStateChanged, signInWithEmailAndPassword, signInWithPopup,
   GoogleAuthProvider, signOut,
 } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
-import { initFeatures, openLive, openBible, openPdf, closeView, openView, readSSE } from './features.js?v=85';
-import { initScreens, openDiscover, openPlansScreen, prefetchNews } from './screens.js?v=85';
-import { protectMath, restoreMath, renderMath } from './math.js?v=85';
-import { initCode, codeCards } from './code.js?v=85';
-import { openCodingClass } from './coding.js?v=85';
-import { initOffline, openOffline } from './offline.js?v=85';
-import { homeVerse } from './bibleday.js?v=85';
-import { initLearn, teach, suggestBetter } from './learn.js?v=85';
-import { initLiveCards, addCard, cardsNode } from './livecards.js?v=85';
-import { initLens, openLens } from './lens.js?v=85';
-import { initNotebook, openNotebook, pin as pinNote, PIN_IC } from './notebook.js?v=85';
-import { initMemory, openAskChats } from './memory.js?v=85';
-import { initMore, openProfile, openGems, openAttach, popMenu, rowSheet, gemAvatar, IC } from './more.js?v=85';
-import { openImageViewer } from './imgedit.js?v=85';
-import { initTabs, renderTabbar, openMore, openCharacters, closeTabPages, currentCharacter, characterId, setOwner, meAvatar, meHandle, meAvatarOn, HUB, openHub } from './tabs.js?v=85';
-import { mountCharacter } from './characters.js?v=85';
-import { initGlass } from './glass.js?v=85';
-import { initStudio, openInterpreter, openPodcast, openCanvas, openVideo, openMusic, openRumorCheck, openDocHelper, openFactCheck, openFamilyTree, openBibleClass, openDictionary } from './studio.js?v=85';
-import { initPlugins, openPlugins, enabledPlugins, afterConnect } from './plugins.js?v=85';
-import { initPlatform, openGemStore, openTeams, openTelegram, openComputer, openAdmin, openMcp, openStudy, activeTeam, isAdmin, shareGem } from './platform.js?v=85';
-import { initUsage, openUsage } from './usage.js?v=85';
-import { initLibrary, openLibrary, openProjects, openTeach, keepImage, moveToProject } from './library.js?v=85';
-import { initAgent, learnOn, addMemories, memoryChanged, memorySwitches, syncChanged, chatDeleted, pullAll, runResearch, researchCard, runDueTasks, openTasks, runAgentTask, agentCard, draftCards, followJob, AGENT_TEMPLATES, knowledgeOn, openKnowledge } from './agent.js?v=85';
+import { initFeatures, openLive, openBible, openPdf, closeView, openView, readSSE } from './features.js?v=86';
+import { initScreens, openDiscover, openPlansScreen, prefetchNews } from './screens.js?v=86';
+import { protectMath, restoreMath, renderMath } from './math.js?v=86';
+import { initCode, codeCards } from './code.js?v=86';
+import { openCodingClass } from './coding.js?v=86';
+import { initOffline, openOffline } from './offline.js?v=86';
+import { homeVerse } from './bibleday.js?v=86';
+import { initLearn, teach, suggestBetter } from './learn.js?v=86';
+import { initLiveCards, addCard, cardsNode } from './livecards.js?v=86';
+import { initLens, openLens } from './lens.js?v=86';
+import { initNotebook, openNotebook, pin as pinNote, PIN_IC } from './notebook.js?v=86';
+import { initMemory, openAskChats } from './memory.js?v=86';
+import { initScrubber } from './scrubber.js?v=86';
+import { initMore, openProfile, openGems, openAttach, popMenu, rowSheet, gemAvatar, IC } from './more.js?v=86';
+import { openImageViewer } from './imgedit.js?v=86';
+import { initTabs, renderTabbar, openMore, openCharacters, closeTabPages, currentCharacter, characterId, setOwner, meAvatar, meHandle, meAvatarOn, HUB, openHub } from './tabs.js?v=86';
+import { mountCharacter } from './characters.js?v=86';
+import { initGlass } from './glass.js?v=86';
+import { initStudio, openInterpreter, openPodcast, openCanvas, openVideo, openMusic, openRumorCheck, openDocHelper, openFactCheck, openFamilyTree, openBibleClass, openDictionary } from './studio.js?v=86';
+import { initPlugins, openPlugins, enabledPlugins, afterConnect } from './plugins.js?v=86';
+import { initPlatform, openGemStore, openTeams, openTelegram, openComputer, openAdmin, openMcp, openStudy, activeTeam, isAdmin, shareGem } from './platform.js?v=86';
+import { initUsage, openUsage } from './usage.js?v=86';
+import { initLibrary, openLibrary, openProjects, openTeach, keepImage, moveToProject } from './library.js?v=86';
+import { initAgent, learnOn, addMemories, memoryChanged, memorySwitches, syncChanged, chatDeleted, pullAll, runResearch, researchCard, runDueTasks, openTasks, runAgentTask, agentCard, draftCards, followJob, AGENT_TEMPLATES, knowledgeOn, openKnowledge } from './agent.js?v=86';
 
 // Public web client configuration (the same as /assets/js/auth.js) — not a secret.
 const firebaseConfig = {
@@ -1106,7 +1107,7 @@ $('#micBtn').onclick = async () => {
       $('#micBtn').classList.remove('rec'); input.placeholder = t('Ask Zolai GPT');
       const rate = ctx.sampleRate; ctx.close().catch(() => {});
       if (!heard) return;
-      const { encodeWav } = await import('./features.js?v=85');
+      const { encodeWav } = await import('./features.js?v=86');
       const form = new FormData();
       form.append('file', new Blob([encodeWav(chunks, rate, 16000)], { type: 'audio/wav' }), 'speech.wav');
       form.append('language', { zom: 'ctd' }[lang] || (AI_LANG[lang] ? lang : 'en'));
@@ -1378,6 +1379,7 @@ initLearn({ ...helpers, lang: () => lang, closeSheet }, { private: () => !!activ
 initLens({ ...helpers, openPlans, closeSheet, lang: () => lang }, { enabled: () => store.get('zgapp-lens', true), send: (q) => send(q), pin: (x) => pinNote(x) });
 initMemory(helpers, { ask: (text) => { if (current?.messages.length || current?.gem) openChat(null); send(text); }, openChat: (id) => { if (chats.some((c) => c.id === id)) { closeView(); openChat(id); renderChatList(); } } });
 initNotebook(helpers, { lens: (w, ctx) => openLens(w, ctx), send: (q) => send(q), chatTitle: () => current?.title, chatId: () => current?.id, openChat: (id) => { if (chats.some((c) => c.id === id)) { closeView(); openChat(id); renderChatList(); } else toast(L3('That chat was deleted', 'အဲဒီ chat ဖျက်ပြီးပါပြီ', 'Tua houlimna phiat zo')); } });
+initScrubber($('#scroll'), $('#msgs'), (en, my, zom) => L3(en, my, zom));
 // Offline mode: a thin bar while there is no internet (saved chats can still be read).
 (() => {
   const bar = document.createElement('div');
