@@ -1,8 +1,8 @@
 // Zolai GPT web app — Profile (settings), Gems, the "+" attach sheet and the
 // chat menus, as in the Android app.
-import { improveOn, openMyData } from './learn.js?v=82';
-import { openView, closeView } from './features.js?v=82';
-import { openGemStore, shareGem } from './platform.js?v=82';
+import { improveOn, openMyData } from './learn.js?v=83';
+import { openView, closeView } from './features.js?v=83';
+import { openGemStore, shareGem } from './platform.js?v=83';
 let A;
 export function initMore(helpers) { A = helpers; }
 const $ = (s, r = document) => r.querySelector(s);
@@ -252,7 +252,7 @@ export function openProfile() {
         <div class="pg-sec">${esc(L('Data and privacy', 'Data နဲ့ ကိုယ်ရေး', 'Data le kidalna'))}</div>
         <div class="pgroup">${row(IC.shield, L('Help improve Zolai GPT', 'Zolai GPT ကို ကူညီ', 'Zolai GPT huh'), improveOn() ? L('On', 'ဖွင့်', 'On') : L('Off', 'ပိတ်', 'Off'), 'improve')}${row(IC.bookmark, L('Export my data', 'ကိုယ့် data ထုတ်ယူ', 'Ka data la khia'), 'JSON', 'export')}${row(IC.shield, L('Privacy & terms', 'Privacy နဲ့ စည်းကမ်း', 'Privacy leh thukhun'), '', 'privacy')}</div>
         <div class="pg-sec">${esc(L('Help', 'အကူအညီ', 'Huhna'))}</div>
-        <div class="pgroup">${row(IC.help, L('Help centre', 'အကူအညီ', 'Huhna mun'), '', 'help')}${row(IC.info, L("What's new", 'အသစ်တွေ', 'A thak te'), 'v82', 'news')}${row(IC.phone, 'Android app', '4.6.0', 'android')}${row(IC.info, 'About Zolai GPT', 'Web · 4.1', 'about')}</div>
+        <div class="pgroup">${row(IC.help, L('Help centre', 'အကူအညီ', 'Huhna mun'), '', 'help')}${row(IC.info, L("What's new", 'အသစ်တွေ', 'A thak te'), 'v83', 'news')}${row(IC.phone, 'Android app', '4.6.0', 'android')}${row(IC.info, 'About Zolai GPT', 'Web · 4.1', 'about')}</div>
         <div class="pgroup">${row(IC.out, L('Sign out', 'ထွက်မယ်', 'Paikhia'), '', 'out').replace('class="prow"', 'class="prow danger"')}</div>
       </div>`;
       // Settings search: hide rows that do not match, and groups left empty.
@@ -329,6 +329,7 @@ function meCard(c) {
 function whatsNew() {
   const w = document.createElement('div');
   const items = [
+    ['v83', L('Offline queue: a question you send without internet waits (⏳) and goes out by itself when you are back online.', 'Offline queue: အင်တာနက် မရှိချိန် ပို့တဲ့ မေးခွန်းက ⏳ နဲ့ စောင့်ပြီး အင်တာနက် ပြန်ရရင် အလိုလို ပို့ပေးတယ်။', 'Internet om kik ciangin thot ding.')],
     ['v82', L('Archive now has Undo for 5 seconds, like delete. On Android, deleting a chat also gives Undo instead of asking “Are you sure?”.', 'Archive လုပ်ရင်လည်း ၅ စက္ကန့်အတွင်း ပြန်ယူ (Undo) လို့ရပြီ။ Android မှာ chat ဖျက်ရင်လည်း "သေချာလား" မမေးတော့ဘဲ Undo ပြတယ်။', 'Archive zong Lakkik thei.')],
     ['v81', L('Bible timeline: each era now shows what the world around was doing, from Egypt and Babylon to Persia, Greece and Rome.', 'ကျမ်းစာ အချိန်ဇယား: ခေတ်တိုင်းမှာ အီဂျစ်၊ ဗာဗုလုန်ကနေ ပါရှား၊ ဂရိ၊ ရောမ အထိ ကမ္ဘာ့အခြေအနေကို ယှဉ်ပြတယ်။', 'Hunbawl: hun khempeuh ah leitung thute zong en thei.')],
     ['v80', L('Bible maps, then and now: switch to Today’s countries to see modern borders over the journey. Tap a place to see what else happened there, from the other journeys.', 'Bible maps: "ယနေ့ နိုင်ငံများ" ကို နှိပ်ရင် ယနေ့ နယ်နိမိတ်တွေကို ခရီးစဉ်ပေါ်မှာ ပြတယ်။ နေရာတစ်ခုကို နှိပ်ရင် အဲဒီမှာ ဖြစ်ခဲ့တဲ့ တခြား အဖြစ်အပျက်တွေကို ပြတယ်။', 'Bible map: tu hun gamte zong en thei.')],

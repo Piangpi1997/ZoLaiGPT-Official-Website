@@ -1744,3 +1744,5 @@ a.vrow{text-decoration:none;color:inherit}
 .bm-also{border-top:1px solid var(--line);margin-top:10px;padding-top:8px;display:flex;flex-direction:column;gap:6px}.bm-also button{text-align:left;border:0;border-left:3px solid var(--c);background:none;color:inherit;font:inherit;font-size:14px;padding:4px 0 4px 10px;cursor:pointer}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .bm-border{stroke:#B08A6A}:root:not([data-theme=light]) .bm-country{fill:#CDBB9C}}
 :root[data-theme=dark] .bm-border{stroke:#B08A6A}:root[data-theme=dark] .bm-country{fill:#CDBB9C}
+
+.msg.user .queued{font-size:12px;opacity:.7;margin-top:6px}

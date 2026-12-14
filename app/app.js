@@ -7,29 +7,29 @@ import {
   getAuth, onAuthStateChanged, signInWithEmailAndPassword, signInWithPopup,
   GoogleAuthProvider, signOut,
 } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
-import { initFeatures, openLive, openBible, openPdf, closeView, openView, readSSE } from './features.js?v=82';
-import { initScreens, openDiscover, openPlansScreen, prefetchNews } from './screens.js?v=82';
-import { protectMath, restoreMath, renderMath } from './math.js?v=82';
-import { initCode, codeCards } from './code.js?v=82';
-import { openCodingClass } from './coding.js?v=82';
-import { initOffline, openOffline } from './offline.js?v=82';
-import { homeVerse } from './bibleday.js?v=82';
-import { initLearn, teach, suggestBetter } from './learn.js?v=82';
-import { initLiveCards, addCard, cardsNode } from './livecards.js?v=82';
-import { initLens, openLens } from './lens.js?v=82';
-import { initNotebook, openNotebook, pin as pinNote, PIN_IC } from './notebook.js?v=82';
-import { initMemory, openAskChats } from './memory.js?v=82';
-import { initMore, openProfile, openGems, openAttach, popMenu, rowSheet, gemAvatar, IC } from './more.js?v=82';
-import { openImageViewer } from './imgedit.js?v=82';
-import { initTabs, renderTabbar, openMore, openCharacters, closeTabPages, currentCharacter, characterId, setOwner, meAvatar, meHandle, meAvatarOn, HUB, openHub } from './tabs.js?v=82';
-import { mountCharacter } from './characters.js?v=82';
-import { initGlass } from './glass.js?v=82';
-import { initStudio, openInterpreter, openPodcast, openCanvas, openVideo, openMusic, openRumorCheck, openDocHelper, openFactCheck, openFamilyTree, openBibleClass, openDictionary } from './studio.js?v=82';
-import { initPlugins, openPlugins, enabledPlugins, afterConnect } from './plugins.js?v=82';
-import { initPlatform, openGemStore, openTeams, openTelegram, openComputer, openAdmin, openMcp, openStudy, activeTeam, isAdmin, shareGem } from './platform.js?v=82';
-import { initUsage, openUsage } from './usage.js?v=82';
-import { initLibrary, openLibrary, openProjects, openTeach, keepImage, moveToProject } from './library.js?v=82';
-import { initAgent, learnOn, addMemories, memoryChanged, memorySwitches, syncChanged, chatDeleted, pullAll, runResearch, researchCard, runDueTasks, openTasks, runAgentTask, agentCard, draftCards, followJob, AGENT_TEMPLATES, knowledgeOn, openKnowledge } from './agent.js?v=82';
+import { initFeatures, openLive, openBible, openPdf, closeView, openView, readSSE } from './features.js?v=83';
+import { initScreens, openDiscover, openPlansScreen, prefetchNews } from './screens.js?v=83';
+import { protectMath, restoreMath, renderMath } from './math.js?v=83';
+import { initCode, codeCards } from './code.js?v=83';
+import { openCodingClass } from './coding.js?v=83';
+import { initOffline, openOffline } from './offline.js?v=83';
+import { homeVerse } from './bibleday.js?v=83';
+import { initLearn, teach, suggestBetter } from './learn.js?v=83';
+import { initLiveCards, addCard, cardsNode } from './livecards.js?v=83';
+import { initLens, openLens } from './lens.js?v=83';
+import { initNotebook, openNotebook, pin as pinNote, PIN_IC } from './notebook.js?v=83';
+import { initMemory, openAskChats } from './memory.js?v=83';
+import { initMore, openProfile, openGems, openAttach, popMenu, rowSheet, gemAvatar, IC } from './more.js?v=83';
+import { openImageViewer } from './imgedit.js?v=83';
+import { initTabs, renderTabbar, openMore, openCharacters, closeTabPages, currentCharacter, characterId, setOwner, meAvatar, meHandle, meAvatarOn, HUB, openHub } from './tabs.js?v=83';
+import { mountCharacter } from './characters.js?v=83';
+import { initGlass } from './glass.js?v=83';
+import { initStudio, openInterpreter, openPodcast, openCanvas, openVideo, openMusic, openRumorCheck, openDocHelper, openFactCheck, openFamilyTree, openBibleClass, openDictionary } from './studio.js?v=83';
+import { initPlugins, openPlugins, enabledPlugins, afterConnect } from './plugins.js?v=83';
+import { initPlatform, openGemStore, openTeams, openTelegram, openComputer, openAdmin, openMcp, openStudy, activeTeam, isAdmin, shareGem } from './platform.js?v=83';
+import { initUsage, openUsage } from './usage.js?v=83';
+import { initLibrary, openLibrary, openProjects, openTeach, keepImage, moveToProject } from './library.js?v=83';
+import { initAgent, learnOn, addMemories, memoryChanged, memorySwitches, syncChanged, chatDeleted, pullAll, runResearch, researchCard, runDueTasks, openTasks, runAgentTask, agentCard, draftCards, followJob, AGENT_TEMPLATES, knowledgeOn, openKnowledge } from './agent.js?v=83';
 
 // Public web client configuration (the same as /assets/js/auth.js) — not a secret.
 const firebaseConfig = {
@@ -548,7 +548,7 @@ function saveChats() {
 function openChat(id, gem) {
   current = chats.find((c) => c.id === id) || { id: 'c' + Date.now().toString(36), title: '', messages: [], updated: Date.now(), gem: gem || null };
   if (gem?.project && !current.project) current.project = gem.project;
-  imageMode = false; stopReading(); renderMessages(); closeDrawer(); greet(); updateSend();
+  imageMode = false; stopReading(); renderMessages(); closeDrawer(); greet(); updateSend(); flushQueued();
   $('#headName').textContent = current.gem ? current.gem.name : 'Zolai GPT';
   $('#modelName').hidden = !!current.gem;
 }
@@ -687,6 +687,7 @@ function userNode(m, index) {
   const n = el('div', 'msg user');
   for (const src of m.thumbs || []) { const im = el('img'); im.src = src; im.alt = ''; n.append(im); }
   n.append(document.createTextNode(m.shown ?? m.text ?? ''));
+  if (m.queued) n.append(el('div', 'queued', esc(L3('⏳ Sends when you are back online', '⏳ အင်တာနက် ပြန်ရရင် ပို့ပါမယ်', '⏳ Internet om kik ciangin thot ding'))));
   // Long-press (or right-click): the same menu as the Android app.
   const text = () => m.shown ?? m.text ?? '';
   const menu = () => rowSheet('', [
@@ -1082,7 +1083,7 @@ $('#micBtn').onclick = async () => {
       $('#micBtn').classList.remove('rec'); input.placeholder = t('Ask Zolai GPT');
       const rate = ctx.sampleRate; ctx.close().catch(() => {});
       if (!heard) return;
-      const { encodeWav } = await import('./features.js?v=82');
+      const { encodeWav } = await import('./features.js?v=83');
       const form = new FormData();
       form.append('file', new Blob([encodeWav(chunks, rate, 16000)], { type: 'audio/wav' }), 'speech.wav');
       form.append('language', { zom: 'ctd' }[lang] || (AI_LANG[lang] ? lang : 'en'));
@@ -1156,8 +1157,17 @@ function send(text) {
   if (!chats.includes(current)) chats.unshift(current);
   current.updated = Date.now();
   emptyState(false);
+  // Offline queue: a plain question waits and goes out by itself when the internet is back.
+  if (!navigator.onLine && !makeImage && !research && !agentRun) { msg.queued = true; saveChats(); $('#msgs').append(userNode(msg)); scrollDown(true); return; }
   $('#msgs').append(userNode(msg));
   if (makeImage) createImage(msg); else ask(research, agentRun);
+}
+/** Sends the open chat's waiting message, if it has one and the internet is back. */
+function flushQueued() {
+  if (!navigator.onLine || controller || !current) return;
+  const last = current.messages[current.messages.length - 1];
+  if (!last?.queued) return;
+  delete last.queued; saveChats(); renderMessages(); ask();
 }
 async function createImage(msg) {
   const bot = { role: 'model', text: '', pending: true, model: L3('Image', 'ပုံ', 'Lim') };
@@ -1345,10 +1355,15 @@ initNotebook(helpers, { lens: (w, ctx) => openLens(w, ctx), send: (q) => send(q)
 (() => {
   const bar = document.createElement('div');
   bar.className = 'offbar';
-  bar.textContent = L3('You are offline. Your saved chats still open; new answers need the internet.', 'အင်တာနက် မရှိပါ။ သိမ်းထားတဲ့ chat တွေ ဖတ်လို့ရပါတယ်၊ အဖြေအသစ်အတွက် အင်တာနက် လိုပါတယ်။', 'Internet na nei kei hi. Na chat te sim thei lai hi.');
+  bar.textContent = L3('You are offline. Saved chats still open, and what you send goes out when you are back online.', 'အင်တာနက် မရှိပါ။ သိမ်းထားတဲ့ chat တွေ ဖတ်လို့ရပြီး ပို့တဲ့ message တွေကို အင်တာနက် ပြန်ရရင် ပို့ပေးပါမယ်။', 'Internet na nei kei hi. Na chat te sim thei lai hi.');
   document.body.append(bar);
   const sync = () => bar.classList.toggle('show', !navigator.onLine);
-  addEventListener('online', () => { sync(); toast(L3('Back online', 'အင်တာနက် ပြန်ရပါပြီ', 'Internet om kik hi')); });
+  addEventListener('online', () => {
+    sync();
+    const waiting = chats.filter((c) => c.messages[c.messages.length - 1]?.queued).length;
+    toast(waiting ? L3(`Back online · sending ${waiting} waiting message${waiting > 1 ? 's' : ''}`, `အင်တာနက် ပြန်ရပြီ · စောင့်နေတဲ့ message ${waiting} ခု ပို့နေ`, 'Internet om kik hi') : L3('Back online', 'အင်တာနက် ပြန်ရပါပြီ', 'Internet om kik hi'));
+    flushQueued();
+  });
   addEventListener('offline', sync);
   sync();
 })();
