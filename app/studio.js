@@ -1,5 +1,5 @@
 // Zolai GPT web app — Studio: Live Interpreter, Audio Overview (podcast), Canvas, Video.
-import { openView, closeView, readSSE, encodeWav } from './features.js?v=70';
+import { openView, closeView, readSSE, encodeWav } from './features.js?v=71';
 
 let A; // helpers from app.js: api, lang(), aiLang(), toast, esc, md, openPlans, voice()
 export function initStudio(helpers) { A = helpers; }
@@ -485,6 +485,17 @@ const VERDICT = {
 };
 const vLabel = (v) => { const x = VERDICT[v] || VERDICT.unproven; return L(x[1], x[2], x[3]); };
 // The result of a check (Rumor Check and "Check the facts" on an answer): verdict, claim by claim, tips, sources.
+// "Share the result": a short text with the verdict and sources, to send back where the rumor came from.
+function shareButton(out, d, claim) {
+  const b = document.createElement('button'); b.className = 'btn glass rc-share';
+  b.textContent = '↗ ' + L('Share the result', 'ရလဒ်ကို မျှဝေ', 'A tawpna hawm');
+  b.onclick = async () => {
+    const text = [`${vLabel(d.verdict)}: ${claim.slice(0, 200)}${claim.length > 200 ? '…' : ''}`, '', d.summary,
+      ...(d.sources || []).slice(0, 3).map((x) => `• ${x.title || ''} ${x.url}`), '', L('Checked with Zolai GPT', 'Zolai GPT နဲ့ စစ်ထား', 'Zolai GPT tawh en') + ' · https://zolaigptofficial.com'].join('\n');
+    try { if (navigator.share) await navigator.share({ text }); else { await navigator.clipboard.writeText(text); A.toast(L('Copied', 'Copy ပြီး', 'Copy zo')); } } catch {}
+  };
+  out.append(b);
+}
 function rumorHtml(d) {
   const c = VERDICT[d.verdict] || VERDICT.unproven;
   return `<div class="rc-v" style="--c:${c[0]}"><b>${A.esc(vLabel(d.verdict))}</b><p>${A.esc(d.summary)}</p></div>`
@@ -527,6 +538,7 @@ export function openRumorCheck(text = '') {
         const d = await r.json().catch(() => ({}));
         if (!r.ok) { out.innerHTML = `<p class="err-box">${A.esc(d.message || 'Could not check.')}</p>`; if (r.status === 402) A.openPlans(); return; }
         out.innerHTML = rumorHtml(d);
+        shareButton(out, d, t);
       } catch { out.innerHTML = `<p class="err-box">${A.esc(L('Could not check. Check your connection.', 'မစစ်နိုင်ပါ။ အင်တာနက် စစ်ပါ။', 'En thei lo.'))}</p>`; }
       finally { go.disabled = false; }
     };
