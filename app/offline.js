@@ -2,7 +2,7 @@
 // 1) Chrome's built-in Gemini Nano (Prompt API) when the browser has it.
 // 2) Otherwise the same on-device model as the Android app (a MediaPipe .task file from
 //    /api/app/offline-model), downloaded once into this browser's cache and run with WebGPU.
-import { openView } from './features.js?v=75';
+import { openView } from './features.js?v=76';
 
 let A; // helpers from app.js: api, lang(), toast, esc, md
 export function initOffline(helpers) { A = helpers; }
