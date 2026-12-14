@@ -7,29 +7,29 @@ import {
   getAuth, onAuthStateChanged, signInWithEmailAndPassword, signInWithPopup,
   GoogleAuthProvider, signOut,
 } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
-import { initFeatures, openLive, openBible, openPdf, closeView, openView, readSSE } from './features.js?v=81';
-import { initScreens, openDiscover, openPlansScreen, prefetchNews } from './screens.js?v=81';
-import { protectMath, restoreMath, renderMath } from './math.js?v=81';
-import { initCode, codeCards } from './code.js?v=81';
-import { openCodingClass } from './coding.js?v=81';
-import { initOffline, openOffline } from './offline.js?v=81';
-import { homeVerse } from './bibleday.js?v=81';
-import { initLearn, teach, suggestBetter } from './learn.js?v=81';
-import { initLiveCards, addCard, cardsNode } from './livecards.js?v=81';
-import { initLens, openLens } from './lens.js?v=81';
-import { initNotebook, openNotebook, pin as pinNote, PIN_IC } from './notebook.js?v=81';
-import { initMemory, openAskChats } from './memory.js?v=81';
-import { initMore, openProfile, openGems, openAttach, popMenu, rowSheet, gemAvatar, IC } from './more.js?v=81';
-import { openImageViewer } from './imgedit.js?v=81';
-import { initTabs, renderTabbar, openMore, openCharacters, closeTabPages, currentCharacter, characterId, setOwner, meAvatar, meHandle, meAvatarOn, HUB, openHub } from './tabs.js?v=81';
-import { mountCharacter } from './characters.js?v=81';
-import { initGlass } from './glass.js?v=81';
-import { initStudio, openInterpreter, openPodcast, openCanvas, openVideo, openMusic, openRumorCheck, openDocHelper, openFactCheck, openFamilyTree, openBibleClass, openDictionary } from './studio.js?v=81';
-import { initPlugins, openPlugins, enabledPlugins, afterConnect } from './plugins.js?v=81';
-import { initPlatform, openGemStore, openTeams, openTelegram, openComputer, openAdmin, openMcp, openStudy, activeTeam, isAdmin, shareGem } from './platform.js?v=81';
-import { initUsage, openUsage } from './usage.js?v=81';
-import { initLibrary, openLibrary, openProjects, openTeach, keepImage, moveToProject } from './library.js?v=81';
-import { initAgent, learnOn, addMemories, memoryChanged, memorySwitches, syncChanged, chatDeleted, pullAll, runResearch, researchCard, runDueTasks, openTasks, runAgentTask, agentCard, draftCards, followJob, AGENT_TEMPLATES, knowledgeOn, openKnowledge } from './agent.js?v=81';
+import { initFeatures, openLive, openBible, openPdf, closeView, openView, readSSE } from './features.js?v=82';
+import { initScreens, openDiscover, openPlansScreen, prefetchNews } from './screens.js?v=82';
+import { protectMath, restoreMath, renderMath } from './math.js?v=82';
+import { initCode, codeCards } from './code.js?v=82';
+import { openCodingClass } from './coding.js?v=82';
+import { initOffline, openOffline } from './offline.js?v=82';
+import { homeVerse } from './bibleday.js?v=82';
+import { initLearn, teach, suggestBetter } from './learn.js?v=82';
+import { initLiveCards, addCard, cardsNode } from './livecards.js?v=82';
+import { initLens, openLens } from './lens.js?v=82';
+import { initNotebook, openNotebook, pin as pinNote, PIN_IC } from './notebook.js?v=82';
+import { initMemory, openAskChats } from './memory.js?v=82';
+import { initMore, openProfile, openGems, openAttach, popMenu, rowSheet, gemAvatar, IC } from './more.js?v=82';
+import { openImageViewer } from './imgedit.js?v=82';
+import { initTabs, renderTabbar, openMore, openCharacters, closeTabPages, currentCharacter, characterId, setOwner, meAvatar, meHandle, meAvatarOn, HUB, openHub } from './tabs.js?v=82';
+import { mountCharacter } from './characters.js?v=82';
+import { initGlass } from './glass.js?v=82';
+import { initStudio, openInterpreter, openPodcast, openCanvas, openVideo, openMusic, openRumorCheck, openDocHelper, openFactCheck, openFamilyTree, openBibleClass, openDictionary } from './studio.js?v=82';
+import { initPlugins, openPlugins, enabledPlugins, afterConnect } from './plugins.js?v=82';
+import { initPlatform, openGemStore, openTeams, openTelegram, openComputer, openAdmin, openMcp, openStudy, activeTeam, isAdmin, shareGem } from './platform.js?v=82';
+import { initUsage, openUsage } from './usage.js?v=82';
+import { initLibrary, openLibrary, openProjects, openTeach, keepImage, moveToProject } from './library.js?v=82';
+import { initAgent, learnOn, addMemories, memoryChanged, memorySwitches, syncChanged, chatDeleted, pullAll, runResearch, researchCard, runDueTasks, openTasks, runAgentTask, agentCard, draftCards, followJob, AGENT_TEMPLATES, knowledgeOn, openKnowledge } from './agent.js?v=82';
 
 // Public web client configuration (the same as /assets/js/auth.js) — not a secret.
 const firebaseConfig = {
@@ -615,7 +615,11 @@ function chatActions(c) {
     { icon: IC.pin, label: c.pinned ? L3('Unpin', 'Pin ဖြုတ်', 'Pin phiat') : 'Pin', run: () => { c.pinned = !c.pinned; saveChats(); renderChatList(); } },
     { icon: IC.edit, label: L3('Rename', 'နာမည်ပြောင်း', 'Min khel'), run: () => { const n = prompt(L3('Rename', 'နာမည်ပြောင်း', 'Min khel'), c.title); if (n && n.trim()) { c.title = n.trim().slice(0, 80); saveChats(); renderChatList(); } } },
     { icon: IC.archive, label: c.project ? L3('Move or remove project', 'Project ပြောင်း', 'Project khel') : L3('Move to project', 'Project ထဲ ရွှေ့', 'Project ah suan'), run: () => moveToProject(c, () => { saveChats(); renderChatList(); if (c === current) { $('#headName').textContent = c.gem ? c.gem.name : 'Zolai GPT'; $('#modelName').hidden = !!c.gem; } }) },
-    { icon: IC.archive, label: c.archived ? L3('Unarchive', 'Archive ဖြုတ်', 'Archive phiat') : 'Archive', run: () => { c.archived = !c.archived; saveChats(); if (c === current && c.archived) openChat(null); renderChatList(); } },
+    { icon: IC.archive, label: c.archived ? L3('Unarchive', 'Archive ဖြုတ်', 'Archive phiat') : 'Archive', run: () => {
+      const was = c.archived; c.archived = !was; saveChats(); if (c === current && c.archived) openChat(null); renderChatList();
+      // Undo for 5 seconds, as for delete.
+      snack(was ? L3('Moved back to Recent', 'Recent ထဲ ပြန်ရွှေ့ပြီး', 'Recent ah kik koih') : L3('Archived', 'Archive လုပ်ပြီး', 'Koihkhol zo hi'), L3('Undo', 'ပြန်ယူ', 'Lakkik'), () => { c.archived = was; saveChats(); renderChatList(); });
+    } },
     { icon: IC.trash, label: L3('Delete', 'ဖျက်', 'Phiat'), danger: true, run: () => { const at = chats.indexOf(c); chats = chats.filter((x) => x !== c); saveChats(); if (c === current) openChat(null); renderChatList();
       // Undo instead of a confirm box: the server copy is removed only after 5 seconds.
       const timer = setTimeout(() => chatDeleted(c.id), 5000);
@@ -1078,7 +1082,7 @@ $('#micBtn').onclick = async () => {
       $('#micBtn').classList.remove('rec'); input.placeholder = t('Ask Zolai GPT');
       const rate = ctx.sampleRate; ctx.close().catch(() => {});
       if (!heard) return;
-      const { encodeWav } = await import('./features.js?v=81');
+      const { encodeWav } = await import('./features.js?v=82');
       const form = new FormData();
       form.append('file', new Blob([encodeWav(chunks, rate, 16000)], { type: 'audio/wav' }), 'speech.wav');
       form.append('language', { zom: 'ctd' }[lang] || (AI_LANG[lang] ? lang : 'en'));
