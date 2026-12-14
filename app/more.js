@@ -1,8 +1,8 @@
 // Zolai GPT web app — Profile (settings), Gems, the "+" attach sheet and the
 // chat menus, as in the Android app.
-import { improveOn, openMyData } from './learn.js?v=66';
-import { openView, closeView } from './features.js?v=66';
-import { openGemStore, shareGem } from './platform.js?v=66';
+import { improveOn, openMyData } from './learn.js?v=67';
+import { openView, closeView } from './features.js?v=67';
+import { openGemStore, shareGem } from './platform.js?v=67';
 let A;
 export function initMore(helpers) { A = helpers; }
 const $ = (s, r = document) => r.querySelector(s);
@@ -252,7 +252,7 @@ export function openProfile() {
         <div class="pg-sec">${esc(L('Data and privacy', 'Data နဲ့ ကိုယ်ရေး', 'Data le kidalna'))}</div>
         <div class="pgroup">${row(IC.shield, L('Help improve Zolai GPT', 'Zolai GPT ကို ကူညီ', 'Zolai GPT huh'), improveOn() ? L('On', 'ဖွင့်', 'On') : L('Off', 'ပိတ်', 'Off'), 'improve')}${row(IC.bookmark, L('Export my data', 'ကိုယ့် data ထုတ်ယူ', 'Ka data la khia'), 'JSON', 'export')}${row(IC.shield, L('Privacy & terms', 'Privacy နဲ့ စည်းကမ်း', 'Privacy leh thukhun'), '', 'privacy')}</div>
         <div class="pg-sec">${esc(L('Help', 'အကူအညီ', 'Huhna'))}</div>
-        <div class="pgroup">${row(IC.help, L('Help centre', 'အကူအညီ', 'Huhna mun'), '', 'help')}${row(IC.info, L("What's new", 'အသစ်တွေ', 'A thak te'), 'v66', 'news')}${row(IC.phone, 'Android app', '4.6.0', 'android')}${row(IC.info, 'About Zolai GPT', 'Web · 4.1', 'about')}</div>
+        <div class="pgroup">${row(IC.help, L('Help centre', 'အကူအညီ', 'Huhna mun'), '', 'help')}${row(IC.info, L("What's new", 'အသစ်တွေ', 'A thak te'), 'v67', 'news')}${row(IC.phone, 'Android app', '4.6.0', 'android')}${row(IC.info, 'About Zolai GPT', 'Web · 4.1', 'about')}</div>
         <div class="pgroup">${row(IC.out, L('Sign out', 'ထွက်မယ်', 'Paikhia'), '', 'out').replace('class="prow"', 'class="prow danger"')}</div>
       </div>`;
       // Settings search: hide rows that do not match, and groups left empty.
@@ -329,6 +329,7 @@ function meCard(c) {
 function whatsNew() {
   const w = document.createElement('div');
   const items = [
+    ['v67', L('Document Helper (Tools): take a photo of a letter, form or bill and get it explained simply, with deadlines and what to do.', 'စာရွက်စာတမ်း အကူ (Tools): စာ၊ form၊ ဘေလ်ကို ဓာတ်ပုံရိုက်ပြီး ရိုးရိုး ရှင်းပြချက်၊ နောက်ဆုံးရက်နဲ့ လုပ်ရမယ့်အရာ ရ။', 'Laikhak huhna: lim la in, gen sak ding.')],
     ['v66', L('Rumor Check (Tools): paste a forwarded message and see what is true, false or not proven, claim by claim, with sources.', 'ကောလာဟလ စစ် (Tools): ရလာတဲ့ စာကို ထည့်ပြီး မှန်/မှား/မသေချာ ကို တစ်ချက်ချင်း ရင်းမြစ်နဲ့ ကြည့်။', 'Thu kician: na thu ngah dik maw en in.')],
     ['v65', L('News alerts: follow up to 5 words or places (🔔 in News). New stories that mention them show at the top of News, and the phone app gets a notification.', 'သတင်း သတိပေးချက်: စကားလုံး/နေရာ ၅ ခုအထိ လိုက်ကြည့် (News ထဲက 🔔)။ ပါလာတဲ့ သတင်းအသစ်ကို News ထိပ်မှာပြ၊ ဖုန်း app ကို အသိပေး။', 'Thu kiphawkna: kammal 5 dong zui thei.')],
     ['v64', L('Share a chat as a read-only link (chat menu → Share chat). Anyone with the link can read it; see and delete your links any time.', 'Chat ကို ဖတ်ရုံ link နဲ့ မျှဝေနိုင်ပြီ (Chat menu → Share chat)။ Link ရှိသူ ဖတ်နိုင်၊ ကိုယ့် link တွေကို ကြည့်/ဖျက်နိုင်။', 'Chat link tawh hawm thei.')],

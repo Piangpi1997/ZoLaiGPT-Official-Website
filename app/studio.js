@@ -1,5 +1,5 @@
 // Zolai GPT web app — Studio: Live Interpreter, Audio Overview (podcast), Canvas, Video.
-import { openView, closeView, readSSE, encodeWav } from './features.js?v=66';
+import { openView, closeView, readSSE, encodeWav } from './features.js?v=67';
 
 let A; // helpers from app.js: api, lang(), aiLang(), toast, esc, md, openPlans, voice()
 export function initStudio(helpers) { A = helpers; }
@@ -507,6 +507,51 @@ export function openRumorCheck(text = '') {
           + (d.sources?.length ? `<div class="pg-sec">${A.esc(L('Sources', 'ရင်းမြစ်', 'Source te'))}</div>` + d.sources.map((x) => `<a class="vrow" href="${A.esc(x.url)}" target="_blank" rel="noopener noreferrer"><span><b>${A.esc(x.title || x.url)}</b></span></a>`).join('') : '')
           + `<p class="muted" style="font-size:13px">${A.esc(L('AI can be wrong. For health or money, ask a doctor or an official source.', 'AI မှားနိုင်ပါတယ်။ ကျန်းမာရေး/ငွေကြေးဆို ဆရာဝန် သို့ တရားဝင် ရင်းမြစ်ကို မေးပါ။', 'AI a khial thei hi.'))}</p>`;
       } catch { out.innerHTML = `<p class="err-box">${A.esc(L('Could not check. Check your connection.', 'မစစ်နိုင်ပါ။ အင်တာနက် စစ်ပါ။', 'En thei lo.'))}</p>`; }
+      finally { go.disabled = false; }
+    };
+  });
+}
+
+// ---------- Document Helper: a letter, form or bill explained in plain words ----------
+async function shrinkPhoto(file) {
+  const img = await createImageBitmap(file);
+  const k = Math.min(1, 1800 / Math.max(img.width, img.height));
+  const c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+  c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+  return c.toDataURL('image/jpeg', 0.85).split(',')[1];
+}
+export function openDocHelper() {
+  openView(L('Document Helper', 'စာရွက်စာတမ်း အကူ', 'Laikhak huhna'), (body) => {
+    body.innerHTML = `<div class="page rc dh">
+      <p class="muted">${A.esc(L('Take a photo of a letter, form, bill or notice (or paste its text). Zolai GPT explains it simply: what it says, deadlines and what to do.', 'စာ၊ form၊ ဘေလ် သို့ အသိပေးစာကို ဓာတ်ပုံရိုက် (သို့) စာသား ထည့်ပါ။ ဘာပြောလဲ၊ နောက်ဆုံးရက်၊ ဘာလုပ်ရမလဲ ရိုးရိုး ရှင်းပြမယ်။', 'Laikhak lim la in; a gen dan, ni le na hih ding gen ding.'))}</p>
+      <label class="btn glass dh-pick">📷 ${A.esc(L('Take or choose a photo', 'ဓာတ်ပုံ ရိုက်/ရွေး', 'Lim la'))}<input type="file" accept="image/*" capture="environment" hidden></label>
+      <img class="dh-prev" alt="" hidden>
+      <textarea class="rc-in dh-text" rows="4" maxlength="30000" placeholder="${A.esc(L('…or paste the text here', '…သို့ စာသား ဒီမှာ ထည့်ပါ', '…a laimal koih in'))}"></textarea>
+      <input class="rc-in dh-q" maxlength="500" placeholder="${A.esc(L('Your question (optional), e.g. Do I have to pay?', 'မေးခွန်း (မထည့်လည်းရ)', 'Na dotna'))}">
+      <button class="btn dark rc-go">${A.esc(L('Explain it', 'ရှင်းပြပါ', 'Gen in'))}</button>
+      <div class="rc-out"></div></div>`;
+    let photo = null;
+    const file = $('.dh-pick input', body), prev = $('.dh-prev', body), out = $('.rc-out', body), go = $('.rc-go', body);
+    file.onchange = async () => {
+      const f = file.files?.[0]; if (!f) return;
+      try { photo = await shrinkPhoto(f); prev.src = 'data:image/jpeg;base64,' + photo; prev.hidden = false; } catch { A.toast(L('Could not open this photo.', 'ဓာတ်ပုံ မဖွင့်နိုင်ပါ။', 'Lim hong thei lo.')); }
+    };
+    go.onclick = async () => {
+      const text = $('.dh-text', body).value.trim();
+      if (!photo && !text) { A.toast(L('Take a photo or paste the text first.', 'ဓာတ်ပုံ (သို့) စာသား အရင်ထည့်ပါ။', 'Lim/laimal koih masa in.')); return; }
+      go.disabled = true; out.innerHTML = `<p class="muted shimmer">${A.esc(L('Reading the document…', 'ဖတ်နေ…', 'Sim lai…'))}</p>`;
+      try {
+        const r = await A.api('/studio/document', json({ text, image: photo ? { mimeType: 'image/jpeg', data: photo } : undefined, question: $('.dh-q', body).value.trim(), lang: A.aiLang?.() || 'English' }));
+        const d = await r.json().catch(() => ({}));
+        if (!r.ok) { out.innerHTML = `<p class="err-box">${A.esc(d.message || 'Could not read it.')}</p>`; if (r.status === 402) A.openPlans(); return; }
+        const sec = (t, items) => (items?.length ? `<div class="pg-sec">${A.esc(t)}</div><ul class="rc-tips">${items.map((x) => `<li>${A.esc(x)}</li>`).join('')}</ul>` : '');
+        out.innerHTML = `<div class="rc-v" style="--c:#1A73E8"><b>${A.esc(d.kind || L('Document', 'စာရွက်စာတမ်း', 'Laikhak'))}</b><p>${A.esc(d.summary)}</p></div>`
+          + sec(L('Key points', 'အဓိကအချက်', 'A thupi'), d.points)
+          + (d.dates?.length ? `<div class="pg-sec">${A.esc(L('Dates and deadlines', 'ရက်စွဲ / နောက်ဆုံးရက်', 'Ni te'))}</div><ol class="sp-tl">${d.dates.map((x) => `<li><b>${A.esc(x.when)}</b><span>${A.esc(x.what)}</span></li>`).join('')}</ol>` : '')
+          + (d.actions?.length ? `<div class="pg-sec">${A.esc(L('What to do', 'ဘာလုပ်ရမလဲ', 'Bang hih ding'))}</div><ol class="rc-tips">${d.actions.map((x) => `<li>${A.esc(x)}</li>`).join('')}</ol>` : '')
+          + (d.careful?.length ? `<div class="rc-v" style="--c:#E37400;margin-top:12px"><b>⚠ ${A.esc(L('Be careful', 'သတိထားပါ', 'Kidawm in'))}</b><p>${d.careful.map(A.esc).join('<br>')}</p></div>` : '')
+          + `<p class="muted" style="font-size:13px">${A.esc(L('This is help to understand, not legal advice. For important papers, check with the office that sent it.', 'နားလည်ဖို့ အကူပါ၊ ဥပဒေ အကြံဉာဏ် မဟုတ်ပါ။ အရေးကြီးရင် ပို့တဲ့ ရုံးကို မေးပါ။', 'Theihsiam nadingin ahi.'))}</p>`;
+      } catch { out.innerHTML = `<p class="err-box">${A.esc(L('Could not read it. Check your connection.', 'မဖတ်နိုင်ပါ။', 'Sim thei lo.'))}</p>`; }
       finally { go.disabled = false; }
     };
   });
