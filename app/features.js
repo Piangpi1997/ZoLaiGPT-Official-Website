@@ -2,10 +2,10 @@
 // Everything goes through the same signed-in /api/* calls as the Android app.
 let A; // helpers from app.js: api, t, tx, lang(), toast, openPlans, el, esc, user(), ask(text)
 
-import { openCrossRefs } from './xrefs.js?v=57';
-import { openTimeline } from './timeline.js?v=57';
-import { recordRead, streak, chaptersRead, openReadingPlans } from './bibleday.js?v=57';
-import { byId as characterById, drawCharacter } from './characters.js?v=57';
+import { openCrossRefs } from './xrefs.js?v=58';
+import { openTimeline } from './timeline.js?v=58';
+import { recordRead, streak, chaptersRead, openReadingPlans } from './bibleday.js?v=58';
+import { byId as characterById, drawCharacter } from './characters.js?v=58';
 export function initFeatures(helpers) { A = helpers; }
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -46,7 +46,7 @@ export function openLive() {
         <video class="live-cam" playsinline muted hidden></video>
         <div class="live-shade"></div>
         <div class="live-glow"></div>
-        <div class="live-top"><button class="lt-btn x" aria-label="End"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><span class="live-state"></span><button class="lt-btn cc on" aria-label="Captions"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5" fill="currentColor" stroke="none"/><path d="M10 10.2a2.3 2.3 0 1 0 0 3.6M16.5 10.2a2.3 2.3 0 1 0 0 3.6" stroke="#fff"/></svg></button></div>
+        <div class="live-top"><button class="lt-btn x" aria-label="End"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><span class="live-mid"><span class="live-state"></span><span class="live-time" hidden>0:00</span></span><button class="lt-btn cc on" aria-label="Captions"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5" fill="currentColor" stroke="none"/><path d="M10 10.2a2.3 2.3 0 1 0 0 3.6M16.5 10.2a2.3 2.3 0 1 0 0 3.6" stroke="#fff"/></svg></button></div>
         <div class="orb-wrap"><button class="orb" aria-label="Talk"><canvas width="560" height="560"></canvas></button></div>
         <div class="live-log"></div>
         <div class="live-bar">
@@ -148,7 +148,7 @@ class Live {
     const label = {
       start: L('Tap the circle to start talking', 'စကားပြောရန် စက်ဝိုင်းကို နှိပ်ပါ', 'Houlim ding in a kual nuai in'),
       listening: L('Listening…', 'နားထောင်နေတယ်…', 'Ngai lai…'), hearing: L('Listening…', 'နားထောင်နေတယ်…', 'Ngai lai…'),
-      thinking: L('Thinking…', 'စဉ်းစားနေတယ်…', 'Ngaihsun lai…'), speaking: L('Speaking — tap to interrupt', 'ပြောနေတယ် — ဖြတ်ရန် နှိပ်ပါ', 'Gen lai — khamna in nuai in'),
+      thinking: L('Thinking…', 'စဉ်းစားနေတယ်…', 'Ngaihsun lai…'), speaking: L('Speaking — just talk to interrupt', 'ပြောနေတယ် — ကြားဖြတ်ပြောလို့ရ', 'Gen lai — gen in a tawp ding'),
       paused: L('Paused', 'ခဏရပ်ထား', 'Tawp kawm'), idle: '',
     }[s] ?? '';
     this.ui.state.textContent = label;
@@ -161,7 +161,7 @@ class Live {
   }
   async tapOrb() {
     if (this.state === 'start') { await this.begin(); return; }
-    if (this.state === 'speaking') { this.stopAudio(); this.listen(); return; }
+    if (this.state === 'speaking') { this.interrupt(); this.listen(); return; }
   }
   async begin() {
     try {
@@ -177,7 +177,26 @@ class Live {
     this.proc = proc; this.rate = this.ctx.sampleRate; this.floor = 0.01;
     proc.onaudioprocess = (ev) => this.onAudio(ev.inputBuffer.getChannelData(0));
     src.connect(proc); proc.connect(this.ctx.destination);
+    this.startClock();
     this.greet();
+  }
+  // Call timer: how long this call has run (Live is metered per minute on the server).
+  startClock() {
+    this.t0 = Date.now(); const el = $('.live-time', this.root); if (!el) return; el.hidden = false;
+    const tick = () => { const s = Math.floor((Date.now() - this.t0) / 1000); el.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+    tick(); this.clock = setInterval(tick, 1000);
+  }
+  // A soft two-note chime when the user's turn ends, so they know they were heard before the answer comes.
+  chime() {
+    const c = this.ctx; if (!c || this.quiet) return;
+    try {
+      const t = c.currentTime;
+      for (const [f, at] of [[660, 0], [880, 0.09]]) {
+        const o = c.createOscillator(), g = c.createGain(); o.type = 'sine'; o.frequency.value = f;
+        g.gain.setValueAtTime(0.0001, t + at); g.gain.exponentialRampToValueAtTime(0.06, t + at + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + at + 0.16);
+        o.connect(g); g.connect(c.destination); o.start(t + at); o.stop(t + at + 0.18);
+      }
+    } catch {}
   }
   greet() {
     const hi = L('Hi! How can I help?', 'မင်္ဂလာပါ! ဘာကူညီပေးရမလဲ?', 'Na dam maw? Bang ka huh thei ding hiam?');
@@ -193,8 +212,21 @@ class Live {
     const rms = Math.sqrt(sum / data.length);
     const ms = (data.length / this.rate) * 1000;
     this.level = this.level * 0.7 + Math.min(1, rms * 12) * 0.3;
-    if (this.state !== 'listening' && this.state !== 'hearing') return;
     if (this.paused) return;
+    // Barge-in: if the user starts talking while the AI speaks, stop and listen. The bar is higher than
+    // normal speech so the AI's own voice (already reduced by echo cancellation) does not trigger it.
+    if (this.state === 'speaking') {
+      this.lead = (this.lead || []).concat([new Float32Array(data)]).slice(-6);
+      if (rms > Math.max(0.06, this.floor * 8)) this.barge = (this.barge || 0) + ms; else this.barge = Math.max(0, (this.barge || 0) - ms / 2);
+      if (this.barge > 380) {
+        const lead = this.lead; this.barge = 0; this.lead = [];
+        this.interrupt(); this.listen();
+        this.chunks = lead; this.heard = true; this.speechMs = 380; this.setState('hearing');
+      }
+      return;
+    }
+    this.barge = 0;
+    if (this.state !== 'listening' && this.state !== 'hearing') return;
     const loud = rms > Math.max(0.018, this.floor * 3);
     if (!this.heard) this.floor = this.floor * 0.95 + rms * 0.05;
     this.chunks.push(new Float32Array(data));
@@ -202,13 +234,15 @@ class Live {
     else if (this.heard) this.silenceMs += ms;
     else if (this.chunks.length > 8) this.chunks.shift(); // keep a little lead-in only
     const total = this.chunks.length * ms;
-    if ((this.heard && this.silenceMs > 1100) || total > 20000) {
+    // Short replies ("yes", "go on") end sooner; long thoughts get a little more room to pause.
+    const wait = this.speechMs < 1200 ? 800 : this.speechMs > 6000 ? 1400 : 1100;
+    if ((this.heard && this.silenceMs > wait) || total > 20000) {
       const pcm = this.chunks; this.chunks = [];
       if (this.heard && this.speechMs > 350) this.turn(pcm); else this.listen();
     }
   }
   async turn(pcm) {
-    this.setState('thinking');
+    this.setState('thinking'); this.chime();
     const wav = encodeWav(pcm, this.rate, 16000);
     const form = new FormData();
     form.append('file', new Blob([wav], { type: 'audio/wav' }), 'speech.wav');
@@ -231,7 +265,8 @@ class Live {
     const history = this.history.slice(-12).map(({ role, text }) => ({ role, text }));
     history.push(msg);
     const aiLine = this.line('ai', '');
-    let answer = '', ended = false;
+    let answer = '', ended = false; const gen = this.gen = (this.gen || 0) + 1;
+    const say = (t) => { if (gen === this.gen && !this.stopped) this.enqueue(t); };
     this.queue = []; this.speakAll([], null);
     try {
       const r = await A.api('/live', {
@@ -240,12 +275,13 @@ class Live {
       });
       if (!r.ok || !r.body) { aiLine.remove(); this.fail(await errorText(r)); return; }
       await readSSE(r, (event, d) => {
-        if (event === 'sentence' && d.t) { answer += (answer ? ' ' : '') + d.t; aiLine.textContent = answer; this.enqueue(d.t); }
-        else if (event === 'done') { ended = true; if (d.text && !answer) { answer = d.text; aiLine.textContent = answer; this.enqueue(answer); } }
+        if (event === 'sentence' && d.t) { answer += (answer ? ' ' : '') + d.t; aiLine.textContent = answer; say(d.t); }
+        else if (event === 'done') { ended = true; if (d.text && !answer) { answer = d.text; aiLine.textContent = answer; say(answer); } }
         else if (event === 'error') { aiLine.textContent = d.message || A.tx('failed'); }
       });
     } catch { aiLine.textContent = A.tx('failed'); }
     this.history.push({ role: 'user', text }, { role: 'model', text: answer });
+    if (gen !== this.gen || this.stopped) return; // interrupted: the user is already talking
     this.streamDone = true;
     if (!this.playing && !this.queue.length) this.listen();
   }
@@ -262,10 +298,19 @@ class Live {
   }
   speakAll(sentences, after) { this.after = after; for (const s of sentences) this.enqueue(s); this.streamDone = true; }
   async tts(text) {
+    const voice = A.voice?.() || '';
+    // Short phrases (the greeting, "Sure!", ...) are kept on the device, so they play at once and cost nothing.
+    const key = text.length <= 80 && self.caches ? new Request(`/__live-tts/${encodeURIComponent(voice)}/${encodeURIComponent(text)}`) : null;
+    let box = null;
     try {
-      const r = await A.api('/tts', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text, voice: A.voice?.() }) });
+      if (key) { box = await caches.open('zg-live-tts'); const hit = await box.match(key); if (hit) return await this.ctx.decodeAudioData(await hit.arrayBuffer()); }
+    } catch { box = null; }
+    try {
+      const r = await A.api('/tts', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text, voice }) });
       if (!r.ok) return null;
-      return await this.ctx.decodeAudioData(await r.arrayBuffer());
+      const bytes = await r.arrayBuffer();
+      if (box) box.put(key, new Response(bytes.slice(0), { headers: { 'content-type': r.headers.get('content-type') || 'audio/wav' } })).catch(() => {});
+      return await this.ctx.decodeAudioData(bytes);
     } catch { return null; }
   }
   async playNext() {
@@ -276,14 +321,18 @@ class Live {
       return;
     }
     this.setState('speaking');
+    this.playing = job; // busy while the audio is still coming, so a second sentence waits its turn
     const buffer = await job.audio;
+    if (this.playing !== job) return; // interrupted meanwhile
     if (!buffer || !this.ctx) { this.playNext(); return; }
     const src = this.ctx.createBufferSource(); src.buffer = buffer; src.connect(this.ctx.destination);
     this.playing = src;
     src.onended = () => { if (this.playing === src) this.playNext(); };
     src.start();
   }
-  stopAudio() { const p = this.playing; this.playing = null; this.queue = []; this.after = null; try { p?.stop(); } catch {} }
+  // An interruption also drops the rest of the answer still streaming in.
+  interrupt() { this.gen = (this.gen || 0) + 1; this.stopAudio(); }
+  stopAudio() { const p = this.playing; this.playing = null; this.queue = []; this.after = null; try { p?.stop?.(); } catch {} }
   // ---- camera ----
   async toggleCamera() { if (this.camOn) this.stopCamera(); else await this.startCamera(); }
   async startCamera() {
@@ -323,7 +372,9 @@ class Live {
     return c.toDataURL('image/jpeg', 0.8).split(',')[1];
   }
   stop() {
-    this.stopped = true; this.stopAudio(); this.stopCamera(); this.stopScreen();
+    if (this.stopped) return;
+    this.stopped = true; this.stopAudio(); this.stopCamera(); this.stopScreen(); clearInterval(this.clock);
+    if (this.t0 && this.history.length) A.saveLive?.(this.history, Math.round((Date.now() - this.t0) / 1000));
     this.mic?.getTracks().forEach((t) => t.stop());
     try { this.proc?.disconnect(); } catch {}
     this.ctx?.close().catch(() => {}); this.ctx = null;

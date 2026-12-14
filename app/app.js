@@ -7,27 +7,27 @@ import {
   getAuth, onAuthStateChanged, signInWithEmailAndPassword, signInWithPopup,
   GoogleAuthProvider, signOut,
 } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
-import { initFeatures, openLive, openBible, openPdf, closeView, openView, readSSE } from './features.js?v=57';
-import { initScreens, openDiscover, openPlansScreen, prefetchNews } from './screens.js?v=57';
-import { protectMath, restoreMath, renderMath } from './math.js?v=57';
-import { initCode, codeCards } from './code.js?v=57';
-import { openCodingClass } from './coding.js?v=57';
-import { homeVerse } from './bibleday.js?v=57';
-import { initLearn, teach, suggestBetter } from './learn.js?v=57';
-import { initLiveCards, addCard, cardsNode } from './livecards.js?v=57';
-import { initLens, openLens } from './lens.js?v=57';
-import { initNotebook, openNotebook, pin as pinNote, PIN_IC } from './notebook.js?v=57';
-import { initMore, openProfile, openGems, openAttach, popMenu, rowSheet, gemAvatar, IC } from './more.js?v=57';
-import { openImageViewer } from './imgedit.js?v=57';
-import { initTabs, renderTabbar, openMore, openCharacters, closeTabPages, currentCharacter, characterId, setOwner, meAvatar, meHandle, meAvatarOn, HUB, openHub } from './tabs.js?v=57';
-import { mountCharacter } from './characters.js?v=57';
-import { initGlass } from './glass.js?v=57';
-import { initStudio, openInterpreter, openPodcast, openCanvas, openVideo, openMusic } from './studio.js?v=57';
-import { initPlugins, openPlugins, enabledPlugins, afterConnect } from './plugins.js?v=57';
-import { initPlatform, openGemStore, openTeams, openTelegram, openComputer, openAdmin, openMcp, openStudy, activeTeam, isAdmin, shareGem } from './platform.js?v=57';
-import { initUsage, openUsage } from './usage.js?v=57';
-import { initLibrary, openLibrary, openProjects, openTeach, keepImage, moveToProject } from './library.js?v=57';
-import { initAgent, learnOn, addMemories, memoryChanged, memorySwitches, syncChanged, chatDeleted, pullAll, runResearch, researchCard, runDueTasks, openTasks, runAgentTask, agentCard, knowledgeOn, openKnowledge } from './agent.js?v=57';
+import { initFeatures, openLive, openBible, openPdf, closeView, openView, readSSE } from './features.js?v=58';
+import { initScreens, openDiscover, openPlansScreen, prefetchNews } from './screens.js?v=58';
+import { protectMath, restoreMath, renderMath } from './math.js?v=58';
+import { initCode, codeCards } from './code.js?v=58';
+import { openCodingClass } from './coding.js?v=58';
+import { homeVerse } from './bibleday.js?v=58';
+import { initLearn, teach, suggestBetter } from './learn.js?v=58';
+import { initLiveCards, addCard, cardsNode } from './livecards.js?v=58';
+import { initLens, openLens } from './lens.js?v=58';
+import { initNotebook, openNotebook, pin as pinNote, PIN_IC } from './notebook.js?v=58';
+import { initMore, openProfile, openGems, openAttach, popMenu, rowSheet, gemAvatar, IC } from './more.js?v=58';
+import { openImageViewer } from './imgedit.js?v=58';
+import { initTabs, renderTabbar, openMore, openCharacters, closeTabPages, currentCharacter, characterId, setOwner, meAvatar, meHandle, meAvatarOn, HUB, openHub } from './tabs.js?v=58';
+import { mountCharacter } from './characters.js?v=58';
+import { initGlass } from './glass.js?v=58';
+import { initStudio, openInterpreter, openPodcast, openCanvas, openVideo, openMusic } from './studio.js?v=58';
+import { initPlugins, openPlugins, enabledPlugins, afterConnect } from './plugins.js?v=58';
+import { initPlatform, openGemStore, openTeams, openTelegram, openComputer, openAdmin, openMcp, openStudy, activeTeam, isAdmin, shareGem } from './platform.js?v=58';
+import { initUsage, openUsage } from './usage.js?v=58';
+import { initLibrary, openLibrary, openProjects, openTeach, keepImage, moveToProject } from './library.js?v=58';
+import { initAgent, learnOn, addMemories, memoryChanged, memorySwitches, syncChanged, chatDeleted, pullAll, runResearch, researchCard, runDueTasks, openTasks, runAgentTask, agentCard, knowledgeOn, openKnowledge } from './agent.js?v=58';
 
 // Public web client configuration (the same as /assets/js/auth.js) — not a secret.
 const firebaseConfig = {
@@ -1004,7 +1004,7 @@ $('#micBtn').onclick = async () => {
       $('#micBtn').classList.remove('rec'); input.placeholder = t('Ask Zolai GPT');
       const rate = ctx.sampleRate; ctx.close().catch(() => {});
       if (!heard) return;
-      const { encodeWav } = await import('./features.js?v=57');
+      const { encodeWav } = await import('./features.js?v=58');
       const form = new FormData();
       form.append('file', new Blob([encodeWav(chunks, rate, 16000)], { type: 'audio/wav' }), 'speech.wav');
       form.append('language', { zom: 'ctd' }[lang] || (AI_LANG[lang] ? lang : 'en'));
@@ -1213,7 +1213,18 @@ initFeatures({
   study: (v, b, c, n, ref) => openStudy(v, b, c, n, ref),
   voice: () => current?.gem?.voice || store.get('zgapp-voice', 'Aoede'),
   ask: (text) => { if (current?.messages.length || current?.gem) openChat(null); send(text); },
+  saveLive: (turns, secs) => saveLive(turns, secs),
 });
+/** A finished Live call is kept as a chat, so it can be read, searched and continued later. */
+function saveLive(turns, secs) {
+  const messages = turns.filter((m) => m.text && m.text.trim()).map((m) => ({ role: m.role === 'user' ? 'user' : 'model', text: m.text.trim() }));
+  if (!messages.some((m) => m.role === 'user')) return;
+  const first = messages.find((m) => m.role === 'user').text;
+  const mins = Math.max(1, Math.round(secs / 60));
+  const c = { id: 'c' + Date.now().toString(36), title: '🎙 ' + first.slice(0, 46), messages, updated: Date.now(), live: { secs } };
+  chats.unshift(c); saveChats(); renderChatList?.();
+  snack(L3(`Live call saved as a chat (${mins} min)`, `Live ပြောခဲ့တာကို chat အဖြစ် သိမ်းပြီ (${mins} မိနစ်)`, `Live houlimna chat in koih zo (${mins} min)`), L3('Open', 'ဖွင့်', 'Hong'), () => openChat(c.id));
+}
 $('#dHome').onclick = () => { closeDrawer(); closeTabPages(); closeView(); refreshTabbar(); };
 $('#dChar').onclick = () => { closeDrawer(); closeView(); openCharacters(); };
 $('#dMore').onclick = () => { closeDrawer(); closeView(); openMore(); };
