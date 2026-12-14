@@ -1,5 +1,5 @@
 // Zolai GPT web app — Studio: Live Interpreter, Audio Overview (podcast), Canvas, Video.
-import { openView, closeView, readSSE, encodeWav } from './features.js?v=65';
+import { openView, closeView, readSSE, encodeWav } from './features.js?v=66';
 
 let A; // helpers from app.js: api, lang(), aiLang(), toast, esc, md, openPlans, voice()
 export function initStudio(helpers) { A = helpers; }
@@ -476,4 +476,38 @@ export function openMusic() {
     };
     return () => { ctrl?.abort(); clearInterval(tick); };
   }, 'studio-view');
+}
+
+// ---------- Rumor Check: is a forwarded message true? ----------
+const VERDICT = {
+  true: ['#188038', 'True', 'မှန်', 'Dik'], false: ['#C5221F', 'False', 'မှား', 'Diklo'], misleading: ['#E37400', 'Misleading', 'လွဲမှားစေ', 'Khemna'],
+  unproven: ['#5F6368', 'Not proven', 'မသေချာ', 'Kician lo'], opinion: ['#1A73E8', 'Opinion', 'ထင်မြင်ချက်', 'Ngaihsutna'],
+};
+const vLabel = (v) => { const x = VERDICT[v] || VERDICT.unproven; return L(x[1], x[2], x[3]); };
+export function openRumorCheck(text = '') {
+  openView(L('Rumor Check', 'ကောလာဟလ စစ်', 'Thu kician'), (body) => {
+    body.innerHTML = `<div class="page rc">
+      <p class="muted">${A.esc(L('Paste a message, post or claim you received. Zolai GPT checks it against the web and shows its sources.', 'ရလာတဲ့ စာ၊ post သို့ ပြောစကားကို ထည့်ပါ။ Web နဲ့ စစ်ပြီး ရင်းမြစ်တွေ ပြပေးမယ်။', 'Na thu ngah koih in; web tawh en ding.'))}</p>
+      <textarea class="rc-in" rows="6" maxlength="6000" placeholder="${A.esc(L('e.g. "Drinking hot water with lemon cures dengue." Forward to 10 people!', 'ဥပမာ "သံပုရာရည်နွေး သောက်ရင် သွေးလွန်တုပ်ကွေး ပျောက်"', 'e.g. "Lemon tui in dengue a damsak"'))}"></textarea>
+      <button class="btn dark rc-go">${A.esc(L('Check it', 'စစ်မယ်', 'En in'))}</button>
+      <div class="rc-out"></div></div>`;
+    const input = $('.rc-in', body), out = $('.rc-out', body), go = $('.rc-go', body);
+    input.value = text;
+    go.onclick = async () => {
+      const t = input.value.trim(); if (t.length < 10) { input.focus(); return; }
+      go.disabled = true; out.innerHTML = `<p class="muted shimmer">${A.esc(L('Checking with the web…', 'Web နဲ့ စစ်နေ…', 'En lai…'))}</p>`;
+      try {
+        const r = await A.api('/studio/check', json({ text: t, lang: A.aiLang?.() || 'English' }));
+        const d = await r.json().catch(() => ({}));
+        if (!r.ok) { out.innerHTML = `<p class="err-box">${A.esc(d.message || 'Could not check.')}</p>`; if (r.status === 402) A.openPlans(); return; }
+        const c = VERDICT[d.verdict] || VERDICT.unproven;
+        out.innerHTML = `<div class="rc-v" style="--c:${c[0]}"><b>${A.esc(vLabel(d.verdict))}</b><p>${A.esc(d.summary)}</p></div>`
+          + (d.claims?.length ? `<div class="pg-sec">${A.esc(L('Claim by claim', 'တစ်ချက်ချင်း', 'Khat zel'))}</div>` + d.claims.map((x) => `<div class="rc-claim" style="--c:${(VERDICT[x.verdict] || VERDICT.unproven)[0]}"><small>${A.esc(vLabel(x.verdict))}</small><b>${A.esc(x.claim)}</b><span>${A.esc(x.why)}</span></div>`).join('') : '')
+          + (d.tips?.length ? `<div class="pg-sec">${A.esc(L('What to do', 'ဘာလုပ်သင့်လဲ', 'Bang hih ding'))}</div><ul class="rc-tips">${d.tips.map((x) => `<li>${A.esc(x)}</li>`).join('')}</ul>` : '')
+          + (d.sources?.length ? `<div class="pg-sec">${A.esc(L('Sources', 'ရင်းမြစ်', 'Source te'))}</div>` + d.sources.map((x) => `<a class="vrow" href="${A.esc(x.url)}" target="_blank" rel="noopener noreferrer"><span><b>${A.esc(x.title || x.url)}</b></span></a>`).join('') : '')
+          + `<p class="muted" style="font-size:13px">${A.esc(L('AI can be wrong. For health or money, ask a doctor or an official source.', 'AI မှားနိုင်ပါတယ်။ ကျန်းမာရေး/ငွေကြေးဆို ဆရာဝန် သို့ တရားဝင် ရင်းမြစ်ကို မေးပါ။', 'AI a khial thei hi.'))}</p>`;
+      } catch { out.innerHTML = `<p class="err-box">${A.esc(L('Could not check. Check your connection.', 'မစစ်နိုင်ပါ။ အင်တာနက် စစ်ပါ။', 'En thei lo.'))}</p>`; }
+      finally { go.disabled = false; }
+    };
+  });
 }
