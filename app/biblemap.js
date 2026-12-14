@@ -2,18 +2,20 @@
 // Map: Natural Earth (public domain), cut to the Bible lands; the same biblemap.json is in the Android app.
 let data = null;
 const NS = 'http://www.w3.org/2000/svg';
-const load = () => (data ||= fetch('/app/biblemap.json?v=79').then((r) => r.json()));
+const load = () => (data ||= fetch('/app/biblemap.json?v=80').then((r) => r.json()));
 
 export function openBibleMaps(A, go) {
   const L = (en, my, zom) => ({ en, my, zom })[A.lang()] || en;
   const w = document.createElement('div'); w.className = 'bm';
   w.innerHTML = `<h3>${A.esc(L('Bible maps', 'ကျမ်းစာ မြေပုံ', 'Lai Siangtho map'))}</h3>
-    <div class="bm-chips"></div><div class="bm-map"><p class="muted shimmer">${A.esc(L('Loading the map…', 'မြေပုံ ဖွင့်နေ…', 'Map hong lai…'))}</p></div>
+    <div class="bm-chips"></div>
+    <div class="bm-mode" role="group"><button data-k="then" class="on">${A.esc(L('Bible times', 'ကျမ်းစာ ခေတ်', 'Lai Siangtho hun'))}</button><button data-k="now">${A.esc(L('Today’s countries', 'ယနေ့ နိုင်ငံများ', 'Tu hun gamte'))}</button></div>
+    <div class="bm-map"><p class="muted shimmer">${A.esc(L('Loading the map…', 'မြေပုံ ဖွင့်နေ…', 'Map hong lai…'))}</p></div>
     <div class="bm-ctl"><button class="bm-prev" aria-label="Back">‹</button><button class="btn dark bm-play"></button><button class="bm-next" aria-label="Next">›</button></div>
     <div class="bm-cap"></div><p class="muted bm-credit"></p>`;
   A.openSheet(w, 'tall');
   load().then((d) => {
-    let j = d.journeys[0], at = 0, playing = false, timer = 0, svg = null, segs = [], dots = [];
+    let j = d.journeys[0], at = 0, playing = false, timer = 0, svg = null, segs = [], dots = [], now = false;
     const chips = w.querySelector('.bm-chips'), box = w.querySelector('.bm-map'), cap = w.querySelector('.bm-cap'), play = w.querySelector('.bm-play');
     w.querySelector('.bm-credit').textContent = d.credit;
     const name = (x) => L(x.en, x.my, x.zom);
@@ -43,6 +45,15 @@ export function openBibleMaps(A, go) {
       d.land.forEach((r) => add('polygon', { points: pts(r), class: 'bm-land', 'stroke-width': unit * 0.25 }));
       d.lakes.forEach((r) => add('polygon', { points: pts(r), class: 'bm-sea' }));
       d.rivers.forEach((r) => add('polyline', { points: pts(r.line), class: 'bm-river', 'stroke-width': unit * 0.35 }));
+      // Then and now: today's borders and country names over the same land.
+      if (now && d.now) {
+        d.now.borders.forEach((r) => add('polyline', { points: pts(r), class: 'bm-border', 'stroke-width': unit * 0.3, 'stroke-dasharray': `${unit * 1.2} ${unit * 0.8}` }));
+        (j.now || []).forEach((c) => {
+          if (c.lon < x0 || c.lon > x1 || c.lat < y0 || c.lat > y1) return;
+          const [x, y] = P(c.lon, c.lat);
+          const t = add('text', { x, y, 'font-size': unit * 3.6, 'text-anchor': 'middle', class: 'bm-country' }); t.textContent = A.lang() === 'my' ? c.my : c.en;
+        });
+      }
       segs = []; dots = [];
       for (let i = 1; i < j.stops.length; i++) {
         const a = P(j.stops[i - 1].lon, j.stops[i - 1].lat), b = P(j.stops[i].lon, j.stops[i].lat);
@@ -74,6 +85,20 @@ export function openBibleMaps(A, go) {
         <b>${A.esc(s.name)}</b><p>${A.esc(s.text)}</p>${j.note ? `<p class="muted">${A.esc(j.note)}</p>` : ''}
         <button class="btn glass sm bm-read">${A.esc(L('Read', 'ဖတ်', 'Sim'))} ${A.esc(`${s.book} ${s.ch}:${s.v}`)}</button>`;
       cap.querySelector('.bm-read').onclick = () => { stop(); A.closeSheet(); go(s.book, s.ch); };
+      // Tap a place: everything else that happened here, from the other journeys.
+      const also = [];
+      d.journeys.forEach((x) => x.stops.forEach((t, k) => { if (t.name === s.name && !(x === j && k === i)) also.push([x, k, t]); }));
+      if (also.length) {
+        const box2 = document.createElement('div'); box2.className = 'bm-also';
+        box2.innerHTML = `<div class="bm-when">${A.esc(L('Also here', 'ဒီနေရာမှာ နောက်ထပ်', 'Hih mun ah zong'))}</div>`;
+        also.forEach(([x, k, t]) => {
+          const b = document.createElement('button'); b.style.setProperty('--c', x.color);
+          b.innerHTML = `<b>${A.esc(name(x))}</b> · ${A.esc(t.text)} <span class="muted">${A.esc(`${t.book} ${t.ch}:${t.v}`)}</span>`;
+          b.onclick = () => { j = x; draw(); show(k); };
+          box2.append(b);
+        });
+        cap.append(box2);
+      }
       setPlay();
     }
     function step() {
@@ -86,6 +111,10 @@ export function openBibleMaps(A, go) {
     }
     function stop() { playing = false; clearTimeout(timer); setPlay(); }
     play.onclick = () => { if (playing) { stop(); return; } if (at >= j.stops.length - 1) show(0); playing = true; setPlay(); step(); };
+    w.querySelectorAll('.bm-mode button').forEach((b) => { b.onclick = () => {
+      now = b.dataset.k === 'now'; w.querySelectorAll('.bm-mode button').forEach((x) => x.classList.toggle('on', x === b));
+      const keep = at; draw(); show(keep);
+    }; });
     w.querySelector('.bm-prev').onclick = () => { stop(); if (at > 0) show(at - 1); };
     w.querySelector('.bm-next').onclick = () => { stop(); if (at < j.stops.length - 1) show(at + 1); };
     draw();
