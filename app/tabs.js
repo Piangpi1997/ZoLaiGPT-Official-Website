@@ -1,8 +1,8 @@
 // The tab bar (Home, your character, pinned places, More), the More grid and the
 // Characters page — the same as the Android app (feature/shell/Tabs.kt,
 // feature/more/MoreScreen.kt, feature/avatar/CharactersScreen.kt).
-import { CHARACTERS, byId, mountCharacter } from './characters.js?v=71';
-import { rowSheet } from './more.js?v=71';
+import { CHARACTERS, byId, mountCharacter } from './characters.js?v=72';
+import { rowSheet } from './more.js?v=72';
 
 let H = null; // helpers from app.js
 const get = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } };
@@ -19,6 +19,7 @@ export const HUB = [
   { id: 'library', label: ['Images', 'ပုံများ', 'Lim te'], note: ['Pictures you made and shared', 'ဖန်တီး/မျှဝေခဲ့တဲ့ ပုံတွေ', 'Na bawl lim te'], icon: svg('<rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="9" cy="10" r="1.8"/><path d="M20.5 16l-5-5-9 8.5"/>') },
   { id: 'discover', label: ['Discover', 'သတင်း', 'Thuthak'], note: ['News and ideas to ask about', 'မေးစရာ သတင်းနဲ့ အကြံ', 'Thuthak le ngaihsutna'], icon: svg('<circle cx="12" cy="12" r="8.5"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>') },
   { id: 'rumor', label: ['Rumor Check', 'ကောလာဟလ စစ်', 'Thu kician'], note: ['Is this message true?', 'ဒီစာ မှန်လား?', 'Hih thu dik maw?'], icon: svg('<path d="M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>') },
+  { id: 'bibleclass', label: ['Bible Class', 'ကျမ်းစာ အတန်း', 'Lai Siangtho sang'], note: ['Courses, lessons and quizzes together', 'Course၊ သင်ခန်းစာ၊ quiz အတူတူ', 'Sinna le quiz khawm'], icon: svg('<path d="M3 8l9-4 9 4-9 4z"/><path d="M7 10v5c0 1.5 2.5 3 5 3s5-1.5 5-3v-5M21 8v6"/>') },
   { id: 'khang', label: ['Family Tree', 'မျိုးရိုးပင်', 'Khang'], note: ['Family stories become a tree', 'မိသားစု ဇာတ်လမ်းကနေ မျိုးရိုးပင်', 'Tangthu pan khang'], icon: svg('<circle cx="12" cy="5" r="2.5"/><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M12 7.5V12M6 15.5V12h12v3.5"/>') },
   { id: 'document', label: ['Document Helper', 'စာရွက်စာတမ်း အကူ', 'Laikhak huhna'], note: ['Letters, forms and bills explained', 'စာ၊ form၊ ဘေလ် ရှင်းပြ', 'Laikhak gen sak'], icon: svg('<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/>') },
   { id: 'interpreter', label: ['Interpreter', 'စကားပြန်', 'Pau lettu'], note: ['Talk across two languages', 'ဘာသာနှစ်ခုကြား စကားပြန်', 'Pau nih kikal ah let'], icon: svg('<path d="M4 5h8M8 3v2M5.5 5c.8 3 3 5.5 6 7M10.5 5c-.8 3-3 5.5-6 7"/><path d="M13 21l4-9 4 9M14.5 18h5"/>') },
@@ -93,7 +94,7 @@ export function openHub(id) {
     discover: () => H.openDiscover(false), gems: () => H.openGems(), bible: () => H.openBible(), plans: () => H.openPlans(),
     customize: () => H.openProfile(), help: () => window.open('/contact/', '_blank'), pdf: () => H.openPdf(),
     research: () => H.startResearch(), scheduled: () => H.openTasks(),
-    interpreter: () => H.openInterpreter(), rumor: () => H.openRumorCheck(), document: () => H.openDocHelper(), khang: () => H.openFamilyTree(), podcast: () => H.openPodcast(), canvas: () => H.openCanvas(), video: () => H.openVideo(), plugins: () => H.openPlugins(), agent: () => H.startAgent(), knowledge: () => H.openKnowledge(), music: () => H.openMusic(),
+    interpreter: () => H.openInterpreter(), rumor: () => H.openRumorCheck(), document: () => H.openDocHelper(), khang: () => H.openFamilyTree(), bibleclass: () => H.openBibleClass(), podcast: () => H.openPodcast(), canvas: () => H.openCanvas(), video: () => H.openVideo(), plugins: () => H.openPlugins(), agent: () => H.startAgent(), knowledge: () => H.openKnowledge(), music: () => H.openMusic(),
     store: () => H.openGemStore(), teams: () => H.openTeams(), computer: () => H.openComputer(), telegram: () => H.openTelegram(), mcp: () => H.openMcp(), admin: () => H.openAdmin(),
   }[id];
   if (run) run();
@@ -113,7 +114,7 @@ function page(selected, build) {
 
 /** Each place's two-tone icon colours and the More groups — the same as Android (MoreScreen.kt). */
 const HUB_COLORS = {
-  projects: ['#5B8DEF', '#3A5CCC'], coding: ['#26A69A', '#00695C'], library: ['#FF8A65', '#E0457B'], discover: ['#26C6DA', '#1E88E5'], interpreter: ['#4DB6AC', '#00897B'], rumor: ['#81C995', '#188038'], document: ['#90CAF9', '#1565C0'], khang: ['#A1887F', '#5D4037'],
+  projects: ['#5B8DEF', '#3A5CCC'], coding: ['#26A69A', '#00695C'], library: ['#FF8A65', '#E0457B'], discover: ['#26C6DA', '#1E88E5'], interpreter: ['#4DB6AC', '#00897B'], rumor: ['#81C995', '#188038'], document: ['#90CAF9', '#1565C0'], khang: ['#A1887F', '#5D4037'], bibleclass: ['#FFB74D', '#8D5B1E'],
   podcast: ['#BA68C8', '#7B1FA2'], canvas: ['#FFB74D', '#F57C00'], video: ['#EF5350', '#C2185B'], agent: ['#7E57C2', '#4527A0'],
   knowledge: ['#66BB6A', '#2E7D32'], music: ['#F06292', '#8E24AA'], plugins: ['#29B6F6', '#5E35B1'], research: ['#42A5F5', '#283593'],
   scheduled: ['#FFCA28', '#EF6C00'], store: ['#EC407A', '#AD1457'], teams: ['#26A69A', '#00695C'], computer: ['#78909C', '#37474F'],
@@ -125,7 +126,7 @@ const HUB_GROUPS = [
   [['Create', 'ဖန်တီး', 'Bawl'], ['library', 'video', 'music', 'canvas', 'podcast', 'projects']],
   [['Ask & research', 'မေး / သုတေသန', 'Dotna'], ['research', 'agent', 'discover', 'rumor', 'document', 'knowledge', 'interpreter', 'computer', 'pdf']],
   [['Connect', 'ချိတ်ဆက်', 'Zopna'], ['plugins', 'mcp', 'telegram', 'teams', 'scheduled']],
-  [['Yours', 'ကိုယ်ပိုင်', 'Na mah'], ['gems', 'store', 'bible', 'khang', 'coding', 'teach', 'plans', 'customize', 'help', 'admin']],
+  [['Yours', 'ကိုယ်ပိုင်', 'Na mah'], ['gems', 'store', 'bible', 'bibleclass', 'khang', 'coding', 'teach', 'plans', 'customize', 'help', 'admin']],
 ];
 const FACE = svg('<circle cx="12" cy="12" r="9"/><path d="M9 10h.01M15 10h.01M8.5 14.5a4.5 4.5 0 0 0 7 0"/>');
 const CHEV = svg('<path d="M9 6l6 6-6 6"/>');

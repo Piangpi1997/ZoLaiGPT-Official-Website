@@ -1,5 +1,5 @@
 // Zolai GPT web app — Studio: Live Interpreter, Audio Overview (podcast), Canvas, Video.
-import { openView, closeView, readSSE, encodeWav } from './features.js?v=71';
+import { openView, closeView, readSSE, encodeWav } from './features.js?v=72';
 
 let A; // helpers from app.js: api, lang(), aiLang(), toast, esc, md, openPlans, voice()
 export function initStudio(helpers) { A = helpers; }
@@ -712,5 +712,117 @@ export function openFamilyTree() {
     };
     draw();
     A.api('/khang').then((r) => r.ok ? r.json() : null).then((d) => { if (d) { tree = d; draw(); } }).catch(() => {});
+  });
+}
+
+// ---------- Bible Class: ready courses, join codes, lessons with quizzes, the teacher's scores ----------
+const lessonLang = () => ({ en: 'English', my: 'Burmese', zom: 'Zomi (Tedim)' })[A.lang()] || 'English';
+export function openBibleClass(joinCode = '') {
+  openView(L('Bible Class', 'ကျမ်းစာ အတန်း', 'Lai Siangtho sang'), (body) => {
+    const root = document.createElement('div'); root.className = 'page rc bc'; body.append(root);
+    const err = (d, fallback) => `<p class="err-box">${A.esc(d?.message || fallback)}</p>`;
+    const call = async (path, opts) => { const r = await A.api('/class' + path, opts); const d = await r.json().catch(() => ({})); if (r.status === 402) A.openPlans(); return { ok: r.ok, d }; };
+
+    async function home() {
+      root.innerHTML = `<p class="muted">${A.esc(L('Study the Bible together. A teacher starts a class from a ready course and shares the code; everyone reads each lesson and takes its quiz.', 'အတူတူ ကျမ်းစာ လေ့လာပါ။ ဆရာက course ရွေးပြီး class ဖွင့်၊ code ကို မျှဝေ။ လူတိုင်း သင်ခန်းစာ ဖတ်ပြီး quiz ဖြေ။', 'Lai Siangtho khawm sin ni. Sia in sang a hong in code a hawm hi.'))}</p>
+        <div class="bc-acts"><button class="btn dark bc-new">${A.esc(L('Start a class', 'Class ဖွင့်', 'Sang hong'))}</button><button class="btn glass bc-join">${A.esc(L('Join with a code', 'Code နဲ့ ဝင်', 'Code tawh lut'))}</button></div>
+        <div class="bc-list"><p class="muted shimmer">…</p></div>`;
+      $('.bc-new', root).onclick = create;
+      $('.bc-join', root).onclick = () => join('');
+      const { ok, d } = await call('');
+      const list = $('.bc-list', root);
+      if (!ok) { list.innerHTML = err(d, 'Could not load your classes.'); return; }
+      list.innerHTML = d.classes?.length ? `<div class="pg-sec">${A.esc(L('Your classes', 'သင့် class များ', 'Na sang te'))}</div>` + d.classes.map((k) => `<button class="vrow bc-row" data-code="${A.esc(k.code)}"><span><b>${A.esc(k.name)}</b><small>${A.esc(k.course)} · ${k.count} ${A.esc(L('people', 'ယောက်', 'mi'))}${k.teacher ? ' · ' + A.esc(L('Teacher', 'ဆရာ', 'Sia')) : ''}</small></span></button>`).join('')
+        : `<p class="muted">${A.esc(L('No classes yet.', 'Class မရှိသေးပါ။', 'Sang om nai lo.'))}</p>`;
+      list.querySelectorAll('.bc-row').forEach((b) => { b.onclick = () => open(b.dataset.code); });
+    }
+
+    async function create() {
+      const { d } = await call('/courses');
+      root.innerHTML = `<div class="pg-sec">${A.esc(L('Choose a course', 'Course ရွေး', 'Course teel'))}</div>
+        ${(d.courses || []).map((c) => `<label class="vrow bc-course"><input type="radio" name="bc-c" value="${A.esc(c.id)}"><span><b>${A.esc(c.title)}</b><small>${A.esc(c.note)}</small></span></label>`).join('')}
+        <input class="rc-in bc-name" maxlength="60" placeholder="${A.esc(L('Class name (optional), e.g. Youth group', 'Class နာမည် (မထည့်လည်းရ)', 'Sang min'))}">
+        <input class="rc-in bc-me" maxlength="60" placeholder="${A.esc(L('Your name', 'သင့်နာမည်', 'Na min'))}">
+        <div class="bc-acts"><button class="btn dark bc-go">${A.esc(L('Start', 'စ', 'Kipan'))}</button><button class="btn glass bc-back">${A.esc(L('Back', 'နောက်သို့', 'Kik'))}</button></div><div class="bc-msg"></div>`;
+      $('.bc-back', root).onclick = home;
+      $('.bc-go', root).onclick = async () => {
+        const course = root.querySelector('input[name=bc-c]:checked')?.value;
+        if (!course) { A.toast(L('Choose a course.', 'Course ရွေးပါ။', 'Course teel in.')); return; }
+        const r = await call('', json({ course, name: $('.bc-name', root).value, me: $('.bc-me', root).value }));
+        if (r.ok) show(r.d); else $('.bc-msg', root).innerHTML = err(r.d, 'Could not start the class.');
+      };
+    }
+
+    function join(code) {
+      root.innerHTML = `<div class="pg-sec">${A.esc(L('Join a class', 'Class ဝင်', 'Sang lut'))}</div>
+        <input class="rc-in bc-code" maxlength="6" autocapitalize="characters" placeholder="ABC234" value="${A.esc(code)}">
+        <input class="rc-in bc-me" maxlength="60" placeholder="${A.esc(L('Your name', 'သင့်နာမည်', 'Na min'))}">
+        <div class="bc-acts"><button class="btn dark bc-go">${A.esc(L('Join', 'ဝင်', 'Lut'))}</button><button class="btn glass bc-back">${A.esc(L('Back', 'နောက်သို့', 'Kik'))}</button></div><div class="bc-msg"></div>`;
+      $('.bc-back', root).onclick = home;
+      $('.bc-go', root).onclick = async () => {
+        const r = await call('/join', json({ code: $('.bc-code', root).value, me: $('.bc-me', root).value }));
+        if (r.ok) show(r.d); else $('.bc-msg', root).innerHTML = err(r.d, 'Could not join.');
+      };
+    }
+
+    async function open(code) {
+      root.innerHTML = '<p class="muted shimmer">…</p>';
+      const r = await call('/' + encodeURIComponent(code));
+      if (r.ok) show(r.d); else { root.innerHTML = err(r.d, 'Could not open the class.'); }
+    }
+
+    function show(k) {
+      const link = `https://zolaigptofficial.com/app/?class=${k.code}`;
+      const lessons = k.course.lessons;
+      const me = k.members.find((m) => m.you);
+      root.innerHTML = `<div class="bc-head"><b>${A.esc(k.name)}</b><small>${A.esc(k.course.title)} · ${k.count} ${A.esc(L('people', 'ယောက်', 'mi'))}</small></div>
+        ${k.teacher ? `<div class="bc-code-box"><span>${A.esc(L('Join code', 'ဝင်ရန် code', 'Lutna code'))}</span><b>${A.esc(k.code)}</b><button class="btn glass sm bc-share">↗ ${A.esc(L('Share', 'မျှဝေ', 'Hawm'))}</button></div>` : ''}
+        <div class="pg-sec">${A.esc(L('Lessons', 'သင်ခန်းစာများ', 'Sinna te'))}</div>
+        ${lessons.map((l, i) => `<div class="vrow bc-l${i === k.current ? ' on' : ''}"><button class="bc-open" data-n="${i}"><b>${i + 1}. ${A.esc(l.title)}</b><small>${A.esc(l.passage)}${i === k.current ? ' · ' + A.esc(L('This week', 'ဒီအပတ်', 'Hih kal')) : ''}${me?.scores?.[i] != null ? ` · ${me.scores[i]}%` : ''}</small></button>${k.teacher && i !== k.current ? `<button class="btn glass sm bc-cur" data-n="${i}">${A.esc(L('Set for class', 'အတန်းအတွက် ရွေး', 'Sang ading'))}</button>` : ''}</div>`).join('')}
+        ${k.teacher ? `<div class="pg-sec">${A.esc(L('Scores', 'အမှတ်များ', 'Mak te'))}</div><div class="bc-scores"><table><tr><th></th>${lessons.map((_, i) => `<th>${i + 1}</th>`).join('')}</tr>${k.members.map((m) => `<tr><td>${A.esc(m.name)}${m.teacher ? ' ★' : ''}</td>${lessons.map((_, i) => `<td>${m.scores[i] != null ? m.scores[i] : '–'}</td>`).join('')}</tr>`).join('')}</table></div>` : ''}
+        <div class="bc-acts"><button class="btn glass bc-back">${A.esc(L('All classes', 'Class အားလုံး', 'Sang te'))}</button><button class="btn glass bc-leave">${A.esc(k.teacher ? L('Delete class', 'Class ဖျက်', 'Sang phiat') : L('Leave', 'ထွက်', 'Pawt'))}</button></div>`;
+      $('.bc-back', root).onclick = home;
+      $('.bc-share', root)?.addEventListener('click', async () => {
+        const text = `${L('Join my Bible class', 'ကျမ်းစာ အတန်းကို ဝင်ပါ', 'Ka Lai Siangtho sang ah lut in')} "${k.name}" · code ${k.code}\n${link}`;
+        try { if (navigator.share) await navigator.share({ text }); else { await navigator.clipboard.writeText(text); A.toast(L('Copied', 'Copy ပြီး', 'Copy zo')); } } catch {}
+      });
+      root.querySelectorAll('.bc-open').forEach((b) => { b.onclick = () => lesson(k, +b.dataset.n); });
+      root.querySelectorAll('.bc-cur').forEach((b) => { b.onclick = async () => { const r = await call(`/${k.code}/current`, { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ n: +b.dataset.n }) }); if (r.ok) show(r.d); }; });
+      $('.bc-leave', root).onclick = async () => {
+        if (!confirm(k.teacher ? L('Delete this class for everyone?', 'ဒီ class ကို အားလုံးအတွက် ဖျက်မလား?', 'Hih sang phiat ding?') : L('Leave this class?', 'ဒီ class က ထွက်မလား?', 'Hih sang pan pawt ding?'))) return;
+        await call('/' + k.code, { method: 'DELETE' }); home();
+      };
+    }
+
+    async function lesson(k, n) {
+      root.innerHTML = `<p class="muted shimmer">${A.esc(L('Opening the lesson… (the first time takes a little longer)', 'သင်ခန်းစာ ဖွင့်နေ… (ပထမဆုံးအကြိမ် နည်းနည်း ကြာ)', 'Sinna hong lai…'))}</p>`;
+      const lang = lessonLang();
+      const r = await call(`/${k.code}/lesson/${n}?lang=${encodeURIComponent(lang)}`);
+      if (!r.ok) { root.innerHTML = err(r.d, 'Could not open the lesson.') + `<button class="btn glass bc-back">${A.esc(L('Back', 'နောက်သို့', 'Kik'))}</button>`; $('.bc-back', root).onclick = () => show(k); return; }
+      const l = r.d;
+      const list = (t, xs, tag = 'ul') => (xs?.length ? `<div class="pg-sec">${A.esc(t)}</div><${tag} class="rc-tips">${xs.map((x) => `<li>${A.esc(x)}</li>`).join('')}</${tag}>` : '');
+      root.innerHTML = `<div class="bc-head"><b>${n + 1}. ${A.esc(l.title)}</b><small>📖 ${A.esc(l.passage)}</small></div>
+        <div class="md bc-sum">${A.md(l.summary)}</div>
+        ${list(L('Key lessons', 'အဓိက သင်ခန်းစာ', 'A thupi'), l.points)}
+        ${list(L('Talk about it', 'ဆွေးနွေးရန်', 'Kikum ding'), l.questions, 'ol')}
+        ${l.apply ? `<div class="rc-v" style="--c:#188038;margin-top:12px"><b>${A.esc(L('This week', 'ဒီအပတ်', 'Hih kal'))}</b><p>${A.esc(l.apply)}</p></div>` : ''}
+        <div class="pg-sec">${A.esc(L('Quiz', 'Quiz', 'Quiz'))}</div>
+        ${l.quiz.map((q, i) => `<div class="bc-q" data-i="${i}"><b>${i + 1}. ${A.esc(q.q)}</b>${q.options.map((o, j) => `<label class="bc-o"><input type="radio" name="bc-q${i}" value="${j}"><span>${A.esc(o)}</span></label>`).join('')}<small class="bc-why" hidden></small></div>`).join('')}
+        <div class="bc-acts"><button class="btn dark bc-check">${A.esc(L('Check my answers', 'အဖြေ စစ်', 'Dawnna en'))}</button><button class="btn glass bc-back">${A.esc(L('Back to the class', 'Class သို့', 'Sang ah kik'))}</button></div><div class="bc-res"></div>`;
+      $('.bc-back', root).onclick = () => open(k.code);
+      $('.bc-check', root).onclick = async () => {
+        const answers = l.quiz.map((_, i) => Number(root.querySelector(`input[name=bc-q${i}]:checked`)?.value ?? -1));
+        if (answers.includes(-1)) { A.toast(L('Answer every question first.', 'မေးခွန်းအားလုံး အရင်ဖြေပါ။', 'Dotna khempeuh dawng masa in.')); return; }
+        const g = await call(`/${k.code}/lesson/${n}/quiz`, json({ answers, lang }));
+        if (!g.ok) { $('.bc-res', root).innerHTML = err(g.d, 'Could not check.'); return; }
+        root.querySelectorAll('.bc-q').forEach((el, i) => {
+          el.classList.toggle('ok', g.d.right[i]); el.classList.toggle('no', !g.d.right[i]);
+          const w = $('.bc-why', el); w.hidden = false; w.textContent = (g.d.right[i] ? '✓ ' : '✗ ' + l.quiz[i].options[l.quiz[i].answer] + ' — ') + l.quiz[i].why;
+        });
+        $('.bc-res', root).innerHTML = `<div class="rc-v" style="--c:${g.d.score === g.d.total ? '#188038' : '#1A73E8'}"><b>${g.d.score} / ${g.d.total}</b><p>${A.esc(g.d.score === g.d.total ? L('Well done!', 'တော်လိုက်တာ!', 'Hoih mahmah!') : L('Read the verses again and try once more.', 'ကျမ်းပိုဒ်ကို ပြန်ဖတ်ပြီး ထပ်ကြိုးစားပါ။', 'Sim kik in, sin kik in.'))}</p></div>`;
+      };
+    }
+
+    if (joinCode) join(joinCode); else home();
   });
 }
