@@ -54,6 +54,18 @@ const ERAS = [
   ]],
 ];
 
+// What the empires around were doing in each era (roadmap K1, parallel lanes).
+const WORLD = [
+  ["Early cities rise in Mesopotamia (Sumer) and Egypt.", "မက်ဆိုပိုတေးမီးယား (ဆူမာ) နဲ့ အီဂျစ်မှာ အစောဆုံး မြို့တွေ ပေါ်လာ။"],
+  ["Egypt's Middle Kingdom; Babylon under Hammurabi (about 1750 B.C.).", "အီဂျစ် အလယ်ခေတ် နိုင်ငံ၊ ဟမ်မူရာဘီ လက်ထက် ဗာဗုလုန် (ဘီစီ ၁၇၅၀ ခန့်)။"],
+  ["Egypt's New Kingdom (pharaohs such as Thutmose III or Ramesses II); the Hittites rule Anatolia.", "အီဂျစ် ခေတ်သစ် နိုင်ငံ (ဖာရော ဒုသမို ၃ သို့မဟုတ် ရာမသက် ၂)၊ ဟိတ္တိလူမျိုး အာနာတိုလီးယားကို အုပ်စိုး။"],
+  ["Egypt grows weak; Phoenician cities (Tyre, Sidon) trade across the sea; Assyria begins to rise.", "အီဂျစ် အားနည်းလာ၊ ဖိနိသိမြို့ (တုရု၊ ဇိဒုန်) တွေ ပင်လယ်ကုန်သွယ်၊ အာရှုရိ စတင် ကြီးထွားလာ။"],
+  ["Assyria rules the region, then Babylon under Nebuchadnezzar; Rome is founded (753 B.C., traditional date).", "အာရှုရိ အုပ်စိုး၊ နောက် နေဗုခဒ်နေဇာ လက်ထက် ဗာဗုလုန်၊ ရောမမြို့ တည် (ဘီစီ ၇၅၃၊ အစဉ်အလာ ရက်စွဲ)။"],
+  ["Persia (Cyrus, Darius, Xerxes); Greece's classical age. After Malachi: Alexander the Great (333 B.C.), the Maccabees (164 B.C.), Rome takes Judea (63 B.C.).", "ပါရှား (ကုရု၊ ဒါရိ၊ ဇေရဇိ)၊ ဂရိ ဂန္ထဝင်ခေတ်။ မာလခိ နောက်ပိုင်း: မဟာ အလက်ဇန္ဒား (ဘီစီ ၃၃၃)၊ မက္ကဘီ (ဘီစီ ၁၆၄)၊ ရောမ ယုဒပြည်ကို သိမ်း (ဘီစီ ၆၃)။"],
+  ["Rome rules: Emperor Augustus, then Tiberius; Herod the Great and his sons rule under Rome.", "ရောမ အုပ်စိုး: ဧကရာဇ် ဩဂုတ္တု၊ နောက် တိဗေရိ၊ မဟာ ဟေရုဒ်နဲ့ သားတွေက ရောမအောက်မှာ အုပ်ချုပ်။"],
+  ["Rome under Claudius and Nero; Rome destroys the temple in Jerusalem (A.D. 70).", "ကလောဒိနဲ့ နီရို လက်ထက် ရောမ၊ ရောမက ယေရုရှလင် ဗိမာန်တော်ကို ဖျက်ဆီး (အေဒီ ၇၀)။"],
+];
+
 /** Opens the timeline sheet. `A` is the app helper object; `go(book, chapter)` opens the reader there. */
 export function openTimeline(A, go) {
   const L = (en, my, zom) => ({ en, my, zom })[A.lang()] || en;
@@ -68,6 +80,11 @@ export function openTimeline(A, go) {
     chips.append(chip);
     const head = document.createElement('div'); head.className = 'tl-era'; head.id = `tl-era-${i}`; head.style.setProperty('--c', color);
     head.textContent = L(en, my, zom); list.append(head);
+    if (WORLD[i]) {
+      const wd = document.createElement('div'); wd.className = 'tl-world';
+      wd.innerHTML = `<span>${A.esc(L('Around the world', 'ကမ္ဘာ့အခြေအနေ', 'Leitung ah'))}</span>${A.esc(L(WORLD[i][0], WORLD[i][1], WORLD[i][0]))}`;
+      list.append(wd);
+    }
     for (const [e1, e2, e3, date, book, ch] of events) {
       const b = document.createElement('button'); b.className = 'tl-ev'; b.style.setProperty('--c', color);
       b.innerHTML = `<i></i><span><b>${A.esc(L(e1, e2, e3))}</b><small>${A.esc([date, book + ' ' + ch].filter(Boolean).join(' · '))}</small></span>`;
