@@ -1664,3 +1664,9 @@ a.vrow{text-decoration:none;color:inherit}
 .sp-tl li::before{content:'';position:absolute;left:-6px;top:9px;width:10px;height:10px;border-radius:50%;background:var(--text)}
 .sp-unk{margin:6px 0;padding-left:20px;font-size:14px}
 .sp-act{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+/* News alerts */
+.al-words{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.al-words .chip{border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:999px;padding:7px 14px;font:inherit;cursor:pointer}
+.al-add{display:flex;gap:8px;margin:6px 0}
+.al-add input{flex:1;min-width:0;border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:12px;padding:10px 12px;font:inherit}
+.al-hits{margin:4px 16px 0}

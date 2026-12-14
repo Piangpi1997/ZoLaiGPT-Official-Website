@@ -1,6 +1,6 @@
 // Zolai GPT web app — screens copied from the Android app: Discover (Thuthak),
 // Bible news + Study library, and Plans & credits.
-import { openView, closeView } from './features.js?v=64';
+import { openView, closeView } from './features.js?v=65';
 let A;
 export function initScreens(helpers) { A = helpers; }
 const $ = (s, r = document) => r.querySelector(s);
@@ -48,6 +48,12 @@ export function openDiscover(bible = false) {
   openView(bible ? L('Bible news', 'ကျမ်းစာ သတင်း', 'Lai Siangtho thu') : L('Discover', 'သတင်း', 'Thuthak'), (body) => {
     body.innerHTML = `<div class="disc"><div class="glass-tabs"></div><div class="disc-list"></div></div>`;
     const tabs = $('.glass-tabs', body), list = $('.disc-list', body);
+    if (!bible) {
+      const bell = document.createElement('button'); bell.className = 'icon-btn'; bell.setAttribute('aria-label', L('News alerts', 'သတင်း သတိပေးချက်', 'Thu kiphawkna'));
+      bell.innerHTML = '<svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg>';
+      bell.onclick = () => openAlerts(() => draw());
+      $('#viewHeadExtra')?.replaceChildren(bell);
+    }
     let cur = store('zgapp-disc-' + bible, cats[0][0]);
     if (!cats.some((c) => c[0] === cur)) cur = cats[0][0];
     for (const c of cats) {
@@ -58,6 +64,7 @@ export function openDiscover(bible = false) {
       tabs.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.k === cur));
       tabs.querySelector('.on')?.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
       if (cur === 'study') { study(list); return; }
+      if (!bible && cur === cats[0][0]) alertHits(body);
       const want = cur;
       const hit = newsCached(cur);
       if (hit) render(hit.stories); else list.innerHTML = skeleton();
@@ -123,6 +130,39 @@ export function openDiscover(bible = false) {
     }
     draw();
   });
+}
+// News alerts: words or places to follow; matching new stories come as notifications (phone app) and show here.
+async function alertHits(body) {
+  body.querySelector('.al-hits')?.remove();
+  const r = await A.api('/alerts').catch(() => null); if (!r?.ok) return;
+  const d = await r.json(); if (!d.hits?.length) return;
+  const w = document.createElement('div'); w.className = 'al-hits';
+  w.innerHTML = `<div class="pg-sec">🔔 ${esc(L('Your alerts', 'သင့် သတိပေးချက်', 'Na kiphawkna'))}</div>` + d.hits.slice(0, 5).map((h) => `<a class="vrow" href="${esc(h.url)}" target="_blank" rel="noopener noreferrer"><span><b>${esc(h.title)}</b><small>${esc(h.word)} · ${esc(h.source || host(h.url))} · ${esc(agoText(h.at))}</small></span></a>`).join('');
+  body.querySelector('.disc-list')?.before(w);
+}
+async function openAlerts(after) {
+  const w = document.createElement('div'); w.className = 'al';
+  let words = [];
+  const draw = () => {
+    w.innerHTML = `<h3>${esc(L('News alerts', 'သတင်း သတိပေးချက်', 'Thu kiphawkna'))}</h3>
+      <p class="muted">${esc(L('Follow up to 5 words or places. When a new Zomi, Myanmar, Asia or top story mentions one, it shows at the top of News, and the phone app gets a notification.', 'စကားလုံး/နေရာ ၅ ခုအထိ လိုက်ကြည့်နိုင်။ သတင်းအသစ်မှာ ပါလာရင် News ထိပ်မှာ ပြပြီး ဖုန်း app ကို အသိပေး။', 'Kammal/mun 5 dong zui thei.'))}</p>
+      <div class="al-words">${words.map((x, i) => `<button class="chip al-rm" data-i="${i}">${esc(x)} ✕</button>`).join('')}</div>
+      ${words.length < 5 ? `<form class="al-add"><input maxlength="40" placeholder="${esc(L('e.g. Kalay, Tedim, visa', 'ဥပမာ ကလေး၊ တီးတိန်၊ visa', 'e.g. Kalay, Tedim'))}"><button class="btn dark">${esc(L('Add', 'ထည့်', 'Guang'))}</button></form>` : ''}
+      <p class="muted" style="font-size:13px">${esc(L('Only news from now on. Up to 6 alerts a day.', 'အခုကစပြီး သတင်းတွေပဲ။ တစ်ရက် ၆ ကြိမ်အထိ။', 'Tu-a kipan thu bek.'))}</p>`;
+    w.querySelectorAll('.al-rm').forEach((b) => { b.onclick = () => save(words.filter((_, i) => i !== +b.dataset.i)); });
+    const f = w.querySelector('.al-add');
+    if (f) f.onsubmit = (e) => { e.preventDefault(); const v = f.querySelector('input').value.trim(); if (v.length >= 2) save([...words, v]); };
+  };
+  const save = async (next) => {
+    const r = await A.api('/alerts', { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ words: next }) }).catch(() => null);
+    const d = await r?.json().catch(() => ({}));
+    if (!r?.ok) { A.toast(d?.message || L('Could not save.', 'မသိမ်းနိုင်ပါ။', 'Kem thei lo.')); return; }
+    words = d.words || []; draw(); after?.();
+  };
+  w.innerHTML = '<p class="muted">…</p>'; A.openSheet(w);
+  const r = await A.api('/alerts').catch(() => null);
+  words = r?.ok ? (await r.json()).words || [] : [];
+  draw();
 }
 // Story page: the story in full — what each source says, how it unfolded, what is not known yet.
 async function openStory(s) {
