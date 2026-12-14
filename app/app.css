@@ -1728,3 +1728,5 @@ a.vrow{text-decoration:none;color:inherit}
 .mem-out{display:flex;flex-direction:column;gap:10px;margin-top:12px}.mem-ask{align-self:flex-start}
 .mem-hit{display:flex;flex-direction:column;gap:3px;text-align:left;border:0;border-radius:16px;background:var(--high);color:inherit;font:inherit;padding:12px 14px;cursor:pointer}
 .mem-hit small{opacity:.65}.mem-hit span{display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-wrap}
+
+.bmap{display:flex;flex-direction:column;gap:8px;padding:4px 4px 16px}.bmap-row{display:flex;flex-direction:column;gap:2px;text-align:left;border:0;border-radius:14px;background:var(--high);color:inherit;font:inherit;padding:10px 12px;cursor:pointer}.bmap-row.on{box-shadow:inset 0 0 0 2px var(--accent)}.bmap-row small{opacity:.65}.bmap-row span{opacity:.85;font-size:14px}

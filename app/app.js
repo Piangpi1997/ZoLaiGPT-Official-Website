@@ -7,29 +7,29 @@ import {
   getAuth, onAuthStateChanged, signInWithEmailAndPassword, signInWithPopup,
   GoogleAuthProvider, signOut,
 } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
-import { initFeatures, openLive, openBible, openPdf, closeView, openView, readSSE } from './features.js?v=77';
-import { initScreens, openDiscover, openPlansScreen, prefetchNews } from './screens.js?v=77';
-import { protectMath, restoreMath, renderMath } from './math.js?v=77';
-import { initCode, codeCards } from './code.js?v=77';
-import { openCodingClass } from './coding.js?v=77';
-import { initOffline, openOffline } from './offline.js?v=77';
-import { homeVerse } from './bibleday.js?v=77';
-import { initLearn, teach, suggestBetter } from './learn.js?v=77';
-import { initLiveCards, addCard, cardsNode } from './livecards.js?v=77';
-import { initLens, openLens } from './lens.js?v=77';
-import { initNotebook, openNotebook, pin as pinNote, PIN_IC } from './notebook.js?v=77';
-import { initMemory, openAskChats } from './memory.js?v=77';
-import { initMore, openProfile, openGems, openAttach, popMenu, rowSheet, gemAvatar, IC } from './more.js?v=77';
-import { openImageViewer } from './imgedit.js?v=77';
-import { initTabs, renderTabbar, openMore, openCharacters, closeTabPages, currentCharacter, characterId, setOwner, meAvatar, meHandle, meAvatarOn, HUB, openHub } from './tabs.js?v=77';
-import { mountCharacter } from './characters.js?v=77';
-import { initGlass } from './glass.js?v=77';
-import { initStudio, openInterpreter, openPodcast, openCanvas, openVideo, openMusic, openRumorCheck, openDocHelper, openFactCheck, openFamilyTree, openBibleClass, openDictionary } from './studio.js?v=77';
-import { initPlugins, openPlugins, enabledPlugins, afterConnect } from './plugins.js?v=77';
-import { initPlatform, openGemStore, openTeams, openTelegram, openComputer, openAdmin, openMcp, openStudy, activeTeam, isAdmin, shareGem } from './platform.js?v=77';
-import { initUsage, openUsage } from './usage.js?v=77';
-import { initLibrary, openLibrary, openProjects, openTeach, keepImage, moveToProject } from './library.js?v=77';
-import { initAgent, learnOn, addMemories, memoryChanged, memorySwitches, syncChanged, chatDeleted, pullAll, runResearch, researchCard, runDueTasks, openTasks, runAgentTask, agentCard, draftCards, followJob, AGENT_TEMPLATES, knowledgeOn, openKnowledge } from './agent.js?v=77';
+import { initFeatures, openLive, openBible, openPdf, closeView, openView, readSSE } from './features.js?v=78';
+import { initScreens, openDiscover, openPlansScreen, prefetchNews } from './screens.js?v=78';
+import { protectMath, restoreMath, renderMath } from './math.js?v=78';
+import { initCode, codeCards } from './code.js?v=78';
+import { openCodingClass } from './coding.js?v=78';
+import { initOffline, openOffline } from './offline.js?v=78';
+import { homeVerse } from './bibleday.js?v=78';
+import { initLearn, teach, suggestBetter } from './learn.js?v=78';
+import { initLiveCards, addCard, cardsNode } from './livecards.js?v=78';
+import { initLens, openLens } from './lens.js?v=78';
+import { initNotebook, openNotebook, pin as pinNote, PIN_IC } from './notebook.js?v=78';
+import { initMemory, openAskChats } from './memory.js?v=78';
+import { initMore, openProfile, openGems, openAttach, popMenu, rowSheet, gemAvatar, IC } from './more.js?v=78';
+import { openImageViewer } from './imgedit.js?v=78';
+import { initTabs, renderTabbar, openMore, openCharacters, closeTabPages, currentCharacter, characterId, setOwner, meAvatar, meHandle, meAvatarOn, HUB, openHub } from './tabs.js?v=78';
+import { mountCharacter } from './characters.js?v=78';
+import { initGlass } from './glass.js?v=78';
+import { initStudio, openInterpreter, openPodcast, openCanvas, openVideo, openMusic, openRumorCheck, openDocHelper, openFactCheck, openFamilyTree, openBibleClass, openDictionary } from './studio.js?v=78';
+import { initPlugins, openPlugins, enabledPlugins, afterConnect } from './plugins.js?v=78';
+import { initPlatform, openGemStore, openTeams, openTelegram, openComputer, openAdmin, openMcp, openStudy, activeTeam, isAdmin, shareGem } from './platform.js?v=78';
+import { initUsage, openUsage } from './usage.js?v=78';
+import { initLibrary, openLibrary, openProjects, openTeach, keepImage, moveToProject } from './library.js?v=78';
+import { initAgent, learnOn, addMemories, memoryChanged, memorySwitches, syncChanged, chatDeleted, pullAll, runResearch, researchCard, runDueTasks, openTasks, runAgentTask, agentCard, draftCards, followJob, AGENT_TEMPLATES, knowledgeOn, openKnowledge } from './agent.js?v=78';
 
 // Public web client configuration (the same as /assets/js/auth.js) — not a secret.
 const firebaseConfig = {
@@ -583,8 +583,34 @@ async function openSharedLinks() {
     list.append(row);
   }
 }
+// Branch map: the chat it was branched from and every branch made from them, as a tree.
+function branchFamily(c) {
+  const byId = new Map(chats.map((x) => [x.id, x]));
+  let root = c; const seen = new Set();
+  while (root.branchOf && byId.has(root.branchOf) && !seen.has(root.id)) { seen.add(root.id); root = byId.get(root.branchOf); }
+  const kids = (id) => chats.filter((x) => x.branchOf === id && x.messages.length);
+  const rows = []; const walk = (x, d) => { if (rows.some((r) => r.c === x) || d > 8) return; rows.push({ c: x, d }); kids(x.id).forEach((k) => walk(k, d + 1)); };
+  walk(root, 0);
+  return rows;
+}
+function openBranchMap(c) {
+  const rows = branchFamily(c);
+  const w = el('div', 'bmap');
+  w.innerHTML = `<h3>${esc(L3('Branches', 'ခွဲဆက်ထားတာများ', 'Zomna te'))}</h3><p class="muted">${esc(L3('Each branch shares the start of the chat, then goes its own way. Tap one to open it.', 'Branch တိုင်းက chat ရဲ့ အစကို မျှပြီး ကိုယ့်လမ်းကိုယ် ဆက်တယ်။ ဖွင့်ဖို့ နှိပ်ပါ။', 'Zomna khempeuh in a kipatna tawh kibang hi.'))}</p>`;
+  const firstNew = (x) => { const m = x.messages.slice(x.branchAt || 0).find((y) => y.role === 'user' && y.text); return m ? m.text : ''; };
+  for (const r of rows) {
+    const b = el('button', 'bmap-row' + (r.c === c ? ' on' : ''));
+    b.style.marginInlineStart = (r.d * 18) + 'px';
+    b.innerHTML = `<b>${r.d ? '↳ ' : ''}${esc(r.c.title || 'Chat')}</b><small>${esc(`${r.c.messages.length} ${L3('messages', 'စာ', 'thu')}`)}${r.c.branchAt ? ' · ' + esc(L3(`after message ${r.c.branchAt}`, `စာ ${r.c.branchAt} ပြီးနောက်`, `thu ${r.c.branchAt} zawh`)) : ''}</small>${firstNew(r.c) ? `<span>${esc(firstNew(r.c).slice(0, 140))}</span>` : ''}`;
+    b.onclick = () => { closeSheet(); openChat(r.c.id, r.c.gem); renderChatList(); };
+    w.append(b);
+  }
+  openSheet(w);
+}
 function chatActions(c) {
+  const fam = branchFamily(c).length;
   return [
+    ...(fam > 1 ? [{ icon: I.branch, label: L3(`Branches (${fam})`, `Branch များ (${fam})`, `Zomna (${fam})`), run: () => openBranchMap(c) }] : []),
     { icon: IC.share, label: L3('Share chat', 'Chat မျှဝေ', 'Houlimna hawmsawn'), run: () => shareChat(c) },
     { icon: IC.pin, label: c.pinned ? L3('Unpin', 'Pin ဖြုတ်', 'Pin phiat') : 'Pin', run: () => { c.pinned = !c.pinned; saveChats(); renderChatList(); } },
     { icon: IC.edit, label: L3('Rename', 'နာမည်ပြောင်း', 'Min khel'), run: () => { const n = prompt(L3('Rename', 'နာမည်ပြောင်း', 'Min khel'), c.title); if (n && n.trim()) { c.title = n.trim().slice(0, 80); saveChats(); renderChatList(); } } },
@@ -718,7 +744,7 @@ async function exportAs(text, format) {
 /** "Branch in new chat": a new chat with the conversation up to this answer. */
 function branchChat(index) {
   const from = current;
-  const copy = { id: 'c' + Date.now().toString(36), title: (from.title || 'Chat').slice(0, 50) + ' ↳', messages: JSON.parse(JSON.stringify(from.messages.slice(0, index + 1))), updated: Date.now(), gem: from.gem || null };
+  const copy = { id: 'c' + Date.now().toString(36), title: (from.title || 'Chat').slice(0, 50) + ' ↳', messages: JSON.parse(JSON.stringify(from.messages.slice(0, index + 1))), updated: Date.now(), gem: from.gem || null, branchOf: from.id, branchAt: index + 1 };
   chats.unshift(copy); saveChats(); openChat(copy.id, copy.gem); renderChatList?.();
   toast(L3('Branched into a new chat', 'Chat အသစ်မှာ ခွဲဆက်ပြီ', 'Houlimna thak ah zom zo'));
 }
@@ -1052,7 +1078,7 @@ $('#micBtn').onclick = async () => {
       $('#micBtn').classList.remove('rec'); input.placeholder = t('Ask Zolai GPT');
       const rate = ctx.sampleRate; ctx.close().catch(() => {});
       if (!heard) return;
-      const { encodeWav } = await import('./features.js?v=77');
+      const { encodeWav } = await import('./features.js?v=78');
       const form = new FormData();
       form.append('file', new Blob([encodeWav(chunks, rate, 16000)], { type: 'audio/wav' }), 'speech.wav');
       form.append('language', { zom: 'ctd' }[lang] || (AI_LANG[lang] ? lang : 'en'));
