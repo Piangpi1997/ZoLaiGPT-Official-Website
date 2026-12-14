@@ -7,28 +7,28 @@ import {
   getAuth, onAuthStateChanged, signInWithEmailAndPassword, signInWithPopup,
   GoogleAuthProvider, signOut,
 } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
-import { initFeatures, openLive, openBible, openPdf, closeView, openView, readSSE } from './features.js?v=73';
-import { initScreens, openDiscover, openPlansScreen, prefetchNews } from './screens.js?v=73';
-import { protectMath, restoreMath, renderMath } from './math.js?v=73';
-import { initCode, codeCards } from './code.js?v=73';
-import { openCodingClass } from './coding.js?v=73';
-import { initOffline, openOffline } from './offline.js?v=73';
-import { homeVerse } from './bibleday.js?v=73';
-import { initLearn, teach, suggestBetter } from './learn.js?v=73';
-import { initLiveCards, addCard, cardsNode } from './livecards.js?v=73';
-import { initLens, openLens } from './lens.js?v=73';
-import { initNotebook, openNotebook, pin as pinNote, PIN_IC } from './notebook.js?v=73';
-import { initMore, openProfile, openGems, openAttach, popMenu, rowSheet, gemAvatar, IC } from './more.js?v=73';
-import { openImageViewer } from './imgedit.js?v=73';
-import { initTabs, renderTabbar, openMore, openCharacters, closeTabPages, currentCharacter, characterId, setOwner, meAvatar, meHandle, meAvatarOn, HUB, openHub } from './tabs.js?v=73';
-import { mountCharacter } from './characters.js?v=73';
-import { initGlass } from './glass.js?v=73';
-import { initStudio, openInterpreter, openPodcast, openCanvas, openVideo, openMusic, openRumorCheck, openDocHelper, openFactCheck, openFamilyTree, openBibleClass } from './studio.js?v=73';
-import { initPlugins, openPlugins, enabledPlugins, afterConnect } from './plugins.js?v=73';
-import { initPlatform, openGemStore, openTeams, openTelegram, openComputer, openAdmin, openMcp, openStudy, activeTeam, isAdmin, shareGem } from './platform.js?v=73';
-import { initUsage, openUsage } from './usage.js?v=73';
-import { initLibrary, openLibrary, openProjects, openTeach, keepImage, moveToProject } from './library.js?v=73';
-import { initAgent, learnOn, addMemories, memoryChanged, memorySwitches, syncChanged, chatDeleted, pullAll, runResearch, researchCard, runDueTasks, openTasks, runAgentTask, agentCard, draftCards, followJob, AGENT_TEMPLATES, knowledgeOn, openKnowledge } from './agent.js?v=73';
+import { initFeatures, openLive, openBible, openPdf, closeView, openView, readSSE } from './features.js?v=74';
+import { initScreens, openDiscover, openPlansScreen, prefetchNews } from './screens.js?v=74';
+import { protectMath, restoreMath, renderMath } from './math.js?v=74';
+import { initCode, codeCards } from './code.js?v=74';
+import { openCodingClass } from './coding.js?v=74';
+import { initOffline, openOffline } from './offline.js?v=74';
+import { homeVerse } from './bibleday.js?v=74';
+import { initLearn, teach, suggestBetter } from './learn.js?v=74';
+import { initLiveCards, addCard, cardsNode } from './livecards.js?v=74';
+import { initLens, openLens } from './lens.js?v=74';
+import { initNotebook, openNotebook, pin as pinNote, PIN_IC } from './notebook.js?v=74';
+import { initMore, openProfile, openGems, openAttach, popMenu, rowSheet, gemAvatar, IC } from './more.js?v=74';
+import { openImageViewer } from './imgedit.js?v=74';
+import { initTabs, renderTabbar, openMore, openCharacters, closeTabPages, currentCharacter, characterId, setOwner, meAvatar, meHandle, meAvatarOn, HUB, openHub } from './tabs.js?v=74';
+import { mountCharacter } from './characters.js?v=74';
+import { initGlass } from './glass.js?v=74';
+import { initStudio, openInterpreter, openPodcast, openCanvas, openVideo, openMusic, openRumorCheck, openDocHelper, openFactCheck, openFamilyTree, openBibleClass } from './studio.js?v=74';
+import { initPlugins, openPlugins, enabledPlugins, afterConnect } from './plugins.js?v=74';
+import { initPlatform, openGemStore, openTeams, openTelegram, openComputer, openAdmin, openMcp, openStudy, activeTeam, isAdmin, shareGem } from './platform.js?v=74';
+import { initUsage, openUsage } from './usage.js?v=74';
+import { initLibrary, openLibrary, openProjects, openTeach, keepImage, moveToProject } from './library.js?v=74';
+import { initAgent, learnOn, addMemories, memoryChanged, memorySwitches, syncChanged, chatDeleted, pullAll, runResearch, researchCard, runDueTasks, openTasks, runAgentTask, agentCard, draftCards, followJob, AGENT_TEMPLATES, knowledgeOn, openKnowledge } from './agent.js?v=74';
 
 // Public web client configuration (the same as /assets/js/auth.js) — not a secret.
 const firebaseConfig = {
@@ -501,7 +501,6 @@ function openPalette() {
     { icon: I.plus, label: L3('New chat', 'Chat အသစ်', 'Houlimna thak'), keys: 'new chat', run: () => openChat(null) },
     { icon: IC.gear, label: t('settingsHelp'), keys: 'settings profile account theme language', run: openProfile },
     { icon: IC.usage, label: L3('Usage', 'အသုံးပြုမှု', 'Zatna'), keys: 'usage credits memory limit', run: openUsage },
-    { icon: PIN_IC, label: 'Notebook', keys: 'notebook pin notes saved', run: openNotebook },
     ...HUB.filter((h) => h.id !== 'admin').map((h) => ({ icon: h.icon, label: L(h.label), sub: L(h.note), keys: [...h.label, ...h.note, h.id].join(' '), run: () => openHub(h.id) })),
   ];
   const draw = () => {
@@ -1052,7 +1051,7 @@ $('#micBtn').onclick = async () => {
       $('#micBtn').classList.remove('rec'); input.placeholder = t('Ask Zolai GPT');
       const rate = ctx.sampleRate; ctx.close().catch(() => {});
       if (!heard) return;
-      const { encodeWav } = await import('./features.js?v=73');
+      const { encodeWav } = await import('./features.js?v=74');
       const form = new FormData();
       form.append('file', new Blob([encodeWav(chunks, rate, 16000)], { type: 'audio/wav' }), 'speech.wav');
       form.append('language', { zom: 'ctd' }[lang] || (AI_LANG[lang] ? lang : 'en'));
@@ -1362,7 +1361,7 @@ initLibrary({
 initTabs({
   lang: () => lang, esc, toast, user: () => user,
   useAvatar: (draft) => { closeTabPages(); closeView(); openChat(null); startImage(); input.value = draft; input.dispatchEvent(new Event('input')); input.focus(); }, closeDrawer, refreshTabbar, openTasks: () => { closeTabPages(); openTasks(); }, startResearch,
-  openInterpreter: () => { closeTabPages(); openInterpreter(); }, openRumorCheck: () => { closeTabPages(); openRumorCheck(); }, openDocHelper: () => { closeTabPages(); openDocHelper(); }, openFamilyTree: () => { closeTabPages(); openFamilyTree(); }, openBibleClass: () => { closeTabPages(); openBibleClass(); }, openOffline: () => { closeTabPages(); openOffline(); }, openPodcast: () => { closeTabPages(); openPodcast(); }, openCanvas: () => { closeTabPages(); openCanvas(''); }, openVideo: () => { closeTabPages(); openVideo(); }, openPlugins: () => { closeTabPages(); openPlugins(); }, startAgent, openKnowledge: () => { closeTabPages(); openKnowledge(readDoc); }, openMusic: () => { closeTabPages(); openMusic(); },
+  openInterpreter: () => { closeTabPages(); openInterpreter(); }, openRumorCheck: () => { closeTabPages(); openRumorCheck(); }, openDocHelper: () => { closeTabPages(); openDocHelper(); }, openFamilyTree: () => { closeTabPages(); openFamilyTree(); }, openBibleClass: () => { closeTabPages(); openBibleClass(); }, openOffline: () => { closeTabPages(); openOffline(); }, openNotebook: () => { closeTabPages(); openNotebook(); }, openPodcast: () => { closeTabPages(); openPodcast(); }, openCanvas: () => { closeTabPages(); openCanvas(''); }, openVideo: () => { closeTabPages(); openVideo(); }, openPlugins: () => { closeTabPages(); openPlugins(); }, startAgent, openKnowledge: () => { closeTabPages(); openKnowledge(readDoc); }, openMusic: () => { closeTabPages(); openMusic(); },
   openGemStore: () => { closeTabPages(); openGemStore(); }, openTeams: () => { closeTabPages(); openTeams(); }, openTelegram: () => { closeTabPages(); openTelegram(); }, openComputer: () => { closeTabPages(); openComputer(); }, openAdmin: () => { closeTabPages(); openAdmin(); }, openMcp: () => { closeTabPages(); openMcp(); },
   openDiscover: (b) => { closeTabPages(); openDiscover(b); }, openGems: () => { closeTabPages(); openGems(); },
   openBible: () => { closeTabPages(); openBible(); }, openPlans: () => { closeTabPages(); openPlans(); },
