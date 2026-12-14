@@ -1,7 +1,8 @@
 // Zolai GPT web app — Profile (settings), Gems, the "+" attach sheet and the
 // chat menus, as in the Android app.
-import { openView, closeView } from './features.js?v=56';
-import { openGemStore, shareGem } from './platform.js?v=56';
+import { improveOn, openMyData } from './learn.js?v=57';
+import { openView, closeView } from './features.js?v=57';
+import { openGemStore, shareGem } from './platform.js?v=57';
 let A;
 export function initMore(helpers) { A = helpers; }
 const $ = (s, r = document) => r.querySelector(s);
@@ -198,9 +199,9 @@ export function openProfile() {
         <div class="pg-sec">${esc(L('AI and voice', 'AI နဲ့ အသံ', 'AI le aw'))}</div>
         <div class="pgroup">${row(IC.voice, L('AI personality', 'AI ပုံစံ', 'AI ziadan'), persLabel(v('zgapp-personality', 'Default')), 'pers')}${row(IC.tt, L('Long answers in old chats', 'Chat ဟောင်းက အဖြေရှည်', 'Chat lui dawnna sau'), v('zgapp-zoom', true) ? L('Short first', 'အတိုအရင်', 'A tom masa') : L('Full', 'အပြည့်', 'A bup'), 'zoom')}${row(IC.book, L('Tap a word for its meaning', 'စကားလုံး နှိပ်ရင် အဓိပ္ပာယ်', 'Kammal hen leh a deihna'), v('zgapp-lens', true) ? L('On', 'ဖွင့်', 'On') : L('Off', 'ပိတ်', 'Off'), 'lens')}${row(IC.voice, L('Live voice', 'Live အသံ', 'Live aw'), v('zgapp-voice', 'Aoede'), 'voice')}${row(IC.book, 'Tedim Lai Siangtho', v('zgapp-bible2', { v: 'TB77' }).v, 'bible')}</div>
         <div class="pg-sec">${esc(L('Data and privacy', 'Data နဲ့ ကိုယ်ရေး', 'Data le kidalna'))}</div>
-        <div class="pgroup">${row(IC.bookmark, L('Export my data', 'ကိုယ့် data ထုတ်ယူ', 'Ka data la khia'), 'JSON', 'export')}${row(IC.shield, L('Privacy & terms', 'Privacy နဲ့ စည်းကမ်း', 'Privacy leh thukhun'), '', 'privacy')}</div>
+        <div class="pgroup">${row(IC.shield, L('Help improve Zolai GPT', 'Zolai GPT ကို ကူညီ', 'Zolai GPT huh'), improveOn() ? L('On', 'ဖွင့်', 'On') : L('Off', 'ပိတ်', 'Off'), 'improve')}${row(IC.bookmark, L('Export my data', 'ကိုယ့် data ထုတ်ယူ', 'Ka data la khia'), 'JSON', 'export')}${row(IC.shield, L('Privacy & terms', 'Privacy နဲ့ စည်းကမ်း', 'Privacy leh thukhun'), '', 'privacy')}</div>
         <div class="pg-sec">${esc(L('Help', 'အကူအညီ', 'Huhna'))}</div>
-        <div class="pgroup">${row(IC.help, L('Help centre', 'အကူအညီ', 'Huhna mun'), '', 'help')}${row(IC.info, L("What's new", 'အသစ်တွေ', 'A thak te'), 'v56', 'news')}${row(IC.phone, 'Android app', '4.5.3', 'android')}${row(IC.info, 'About Zolai GPT', 'Web · 4.1', 'about')}</div>
+        <div class="pgroup">${row(IC.help, L('Help centre', 'အကူအညီ', 'Huhna mun'), '', 'help')}${row(IC.info, L("What's new", 'အသစ်တွေ', 'A thak te'), 'v57', 'news')}${row(IC.phone, 'Android app', '4.5.3', 'android')}${row(IC.info, 'About Zolai GPT', 'Web · 4.1', 'about')}</div>
         <div class="pgroup">${row(IC.out, L('Sign out', 'ထွက်မယ်', 'Paikhia'), '', 'out').replace('class="prow"', 'class="prow danger"')}</div>
       </div>`;
       // Settings search: hide rows that do not match, and groups left empty.
@@ -231,6 +232,7 @@ export function openProfile() {
       else if (r === 'bible') { closeView(); A.openBible(); }
       else if (r === 'saved') savedInfo(draw);
       else if (r === 'export') exportData();
+      else if (r === 'improve') openMyData(draw);
       else if (r === 'news') whatsNew();
       else if (r === 'pers') pick(L('AI personality', 'AI ပုံစံ', 'AI ziadan'), PERS.map((k) => [k, persLabel(k)]), v('zgapp-personality', 'Default'), (k) => store.set('zgapp-personality', k));
       else if (r === 'lens') { store.set('zgapp-lens', !v('zgapp-lens', true)); draw(); }
@@ -275,6 +277,7 @@ function meCard(c) {
 function whatsNew() {
   const w = document.createElement('div');
   const items = [
+    ['v57', L('Help improve Zolai GPT (opt-in): your ratings, edits and better answers teach it; see and delete what you gave. "Fix the Zomi" on any answer.', 'Zolai GPT ကို ကူညီ (ကိုယ်တိုင်ဖွင့်): အမှတ်၊ ပြင်ဆင်ချက်၊ အဖြေကောင်းတွေက သင်ပေး၊ ပေးထားတာ ကြည့်/ဖျက်လို့ရ။ "Zomi ကို ပြင်" လုပ်လို့ရ။', 'Zolai GPT huh (na deih leh): na khelna te in a huh hi.')],
     ['v56', L('Instant answers: a question that means the same as a recent one is answered at once (⚡); Regenerate always makes a new one', 'ချက်ချင်းအဖြေ: အဓိပ္ပာယ်တူ မေးခွန်းကို ချက်ချင်းဖြေ (⚡)၊ Regenerate ဆိုရင် အသစ်အမြဲ', 'Pai pah dawnna (⚡); Regenerate in a thak')],
     ['v55', L('Bible cross references: tap a verse, then Cross-refs for a map of linked verses; tap one to jump there', 'ကျမ်းစာ ဆက်စပ်ကျမ်းချက်: ကျမ်းချက်နှိပ် → ဆက်စပ်၊ map ပေါ်က တစ်ခုနှိပ်ရင် အဲဒီကို ရောက်', 'Lai Siangtho kizom: tang hen in, Kizom ah map; hen leh tua ah tung')],
     ['v54', L('Living cards: weather, exchange rates, crypto and stock prices and air quality refresh themselves when you reopen a chat', 'Living cards: ရာသီဥတု၊ ငွေလဲနှုန်း၊ ဈေးနှုန်း၊ လေထု card တွေ chat ပြန်ဖွင့်ရင် အလိုလို update', 'Living cards: chat na hong kik ciangin amah in update hi')],

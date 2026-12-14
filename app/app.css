@@ -1591,3 +1591,17 @@ a.vrow{text-decoration:none;color:inherit}
 .xr-text{font-size:15px;line-height:23px;margin-top:4px}
 .xr-why{font-size:13px;opacity:.65;margin-top:3px}
 .bot-instant{font-size:12px;opacity:.6;margin:-2px 0 4px}
+/* Learning engine */
+.lr-sheet h3{margin:0 0 6px}
+.lr-ta,.lq-fix{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:12px;padding:10px;font:inherit;font-size:15px;background:var(--bg);color:var(--text);resize:vertical}
+.lr-a,.lq-a{display:flex;gap:8px;margin-top:10px}.lr-a .btn,.lq-a .btn{flex:1}
+.lr-sw{display:flex;align-items:center;gap:10px;font-weight:600;padding:8px 0}
+.lr-sw input{width:20px;height:20px;accent-color:var(--onsoft)}
+.lr-list,.lq-list{display:flex;flex-direction:column;gap:8px}
+.lr-item,.lq-item{border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.lr-top,.lq-top{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.lr-top small,.lq-top small{opacity:.6}
+.lr-q,.lq-q{font-size:14px;opacity:.75;margin-top:4px}
+.lr-after{font-size:14px;margin-top:4px;border-left:3px solid #1e9e5a;padding-left:8px}
+.lq-old{font-size:14px;margin:6px 0;border-left:3px solid #d93025;padding-left:8px;opacity:.85}
+.lr-del{margin-top:8px}

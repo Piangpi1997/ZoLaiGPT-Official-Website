@@ -1,6 +1,6 @@
 // Zolai GPT web app — Gem Store, Team / Church workspaces (with group chat), Telegram and Viber,
 // Bible Study AI, MCP servers, Computer use and the owner's dashboard. Same server routes as the Android app.
-import { openView, readSSE } from './features.js?v=56';
+import { openView, readSSE } from './features.js?v=57';
 
 let A; // helpers from app.js: api, lang(), aiLang(), toast, esc, md, openSheet, closeSheet, startGem
 export function initPlatform(helpers) { A = helpers; }
@@ -437,7 +437,7 @@ export function openAdmin() {
     const draw = async () => {
       body.innerHTML = `<div class="page"><p class="muted">…</p></div>`;
       try {
-        const [s, u, cl] = await Promise.all([call('/app/admin/stats'), call('/app/admin/usage'), call('/app/admin/claims?status=pending')]);
+        const [s, u, cl, lq] = await Promise.all([call('/app/admin/stats'), call('/app/admin/usage'), call('/app/admin/claims?status=pending'), call('/app/admin/learning').catch(() => null)]);
         const money = (o) => Object.entries(o.amount || {}).map(([c, v]) => `${v} ${c}`).join(' + ') || '0';
         body.innerHTML = `<div class="page adm">
           <div class="adm-grid">
@@ -453,6 +453,9 @@ export function openAdmin() {
           <div class="pg-sec">${A.esc(L('Speed: time to first word (goal p50 under 0.7 s)', 'အမြန်နှုန်း: ပထမစာလုံး ရောက်ချိန် (ပန်းတိုင် p50 < 0.7s)', 'Manlakna'))}</div>
           <div class="adm-t">${(u.speed || []).map((x) => `<div class="rc"><div><b>${A.esc(x.model)}</b><small>${x.answers} ${A.esc(L('answers', 'အဖြေ', 'dawnna'))} · ${A.esc(L('full answer', 'အဖြေ အပြည့်', 'a bup'))} p50 ${(x.totalP50 / 1000).toFixed(1)}s</small></div><span class="spd ${!x.firstP50 ? '' : x.firstP50 <= 700 ? 'good' : x.firstP50 <= 1500 ? 'mid' : 'bad'}">${x.firstP50 ? (x.firstP50 / 1000).toFixed(2) + 's' : '—'}<small> p95 ${x.firstP95 ? (x.firstP95 / 1000).toFixed(1) + 's' : '—'}</small></span></div>`).join('') || `<p class="muted">${A.esc(L('No answers since this server started.', 'Server စပြီးကတည်းက အဖြေ မရှိသေးပါ။', 'Dawnna om nai lo.'))}</p>`}</div>
           ${u.cache ? `<div class="pg-sec">${A.esc(L('Answer cache', 'Answer cache', 'Answer cache'))}</div><div class="adm-t"><div class="rc"><div><b>${u.cache.exact + u.cache.similar}</b><small>${A.esc(L('answers with no AI cost', 'AI မကုန်ဘဲ ဖြေတာ', 'AI zang lo dawnna'))}: ${u.cache.exact} exact · ${u.cache.similar} same meaning (${u.cache.lookups} checked)</small></div></div></div>` : ''}
+          ${lq ? `<div class="pg-sec">${A.esc(L('Learning: review queue', 'Learning: စစ်ဆေးရန်', 'Learning: enkhiat ding'))} (${lq.pending})</div>
+          <div class="adm-grid lq-grid"><div><b>${lq.approved}</b><small>${A.esc(L('approved items', 'အတည်ပြုပြီး', 'pom zo'))}</small></div><div><b>${lq.approvedThisWeek}</b><small>${A.esc(L('this week', 'ဒီအပတ်', 'hih kal'))}</small></div><div><b>${Object.entries(lq.byKind || {}).map(([k, n]) => `${n} ${k}`).join(' · ') || '—'}</b><small>${A.esc(L('by kind', 'အမျိုးအစား', 'kind'))}</small></div></div>
+          <div class="lq-list">${(lq.items || []).map((x) => `<div class="lq-item" data-id="${A.esc(x.id)}"><div class="lq-top"><b>${A.esc(x.kind)}</b><small>${A.esc(x.language || '')} · ${new Date(x.at).toLocaleDateString()}</small></div>${x.question ? `<div class="lq-q">Q: ${A.esc(x.question.slice(0, 300))}</div>` : ''}<div class="lq-old">${A.esc(x.answer.slice(0, 400))}</div><textarea class="lq-fix" rows="3">${A.esc(x.after || '')}</textarea><div class="lq-a"><button class="btn lq-no">${A.esc(L('Reject', 'ပယ်', 'Nial'))}</button><button class="btn dark lq-ok">${A.esc(L('Approve', 'အတည်ပြု', 'Pom'))}</button></div></div>`).join('') || `<p class="muted">${A.esc(L('Nothing to review.', 'စစ်စရာ မရှိပါ။', 'Enkhiat ding om lo.'))}</p>`}</div>` : ''}
           <div class="pg-sec">${A.esc(L('Features', 'Feature များ', 'Feature te'))}</div>
           <div class="adm-t">${u.features.map((f) => `<div class="rc"><div><b>${A.esc(f.name)}</b><small>${f.requests} · ${f.avgMs} ms</small></div><span>${f.errors ? `<b class="bad">${f.errors} err</b>` : ''}</span></div>`).join('')}</div>
           <div class="pg-sec">${A.esc(L('Recent errors', 'Error များ', 'Error te'))}</div>
@@ -462,6 +465,7 @@ export function openAdmin() {
           <div class="pg-sec">${A.esc(L('App crashes (7 days)', 'App crash (ရက် ၇)', 'Crash'))}</div>
           <div class="adm-t">${(s.crashes?.top || []).map((c) => `<div class="rc"><div><b>${A.esc(c.signature)}</b><small>${A.esc(c.version)}</small></div><span>${c.count}</span></div>`).join('') || '<p class="muted">—</p>'}</div>
           <button class="btn glass adm-tg">Telegram webhook setup</button><button class="btn glass adm-vb">Viber webhook setup</button></div>`;
+        body.querySelectorAll('.lq-ok,.lq-no').forEach((b) => { b.onclick = async () => { const it = b.closest('.lq-item'); b.disabled = true; try { await call('/app/admin/learning', json('POST', { id: it.dataset.id, action: b.classList.contains('lq-ok') ? 'approve' : 'reject', fix: it.querySelector('.lq-fix').value })); it.remove(); } catch (e) { A.toast(e.message); b.disabled = false; } }; });
         body.querySelectorAll('.ok,.no').forEach((b) => { b.onclick = async () => { b.disabled = true; try { A.toast((await call(`/app/admin/claims/${b.dataset.id}`, json('POST', { approve: b.classList.contains('ok') }))).message); } catch (e) { A.toast(e.message); } draw(); }; });
         body.querySelectorAll('.blk').forEach((b) => { b.onclick = async () => { const on = b.textContent === 'Block'; if (on && !confirm('Block ' + b.dataset.e + '?')) return; try { await call('/app/admin/block', json('POST', { email: b.dataset.e, on })); } catch (e) { A.toast(e.message); } draw(); }; });
         body.querySelector('.adm-vb').onclick = async () => { try { A.toast('Webhook: ' + (await call('/telegram/viber/setup', json('POST'))).url); } catch (e) { A.toast(e.message); } };
