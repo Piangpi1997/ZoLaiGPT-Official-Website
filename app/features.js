@@ -2,12 +2,13 @@
 // Everything goes through the same signed-in /api/* calls as the Android app.
 let A; // helpers from app.js: api, t, tx, lang(), toast, openPlans, el, esc, user(), ask(text)
 
-import { openCrossRefs } from './xrefs.js?v=88';
-import { openTimeline } from './timeline.js?v=88';
-import { openBibleMaps } from './biblemap.js?v=88';
-import { openHarmony } from './harmony.js?v=88';
-import { recordRead, streak, chaptersRead, openReadingPlans } from './bibleday.js?v=88';
-import { byId as characterById, drawCharacter } from './characters.js?v=88';
+import { openCrossRefs } from './xrefs.js?v=89';
+import { openTimeline } from './timeline.js?v=89';
+import { openBibleMaps } from './biblemap.js?v=89';
+import { openHarmony } from './harmony.js?v=89';
+import { openPeople } from './people.js?v=89';
+import { recordRead, streak, chaptersRead, openReadingPlans } from './bibleday.js?v=89';
+import { byId as characterById, drawCharacter } from './characters.js?v=89';
 export function initFeatures(helpers) { A = helpers; }
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -519,6 +520,7 @@ export function openBible() {
           <button data-m="maps">${ICON('<path d="M9 4l-5 2v14l5-2 6 2 5-2V4l-5 2z"/><path d="M9 4v14M15 6v14"/>')}<span>${L('Bible maps', 'ကျမ်းစာ မြေပုံ', 'Lai Siangtho map')}</span></button>
           <button data-m="timeline">${ICON('<path d="M4 12h16M7 8v8M12 6v12M17 9v6"/>')}<span>${L('Timeline B.C.–A.D.', 'အချိန်ဇယား BC–AD', 'Hunbawl BC–AD')}</span></button>
           <button data-m="harmony">${ICON('<path d="M4 5h4v14H4zM10 5h4v14h-4zM16 5h4v14h-4z"/>')}<span>${L('Gospel harmony', 'ခရစ်ဝင် နှိုင်းယှဉ်', 'Lungdam thu kizui')}</span></button>
+          <button data-m="people">${ICON('<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 19c0-3 3-5 6-5s6 2 6 5M15 14c3 0 6 1.5 6 4.5"/>')}<span>${L('Bible people', 'ကျမ်းစာ လူပုဂ္ဂိုလ်များ', 'Lai Siangtho mite')}</span></button>
           <button data-m="news">${ICON('<rect x="3.5" y="5" width="17" height="14" rx="2"/><path d="M3.5 10h17M9 10v9"/>')}<span>${L('Bible news', 'ကျမ်းစာ သတင်း', 'Lai Siangtho thu')}</span></button>
         </div>
         <div class="rd-scroll"><div class="rd-page"><div class="rd-label"></div><div class="rd-num serif"></div><div class="verses"></div><div class="rd-copy"></div></div></div>
@@ -542,7 +544,7 @@ export function openBible() {
       const n = streak();
       st.textContent = `🔥 ${L(`${n}-day streak`, `${n} ရက် ဆက်တိုက်`, `ni ${n} kizom`)} · ${L(`${chaptersRead()} chapters read`, `အခန်း ${chaptersRead()} ဖတ်ပြီး`, `cang ${chaptersRead()} sim zo`)}`;
     };
-    menu.onclick = (e) => { const m = e.target.closest('button')?.dataset.m; menu.hidden = true; if (m === 'marks') marks(); if (m === 'versions') versionsPage(); if (m === 'news') A.openDiscover(true); if (m === 'plans') openReadingPlans(A, (b, c) => { pos = { ...pos, b, c }; load(); }); if (m === 'timeline') openTimeline(A, (b, c) => { pos = { ...pos, b, c }; load(); }); if (m === 'maps') openBibleMaps(A, (b, c) => { pos = { ...pos, b, c }; load(); }); if (m === 'harmony') openHarmony(A, (b, c) => { pos = { ...pos, b, c }; load(); }); };
+    menu.onclick = (e) => { const m = e.target.closest('button')?.dataset.m; menu.hidden = true; if (m === 'marks') marks(); if (m === 'versions') versionsPage(); if (m === 'news') A.openDiscover(true); if (m === 'plans') openReadingPlans(A, (b, c) => { pos = { ...pos, b, c }; load(); }); if (m === 'timeline') openTimeline(A, (b, c) => { pos = { ...pos, b, c }; load(); }); if (m === 'maps') openBibleMaps(A, (b, c) => { pos = { ...pos, b, c }; load(); }); if (m === 'harmony') openHarmony(A, (b, c) => { pos = { ...pos, b, c }; load(); }); if (m === 'people') openPeople(A, (b, c) => { pos = { ...pos, b, c }; load(); }); };
     $('.search', body).onclick = search;
     $('.theme', body).onclick = () => { prefs.theme = { normal: 'sepia', sepia: 'night', night: 'normal' }[prefs.theme]; apply(); };
     $('.tt', body).onclick = settings;
