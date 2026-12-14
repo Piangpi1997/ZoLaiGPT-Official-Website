@@ -7,29 +7,29 @@ import {
   getAuth, onAuthStateChanged, signInWithEmailAndPassword, signInWithPopup,
   GoogleAuthProvider, signOut,
 } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
-import { initFeatures, openLive, openBible, openPdf, closeView, openView, readSSE } from './features.js?v=83';
-import { initScreens, openDiscover, openPlansScreen, prefetchNews } from './screens.js?v=83';
-import { protectMath, restoreMath, renderMath } from './math.js?v=83';
-import { initCode, codeCards } from './code.js?v=83';
-import { openCodingClass } from './coding.js?v=83';
-import { initOffline, openOffline } from './offline.js?v=83';
-import { homeVerse } from './bibleday.js?v=83';
-import { initLearn, teach, suggestBetter } from './learn.js?v=83';
-import { initLiveCards, addCard, cardsNode } from './livecards.js?v=83';
-import { initLens, openLens } from './lens.js?v=83';
-import { initNotebook, openNotebook, pin as pinNote, PIN_IC } from './notebook.js?v=83';
-import { initMemory, openAskChats } from './memory.js?v=83';
-import { initMore, openProfile, openGems, openAttach, popMenu, rowSheet, gemAvatar, IC } from './more.js?v=83';
-import { openImageViewer } from './imgedit.js?v=83';
-import { initTabs, renderTabbar, openMore, openCharacters, closeTabPages, currentCharacter, characterId, setOwner, meAvatar, meHandle, meAvatarOn, HUB, openHub } from './tabs.js?v=83';
-import { mountCharacter } from './characters.js?v=83';
-import { initGlass } from './glass.js?v=83';
-import { initStudio, openInterpreter, openPodcast, openCanvas, openVideo, openMusic, openRumorCheck, openDocHelper, openFactCheck, openFamilyTree, openBibleClass, openDictionary } from './studio.js?v=83';
-import { initPlugins, openPlugins, enabledPlugins, afterConnect } from './plugins.js?v=83';
-import { initPlatform, openGemStore, openTeams, openTelegram, openComputer, openAdmin, openMcp, openStudy, activeTeam, isAdmin, shareGem } from './platform.js?v=83';
-import { initUsage, openUsage } from './usage.js?v=83';
-import { initLibrary, openLibrary, openProjects, openTeach, keepImage, moveToProject } from './library.js?v=83';
-import { initAgent, learnOn, addMemories, memoryChanged, memorySwitches, syncChanged, chatDeleted, pullAll, runResearch, researchCard, runDueTasks, openTasks, runAgentTask, agentCard, draftCards, followJob, AGENT_TEMPLATES, knowledgeOn, openKnowledge } from './agent.js?v=83';
+import { initFeatures, openLive, openBible, openPdf, closeView, openView, readSSE } from './features.js?v=84';
+import { initScreens, openDiscover, openPlansScreen, prefetchNews } from './screens.js?v=84';
+import { protectMath, restoreMath, renderMath } from './math.js?v=84';
+import { initCode, codeCards } from './code.js?v=84';
+import { openCodingClass } from './coding.js?v=84';
+import { initOffline, openOffline } from './offline.js?v=84';
+import { homeVerse } from './bibleday.js?v=84';
+import { initLearn, teach, suggestBetter } from './learn.js?v=84';
+import { initLiveCards, addCard, cardsNode } from './livecards.js?v=84';
+import { initLens, openLens } from './lens.js?v=84';
+import { initNotebook, openNotebook, pin as pinNote, PIN_IC } from './notebook.js?v=84';
+import { initMemory, openAskChats } from './memory.js?v=84';
+import { initMore, openProfile, openGems, openAttach, popMenu, rowSheet, gemAvatar, IC } from './more.js?v=84';
+import { openImageViewer } from './imgedit.js?v=84';
+import { initTabs, renderTabbar, openMore, openCharacters, closeTabPages, currentCharacter, characterId, setOwner, meAvatar, meHandle, meAvatarOn, HUB, openHub } from './tabs.js?v=84';
+import { mountCharacter } from './characters.js?v=84';
+import { initGlass } from './glass.js?v=84';
+import { initStudio, openInterpreter, openPodcast, openCanvas, openVideo, openMusic, openRumorCheck, openDocHelper, openFactCheck, openFamilyTree, openBibleClass, openDictionary } from './studio.js?v=84';
+import { initPlugins, openPlugins, enabledPlugins, afterConnect } from './plugins.js?v=84';
+import { initPlatform, openGemStore, openTeams, openTelegram, openComputer, openAdmin, openMcp, openStudy, activeTeam, isAdmin, shareGem } from './platform.js?v=84';
+import { initUsage, openUsage } from './usage.js?v=84';
+import { initLibrary, openLibrary, openProjects, openTeach, keepImage, moveToProject } from './library.js?v=84';
+import { initAgent, learnOn, addMemories, memoryChanged, memorySwitches, syncChanged, chatDeleted, pullAll, runResearch, researchCard, runDueTasks, openTasks, runAgentTask, agentCard, draftCards, followJob, AGENT_TEMPLATES, knowledgeOn, openKnowledge } from './agent.js?v=84';
 
 // Public web client configuration (the same as /assets/js/auth.js) — not a secret.
 const firebaseConfig = {
@@ -1083,7 +1083,7 @@ $('#micBtn').onclick = async () => {
       $('#micBtn').classList.remove('rec'); input.placeholder = t('Ask Zolai GPT');
       const rate = ctx.sampleRate; ctx.close().catch(() => {});
       if (!heard) return;
-      const { encodeWav } = await import('./features.js?v=83');
+      const { encodeWav } = await import('./features.js?v=84');
       const form = new FormData();
       form.append('file', new Blob([encodeWav(chunks, rate, 16000)], { type: 'audio/wav' }), 'speech.wav');
       form.append('language', { zom: 'ctd' }[lang] || (AI_LANG[lang] ? lang : 'en'));
@@ -1133,11 +1133,13 @@ input.addEventListener('input', () => { input.style.height = 'auto'; input.style
 input.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && matchMedia('(pointer:fine)').matches) { e.preventDefault(); $('#composer').requestSubmit(); } });
 $('#composer').onsubmit = (e) => {
   e.preventDefault();
-  if (controller) { controller.abort(); return; }
+  if (controller) { buzz(25); controller.abort(); return; }
   if (!input.value.trim() && !pending.length && !docs.length) { openLive(); return; }
-  send(input.value);
+  buzz(10); send(input.value);
 };
 
+/** Haptics (phones that support it): a tick on send, on stop and when an answer ends; off in Profile. */
+function buzz(pattern) { try { if (store.get('zgapp-haptics', true)) navigator.vibrate?.(pattern); } catch { /* not supported */ } }
 function send(text) {
   text = String(text || '').trim();
   if ((!text && !pending.length && !docs.length) || controller) return;
@@ -1278,6 +1280,7 @@ async function ask(research = false, agentRun = false, fresh = false) {
   }
   bot.pending = false;
   if (!bot.text && !bot.error && !bot.files && !bot.links && !bot.pics && !bot.drafts) bot.error = t('failed');
+  if (!controller?.signal.aborted) buzz([6, 60, 6]);
   controller = null; updateSend(); updateLast();
   current.updated = Date.now();
   saveChats();

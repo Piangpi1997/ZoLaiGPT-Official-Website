@@ -1,8 +1,8 @@
 // Zolai GPT web app — Profile (settings), Gems, the "+" attach sheet and the
 // chat menus, as in the Android app.
-import { improveOn, openMyData } from './learn.js?v=83';
-import { openView, closeView } from './features.js?v=83';
-import { openGemStore, shareGem } from './platform.js?v=83';
+import { improveOn, openMyData } from './learn.js?v=84';
+import { openView, closeView } from './features.js?v=84';
+import { openGemStore, shareGem } from './platform.js?v=84';
 let A;
 export function initMore(helpers) { A = helpers; }
 const $ = (s, r = document) => r.querySelector(s);
@@ -248,11 +248,11 @@ export function openProfile() {
         <div class="pg-sec">${esc(L('Look', 'ပုံစံ', 'Deihdan'))}</div>
         <div class="pgroup">${row(IC.moon, L('Theme', 'Theme', 'Muhdan'), { system: L('System', 'ဖုန်းအတိုင်း', 'Phone bang'), light: L('Light', 'အလင်း', 'Vak'), dark: L('Dark', 'အမှောင်', 'Mial') }[v('zgapp-theme', 'system')], 'theme')}${row(IC.tt, L('Text size', 'စာလုံးအရွယ်', 'Laimal lianzah'), { s: L('Small', 'သေး', 'Neu'), m: L('Normal', 'ပုံမှန်', 'Pangngai'), l: L('Large', 'ကြီး', 'Lian') }[v('zgapp-size', 'm')], 'size')}${row(IC.palette, L('Chat colour', 'Chat အရောင်', 'Chat rong'), L(...(TINTS.find((x) => x[0] === v('zgapp-tint', 'purple')) || TINTS[0])[2]), 'tint', `<span class="tint-dot" style="background:${(TINTS.find((x) => x[0] === v('zgapp-tint', 'purple')) || TINTS[0])[1]}"></span>`)}${row(IC.book, L('Verse of the day on home', 'ပင်မမှာ ယနေ့ ကျမ်းချက်', 'Inn ah tuni Lai Siangtho'), v('zgapp-votd', true) ? L('On', 'ဖွင့်', 'On') : L('Off', 'ပိတ်', 'Off'), 'votd')}</div>
         <div class="pg-sec">${esc(L('AI and voice', 'AI နဲ့ အသံ', 'AI le aw'))}</div>
-        <div class="pgroup">${row(IC.voice, L('AI personality', 'AI ပုံစံ', 'AI ziadan'), persLabel(v('zgapp-personality', 'Default')), 'pers')}${row(IC.tt, L('Long answers in old chats', 'Chat ဟောင်းက အဖြေရှည်', 'Chat lui dawnna sau'), v('zgapp-zoom', true) ? L('Short first', 'အတိုအရင်', 'A tom masa') : L('Full', 'အပြည့်', 'A bup'), 'zoom')}${row(IC.book, L('Tap a word for its meaning', 'စကားလုံး နှိပ်ရင် အဓိပ္ပာယ်', 'Kammal hen leh a deihna'), v('zgapp-lens', true) ? L('On', 'ဖွင့်', 'On') : L('Off', 'ပိတ်', 'Off'), 'lens')}${row(IC.voice, L('Live voice', 'Live အသံ', 'Live aw'), v('zgapp-voice', 'Aoede'), 'voice')}${row(IC.book, 'Tedim Lai Siangtho', v('zgapp-bible2', { v: 'TB77' }).v, 'bible')}</div>
+        <div class="pgroup">${row(IC.voice, L('AI personality', 'AI ပုံစံ', 'AI ziadan'), persLabel(v('zgapp-personality', 'Default')), 'pers')}${row(IC.tt, L('Long answers in old chats', 'Chat ဟောင်းက အဖြေရှည်', 'Chat lui dawnna sau'), v('zgapp-zoom', true) ? L('Short first', 'အတိုအရင်', 'A tom masa') : L('Full', 'အပြည့်', 'A bup'), 'zoom')}${row(IC.book, L('Tap a word for its meaning', 'စကားလုံး နှိပ်ရင် အဓိပ္ပာယ်', 'Kammal hen leh a deihna'), v('zgapp-lens', true) ? L('On', 'ဖွင့်', 'On') : L('Off', 'ပိတ်', 'Off'), 'lens')}${row(IC.phone, L('Vibrate on send and answer', 'ပို့/ဖြေပြီးရင် တုန်ခါ', 'Thot ciangin ling'), v('zgapp-haptics', true) ? L('On', 'ဖွင့်', 'On') : L('Off', 'ပိတ်', 'Off'), 'haptics')}${row(IC.voice, L('Live voice', 'Live အသံ', 'Live aw'), v('zgapp-voice', 'Aoede'), 'voice')}${row(IC.book, 'Tedim Lai Siangtho', v('zgapp-bible2', { v: 'TB77' }).v, 'bible')}</div>
         <div class="pg-sec">${esc(L('Data and privacy', 'Data နဲ့ ကိုယ်ရေး', 'Data le kidalna'))}</div>
         <div class="pgroup">${row(IC.shield, L('Help improve Zolai GPT', 'Zolai GPT ကို ကူညီ', 'Zolai GPT huh'), improveOn() ? L('On', 'ဖွင့်', 'On') : L('Off', 'ပိတ်', 'Off'), 'improve')}${row(IC.bookmark, L('Export my data', 'ကိုယ့် data ထုတ်ယူ', 'Ka data la khia'), 'JSON', 'export')}${row(IC.shield, L('Privacy & terms', 'Privacy နဲ့ စည်းကမ်း', 'Privacy leh thukhun'), '', 'privacy')}</div>
         <div class="pg-sec">${esc(L('Help', 'အကူအညီ', 'Huhna'))}</div>
-        <div class="pgroup">${row(IC.help, L('Help centre', 'အကူအညီ', 'Huhna mun'), '', 'help')}${row(IC.info, L("What's new", 'အသစ်တွေ', 'A thak te'), 'v83', 'news')}${row(IC.phone, 'Android app', '4.6.0', 'android')}${row(IC.info, 'About Zolai GPT', 'Web · 4.1', 'about')}</div>
+        <div class="pgroup">${row(IC.help, L('Help centre', 'အကူအညီ', 'Huhna mun'), '', 'help')}${row(IC.info, L("What's new", 'အသစ်တွေ', 'A thak te'), 'v84', 'news')}${row(IC.phone, 'Android app', '4.6.0', 'android')}${row(IC.info, 'About Zolai GPT', 'Web · 4.1', 'about')}</div>
         <div class="pgroup">${row(IC.out, L('Sign out', 'ထွက်မယ်', 'Paikhia'), '', 'out').replace('class="prow"', 'class="prow danger"')}</div>
       </div>`;
       // Settings search: hide rows that do not match, and groups left empty.
@@ -288,6 +288,7 @@ export function openProfile() {
       else if (r === 'family') openFamily(draw);
       else if (r === 'pers') pick(L('AI personality', 'AI ပုံစံ', 'AI ziadan'), PERS.map((k) => [k, persLabel(k)]), v('zgapp-personality', 'Default'), (k) => store.set('zgapp-personality', k));
       else if (r === 'lens') { store.set('zgapp-lens', !v('zgapp-lens', true)); draw(); }
+      else if (r === 'haptics') { store.set('zgapp-haptics', !v('zgapp-haptics', true)); draw(); }
       else if (r === 'zoom') { store.set('zgapp-zoom', !v('zgapp-zoom', true)); draw(); }
       else if (r === 'votd') { const on = !v('zgapp-votd', true); store.set('zgapp-votd', on); if (!on) document.querySelector('#empty .votd')?.remove(); draw(); }
       else if (r === 'sc-projects') A.openProjects();
@@ -329,6 +330,7 @@ function meCard(c) {
 function whatsNew() {
   const w = document.createElement('div');
   const items = [
+    ['v84', L('Haptics: on phones, a light tick when you send, when you stop and when an answer ends. Turn it off in Profile › Vibrate on send and answer.', 'Haptics: ဖုန်းမှာ ပို့တဲ့အချိန်၊ ရပ်တဲ့အချိန်နဲ့ အဖြေပြီးတဲ့အချိန် နည်းနည်း တုန်ခါတယ်။ Profile ထဲမှာ ပိတ်လို့ရတယ်။', 'Thot ciangin ling.')],
     ['v83', L('Offline queue: a question you send without internet waits (⏳) and goes out by itself when you are back online.', 'Offline queue: အင်တာနက် မရှိချိန် ပို့တဲ့ မေးခွန်းက ⏳ နဲ့ စောင့်ပြီး အင်တာနက် ပြန်ရရင် အလိုလို ပို့ပေးတယ်။', 'Internet om kik ciangin thot ding.')],
     ['v82', L('Archive now has Undo for 5 seconds, like delete. On Android, deleting a chat also gives Undo instead of asking “Are you sure?”.', 'Archive လုပ်ရင်လည်း ၅ စက္ကန့်အတွင်း ပြန်ယူ (Undo) လို့ရပြီ။ Android မှာ chat ဖျက်ရင်လည်း "သေချာလား" မမေးတော့ဘဲ Undo ပြတယ်။', 'Archive zong Lakkik thei.')],
     ['v81', L('Bible timeline: each era now shows what the world around was doing, from Egypt and Babylon to Persia, Greece and Rome.', 'ကျမ်းစာ အချိန်ဇယား: ခေတ်တိုင်းမှာ အီဂျစ်၊ ဗာဗုလုန်ကနေ ပါရှား၊ ဂရိ၊ ရောမ အထိ ကမ္ဘာ့အခြေအနေကို ယှဉ်ပြတယ်။', 'Hunbawl: hun khempeuh ah leitung thute zong en thei.')],
