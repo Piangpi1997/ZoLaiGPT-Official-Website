@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Shared chat · Zolai GPT</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/app/icons/icon-192.png">
+<link rel="preload" href="/app/fonts/google-sans-flex.woff2" as="font" type="font/woff2" crossorigin>
+<script src="/app/vendor/marked.min.js" defer></script>
+<script src="/app/vendor/purify.min.js" defer></script>
+<style>
+@font-face{font-family:'GSF';src:url(/app/fonts/google-sans-flex.woff2) format('woff2');font-display:swap}
+:root{--bg:#fff;--text:#1f1f1f;--muted:#5f6368;--line:#e3e3e3;--bubble:#f0f4f9;--link:#1a62e8}
+@media (prefers-color-scheme:dark){:root{--bg:#131314;--text:#e3e3e3;--muted:#9aa0a6;--line:#333;--bubble:#282a2c;--link:#8ab4f8}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 GSF,system-ui,-apple-system,'Segoe UI',Roboto,'Noto Sans Myanmar',sans-serif}
+header{position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--line);padding:12px 16px;display:flex;align-items:center;gap:10px;z-index:1}
+header img{width:28px;height:28px;border-radius:8px}
+header b{flex:1;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header a{color:var(--text);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:14px;white-space:nowrap}
+main{max-width:760px;margin:0 auto;padding:16px 16px 80px}
+.note{color:var(--muted);font-size:13px;margin:4px 0 18px}
+.user{margin:18px 0 8px auto;max-width:85%;width:fit-content;background:var(--bubble);border-radius:20px 20px 6px 20px;padding:10px 16px;white-space:pre-wrap;overflow-wrap:anywhere}
+.bot{overflow-wrap:anywhere}
+.bot pre{overflow:auto;background:var(--bubble);border-radius:12px;padding:12px;font-size:14px}
+.bot table{border-collapse:collapse;display:block;overflow:auto}.bot td,.bot th{border:1px solid var(--line);padding:6px 10px}
+.bot img{max-width:100%}
+a{color:var(--link)}
+.err{color:var(--muted);text-align:center;margin-top:60px}
+</style>
+</head>
+<body>
+<header><img src="/app/icons/icon-192.png" alt=""><b id="title">Zolai GPT</b><a href="/app/">Try Zolai GPT</a></header>
+<main><div id="note" class="note"></div><div id="chat"><p class="err">Loading…</p></div></main>
+<script>
+// A shared chat (read-only): /s/?<id>. The copy was taken when it was shared.
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const md = (t) => window.marked && window.DOMPurify ? DOMPurify.sanitize(marked.parse(t, { breaks: true, gfm: true })) : esc(t).replace(/\n/g, '<br>');
+addEventListener('DOMContentLoaded', async () => {
+  const id = (location.search.slice(1).split('&')[0] || '').trim();
+  const box = document.getElementById('chat');
+  if (!/^[A-Za-z0-9]{10}$/.test(id)) { box.innerHTML = '<p class="err">This link is not right.</p>'; return; }
+  try {
+    const r = await fetch('/api/shared/' + id);
+    const d = await r.json();
+    if (!r.ok) { box.innerHTML = `<p class="err">${esc(d.message || 'This shared chat was deleted.')}</p>`; return; }
+    document.title = d.title + ' · Zolai GPT';
+    document.getElementById('title').textContent = d.title;
+    document.getElementById('note').textContent = 'Shared from Zolai GPT on ' + new Date(d.created).toLocaleDateString() + '. Answers by AI can be wrong; check important facts.';
+    box.innerHTML = d.messages.map((m) => m.role === 'user' ? `<div class="user">${esc(m.text)}</div>` : `<div class="bot">${md(m.text)}</div>`).join('');
+    box.querySelectorAll('.bot a').forEach((a) => { a.target = '_blank'; a.rel = 'noopener noreferrer nofollow'; });
+  } catch { box.innerHTML = '<p class="err">Could not open this chat. Check your connection.</p>'; }
+});
+</script>
+</body>
+</html>

@@ -7,27 +7,27 @@ import {
   getAuth, onAuthStateChanged, signInWithEmailAndPassword, signInWithPopup,
   GoogleAuthProvider, signOut,
 } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
-import { initFeatures, openLive, openBible, openPdf, closeView, openView, readSSE } from './features.js?v=63';
-import { initScreens, openDiscover, openPlansScreen, prefetchNews } from './screens.js?v=63';
-import { protectMath, restoreMath, renderMath } from './math.js?v=63';
-import { initCode, codeCards } from './code.js?v=63';
-import { openCodingClass } from './coding.js?v=63';
-import { homeVerse } from './bibleday.js?v=63';
-import { initLearn, teach, suggestBetter } from './learn.js?v=63';
-import { initLiveCards, addCard, cardsNode } from './livecards.js?v=63';
-import { initLens, openLens } from './lens.js?v=63';
-import { initNotebook, openNotebook, pin as pinNote, PIN_IC } from './notebook.js?v=63';
-import { initMore, openProfile, openGems, openAttach, popMenu, rowSheet, gemAvatar, IC } from './more.js?v=63';
-import { openImageViewer } from './imgedit.js?v=63';
-import { initTabs, renderTabbar, openMore, openCharacters, closeTabPages, currentCharacter, characterId, setOwner, meAvatar, meHandle, meAvatarOn, HUB, openHub } from './tabs.js?v=63';
-import { mountCharacter } from './characters.js?v=63';
-import { initGlass } from './glass.js?v=63';
-import { initStudio, openInterpreter, openPodcast, openCanvas, openVideo, openMusic } from './studio.js?v=63';
-import { initPlugins, openPlugins, enabledPlugins, afterConnect } from './plugins.js?v=63';
-import { initPlatform, openGemStore, openTeams, openTelegram, openComputer, openAdmin, openMcp, openStudy, activeTeam, isAdmin, shareGem } from './platform.js?v=63';
-import { initUsage, openUsage } from './usage.js?v=63';
-import { initLibrary, openLibrary, openProjects, openTeach, keepImage, moveToProject } from './library.js?v=63';
-import { initAgent, learnOn, addMemories, memoryChanged, memorySwitches, syncChanged, chatDeleted, pullAll, runResearch, researchCard, runDueTasks, openTasks, runAgentTask, agentCard, draftCards, followJob, AGENT_TEMPLATES, knowledgeOn, openKnowledge } from './agent.js?v=63';
+import { initFeatures, openLive, openBible, openPdf, closeView, openView, readSSE } from './features.js?v=64';
+import { initScreens, openDiscover, openPlansScreen, prefetchNews } from './screens.js?v=64';
+import { protectMath, restoreMath, renderMath } from './math.js?v=64';
+import { initCode, codeCards } from './code.js?v=64';
+import { openCodingClass } from './coding.js?v=64';
+import { homeVerse } from './bibleday.js?v=64';
+import { initLearn, teach, suggestBetter } from './learn.js?v=64';
+import { initLiveCards, addCard, cardsNode } from './livecards.js?v=64';
+import { initLens, openLens } from './lens.js?v=64';
+import { initNotebook, openNotebook, pin as pinNote, PIN_IC } from './notebook.js?v=64';
+import { initMore, openProfile, openGems, openAttach, popMenu, rowSheet, gemAvatar, IC } from './more.js?v=64';
+import { openImageViewer } from './imgedit.js?v=64';
+import { initTabs, renderTabbar, openMore, openCharacters, closeTabPages, currentCharacter, characterId, setOwner, meAvatar, meHandle, meAvatarOn, HUB, openHub } from './tabs.js?v=64';
+import { mountCharacter } from './characters.js?v=64';
+import { initGlass } from './glass.js?v=64';
+import { initStudio, openInterpreter, openPodcast, openCanvas, openVideo, openMusic } from './studio.js?v=64';
+import { initPlugins, openPlugins, enabledPlugins, afterConnect } from './plugins.js?v=64';
+import { initPlatform, openGemStore, openTeams, openTelegram, openComputer, openAdmin, openMcp, openStudy, activeTeam, isAdmin, shareGem } from './platform.js?v=64';
+import { initUsage, openUsage } from './usage.js?v=64';
+import { initLibrary, openLibrary, openProjects, openTeach, keepImage, moveToProject } from './library.js?v=64';
+import { initAgent, learnOn, addMemories, memoryChanged, memorySwitches, syncChanged, chatDeleted, pullAll, runResearch, researchCard, runDueTasks, openTasks, runAgentTask, agentCard, draftCards, followJob, AGENT_TEMPLATES, knowledgeOn, openKnowledge } from './agent.js?v=64';
 
 // Public web client configuration (the same as /assets/js/auth.js) — not a secret.
 const firebaseConfig = {
@@ -549,9 +549,39 @@ function openChat(id, gem) {
   $('#modelName').hidden = !!current.gem;
 }
 const L3 = (en, my, zom) => ({ en, my, zom })[lang] || en;
+// Share a chat: a read-only link anyone can open (a copy taken now), or the text itself.
+function shareChat(c) {
+  const asText = () => { const text = c.messages.map((m) => (m.role === 'user' ? '🙂 ' : '🤖 ') + (m.text || '')).join('\n\n'); if (navigator.share) navigator.share({ title: c.title, text }).catch(() => {}); else navigator.clipboard.writeText(text).then(() => toast(t('Copied'))); };
+  rowSheet(L3('Share chat', 'Chat မျှဝေ', 'Houlimna hawmsawn'), [
+    { icon: IC.share, label: L3('Share a link (read-only)', 'Link နဲ့ မျှဝေ (ဖတ်ရုံ)', 'Link tawh hawm'), run: async () => {
+      toast(L3('Making a link…', 'Link လုပ်နေ…', 'Link bawl lai…'));
+      try {
+        const r = await api('/share', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ title: c.title, messages: c.messages.filter((m) => m.text && !m.pending).map((m) => ({ role: m.role === 'user' ? 'user' : 'model', text: m.text })) }) });
+        const d = await r.json().catch(() => ({}));
+        if (!r.ok || !d.url) { toast(d.message || t('failed')); return; }
+        if (navigator.share) navigator.share({ title: c.title, url: d.url }).catch(() => {}); else navigator.clipboard.writeText(d.url).then(() => toast(L3('Link copied. Anyone with it can read this chat.', 'Link ကူးပြီး။ Link ရှိသူ ဖတ်နိုင်ပါတယ်။', 'Link copy zo.')));
+      } catch { toast(t('failed')); }
+    } },
+    { icon: I.copy, label: L3('Share as text', 'စာသားအဖြစ် မျှဝေ', 'Laimal in hawm'), run: asText },
+    { icon: IC.archive, label: L3('Your shared links', 'မျှဝေထားတဲ့ link များ', 'Na link hawm te'), run: openSharedLinks },
+  ]);
+}
+async function openSharedLinks() {
+  const w = el('div', 'shl'); w.innerHTML = `<h3>${esc(L3('Your shared links', 'မျှဝေထားတဲ့ link များ', 'Na link hawm te'))}</h3><p class="muted">${esc(L3('Anyone with a link can read that chat as it was when shared. Delete a link to stop it.', 'Link ရှိသူတိုင်း မျှဝေခဲ့တုန်းက chat ကို ဖတ်နိုင်ပါတယ်။ ရပ်ချင်ရင် ဖျက်ပါ။', 'Link nei peuh in a sim thei hi.'))}</p><div class="shl-list"><p class="muted shimmer">…</p></div>`;
+  openSheet(w);
+  const list = w.querySelector('.shl-list');
+  const r = await api('/share').catch(() => null); const d = r?.ok ? await r.json() : { shares: [] };
+  list.innerHTML = d.shares?.length ? '' : `<p class="muted">${esc(L3('No shared links yet.', 'မျှဝေထားတာ မရှိသေးပါ။', 'Om nailo.'))}</p>`;
+  for (const s of d.shares || []) {
+    const row = el('div', 'vrow', `<span><b>${esc(s.title)}</b><small>${esc(new Date(s.created).toLocaleDateString())} · ${s.views} ${esc(L3('views', 'ကြိမ် ကြည့်', 'en'))}</small></span><button class="btn glass sm shl-copy">${esc(L3('Copy', 'Copy', 'Copy'))}</button><button class="btn glass sm shl-del">✕</button>`);
+    row.querySelector('.shl-copy').onclick = () => navigator.clipboard.writeText(s.url).then(() => toast(t('Copied')));
+    row.querySelector('.shl-del').onclick = async () => { const x = await api('/share/' + s.id, { method: 'DELETE' }).catch(() => null); if (x?.ok) row.remove(); else toast(t('failed')); };
+    list.append(row);
+  }
+}
 function chatActions(c) {
   return [
-    { icon: IC.share, label: L3('Share chat', 'Chat မျှဝေ', 'Houlimna hawmsawn'), run: () => { const text = c.messages.map((m) => (m.role === 'user' ? '🙂 ' : '🤖 ') + (m.text || '')).join('\n\n'); if (navigator.share) navigator.share({ title: c.title, text }).catch(() => {}); else navigator.clipboard.writeText(text).then(() => toast(t('Copied'))); } },
+    { icon: IC.share, label: L3('Share chat', 'Chat မျှဝေ', 'Houlimna hawmsawn'), run: () => shareChat(c) },
     { icon: IC.pin, label: c.pinned ? L3('Unpin', 'Pin ဖြုတ်', 'Pin phiat') : 'Pin', run: () => { c.pinned = !c.pinned; saveChats(); renderChatList(); } },
     { icon: IC.edit, label: L3('Rename', 'နာမည်ပြောင်း', 'Min khel'), run: () => { const n = prompt(L3('Rename', 'နာမည်ပြောင်း', 'Min khel'), c.title); if (n && n.trim()) { c.title = n.trim().slice(0, 80); saveChats(); renderChatList(); } } },
     { icon: IC.archive, label: c.project ? L3('Move or remove project', 'Project ပြောင်း', 'Project khel') : L3('Move to project', 'Project ထဲ ရွှေ့', 'Project ah suan'), run: () => moveToProject(c, () => { saveChats(); renderChatList(); if (c === current) { $('#headName').textContent = c.gem ? c.gem.name : 'Zolai GPT'; $('#modelName').hidden = !!c.gem; } }) },
@@ -1017,7 +1047,7 @@ $('#micBtn').onclick = async () => {
       $('#micBtn').classList.remove('rec'); input.placeholder = t('Ask Zolai GPT');
       const rate = ctx.sampleRate; ctx.close().catch(() => {});
       if (!heard) return;
-      const { encodeWav } = await import('./features.js?v=63');
+      const { encodeWav } = await import('./features.js?v=64');
       const form = new FormData();
       form.append('file', new Blob([encodeWav(chunks, rate, 16000)], { type: 'audio/wav' }), 'speech.wav');
       form.append('language', { zom: 'ctd' }[lang] || (AI_LANG[lang] ? lang : 'en'));
