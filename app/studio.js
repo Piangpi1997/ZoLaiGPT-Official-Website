@@ -1,5 +1,5 @@
 // Zolai GPT web app — Studio: Live Interpreter, Audio Overview (podcast), Canvas, Video.
-import { openView, closeView, readSSE, encodeWav } from './features.js?v=68';
+import { openView, closeView, readSSE, encodeWav } from './features.js?v=69';
 
 let A; // helpers from app.js: api, lang(), aiLang(), toast, esc, md, openPlans, voice()
 export function initStudio(helpers) { A = helpers; }
@@ -575,5 +575,103 @@ export function openDocHelper() {
       } catch { out.innerHTML = `<p class="err-box">${A.esc(L('Could not read it. Check your connection.', 'မဖတ်နိုင်ပါ။', 'Sim thei lo.'))}</p>`; }
       finally { go.disabled = false; }
     };
+  });
+}
+
+// ---------- Family Tree (Khang): family stories become a tree; ask about it ----------
+export function openFamilyTree() {
+  openView(L('Family Tree', 'မိသားစု မျိုးရိုးပင်', 'Khang'), (body) => {
+    let tree = { people: [] };
+    body.innerHTML = `<div class="page rc kh">
+      <p class="muted">${A.esc(L('Tell your family history: who married whom, their children, villages and years. Zolai GPT draws the tree. Tell more stories to grow it.', 'မိသားစု သမိုင်းကို ပြောပြပါ: ဘယ်သူ ဘယ်သူနဲ့ လက်ထပ်၊ သားသမီး၊ ရွာ၊ ခုနှစ်။ မျိုးရိုးပင် ဆွဲပေးမယ်။ ထပ်ပြောရင် ထပ်ကြီးလာမယ်။', 'Na khang tangthu gen in: kua in kua a teen, a ta te, khua le kum. Khang hong bawl ding hi.'))}</p>
+      <textarea class="rc-in kh-story" rows="5" maxlength="12000" placeholder="${A.esc(L('e.g. My grandfather Pau Khan was born in Tedim in 1920. He married Niang Cing. Their children were Thang Lian and Cing Huai.', 'ဥပမာ ကျွန်တော့်အဘိုး Pau Khan ကို ၁၉၂၀ မှာ Tedim မှာ မွေးတယ်။ Niang Cing နဲ့ လက်ထပ်တယ်…', 'e.g. Ka pu Pau Khan Tedim ah 1920 in suak hi. Niang Cing a teen hi…'))}"></textarea>
+      <button class="btn dark kh-add">${A.esc(L('Add to the tree', 'မျိုးရိုးပင်ထဲ ထည့်', 'Khang ah koih'))}</button>
+      <div class="kh-msg"></div>
+      <div class="kh-tree"></div>
+      <div class="kh-askbox" hidden>
+        <div class="pg-sec">${A.esc(L('Ask about your family', 'မိသားစုအကြောင်း မေး', 'Na innkuan thu dong'))}</div>
+        <input class="rc-in kh-q" maxlength="500" placeholder="${A.esc(L('e.g. How is Cing Huai related to me?', 'ဥပမာ Cing Huai က ကျွန်တော်နဲ့ ဘာတော်လဲ', 'e.g. Cing Huai bang ka hi a?'))}">
+        <button class="btn glass kh-ask">${A.esc(L('Ask', 'မေး', 'Dong'))}</button>
+        <div class="kh-ans"></div>
+      </div></div>`;
+    const msg = $('.kh-msg', body), box = $('.kh-tree', body);
+    const draw = () => {
+      const ps = tree.people || [];
+      $('.kh-askbox', body).hidden = !ps.length;
+      if (!ps.length) { box.innerHTML = `<p class="muted">${A.esc(L('No one yet. Start with your grandparents.', 'လူ မရှိသေးပါ။ အဘိုးအဘွားကနေ စပါ။', 'Mi om nai lo.'))}</p>`; return; }
+      const byId = new Map(ps.map((p) => [p.id, p])), done = new Set();
+      const kids = (ids) => ps.filter((c) => c.parents.some((x) => ids.includes(x)));
+      const card = (p) => `<button class="kh-p" data-id="${A.esc(p.id)}"><b>${A.esc(p.name)}</b><small>${A.esc([p.born && `${p.born}${p.died ? '–' + p.died : ''}`, p.village].filter(Boolean).join(' · '))}</small></button>`;
+      const node = (p, depth) => {
+        if (done.has(p.id) || depth > 12) return '';
+        done.add(p.id);
+        const sp = p.spouses.map((x) => byId.get(x)).filter((s) => s && !done.has(s.id));
+        sp.forEach((s) => done.add(s.id));
+        const ch = kids([p.id, ...sp.map((s) => s.id)]).filter((c) => !done.has(c.id));
+        return `<div class="kh-n"><div class="kh-c">${card(p)}${sp.map((s) => `<span class="kh-amp">♥</span>${card(s)}`).join('')}</div>${ch.length ? `<div class="kh-kids">${ch.map((c) => node(c, depth + 1)).join('')}</div>` : ''}</div>`;
+      };
+      const roots = ps.filter((p) => !p.parents.length && !p.spouses.some((s) => byId.get(s)?.parents.length));
+      let html = roots.map((p) => node(p, 0)).join('');
+      html += ps.filter((p) => !done.has(p.id)).map((p) => node(p, 0)).join('');
+      box.innerHTML = `<div class="pg-sec">${A.esc(L('Your tree', 'မျိုးရိုးပင်', 'Na khang'))} · ${ps.length}</div><div class="kh-wrap">${html}</div>`;
+      box.querySelectorAll('.kh-p').forEach((b) => { b.onclick = () => edit(byId.get(b.dataset.id)); });
+    };
+    const save = async (people) => {
+      const r = await A.api('/khang', { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ people }) });
+      if (r.ok) { tree = await r.json(); draw(); } else A.toast(L('Could not save.', 'မသိမ်းနိုင်ပါ။', 'Khol thei lo.'));
+    };
+    const edit = (p) => {
+      if (!p) return;
+      const opts = (sel) => `<option value="">—</option>` + tree.people.filter((x) => x.id !== p.id).map((x) => `<option value="${A.esc(x.id)}"${x.id === sel ? ' selected' : ''}>${A.esc(x.name)}</option>`).join('');
+      const w = document.createElement('div'); w.className = 'rc kh-edit';
+      w.innerHTML = `<h3>${A.esc(p.name)}</h3>
+        ${[['name', L('Name', 'နာမည်', 'Min')], ['born', L('Born', 'မွေး', 'Suak')], ['died', L('Died', 'ကွယ်လွန်', 'Si')], ['village', L('Village', 'ရွာ', 'Khua')], ['note', L('Note', 'မှတ်ချက်', 'Thu')]]
+          .map(([k, l]) => `<label class="kh-f"><span>${A.esc(l)}</span><input class="rc-in" data-k="${k}" value="${A.esc(p[k] || '')}"></label>`).join('')}
+        <label class="kh-f"><span>${A.esc(L('Parent', 'မိဘ', 'Nu le pa'))} 1</span><select class="rc-in" data-r="p0">${opts(p.parents[0])}</select></label>
+        <label class="kh-f"><span>${A.esc(L('Parent', 'မိဘ', 'Nu le pa'))} 2</span><select class="rc-in" data-r="p1">${opts(p.parents[1])}</select></label>
+        <label class="kh-f"><span>${A.esc(L('Married to', 'အိမ်ထောင်ဖက်', 'A zi/pasal'))}</span><select class="rc-in" data-r="s0">${opts(p.spouses[0])}</select></label>
+        <div class="kh-row"><button class="btn dark kh-save">${A.esc(L('Save', 'သိမ်း', 'Khol'))}</button><button class="btn glass kh-del">${A.esc(L('Remove', 'ဖယ်', 'Paikhia'))}</button></div>`;
+      A.openSheet(w);
+      $('.kh-save', w).onclick = () => {
+        const q = { ...p }; w.querySelectorAll('[data-k]').forEach((i) => { q[i.dataset.k] = i.value.trim(); });
+        if (!q.name) return;
+        const v = (k) => $(`[data-r="${k}"]`, w).value;
+        q.parents = [v('p0'), v('p1')].filter(Boolean);
+        const s0 = v('s0'); q.spouses = [s0, ...p.spouses.slice(1)].filter(Boolean);
+        const people = tree.people.map((x) => {
+          if (x.id === p.id) return q;
+          const sp = x.spouses.filter((y) => y !== p.id || q.spouses.includes(x.id));
+          if (q.spouses.includes(x.id) && !sp.includes(p.id)) sp.push(p.id);
+          return { ...x, spouses: sp };
+        });
+        A.closeSheet?.(); save(people);
+      };
+      $('.kh-del', w).onclick = () => { if (!confirm(L(`Remove ${p.name} from the tree?`, `${p.name} ကို ဖယ်မလား?`, `${p.name} paikhia ding?`))) return; A.closeSheet?.(); save(tree.people.filter((x) => x.id !== p.id)); };
+    };
+    $('.kh-add', body).onclick = async () => {
+      const ta = $('.kh-story', body), t = ta.value.trim(); if (t.length < 10) { ta.focus(); return; }
+      const go = $('.kh-add', body); go.disabled = true;
+      msg.innerHTML = `<p class="muted shimmer">${A.esc(L('Finding the people in your story…', 'ဇာတ်လမ်းထဲက လူတွေကို ရှာနေ…', 'Mi te zong lai…'))}</p>`;
+      try {
+        const r = await A.api('/khang/story', json({ text: t }));
+        const d = await r.json().catch(() => ({}));
+        if (!r.ok) { msg.innerHTML = `<p class="err-box">${A.esc(d.message || 'Could not read the story.')}</p>`; if (r.status === 402) A.openPlans(); return; }
+        tree = d.tree; ta.value = ''; draw();
+        msg.innerHTML = `<p class="muted">${A.esc(L(`${d.added} new people added. Tap a person to fix or link them.`, `လူသစ် ${d.added} ယောက် ထည့်ပြီး။ ပြင်ချင်ရင် နာမည်ကို နှိပ်ပါ။`, `Mi thak ${d.added} koih zo.`))}</p>`;
+      } catch { msg.innerHTML = `<p class="err-box">${A.esc(L('Could not add. Check your connection.', 'မထည့်နိုင်ပါ။ အင်တာနက် စစ်ပါ။', 'Koih thei lo.'))}</p>`; }
+      finally { go.disabled = false; }
+    };
+    $('.kh-ask', body).onclick = async () => {
+      const q = $('.kh-q', body).value.trim(); if (!q) return;
+      const ans = $('.kh-ans', body); ans.innerHTML = `<p class="muted shimmer">…</p>`;
+      try {
+        const r = await A.api('/khang/ask', json({ question: q, lang: A.aiLang?.() || 'English' }));
+        const d = await r.json().catch(() => ({}));
+        ans.innerHTML = r.ok ? `<div class="md">${A.md(d.text || '')}</div>` : `<p class="err-box">${A.esc(d.message || 'Could not answer.')}</p>`;
+        if (r.status === 402) A.openPlans();
+      } catch { ans.innerHTML = `<p class="err-box">${A.esc(L('Could not answer.', 'မဖြေနိုင်ပါ။', 'Dawng thei lo.'))}</p>`; }
+    };
+    draw();
+    A.api('/khang').then((r) => r.ok ? r.json() : null).then((d) => { if (d) { tree = d; draw(); } }).catch(() => {});
   });
 }

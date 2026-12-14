@@ -1,8 +1,8 @@
 // Zolai GPT web app — Profile (settings), Gems, the "+" attach sheet and the
 // chat menus, as in the Android app.
-import { improveOn, openMyData } from './learn.js?v=68';
-import { openView, closeView } from './features.js?v=68';
-import { openGemStore, shareGem } from './platform.js?v=68';
+import { improveOn, openMyData } from './learn.js?v=69';
+import { openView, closeView } from './features.js?v=69';
+import { openGemStore, shareGem } from './platform.js?v=69';
 let A;
 export function initMore(helpers) { A = helpers; }
 const $ = (s, r = document) => r.querySelector(s);
@@ -252,7 +252,7 @@ export function openProfile() {
         <div class="pg-sec">${esc(L('Data and privacy', 'Data နဲ့ ကိုယ်ရေး', 'Data le kidalna'))}</div>
         <div class="pgroup">${row(IC.shield, L('Help improve Zolai GPT', 'Zolai GPT ကို ကူညီ', 'Zolai GPT huh'), improveOn() ? L('On', 'ဖွင့်', 'On') : L('Off', 'ပိတ်', 'Off'), 'improve')}${row(IC.bookmark, L('Export my data', 'ကိုယ့် data ထုတ်ယူ', 'Ka data la khia'), 'JSON', 'export')}${row(IC.shield, L('Privacy & terms', 'Privacy နဲ့ စည်းကမ်း', 'Privacy leh thukhun'), '', 'privacy')}</div>
         <div class="pg-sec">${esc(L('Help', 'အကူအညီ', 'Huhna'))}</div>
-        <div class="pgroup">${row(IC.help, L('Help centre', 'အကူအညီ', 'Huhna mun'), '', 'help')}${row(IC.info, L("What's new", 'အသစ်တွေ', 'A thak te'), 'v68', 'news')}${row(IC.phone, 'Android app', '4.6.0', 'android')}${row(IC.info, 'About Zolai GPT', 'Web · 4.1', 'about')}</div>
+        <div class="pgroup">${row(IC.help, L('Help centre', 'အကူအညီ', 'Huhna mun'), '', 'help')}${row(IC.info, L("What's new", 'အသစ်တွေ', 'A thak te'), 'v69', 'news')}${row(IC.phone, 'Android app', '4.6.0', 'android')}${row(IC.info, 'About Zolai GPT', 'Web · 4.1', 'about')}</div>
         <div class="pgroup">${row(IC.out, L('Sign out', 'ထွက်မယ်', 'Paikhia'), '', 'out').replace('class="prow"', 'class="prow danger"')}</div>
       </div>`;
       // Settings search: hide rows that do not match, and groups left empty.
@@ -329,6 +329,7 @@ function meCard(c) {
 function whatsNew() {
   const w = document.createElement('div');
   const items = [
+    ['v69', L('Family Tree (Tools › Yours): tell your family history and Zolai GPT draws the tree; ask how people are related.', 'မျိုးရိုးပင် (Tools): မိသားစု သမိုင်း ပြောရင် မျိုးရိုးပင် ဆွဲပေး၊ ဘာတော်လဲ မေးလို့ရ။', 'Khang: na khang tangthu gen in, khang hong bawl ding.')],
     ['v68', L('Check the facts: on any answer, open ⋯ › Check the facts to see which claims the web supports, with sources.', 'အချက်အလက် စစ်: အဖြေတိုင်းမှာ ⋯ › အချက်အလက် စစ် နှိပ်ရင် ဘယ်အချက်တွေ web က ထောက်ခံလဲ ရင်းမြစ်နဲ့ ပြ။', 'Thu kician: dawnna ah ⋯ › Thu kician.')],
     ['v67', L('Document Helper (Tools): take a photo of a letter, form or bill and get it explained simply, with deadlines and what to do.', 'စာရွက်စာတမ်း အကူ (Tools): စာ၊ form၊ ဘေလ်ကို ဓာတ်ပုံရိုက်ပြီး ရိုးရိုး ရှင်းပြချက်၊ နောက်ဆုံးရက်နဲ့ လုပ်ရမယ့်အရာ ရ။', 'Laikhak huhna: lim la in, gen sak ding.')],
     ['v66', L('Rumor Check (Tools): paste a forwarded message and see what is true, false or not proven, claim by claim, with sources.', 'ကောလာဟလ စစ် (Tools): ရလာတဲ့ စာကို ထည့်ပြီး မှန်/မှား/မသေချာ ကို တစ်ချက်ချင်း ရင်းမြစ်နဲ့ ကြည့်။', 'Thu kician: na thu ngah dik maw en in.')],
