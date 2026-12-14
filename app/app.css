@@ -1717,3 +1717,5 @@ a.vrow{text-decoration:none;color:inherit}
 .off-me{align-self:flex-end;background:var(--high);border-radius:16px;padding:8px 12px;max-width:85%;white-space:pre-wrap}
 .off-ai{align-self:flex-start;max-width:100%}
 .off-row{display:flex;gap:8px;align-items:flex-end}.off-row .rc-in{flex:1}
+
+.code-card.mini{background:var(--high)}.mini-frame{display:block;width:100%;height:320px;border:0;background:transparent;color-scheme:normal}.mini-wait{padding:14px}

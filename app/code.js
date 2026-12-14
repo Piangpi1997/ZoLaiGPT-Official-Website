@@ -31,6 +31,7 @@ export function codeCards(body) {
     const code = pre.querySelector('code'); if (!code || pre.closest('.code-card')) continue;
     const lang = ([...code.classList].find((c) => c.startsWith('language-')) || '').slice(9).toLowerCase();
     const src = code.textContent.replace(/\n$/, '');
+    if (lang === 'miniapp') { miniApp(pre, src); continue; }
     const file = fileName(src);
     const card = document.createElement('div'); card.className = 'code-card';
     const head = document.createElement('div'); head.className = 'cc-head';
@@ -57,6 +58,36 @@ export function codeCards(body) {
       try { const r = lang && h.getLanguage(lang) ? h.highlight(src, { language: lang }) : h.highlightAuto(src); code.innerHTML = r.value; code.classList.add('hljs'); } catch {}
     });
   }
+}
+
+// Generative mini-apps: an answer's ```miniapp block runs as a small tool, locked down (no network, no app access).
+const MINI_CSP = `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; font-src data:">`;
+const MINI_SIZE = `<script>(()=>{const p=()=>parent.postMessage({zgMini:1,h:Math.ceil(document.body.getBoundingClientRect().bottom+parseFloat(getComputedStyle(document.body).marginBottom||0))},'*');addEventListener('load',p);new ResizeObserver(p).observe(document.body);})()<\/script>`;
+export function miniDoc(src) {
+  const head = MINI_CSP + '<meta name="viewport" content="width=device-width,initial-scale=1">';
+  const doc = /<head[^>]*>/i.test(src) ? src.replace(/<head[^>]*>/i, (m) => m + head) : head + src;
+  return /<\/body>/i.test(doc) ? doc.replace(/<\/body>/i, MINI_SIZE + '</body>') : doc + MINI_SIZE;
+}
+function miniApp(pre, src) {
+  const card = document.createElement('div'); card.className = 'code-card mini';
+  const head = document.createElement('div'); head.className = 'cc-head';
+  head.innerHTML = `<span class="cc-name">${A.esc(L('Mini-app', 'Mini-app', 'Mini-app'))}</span>`;
+  const btn = (icon, label, fn) => { const b = document.createElement('button'); b.type = 'button'; b.innerHTML = `${icon}<span>${A.esc(label)}</span>`; b.title = label; b.onclick = fn; head.append(b); return b; };
+  pre.replaceWith(card); card.append(head);
+  const done = /<\/(html|body|script)>\s*$/i.test(src.trim()) || /<\/html>/i.test(src);
+  if (!done) { card.append(Object.assign(document.createElement('p'), { className: 'muted shimmer mini-wait', textContent: L('Building the mini-app…', 'Mini-app တည်ဆောက်နေ…', 'Mini-app bawl lai…') })); return; }
+  const f = document.createElement('iframe'); f.className = 'mini-frame'; f.title = 'Mini-app';
+  f.setAttribute('sandbox', 'allow-scripts allow-forms'); // no same-origin: it cannot reach the app or the account
+  f.srcdoc = miniDoc(src);
+  const on = (e) => { if (!f.isConnected) { removeEventListener('message', on); return; } if (e.source === f.contentWindow && e.data?.zgMini) f.style.height = Math.min(Math.max(+e.data.h || 0, 160), 900) + 'px'; };
+  addEventListener('message', on);
+  card.append(f);
+  btn(IC.run, L('Restart', 'ပြန်စ', 'Kipat kik'), () => { f.srcdoc = miniDoc(src); });
+  btn(IC.eye, L('Code', 'Code', 'Code'), () => { if (pre.isConnected) pre.remove(); else card.append(pre); });
+  btn(IC.dl, 'Download', () => {
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([src], { type: 'text/html' }));
+    a.download = 'mini-app.html'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+  });
 }
 
 function outBox(card) {
