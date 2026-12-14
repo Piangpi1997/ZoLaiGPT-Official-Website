@@ -55,6 +55,7 @@ export async function openUsage() {
     box.querySelectorAll('.us-fold').forEach((b) => b.onclick = () => b.closest('.us-card').classList.toggle('open'));
     box.querySelector('.us-sum')?.addEventListener('click', () => { A.closeSheet(); A.summarise?.(); });
     box.querySelector('.us-top')?.addEventListener('click', () => { A.closeSheet(); A.openPlans?.(); });
+    perksPart(box.querySelector('.us-body'));
   };
   A.openSheet(box, 'usage-sheet');
   draw(false);
@@ -123,6 +124,27 @@ function planPart(cr) {
         <small class="us-sub">${esc(tally ? L('Credits used this month, by feature.', 'ဒီလ feature အလိုက် သုံးထားတဲ့ credit။', 'Hih kha a zat credit.') : L('From your recent activity.', 'မကြာသေးခင်က အသုံးပြုမှုကနေ။', 'Tu laitak a zat.'))}</small>`
         : `<small class="us-sub">${esc(L('Nothing used yet this month.', 'ဒီလ မသုံးရသေးပါ။', 'Hih kha zang nai lo.'))}</small>`}
     </div>`;
+}
+
+/** Ultra: this month's fair-use meters ("Deep Research 12 of 200"). Other paid plans: what Ultra adds. */
+async function perksPart(into) {
+  const r = await A.api?.('/app/perks').catch(() => null);
+  const p = r?.ok ? await r.json().catch(() => null) : null;
+  if (!p || !into?.isConnected || p.plan === 'free') return;
+  const name = { research: L('Deep Research', 'Deep Research', 'Deep Research'), agent: L('Agent runs', 'Agent run', 'Agent'), job: L('Background agent jobs', 'နောက်ကွယ် Agent job', 'Nunglam Agent'), video: L('Videos', 'ဗီဒီယို', 'Video'), podcast: L('Audio overviews', 'Audio overview', 'Audio overview') };
+  const card = document.createElement('div');
+  if (p.plan === 'ultra') {
+    card.innerHTML = `<div class="us-lbl">✦ ${esc(L('Ultra this month', 'ဒီလ Ultra', 'Kha sung Ultra'))}</div><div class="us-card">${p.perks.map((x) => `<div class="us-row"><span>${esc(name[x.id] || x.id)}</span><em>${x.used} / ${x.cap}</em></div><div class="us-bar"><i style="width:${Math.min(100, (x.used / Math.max(1, x.cap)) * 100)}%"></i></div>`).join('')}
+      <small class="us-sub">${esc(L('Fair use: these reset on the 1st of each month.', 'Fair use: လဆန်း ၁ ရက်တိုင်း ပြန်စ။', 'Kha simin a kipan kik hi.'))}</small></div>`;
+  } else {
+    card.innerHTML = `<div class="us-lbl">✦ ${esc(L('What Ultra adds', 'Ultra မှာ ထပ်ရတာ', 'Ultra in a behlap'))}</div><div class="us-card ultra-adds">
+      <div class="us-row"><span>${esc(L('Deep Research with 8 parts and a cross-check', 'အပိုင်း ၈ ခုနဲ့ ပြန်စစ်တဲ့ Deep Research', 'Deep Research thuk zaw'))}</span></div>
+      <div class="us-row"><span>${esc(L('Agents up to 10 steps, 4 background jobs, 10 scheduled agents', 'Agent ၁၀ ဆင့်၊ နောက်ကွယ် job ၄ ခု၊ အချိန်ဇယား agent ၁၀ ခု', 'Agent kalsuan 10'))}</span></div>
+      <div class="us-row"><span>${esc(L('Priority when the server is busy', 'Server များနေချိန် ဦးစားပေး', 'Masa pen'))}</span></div>
+      <button class="us-top">${esc(L('See Ultra', 'Ultra ကြည့်', 'Ultra en'))}</button></div>`;
+    card.querySelector('.us-top').onclick = () => { A.closeSheet(); A.openPlans?.(); };
+  }
+  into.append(...card.children);
 }
 
 function bonusPart(cr) {

@@ -1641,3 +1641,6 @@ a.vrow{text-decoration:none;color:inherit}
 .ag-bgnote .btn{min-height:32px;padding:0 14px;font-size:13px;flex:none}
 .ag-go{flex-wrap:wrap}
 .attach-row .mode-chip{flex:none}
+:root[data-tint=royal]{--tl:#7b2cbf;--td:#c77dff}:root[data-tint=emerald]{--tl:#0b8a6a;--td:#5fe0b5}
+.is-ultra #avatar{box-shadow:0 0 0 2px var(--bg),0 0 0 4px #d4a72c,0 0 14px rgba(212,167,44,.45)}
+.tint-ultra{display:block;margin-top:8px}

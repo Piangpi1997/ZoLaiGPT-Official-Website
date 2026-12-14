@@ -1,6 +1,6 @@
 // Memory, chat sync, Deep Research and scheduled tasks for the web app — the
 // same features and server routes as the Android app (/api/me, /api/research, /api/tasks).
-import { openView, readSSE } from './features.js?v=60';
+import { openView, readSSE } from './features.js?v=61';
 
 let A = null; // helpers from app.js
 const get = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } };
@@ -133,7 +133,8 @@ export async function runResearch(bot, question, signal, paint) {
   await readSSE(res, (event, d) => {
     const r = bot.research;
     if (event === 'plan') { r.parts = d.parts || []; r.status = r.parts.map(() => 'wait'); r.phase = 'search'; }
-    else if (event === 'step') r.status[d.i] = d.status;
+    else if (event === 'step') { if (d.t && d.i >= r.parts.length) r.parts[d.i] = '↪ ' + d.t; r.status[d.i] = d.status; }
+    else if (event === 'check') r.check = { n: (d.followups || []).length, notes: d.notes || '' };
     else if (event === 'sources') bot.sources = d.sources || [];
     else if (event === 'writing') r.phase = 'write';
     else if (event === 'text') { bot.text += d.t || ''; r.phase = 'write'; }
@@ -149,7 +150,8 @@ export function researchCard(r) {
   const box = document.createElement('div'); box.className = 'research' + (r.phase === 'done' ? ' done' : '');
   const icon = (s) => s === 'done' ? '✓' : s === 'failed' ? '!' : s === 'searching' ? '<i class="spin"></i>' : '·';
   const head = { plan: L('Planning the research…', 'သုတေသန အစီအစဉ် ဆွဲနေတယ်…', 'Kantelna ngaihsun lai…'), search: L('Searching the web…', 'Web မှာ ရှာနေတယ်…', 'Web ah zong lai…'), write: L('Writing the report…', 'အစီရင်ခံစာ ရေးနေတယ်…', 'Report gelh lai…'), done: L('Research done', 'သုတေသန ပြီးပါပြီ', 'Kantelna zo hi') }[r.phase] || '';
-  box.innerHTML = `<b>${A.esc(head)}</b>` + r.parts.map((p, i) => `<div class="rs ${r.status[i] || ''}"><span class="ri">${icon(r.status[i])}</span><span>${A.esc(p)}</span></div>`).join('');
+  box.innerHTML = `<b>${A.esc(head)}</b>` + r.parts.map((p, i) => `<div class="rs ${r.status[i] || ''}"><span class="ri">${icon(r.status[i])}</span><span>${A.esc(p)}</span></div>`).join('') +
+    (r.check ? `<div class="ag-check ok" title="${A.esc(r.check.notes)}">⚖️ ${A.esc(L(`Ultra cross-check: sources compared${r.check.n ? `, ${r.check.n} follow-up search${r.check.n > 1 ? 'es' : ''}` : ''}`, `Ultra စစ်ဆေးမှု: source တွေ နှိုင်းယှဉ်ပြီး${r.check.n ? `၊ ထပ်ရှာ ${r.check.n} ခု` : ''}`, `Ultra etna: source te teh zo${r.check.n ? `, zong behlap ${r.check.n}` : ''}`))}</div>` : '');
   return box;
 }
 
@@ -167,7 +169,7 @@ export async function runAgentTask(bot, task, history, signal, paint, on) {
   const pr = await A.api('/agent/plan', { ...json('POST', { task, language: A.aiLang() }), signal }).catch((e) => { if (e?.name === 'AbortError') throw e; return null; });
   if (pr?.ok) {
     const p = await pr.json().catch(() => ({}));
-    const g = bot.agent; g.phase = 'review'; g.steps = p.steps || []; g.estimate = p.estimate || null; g.accounts = p.accounts || [];
+    const g = bot.agent; g.phase = 'review'; g.steps = p.steps || []; g.maxSteps = p.maxSteps || 6; g.estimate = p.estimate || null; g.accounts = p.accounts || [];
     g.limit = p.estimate?.high ? Math.ceil(p.estimate.high * 1.5 / 10) * 10 : 0;
     paint();
     const go = await new Promise((resolve) => { decide.set(g, resolve); signal?.addEventListener('abort', () => resolve(false), { once: true }); });
@@ -229,7 +231,7 @@ function reviewCard(g) {
       row.querySelector('button').onclick = () => { g.steps.splice(i, 1); draw(); };
       return row;
     }));
-    box.querySelector('.ag-add').hidden = g.steps.length >= 6;
+    box.querySelector('.ag-add').hidden = g.steps.length >= (g.maxSteps || 6);
   };
   draw();
   box.querySelector('.ag-add').onclick = () => { g.steps.push(''); draw(); list.lastChild?.querySelector('input')?.focus(); };

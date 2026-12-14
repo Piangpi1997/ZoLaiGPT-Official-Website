@@ -1,8 +1,8 @@
 // Zolai GPT web app — Profile (settings), Gems, the "+" attach sheet and the
 // chat menus, as in the Android app.
-import { improveOn, openMyData } from './learn.js?v=60';
-import { openView, closeView } from './features.js?v=60';
-import { openGemStore, shareGem } from './platform.js?v=60';
+import { improveOn, openMyData } from './learn.js?v=61';
+import { openView, closeView } from './features.js?v=61';
+import { openGemStore, shareGem } from './platform.js?v=61';
 let A;
 export function initMore(helpers) { A = helpers; }
 const $ = (s, r = document) => r.querySelector(s);
@@ -168,12 +168,14 @@ const TINTS = [
   ['purple', '#6e4aff', ['Purple', 'ခရမ်း', 'Sanmuam']], ['blue', '#1a73e8', ['Blue', 'အပြာ', 'Dum']], ['teal', '#00897b', ['Teal', 'စိမ်းပြာ', 'Hing-dum']],
   ['green', '#1e8e3e', ['Green', 'အစိမ်း', 'Hing']], ['rose', '#d63a6e', ['Rose', 'နှင်းဆီ', 'Pakpi']], ['orange', '#e2710a', ['Orange', 'လိမ္မော်', 'Lemmo']],
   ['gold', '#b8860b', ['Gold', 'ရွှေ', 'Kham']], ['graphite', '#3c4043', ['Graphite', 'မီးခိုး', 'Meikhu']],
+  ['royal', '#7b2cbf', ['Royal ✦', 'Royal ✦', 'Royal ✦'], true], ['emerald', '#0b8a6a', ['Emerald ✦', 'Emerald ✦', 'Emerald ✦'], true],
 ];
+const isUltra = () => A.credits?.()?.plan === 'ultra' || !!A.credits?.()?.unlimited;
 function chatColours(after) {
   const w = document.createElement('div'); w.className = 'tint-sheet';
   const draw = () => {
     const cur = store.get('zgapp-tint', 'purple');
-    w.innerHTML = `<div class="sheet-t">${esc(L('Chat colour', 'Chat အရောင်', 'Chat rong'))}</div><div class="tint-grid">${TINTS.map(([k, c, n]) => `<button data-k="${k}" class="${k === cur ? 'on' : ''}"><span style="--c:${c}"></span><small>${esc(L(...n))}</small></button>`).join('')}</div>
+    w.innerHTML = `<div class="sheet-t">${esc(L('Chat colour', 'Chat အရောင်', 'Chat rong'))}</div><div class="tint-grid">${TINTS.filter((x) => !x[3] || isUltra() || x[0] === cur).map(([k, c, n, u]) => `<button data-k="${k}" class="${k === cur ? 'on' : ''}"><span style="--c:${c}"></span><small>${esc(L(...n))}</small></button>`).join('')}</div>${isUltra() ? '' : `<small class="muted tint-ultra">✦ ${esc(L('Two more colours come with Ultra.', 'Ultra မှာ အရောင် ၂ မျိုး ထပ်ပါ။', 'Ultra in rong 2 behlap.'))}</small>`}
       <div class="tint-prev"><div class="msg user">${esc(L('Tell me about Tedim', 'Tedim အကြောင်း ပြောပြပါ', 'Tedim thu gen in'))}</div><p>${esc(L('Tedim is a town in the Chin hills…', 'Tedim သည် ချင်းတောင်ပေါ်ရှိ မြို့တစ်မြို့…', 'Tedim pen Chin tang a khua…'))}</p><span class="btn dark">${esc(L('Send', 'ပို့', 'Thot'))}</span></div>`;
     w.querySelectorAll('[data-k]').forEach((b) => { b.onclick = () => { store.set('zgapp-tint', b.dataset.k); A.applyLook(); draw(); after?.(); }; });
   };
@@ -201,7 +203,7 @@ export function openProfile() {
         <div class="pg-sec">${esc(L('Data and privacy', 'Data နဲ့ ကိုယ်ရေး', 'Data le kidalna'))}</div>
         <div class="pgroup">${row(IC.shield, L('Help improve Zolai GPT', 'Zolai GPT ကို ကူညီ', 'Zolai GPT huh'), improveOn() ? L('On', 'ဖွင့်', 'On') : L('Off', 'ပိတ်', 'Off'), 'improve')}${row(IC.bookmark, L('Export my data', 'ကိုယ့် data ထုတ်ယူ', 'Ka data la khia'), 'JSON', 'export')}${row(IC.shield, L('Privacy & terms', 'Privacy နဲ့ စည်းကမ်း', 'Privacy leh thukhun'), '', 'privacy')}</div>
         <div class="pg-sec">${esc(L('Help', 'အကူအညီ', 'Huhna'))}</div>
-        <div class="pgroup">${row(IC.help, L('Help centre', 'အကူအညီ', 'Huhna mun'), '', 'help')}${row(IC.info, L("What's new", 'အသစ်တွေ', 'A thak te'), 'v60', 'news')}${row(IC.phone, 'Android app', '4.5.3', 'android')}${row(IC.info, 'About Zolai GPT', 'Web · 4.1', 'about')}</div>
+        <div class="pgroup">${row(IC.help, L('Help centre', 'အကူအညီ', 'Huhna mun'), '', 'help')}${row(IC.info, L("What's new", 'အသစ်တွေ', 'A thak te'), 'v61', 'news')}${row(IC.phone, 'Android app', '4.5.3', 'android')}${row(IC.info, 'About Zolai GPT', 'Web · 4.1', 'about')}</div>
         <div class="pgroup">${row(IC.out, L('Sign out', 'ထွက်မယ်', 'Paikhia'), '', 'out').replace('class="prow"', 'class="prow danger"')}</div>
       </div>`;
       // Settings search: hide rows that do not match, and groups left empty.
@@ -277,6 +279,7 @@ function meCard(c) {
 function whatsNew() {
   const w = document.createElement('div');
   const items = [
+    ['v61', L('Ultra: Deep Research goes deeper (8 parts, 10 sources each) and cross-checks the sources before writing; agents up to 10 steps with 4 background jobs and 10 scheduled agents; priority when the server is busy; a monthly fair-use meter in Usage; a gold ring and two extra chat colours.', 'Ultra: Deep Research ပိုနက် (အပိုင်း ၈၊ source ၁၀ စီ) ပြီး မရေးခင် source တွေကို ပြန်စစ်၊ Agent ၁၀ ဆင့်၊ နောက်ကွယ် job ၄ ခု၊ အချိန်ဇယား agent ၁၀ ခု၊ server များချိန် ဦးစားပေး၊ Usage မှာ လစဉ် fair-use meter၊ ရွှေကွင်းနဲ့ အရောင် ၂ မျိုး။', 'Ultra a thuk zaw hi.')],
     ['v60', L('Agent can work in the background: close the app and get a notification when it is done, follow it from any device, stop it any time. Ready-made jobs (find a job, plan a church event, compare prices, Bible study pack), and scheduled tasks can run as an Agent.', 'Agent ကို နောက်ကွယ်မှာ run လို့ရပြီ: App ပိတ်ထားလည်း ဆက်လုပ်ပြီး ပြီးရင် အသိပေး၊ ဘယ်စက်ကနေမဆို ကြည့်/ရပ်လို့ရ။ အသင့်သုံး job (အလုပ်ရှာ၊ ဘုရားကျောင်းပွဲ၊ ဈေးနှိုင်း၊ ကျမ်းစာလေ့လာ) နဲ့ အချိန်ဇယား task ကို Agent အဖြစ် run နိုင်။', 'Agent in nunglam ah a sem thei hi.')],
     ['v59', L('Agent shows its plan first: change the steps, see the cost and set a limit before it starts. It checks its own work, drafts emails and calendar events for you to approve, and Plugins shows every time a connected account was read.', 'Agent က အစီအစဉ်ကို အရင်ပြ: အဆင့်ပြင်၊ ကုန်ကျစရိတ်ကြည့်၊ limit သတ်မှတ်ပြီးမှ စ။ ကိုယ့်အလုပ်ကို ပြန်စစ်၊ email နဲ့ ပြက္ခဒိန်ပွဲကို မူကြမ်းရေးပေးပြီး သင်ခွင့်ပြုမှ လုပ်။ ချိတ်ထားတဲ့ account ကို ဖတ်တိုင်း Plugins မှာ မှတ်တမ်းပြ။', 'Agent in a ngeina masa in a lak hi; na phal ciang bek a sem hi.')],
     ['v58', L('Live: talk over it to interrupt, a soft chime when it heard you, a call timer, quicker short replies, and every call saved as a chat.', 'Live: ကြားဖြတ်ပြောရင် ရပ်ပြီး နားထောင်၊ ကြားပြီဆို အသံလေးမြည်၊ ပြောချိန်ပြ၊ တိုတိုပြောရင် ပိုမြန်၊ ပြောပြီးတာကို chat အဖြစ် သိမ်း။', 'Live: a gen lai in gen leh tawp hi, hun ki lang, houlimna chat in koih hi.')],

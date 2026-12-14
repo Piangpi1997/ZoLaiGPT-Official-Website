@@ -1,6 +1,6 @@
 // Zolai GPT web app — Gem Store, Team / Church workspaces (with group chat), Telegram and Viber,
 // Bible Study AI, MCP servers, Computer use and the owner's dashboard. Same server routes as the Android app.
-import { openView, readSSE } from './features.js?v=60';
+import { openView, readSSE } from './features.js?v=61';
 
 let A; // helpers from app.js: api, lang(), aiLang(), toast, esc, md, openSheet, closeSheet, startGem
 export function initPlatform(helpers) { A = helpers; }
@@ -437,7 +437,7 @@ export function openAdmin() {
     const draw = async () => {
       body.innerHTML = `<div class="page"><p class="muted">…</p></div>`;
       try {
-        const [s, u, cl, lq] = await Promise.all([call('/app/admin/stats'), call('/app/admin/usage'), call('/app/admin/claims?status=pending'), call('/app/admin/learning').catch(() => null)]);
+        const [s, u, cl, lq, pc] = await Promise.all([call('/app/admin/stats'), call('/app/admin/usage'), call('/app/admin/claims?status=pending'), call('/app/admin/learning').catch(() => null), call('/app/admin/plan-cost').catch(() => null)]);
         const money = (o) => Object.entries(o.amount || {}).map(([c, v]) => `${v} ${c}`).join(' + ') || '0';
         body.innerHTML = `<div class="page adm">
           <div class="adm-grid">
@@ -453,6 +453,9 @@ export function openAdmin() {
           <div class="pg-sec">${A.esc(L('Speed: time to first word (goal p50 under 0.7 s)', 'အမြန်နှုန်း: ပထမစာလုံး ရောက်ချိန် (ပန်းတိုင် p50 < 0.7s)', 'Manlakna'))}</div>
           <div class="adm-t">${(u.speed || []).map((x) => `<div class="rc"><div><b>${A.esc(x.model)}</b><small>${x.answers} ${A.esc(L('answers', 'အဖြေ', 'dawnna'))} · ${A.esc(L('full answer', 'အဖြေ အပြည့်', 'a bup'))} p50 ${(x.totalP50 / 1000).toFixed(1)}s</small></div><span class="spd ${!x.firstP50 ? '' : x.firstP50 <= 700 ? 'good' : x.firstP50 <= 1500 ? 'mid' : 'bad'}">${x.firstP50 ? (x.firstP50 / 1000).toFixed(2) + 's' : '—'}<small> p95 ${x.firstP95 ? (x.firstP95 / 1000).toFixed(1) + 's' : '—'}</small></span></div>`).join('') || `<p class="muted">${A.esc(L('No answers since this server started.', 'Server စပြီးကတည်းက အဖြေ မရှိသေးပါ။', 'Dawnna om nai lo.'))}</p>`}</div>
           ${u.cache ? `<div class="pg-sec">${A.esc(L('Answer cache', 'Answer cache', 'Answer cache'))}</div><div class="adm-t"><div class="rc"><div><b>${u.cache.exact + u.cache.similar}</b><small>${A.esc(L('answers with no AI cost', 'AI မကုန်ဘဲ ဖြေတာ', 'AI zang lo dawnna'))}: ${u.cache.exact} exact · ${u.cache.similar} same meaning (${u.cache.lookups} checked)</small></div></div></div>` : ''}
+          ${pc?.plans?.length ? `<div class="pg-sec">${A.esc(L('AI cost per plan this month (goal: under 40% of the price)', 'ဒီလ plan အလိုက် AI ကုန်ကျ (ပန်းတိုင်: ဈေးရဲ့ 40% အောက်)', 'Kha sung plan in AI man'))}</div>
+          <div class="adm-t">${pc.plans.map((x) => `<div class="rc"><div><b>${A.esc(x.plan)}</b><small>$${x.usd.toFixed(2)} · ${x.users} ${A.esc(L('users', 'ဦး', 'mi'))} · $${x.perUser.toFixed(2)} ${A.esc(L('each', 'တစ်ဦးလျှင်', 'khat ciat'))} · ${A.esc(L('top', 'အများဆုံး', 'a tam pen'))} $${x.top.toFixed(2)}</small></div>${x.share != null ? `<span class="${x.share > (pc.target || 0.4) ? 'bad' : ''}"><b>${Math.round(x.share * 100)}%</b></span>` : ''}</div>`).join('')}
+          ${pc.lane ? `<div class="rc"><div><b>${A.esc(L('Priority lane', 'Priority lane', 'Priority lane'))}</b><small>${pc.lane.inflight} ${A.esc(L('running now', 'run နေ', 'sem lai'))} · ${A.esc(L('busy at', 'busy သတ်မှတ်', 'busy'))} ${pc.lane.busyAt} · ${pc.lane.waiting} ${A.esc(L('waiting', 'စောင့်နေ', 'ngak lai'))}</small></div></div>` : ''}</div>` : ''}
           ${lq ? `<div class="pg-sec">${A.esc(L('Learning: review queue', 'Learning: စစ်ဆေးရန်', 'Learning: enkhiat ding'))} (${lq.pending})</div>
           <div class="adm-grid lq-grid"><div><b>${lq.approved}</b><small>${A.esc(L('approved items', 'အတည်ပြုပြီး', 'pom zo'))}</small></div><div><b>${lq.approvedThisWeek}</b><small>${A.esc(L('this week', 'ဒီအပတ်', 'hih kal'))}</small></div><div><b>${Object.entries(lq.byKind || {}).map(([k, n]) => `${n} ${k}`).join(' · ') || '—'}</b><small>${A.esc(L('by kind', 'အမျိုးအစား', 'kind'))}</small></div></div>
           <div class="lq-list">${(lq.items || []).map((x) => `<div class="lq-item" data-id="${A.esc(x.id)}"><div class="lq-top"><b>${A.esc(x.kind)}</b><small>${A.esc(x.language || '')} · ${new Date(x.at).toLocaleDateString()}</small></div>${x.question ? `<div class="lq-q">Q: ${A.esc(x.question.slice(0, 300))}</div>` : ''}<div class="lq-old">${A.esc(x.answer.slice(0, 400))}</div><textarea class="lq-fix" rows="3">${A.esc(x.after || '')}</textarea><div class="lq-a"><button class="btn lq-no">${A.esc(L('Reject', 'ပယ်', 'Nial'))}</button><button class="btn dark lq-ok">${A.esc(L('Approve', 'အတည်ပြု', 'Pom'))}</button></div></div>`).join('') || `<p class="muted">${A.esc(L('Nothing to review.', 'စစ်စရာ မရှိပါ။', 'Enkhiat ding om lo.'))}</p>`}</div>` : ''}
