@@ -1710,3 +1710,10 @@ a.vrow{text-decoration:none;color:inherit}
 .bc-o{display:flex;gap:8px;align-items:flex-start;cursor:pointer;padding:3px 0}
 .bc-why{color:var(--muted)}
 .bc .rc-in{margin:6px 0}
+
+.off-bar{height:8px;border-radius:8px;background:var(--high);overflow:hidden;margin:10px 0 4px}.off-bar i{display:block;height:100%;background:var(--accent)}
+.off-ok{color:#188038;font-weight:600}
+.off-turns{display:flex;flex-direction:column;gap:10px;margin:12px 0}
+.off-me{align-self:flex-end;background:var(--high);border-radius:16px;padding:8px 12px;max-width:85%;white-space:pre-wrap}
+.off-ai{align-self:flex-start;max-width:100%}
+.off-row{display:flex;gap:8px;align-items:flex-end}.off-row .rc-in{flex:1}

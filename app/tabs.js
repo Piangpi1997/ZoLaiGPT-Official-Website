@@ -1,8 +1,8 @@
 // The tab bar (Home, your character, pinned places, More), the More grid and the
 // Characters page — the same as the Android app (feature/shell/Tabs.kt,
 // feature/more/MoreScreen.kt, feature/avatar/CharactersScreen.kt).
-import { CHARACTERS, byId, mountCharacter } from './characters.js?v=72';
-import { rowSheet } from './more.js?v=72';
+import { CHARACTERS, byId, mountCharacter } from './characters.js?v=73';
+import { rowSheet } from './more.js?v=73';
 
 let H = null; // helpers from app.js
 const get = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } };
@@ -31,6 +31,7 @@ export const HUB = [
   { id: 'knowledge', label: ['Knowledge', 'Knowledge', 'Knowledge'], note: ['Answers from your documents', 'ကိုယ့်ဖိုင်တွေကနေ ဖြေ', 'Na file pan dawng'], icon: svg('<path d="M5 4h10l4 4v12H5z"/><path d="M15 4v4h4M8 12h8M8 16h5"/>') },
   { id: 'music', label: ['Music', 'သီချင်း', 'La'], note: ['Songs and music from words', 'စာကနေ သီချင်း ဖန်တီး', 'Laigelh pan la'], icon: svg('<path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/>') },
   { id: 'research', label: ['Deep research', 'Deep research', 'Deep research'], note: ['Many sources, one cited report', 'ကိုးကားချက်ပါ အစီရင်ခံစာ', 'Source tampi, report khat'], icon: svg('<circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5M8 10.5h5M10.5 8v5"/>') },
+  { id: 'offline', label: ['Offline AI', 'Offline AI', 'Offline AI'], note: ['Answers without internet', 'Internet မလိုဘဲ ဖြေ', 'Internet om lo in dawng'], icon: svg('<path d="M3 3l18 18M8.5 8.6A5 5 0 0 0 6 13H5a4 4 0 0 0 0 8h12m3.7-1.6A4 4 0 0 0 17 13h-.3A6 6 0 0 0 10.6 7.1"/>') },
   { id: 'scheduled', label: ['Scheduled', 'အချိန်ဇယား', 'Hun khat'], note: ['Tasks done for you on time', 'အချိန်တန် လုပ်ပေးမယ့် task', 'Hun ah na sem sak'], icon: svg('<circle cx="12" cy="13" r="7.5"/><path d="M12 9v4l2.5 2M9 3h6"/>') },
   { id: 'store', label: ['Gem Store', 'Gem Store', 'Gem Store'], note: ['Gems others shared', 'တခြားသူ မျှဝေတဲ့ Gem', 'Mi dangte Gem'], icon: svg('<path d="M4 9l1.5-4.5h13L20 9M4 9h16v10.5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"/><path d="M9 13h6"/>') },
   { id: 'teams', label: ['Team & Church', 'Team / Church', 'Team / Pawlpi'], note: ['Shared instructions and documents', 'မျှဝေ ညွှန်ကြားချက်နဲ့ စာရွက်', 'Thuhilhna le laigelh khawm'], icon: svg('<circle cx="8" cy="9" r="3"/><circle cx="16.5" cy="9.5" r="2.5"/><path d="M3 19c.5-3 2.7-5 5-5s4.5 2 5 5M14 14.5c2.5 0 4.3 1.6 5 4.5"/>') },
@@ -93,7 +94,7 @@ export function openHub(id) {
     projects: () => H.openProjects(), coding: () => H.openCodingClass(), library: () => H.openLibrary(), teach: () => H.openTeach(),
     discover: () => H.openDiscover(false), gems: () => H.openGems(), bible: () => H.openBible(), plans: () => H.openPlans(),
     customize: () => H.openProfile(), help: () => window.open('/contact/', '_blank'), pdf: () => H.openPdf(),
-    research: () => H.startResearch(), scheduled: () => H.openTasks(),
+    research: () => H.startResearch(), scheduled: () => H.openTasks(), offline: () => H.openOffline(),
     interpreter: () => H.openInterpreter(), rumor: () => H.openRumorCheck(), document: () => H.openDocHelper(), khang: () => H.openFamilyTree(), bibleclass: () => H.openBibleClass(), podcast: () => H.openPodcast(), canvas: () => H.openCanvas(), video: () => H.openVideo(), plugins: () => H.openPlugins(), agent: () => H.startAgent(), knowledge: () => H.openKnowledge(), music: () => H.openMusic(),
     store: () => H.openGemStore(), teams: () => H.openTeams(), computer: () => H.openComputer(), telegram: () => H.openTelegram(), mcp: () => H.openMcp(), admin: () => H.openAdmin(),
   }[id];
@@ -114,7 +115,7 @@ function page(selected, build) {
 
 /** Each place's two-tone icon colours and the More groups — the same as Android (MoreScreen.kt). */
 const HUB_COLORS = {
-  projects: ['#5B8DEF', '#3A5CCC'], coding: ['#26A69A', '#00695C'], library: ['#FF8A65', '#E0457B'], discover: ['#26C6DA', '#1E88E5'], interpreter: ['#4DB6AC', '#00897B'], rumor: ['#81C995', '#188038'], document: ['#90CAF9', '#1565C0'], khang: ['#A1887F', '#5D4037'], bibleclass: ['#FFB74D', '#8D5B1E'],
+  projects: ['#5B8DEF', '#3A5CCC'], coding: ['#26A69A', '#00695C'], library: ['#FF8A65', '#E0457B'], discover: ['#26C6DA', '#1E88E5'], interpreter: ['#4DB6AC', '#00897B'], rumor: ['#81C995', '#188038'], document: ['#90CAF9', '#1565C0'], khang: ['#A1887F', '#5D4037'], bibleclass: ['#FFB74D', '#8D5B1E'], offline: ['#B0BEC5', '#455A64'],
   podcast: ['#BA68C8', '#7B1FA2'], canvas: ['#FFB74D', '#F57C00'], video: ['#EF5350', '#C2185B'], agent: ['#7E57C2', '#4527A0'],
   knowledge: ['#66BB6A', '#2E7D32'], music: ['#F06292', '#8E24AA'], plugins: ['#29B6F6', '#5E35B1'], research: ['#42A5F5', '#283593'],
   scheduled: ['#FFCA28', '#EF6C00'], store: ['#EC407A', '#AD1457'], teams: ['#26A69A', '#00695C'], computer: ['#78909C', '#37474F'],
@@ -125,7 +126,7 @@ const HUB_COLORS = {
 const HUB_GROUPS = [
   [['Create', 'ဖန်တီး', 'Bawl'], ['library', 'video', 'music', 'canvas', 'podcast', 'projects']],
   [['Ask & research', 'မေး / သုတေသန', 'Dotna'], ['research', 'agent', 'discover', 'rumor', 'document', 'knowledge', 'interpreter', 'computer', 'pdf']],
-  [['Connect', 'ချိတ်ဆက်', 'Zopna'], ['plugins', 'mcp', 'telegram', 'teams', 'scheduled']],
+  [['Connect', 'ချိတ်ဆက်', 'Zopna'], ['plugins', 'mcp', 'telegram', 'teams', 'scheduled', 'offline']],
   [['Yours', 'ကိုယ်ပိုင်', 'Na mah'], ['gems', 'store', 'bible', 'bibleclass', 'khang', 'coding', 'teach', 'plans', 'customize', 'help', 'admin']],
 ];
 const FACE = svg('<circle cx="12" cy="12" r="9"/><path d="M9 10h.01M15 10h.01M8.5 14.5a4.5 4.5 0 0 0 7 0"/>');
