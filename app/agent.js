@@ -1,6 +1,6 @@
 // Memory, chat sync, Deep Research and scheduled tasks for the web app — the
 // same features and server routes as the Android app (/api/me, /api/research, /api/tasks).
-import { openView, readSSE } from './features.js?v=58';
+import { openView, readSSE } from './features.js?v=59';
 
 let A = null; // helpers from app.js
 const get = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } };
@@ -156,12 +156,30 @@ export function researchCard(r) {
 // =====================================================================
 // AGENT MODE — plans the job, then searches, reads, runs code and uses plugins itself
 // =====================================================================
+const decide = new WeakMap(); // agent card → the Start/Cancel choice the run waits for
 export async function runAgentTask(bot, task, history, signal, paint, on) {
   bot.agent = { phase: 'plan', steps: [], log: [] };
   bot.model = L('Agent', 'Agent', 'Agent');
   paint();
   const now = new Date();
-  const res = await A.api('/agent', { ...json('POST', { task, messages: history, language: A.aiLang(), localTime: now.toLocaleString('en-GB', { dateStyle: 'full', timeStyle: 'short' }) }), headers: { 'content-type': 'application/json', accept: 'text/event-stream' }, signal });
+  // 1. The plan comes first: the user can change it, see the cost, set a limit, then start.
+  let plan = null, limit = 0;
+  const pr = await A.api('/agent/plan', { ...json('POST', { task, language: A.aiLang() }), signal }).catch((e) => { if (e?.name === 'AbortError') throw e; return null; });
+  if (pr?.ok) {
+    const p = await pr.json().catch(() => ({}));
+    const g = bot.agent; g.phase = 'review'; g.steps = p.steps || []; g.estimate = p.estimate || null; g.accounts = p.accounts || [];
+    g.limit = p.estimate?.high ? Math.ceil(p.estimate.high * 1.5 / 10) * 10 : 0;
+    paint();
+    const go = await new Promise((resolve) => { decide.set(g, resolve); signal?.addEventListener('abort', () => resolve(false), { once: true }); });
+    decide.delete(g);
+    if (!go) { g.phase = 'cancelled'; bot.text = bot.text || L('Agent run cancelled.', 'Agent ကို ပယ်ဖျက်လိုက်ပါပြီ။', 'Agent khak zo hi.'); paint(); return; }
+    plan = g.steps.map((x) => x.trim()).filter(Boolean); limit = g.limit || 0;
+    g.phase = 'work'; paint();
+  } else if (pr && pr.status !== 404) {
+    const j = await pr.json().catch(() => ({}));
+    if (pr.status === 403 || pr.status === 402) { bot.error = j.message || L('Agent mode is part of the paid plans.', 'Agent mode က ငွေပေး plan တွေမှာ ပါပါတယ်။', 'Agent mode pen plan ah om hi.'); bot.errorKind = 'credits'; return; }
+  }
+  const res = await A.api('/agent', { ...json('POST', { task, messages: history, language: A.aiLang(), localTime: now.toLocaleString('en-GB', { dateStyle: 'full', timeStyle: 'short' }), ...(plan?.length ? { plan } : {}), ...(limit ? { limit } : {}) }), headers: { 'content-type': 'application/json', accept: 'text/event-stream' }, signal });
   if (!res.ok || !res.body) {
     const j = await res.json().catch(() => ({}));
     if (res.status === 403 || res.status === 402) { bot.error = j.message || L('Agent mode is part of the paid plans.', 'Agent mode က ငွေပေး plan တွေမှာ ပါပါတယ်။', 'Agent mode pen plan ah om hi.'); bot.errorKind = 'credits'; }
@@ -176,6 +194,7 @@ export async function runAgentTask(bot, task, history, signal, paint, on) {
     else if (event === 'text') { bot.text += d.t || ''; }
     else if (event === 'sources') bot.sources = [...(bot.sources || []), ...(d.sources || [])];
     else if (event === 'file' || event === 'action') on?.(event, d);
+    else if (event === 'check') g.check = { ok: !!d.ok, gaps: d.gaps || [] };
     else if (event === 'error') bot.error = d.message || A.tx('failed');
     else if (event === 'done') g.phase = 'done';
     else if (event === 'usage') A.setLeft?.(d.left);
@@ -183,16 +202,95 @@ export async function runAgentTask(bot, task, history, signal, paint, on) {
   });
 }
 
-const KIND_ICON = { search: '🔎', read: '📄', code: '🐍', plugin: '🧩' };
+const KIND_ICON = { search: '🔎', read: '📄', code: '🐍', plugin: '🧩', draft: '✍️', limit: '⛔' };
+/** The plan before it runs: edit, add or remove steps, see the cost, pick a credit limit, then Start. */
+function reviewCard(g) {
+  const box = document.createElement('div'); box.className = 'research agent ag-review';
+  const est = g.estimate ? L(`About ${g.estimate.low}–${g.estimate.high} credits`, `ခန့်မှန်း credit ${g.estimate.low}–${g.estimate.high}`, `Credit ${g.estimate.low}–${g.estimate.high} bang`) : '';
+  box.innerHTML = `<b>${A.esc(L('Here is my plan — change anything, then start', 'ဒါ အစီအစဉ်ပါ — ပြင်ချင်တာ ပြင်ပြီး စပါ', 'Hih ka ngeina ahi — khel in, tua ciangin pan in'))}</b><div class="ag-steps"></div>
+    <button class="ag-add">+ ${A.esc(L('Add a step', 'အဆင့် ထည့်', 'Kalsuan behlap'))}</button>
+    <div class="ag-meta"><span>${A.esc(est)}</span>${g.accounts?.length ? `<span>· ${A.esc(L('can read your connected accounts', 'ချိတ်ထားတဲ့ account ကို ဖတ်နိုင်', 'na account te sim thei'))}</span>` : ''}</div>
+    <label class="ag-limit">${A.esc(L('Stop at', 'ဒီလောက်မှာ ရပ်', 'Tawp na'))} <select>${[g.limit, g.limit * 2, 0].filter((v, i, a) => a.indexOf(v) === i).map((v) => `<option value="${v}"${v === g.limit ? ' selected' : ''}>${v ? v + ' credits' : A.esc(L('No limit', 'ကန့်သတ်မထား', 'Khaam lo'))}</option>`).join('')}</select></label>
+    <div class="ag-go"><button class="btn glass ag-cancel">${A.esc(L('Cancel', 'မလုပ်တော့', 'Khak'))}</button><button class="btn dark ag-start">${A.esc(L('Start', 'စမယ်', 'Pan'))}</button></div>`;
+  const list = box.querySelector('.ag-steps');
+  const draw = () => {
+    list.replaceChildren(...g.steps.map((st, i) => {
+      const row = document.createElement('div'); row.className = 'ag-step';
+      row.innerHTML = `<span class="ri">${i + 1}</span><input value="${A.esc(st)}" maxlength="160"><button aria-label="Remove">×</button>`;
+      row.querySelector('input').oninput = (e) => { g.steps[i] = e.target.value; };
+      row.querySelector('button').onclick = () => { g.steps.splice(i, 1); draw(); };
+      return row;
+    }));
+    box.querySelector('.ag-add').hidden = g.steps.length >= 6;
+  };
+  draw();
+  box.querySelector('.ag-add').onclick = () => { g.steps.push(''); draw(); list.lastChild?.querySelector('input')?.focus(); };
+  box.querySelector('select').onchange = (e) => { g.limit = Number(e.target.value) || 0; };
+  box.querySelector('.ag-start').onclick = () => { if (!g.steps.some((x) => x.trim())) return; decide.get(g)?.(true); };
+  box.querySelector('.ag-cancel').onclick = () => decide.get(g)?.(false);
+  return box;
+}
 export function agentCard(g) {
+  if (g.phase === 'review') { if (decide.has(g)) return reviewCard(g); g.phase = 'cancelled'; }
   const box = document.createElement('div'); box.className = 'research agent' + (g.phase === 'done' ? ' done' : '');
-  const head = { plan: L('Planning…', 'အစီအစဉ် ဆွဲနေတယ်…', 'Ngaihsun lai…'), work: L('Working on it…', 'လုပ်ဆောင်နေတယ်…', 'Sem lai…'), done: L('Agent finished', 'Agent ပြီးပါပြီ', 'Agent zo hi') }[g.phase] || '';
-  const label = (s) => ({ search: L('Searching', 'ရှာနေ', 'Zong'), read: L('Reading', 'ဖတ်နေ', 'Sim'), code: L('Running', 'Run နေ', 'Run'), plugin: L('Using', 'သုံးနေ', 'Zang') })[s.kind] || '';
+  const head = { plan: L('Planning…', 'အစီအစဉ် ဆွဲနေတယ်…', 'Ngaihsun lai…'), work: L('Working on it…', 'လုပ်ဆောင်နေတယ်…', 'Sem lai…'), done: L('Agent finished', 'Agent ပြီးပါပြီ', 'Agent zo hi'), cancelled: L('Cancelled', 'ပယ်ဖျက်ပြီး', 'Khak zo') }[g.phase] || '';
+  const label = (s) => ({ search: L('Searching', 'ရှာနေ', 'Zong'), read: L('Reading', 'ဖတ်နေ', 'Sim'), code: L('Running', 'Run နေ', 'Run'), plugin: L('Using', 'သုံးနေ', 'Zang'), draft: L('Drafted', 'Draft လုပ်ပြီး', 'Draft bawl'), limit: L('Stopped at the credit limit', 'Credit limit မှာ ရပ်လိုက်ပြီ', 'Credit khaamna ah tawp') })[s.kind] || '';
   box.innerHTML = `<b>${A.esc(head)}</b>` +
     g.steps.map((p, i) => `<div class="rs ${g.phase === 'done' ? 'done' : ''}"><span class="ri">${g.phase === 'done' ? '✓' : i + 1}</span><span>${A.esc(p)}</span></div>`).join('') +
     (g.log.length ? `<div class="ag-log">${g.log.slice(-6).map((s) => `<span>${KIND_ICON[s.kind] || '•'} ${A.esc(label(s))} ${A.esc(s.t)}</span>`).join('')}</div>` : '') +
+    (g.check ? `<div class="ag-check ${g.check.ok ? 'ok' : ''}">${g.check.ok ? '✓ ' + A.esc(L('Checked: nothing important missing', 'စစ်ပြီး: လိုတာ မရှိ', 'Et zo: a kiam om lo')) : '✓ ' + A.esc(L('Checked and added: ', 'စစ်ပြီး ဖြည့်ခဲ့: ', 'Et in behlap: ')) + A.esc(g.check.gaps.join(' · '))}</div>` : '') +
     (g.phase === 'work' ? '<div class="rs searching"><span class="ri"><i class="spin"></i></span><span></span></div>' : '');
   return box;
+}
+
+// ---- Draft cards: the agent prepares an email or event; nothing happens until the user approves ----
+const gmailUrl = (d) => { const q = new URLSearchParams({ view: 'cm', fs: '1', ...(d.to ? { to: d.to } : {}), su: d.subject || '', body: d.body || '' }); return 'https://mail.google.com/mail/?' + q; };
+const ct = (v) => { const m = String(v || '').match(/^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2}))?/); return m ? (m[4] ? `${m[1]}${m[2]}${m[3]}T${m[4]}${m[5]}00` : `${m[1]}${m[2]}${m[3]}`) : null; };
+const calUrl = (d) => {
+  const s = ct(d.start); if (!s) return null;
+  let e = ct(d.end);
+  if (!e) { const x = new Date(Date.UTC(+s.slice(0, 4), +s.slice(4, 6) - 1, +s.slice(6, 8) + (s.length === 8 ? 1 : 0), s.length === 8 ? 0 : +s.slice(9, 11) + 1, s.length === 8 ? 0 : +s.slice(11, 13))); e = x.toISOString().replace(/[-:]/g, '').slice(0, s.length === 8 ? 8 : 15); }
+  const q = new URLSearchParams({ action: 'TEMPLATE', text: d.title || '', dates: `${s}/${e}`, ...(d.location ? { location: d.location } : {}), ...(d.details ? { details: d.details } : {}) });
+  return 'https://calendar.google.com/calendar/render?' + q;
+};
+const when = (v) => { const m = String(v || '').match(/^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2}))?/); if (!m) return v || ''; const d = new Date(+m[1], +m[2] - 1, +m[3], +(m[4] || 0), +(m[5] || 0)); return d.toLocaleString(undefined, { dateStyle: 'medium', ...(m[4] ? { timeStyle: 'short' } : {}) }); };
+export function draftCards(m, changed) {
+  const wrap = document.createElement('div'); wrap.className = 'drafts';
+  for (const d of m.drafts) {
+    const card = document.createElement('div'); card.className = 'draft ' + (d.state || '');
+    const email = d.kind === 'email';
+    const fields = email ? [['to', L('To', 'သို့', 'Tung'), 'email'], ['subject', L('Subject', 'ခေါင်းစဉ်', 'Thupi'), 'text'], ['body', L('Message', 'စာ', 'Laigelh'), 'area']]
+      : [['title', L('Event', 'ပွဲ', 'Hun'), 'text'], ['start', L('Starts', 'စချိန်', 'Pan hun'), 'datetime-local'], ['end', L('Ends', 'ပြီးချိန်', 'Zo hun'), 'datetime-local'], ['location', L('Where', 'နေရာ', 'Mun'), 'text'], ['details', L('Details', 'အသေးစိတ်', 'Kicinna'), 'area']];
+    const head = `<div class="dr-head">${email ? '✉️ ' + A.esc(L('Email draft', 'Email မူကြမ်း', 'Email draft')) : '📅 ' + A.esc(L('Calendar event', 'ပြက္ခဒိန် ပွဲ', 'Calendar hun'))}<span>${d.state === 'done' ? A.esc(L('Opened', 'ဖွင့်ပြီး', 'Hong zo')) : d.state === 'cancelled' ? A.esc(L('Cancelled', 'ပယ်ပြီး', 'Khak zo')) : A.esc(L('Needs your OK', 'သင့်ခွင့်ပြုချက် လို', 'Na phalna kisam'))}</span></div>`;
+    if (d.editing) {
+      card.innerHTML = head + fields.map(([k, label, type]) => `<label class="dr-f"><span>${A.esc(label)}</span>${type === 'area' ? `<textarea data-k="${k}" rows="5">${A.esc(d[k] || '')}</textarea>` : `<input data-k="${k}" type="${type}" value="${A.esc(type === 'datetime-local' ? String(d[k] || '').slice(0, 16) : d[k] || '')}">`}</label>`).join('') +
+        `<div class="dr-act"><button class="btn dark dr-save">${A.esc(L('Done', 'ပြီးပြီ', 'Zo'))}</button></div>`;
+      card.querySelector('.dr-save').onclick = () => { card.querySelectorAll('[data-k]').forEach((x) => { d[x.dataset.k] = x.value.trim(); }); d.editing = false; changed(); };
+    } else {
+      const rows = email ? [[L('To', 'သို့', 'Tung'), d.to || '—'], [L('Subject', 'ခေါင်းစဉ်', 'Thupi'), d.subject]] : [[L('When', 'ဘယ်အချိန်', 'Hun'), when(d.start) + (d.end ? ' – ' + when(d.end) : '')], [L('Where', 'နေရာ', 'Mun'), d.location]];
+      card.innerHTML = head + (email ? '' : `<div class="dr-title">${A.esc(d.title || '')}</div>`) + rows.filter((r) => r[1]).map(([k, v]) => `<div class="dr-row"><span>${A.esc(k)}</span><b>${A.esc(v)}</b></div>`).join('') +
+        `<div class="dr-body">${A.esc((email ? d.body : d.details) || '')}</div>` +
+        (d.state ? '' : `<div class="dr-act"><button class="btn glass dr-cancel">${A.esc(L('Cancel', 'မလုပ်တော့', 'Khak'))}</button><button class="btn glass dr-edit">${A.esc(L('Edit', 'ပြင်', 'Khel'))}</button><button class="btn dark dr-ok">${A.esc(email ? L('Open in Gmail', 'Gmail မှာ ဖွင့်', 'Gmail ah hong') : L('Add to Calendar', 'Calendar ထဲ ထည့်', 'Calendar ah koih'))}</button></div>`);
+      card.querySelector('.dr-ok')?.addEventListener('click', () => { const u = email ? gmailUrl(d) : calUrl(d); if (!u) return A.toast(L('Check the date and time.', 'ရက်နဲ့ အချိန်ကို စစ်ပါ။', 'Ni leh hun et in.')); window.open(u, '_blank', 'noopener'); d.state = 'done'; changed(); });
+      card.querySelector('.dr-edit')?.addEventListener('click', () => { d.editing = true; changed(); });
+      card.querySelector('.dr-cancel')?.addEventListener('click', () => { d.state = 'cancelled'; changed(); });
+    }
+    wrap.append(card);
+  }
+  return wrap;
+}
+
+/** Every time Zolai GPT read a connected account: when, which, and what it looked for. */
+export async function openConnActivity() {
+  const r = await A.api('/connect/activity').catch(() => null);
+  const items = r?.ok ? ((await r.json().catch(() => ({}))).items || []) : [];
+  const name = { google: 'Google', github: 'GitHub' };
+  const tool = { gmail_search: L('searched Gmail', 'Gmail ရှာ', 'Gmail zong'), gmail_read: L('read an email', 'email ဖတ်', 'email sim'), drive_search: L('searched Drive', 'Drive ရှာ', 'Drive zong'), drive_read: L('read a file', 'file ဖတ်', 'file sim'), github_mine: L('listed GitHub', 'GitHub စာရင်း', 'GitHub list'), github_file: L('read a file', 'file ဖတ်', 'file sim') };
+  const box = document.createElement('div'); box.className = 'act-sheet';
+  box.innerHTML = `<h3>${A.esc(L('Account activity', 'Account သုံးခဲ့တာ', 'Account zatna'))}</h3>
+    <p class="muted" style="margin:0 0 8px">${A.esc(L('Zolai GPT can only read your connected accounts, and only when you ask. Every read is listed here.', 'Zolai GPT က သင်ချိတ်ထားတဲ့ account ကို သင်မေးမှသာ ဖတ်ပြီး၊ ဖတ်တိုင်း ဒီမှာ ပြပါတယ်။', 'Na dot ciang bek sim hi; sim khempeuh hih ah kilang hi.'))}</p>
+    ${items.length ? items.map((a) => `<div class="act-row ${a.ok ? '' : 'bad'}"><b>${A.esc(name[a.provider] || a.provider)}</b><span>${A.esc(tool[a.tool] || a.tool)}${a.what ? ' · ' + A.esc(a.what) : ''}</span><time>${A.esc(new Date(a.at).toLocaleString(undefined, { dateStyle: 'short', timeStyle: 'short' }))}</time></div>`).join('') : `<div class="muted">${A.esc(L('Nothing yet.', 'မရှိသေးပါ။', 'Om nai lo hi.'))}</div>`}`;
+  A.openSheet(box);
 }
 
 // =====================================================================

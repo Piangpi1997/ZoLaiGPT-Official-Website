@@ -7,27 +7,27 @@ import {
   getAuth, onAuthStateChanged, signInWithEmailAndPassword, signInWithPopup,
   GoogleAuthProvider, signOut,
 } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
-import { initFeatures, openLive, openBible, openPdf, closeView, openView, readSSE } from './features.js?v=58';
-import { initScreens, openDiscover, openPlansScreen, prefetchNews } from './screens.js?v=58';
-import { protectMath, restoreMath, renderMath } from './math.js?v=58';
-import { initCode, codeCards } from './code.js?v=58';
-import { openCodingClass } from './coding.js?v=58';
-import { homeVerse } from './bibleday.js?v=58';
-import { initLearn, teach, suggestBetter } from './learn.js?v=58';
-import { initLiveCards, addCard, cardsNode } from './livecards.js?v=58';
-import { initLens, openLens } from './lens.js?v=58';
-import { initNotebook, openNotebook, pin as pinNote, PIN_IC } from './notebook.js?v=58';
-import { initMore, openProfile, openGems, openAttach, popMenu, rowSheet, gemAvatar, IC } from './more.js?v=58';
-import { openImageViewer } from './imgedit.js?v=58';
-import { initTabs, renderTabbar, openMore, openCharacters, closeTabPages, currentCharacter, characterId, setOwner, meAvatar, meHandle, meAvatarOn, HUB, openHub } from './tabs.js?v=58';
-import { mountCharacter } from './characters.js?v=58';
-import { initGlass } from './glass.js?v=58';
-import { initStudio, openInterpreter, openPodcast, openCanvas, openVideo, openMusic } from './studio.js?v=58';
-import { initPlugins, openPlugins, enabledPlugins, afterConnect } from './plugins.js?v=58';
-import { initPlatform, openGemStore, openTeams, openTelegram, openComputer, openAdmin, openMcp, openStudy, activeTeam, isAdmin, shareGem } from './platform.js?v=58';
-import { initUsage, openUsage } from './usage.js?v=58';
-import { initLibrary, openLibrary, openProjects, openTeach, keepImage, moveToProject } from './library.js?v=58';
-import { initAgent, learnOn, addMemories, memoryChanged, memorySwitches, syncChanged, chatDeleted, pullAll, runResearch, researchCard, runDueTasks, openTasks, runAgentTask, agentCard, knowledgeOn, openKnowledge } from './agent.js?v=58';
+import { initFeatures, openLive, openBible, openPdf, closeView, openView, readSSE } from './features.js?v=59';
+import { initScreens, openDiscover, openPlansScreen, prefetchNews } from './screens.js?v=59';
+import { protectMath, restoreMath, renderMath } from './math.js?v=59';
+import { initCode, codeCards } from './code.js?v=59';
+import { openCodingClass } from './coding.js?v=59';
+import { homeVerse } from './bibleday.js?v=59';
+import { initLearn, teach, suggestBetter } from './learn.js?v=59';
+import { initLiveCards, addCard, cardsNode } from './livecards.js?v=59';
+import { initLens, openLens } from './lens.js?v=59';
+import { initNotebook, openNotebook, pin as pinNote, PIN_IC } from './notebook.js?v=59';
+import { initMore, openProfile, openGems, openAttach, popMenu, rowSheet, gemAvatar, IC } from './more.js?v=59';
+import { openImageViewer } from './imgedit.js?v=59';
+import { initTabs, renderTabbar, openMore, openCharacters, closeTabPages, currentCharacter, characterId, setOwner, meAvatar, meHandle, meAvatarOn, HUB, openHub } from './tabs.js?v=59';
+import { mountCharacter } from './characters.js?v=59';
+import { initGlass } from './glass.js?v=59';
+import { initStudio, openInterpreter, openPodcast, openCanvas, openVideo, openMusic } from './studio.js?v=59';
+import { initPlugins, openPlugins, enabledPlugins, afterConnect } from './plugins.js?v=59';
+import { initPlatform, openGemStore, openTeams, openTelegram, openComputer, openAdmin, openMcp, openStudy, activeTeam, isAdmin, shareGem } from './platform.js?v=59';
+import { initUsage, openUsage } from './usage.js?v=59';
+import { initLibrary, openLibrary, openProjects, openTeach, keepImage, moveToProject } from './library.js?v=59';
+import { initAgent, learnOn, addMemories, memoryChanged, memorySwitches, syncChanged, chatDeleted, pullAll, runResearch, researchCard, runDueTasks, openTasks, runAgentTask, agentCard, draftCards, knowledgeOn, openKnowledge } from './agent.js?v=59';
 
 // Public web client configuration (the same as /assets/js/auth.js) — not a secret.
 const firebaseConfig = {
@@ -767,6 +767,7 @@ function botNode(m, index) {
     }
     n.append(f);
   }
+  if (m.drafts?.length) n.append(draftCards(m, () => { saveChats(); updateAt(index); }));
   if (m.links?.length) {
     const f = el('div', 'links');
     for (const l of m.links) {
@@ -1004,7 +1005,7 @@ $('#micBtn').onclick = async () => {
       $('#micBtn').classList.remove('rec'); input.placeholder = t('Ask Zolai GPT');
       const rate = ctx.sampleRate; ctx.close().catch(() => {});
       if (!heard) return;
-      const { encodeWav } = await import('./features.js?v=58');
+      const { encodeWav } = await import('./features.js?v=59');
       const form = new FormData();
       form.append('file', new Blob([encodeWav(chunks, rate, 16000)], { type: 'audio/wav' }), 'speech.wav');
       form.append('language', { zom: 'ctd' }[lang] || (AI_LANG[lang] ? lang : 'en'));
@@ -1108,6 +1109,8 @@ function extra(bot, event, d, paint) {
     const mime = d.mime || 'application/octet-stream';
     if (/^image\//.test(mime)) (bot.pics ||= []).push(`data:${mime};base64,${d.data}`);
     else (bot.files ||= []).push({ name: d.name, size: d.size, url: URL.createObjectURL(new Blob([bytes], { type: mime })) });
+  } else if (event === 'action' && d.name === 'draft' && d.args && /^https:\/\/(mail|calendar)\.google\.com\//.test(d.args.url || '')) {
+    (bot.drafts ||= []).push({ ...d.args });
   } else if (event === 'action' && d.name === 'open_website' && /^https:\/\//.test(d.args?.url || '')) {
     (bot.links ||= []).push({ url: d.args.url, title: d.args.title || hostOf(d.args.url) });
   }
@@ -1142,7 +1145,7 @@ async function ask(research = false, agentRun = false, fresh = false) {
     try { await runAgentTask(bot, history.at(-1)?.text || '', history.slice(0, -1).slice(-10), controller.signal, paint, (event, d) => extra(bot, event, d, paint)); }
     catch (e) { if (e?.name !== 'AbortError') bot.error = t('failed'); }
     bot.pending = false;
-    if (!bot.text && !bot.error) bot.error = t('failed');
+    if (!bot.text && !bot.error && !bot.drafts) bot.error = t('failed');
     controller = null; updateSend(); updateLast(); current.updated = Date.now(); saveChats();
     if (!credits?.unlimited) loadCredits();
     return;
@@ -1181,7 +1184,7 @@ async function ask(research = false, agentRun = false, fresh = false) {
     if (e?.name !== 'AbortError') bot.error = t('failed');
   }
   bot.pending = false;
-  if (!bot.text && !bot.error && !bot.files && !bot.links && !bot.pics) bot.error = t('failed');
+  if (!bot.text && !bot.error && !bot.files && !bot.links && !bot.pics && !bot.drafts) bot.error = t('failed');
   controller = null; updateSend(); updateLast();
   current.updated = Date.now();
   saveChats();

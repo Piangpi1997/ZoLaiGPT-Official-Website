@@ -1,7 +1,8 @@
 // Zolai GPT web app — Plugins (connectors): live data and apps Zolai GPT can use.
 // The catalog comes from the server (GET /api/plugins); the switched-on list is kept
 // here and sent with each chat as context.plugins.
-import { openView } from './features.js?v=58';
+import { openView } from './features.js?v=59';
+import { openConnActivity } from './agent.js?v=59';
 
 let A; // helpers from app.js: api, lang(), toast, esc
 export function initPlugins(helpers) { A = helpers; }
@@ -115,6 +116,18 @@ export function openPlugins() {
         list.replaceChildren();
         const q = search.value.trim().toLowerCase();
         if (q) { section(L('Results', 'ရလဒ်', 'Zonna'), c.filter((p) => `${p.name} ${p.blurb} ${p.category}`.toLowerCase().includes(q))); return; }
+        // Connections: each account, what Zolai GPT may do with it, when it was last used, and its activity log.
+        const linked = links.filter((l) => l.connected);
+        if (linked.length) {
+          const h = document.createElement('h3'); h.className = 'plug-h'; h.textContent = L('Connections', 'ချိတ်ဆက်ထားတာ', 'Zopna te'); list.append(h);
+          const ago = (t) => { if (!t) return L('not used yet', 'မသုံးရသေး', 'zang nai lo'); const m = Math.round((Date.now() - t) / 60000); return m < 60 ? L(`used ${Math.max(1, m)} min ago`, `${Math.max(1, m)} မိနစ်က သုံး`, `min ${Math.max(1, m)} ma`) : m < 1440 ? L(`used ${Math.round(m / 60)} h ago`, `${Math.round(m / 60)} နာရီက သုံး`, `nai ${Math.round(m / 60)} ma`) : L(`used ${Math.round(m / 1440)} d ago`, `${Math.round(m / 1440)} ရက်က သုံး`, `ni ${Math.round(m / 1440)} ma`); };
+          for (const l of linked) {
+            const row = document.createElement('div'); row.className = 'plug conn-row';
+            row.innerHTML = `<span class="plug-txt"><b>${A.esc(l.id === 'github' ? 'GitHub' : 'Google')} · ${A.esc(l.account || '')}</b><span>🔒 ${A.esc(L('Read only', 'ဖတ်ရုံသာ', 'Sim bek'))} · ${A.esc(ago(l.lastUsed))}</span></span><button class="plug-btn">${A.esc(L('Activity', 'မှတ်တမ်း', 'Zatna'))}</button>`;
+            row.querySelector('.plug-btn').onclick = () => openConnActivity();
+            list.append(row);
+          }
+        }
         const s = on();
         const installed = c.filter((p) => s.has(p.id));
         if (installed.length) {
