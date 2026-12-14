@@ -1,8 +1,8 @@
 // Zolai GPT web app — Profile (settings), Gems, the "+" attach sheet and the
 // chat menus, as in the Android app.
-import { improveOn, openMyData } from './learn.js?v=89';
-import { openView, closeView } from './features.js?v=89';
-import { openGemStore, shareGem } from './platform.js?v=89';
+import { improveOn, openMyData } from './learn.js?v=90';
+import { openView, closeView } from './features.js?v=90';
+import { openGemStore, shareGem } from './platform.js?v=90';
 let A;
 export function initMore(helpers) { A = helpers; }
 const $ = (s, r = document) => r.querySelector(s);
@@ -252,7 +252,7 @@ export function openProfile() {
         <div class="pg-sec">${esc(L('Data and privacy', 'Data နဲ့ ကိုယ်ရေး', 'Data le kidalna'))}</div>
         <div class="pgroup">${row(IC.shield, L('Help improve Zolai GPT', 'Zolai GPT ကို ကူညီ', 'Zolai GPT huh'), improveOn() ? L('On', 'ဖွင့်', 'On') : L('Off', 'ပိတ်', 'Off'), 'improve')}${row(IC.bookmark, L('Export my data', 'ကိုယ့် data ထုတ်ယူ', 'Ka data la khia'), 'JSON', 'export')}${row(IC.shield, L('Privacy & terms', 'Privacy နဲ့ စည်းကမ်း', 'Privacy leh thukhun'), '', 'privacy')}</div>
         <div class="pg-sec">${esc(L('Help', 'အကူအညီ', 'Huhna'))}</div>
-        <div class="pgroup">${row(IC.help, L('Help centre', 'အကူအညီ', 'Huhna mun'), '', 'help')}${row(IC.info, L("What's new", 'အသစ်တွေ', 'A thak te'), 'v89', 'news')}${row(IC.phone, 'Android app', '4.6.0', 'android')}${row(IC.info, 'About Zolai GPT', 'Web · 4.1', 'about')}</div>
+        <div class="pgroup">${row(IC.help, L('Help centre', 'အကူအညီ', 'Huhna mun'), '', 'help')}${row(IC.info, L("What's new", 'အသစ်တွေ', 'A thak te'), 'v90', 'news')}${row(IC.phone, 'Android app', '4.6.0', 'android')}${row(IC.info, 'About Zolai GPT', 'Web · 4.1', 'about')}</div>
         <div class="pgroup">${row(IC.out, L('Sign out', 'ထွက်မယ်', 'Paikhia'), '', 'out').replace('class="prow"', 'class="prow danger"')}</div>
       </div>`;
       // Settings search: hide rows that do not match, and groups left empty.
@@ -330,6 +330,7 @@ function meCard(c) {
 function whatsNew() {
   const w = document.createElement('div');
   const items = [
+    ['v90', L('Answers: numbered steps become a checklist you can tick, tips and warnings show as coloured boxes, Regenerate can try a Faster or Smarter model once, and a double-tap on an answer copies it (phone).', 'အဖြေ: အဆင့်တွေကို tick ချလို့ရတဲ့ checklist ဖြစ်လာပြီ၊ Tip နဲ့ သတိပေးချက်တွေ အရောင်ဘောင်နဲ့ ပြမယ်၊ ပြန်ဖြေ ခလုတ်မှာ ပိုမြန်/ပိုတော် model နဲ့ တစ်ခါ စမ်းလို့ရ၊ အဖြေကို နှစ်ချက်နှိပ်ရင် copy ကူး (ဖုန်း)။', 'Dawnna: khalam te tick thei, tip le lauhuai te mel tawh.')],
     ['v89', L('Bible people: in the Bible menu, short profiles of 16 main people (Abraham to Paul), each with a mini-timeline and Read buttons, plus the family line from Abraham to Jesus.', 'ကျမ်းစာ လူပုဂ္ဂိုလ်များ: Bible menu မှာ အာဗြဟံမှ ပေါလုအထိ အဓိက လူ ၁၆ ယောက်ရဲ့ အကြောင်း၊ အချိန်ဇယားငယ်နဲ့ ဖတ်ရန် ခလုတ်တွေ၊ အာဗြဟံမှ ယေရှုအထိ မျိုးရိုးစဉ်လည်း ပါတယ်။', 'Lai Siangtho mite: mi thupi 16 te tangthu.')],
     ['v88', L('Gospel harmony: in the Bible menu, see the same events in Matthew, Mark, Luke and John side by side. Tap a reference to read it.', 'ခရစ်ဝင် နှိုင်းယှဉ်: Bible menu မှာ မဿဲ၊ မာကု၊ လုကာ၊ ယောဟန် တို့ရဲ့ တူညီတဲ့ အဖြစ်အပျက်တွေကို ဘေးချင်းယှဉ်ကြည့်နိုင်ပြီ။ ကျမ်းညွှန်းကို နှိပ်ရင် ဖတ်လို့ရ။', 'Lungdam thu li kizui: Matthai, Marka, Luka, Johan thu kibang te.')],
     ['v87', L('Context bar: under the chat name, chips show what the AI uses in this chat (project, Memory, Knowledge, Team, Web). Tap one to switch it off for this chat only.', 'Context bar: chat နာမည်အောက်မှာ AI က ဒီ chat မှာ ဘာတွေ သုံးနေလဲ (project, Memory, Knowledge, Team, Web) ပြတယ်။ နှိပ်ရင် ဒီ chat မှာပဲ ပိတ်လို့ရ။', 'AI in a zat te en thei, off thei.')],

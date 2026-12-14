@@ -7,30 +7,30 @@ import {
   getAuth, onAuthStateChanged, signInWithEmailAndPassword, signInWithPopup,
   GoogleAuthProvider, signOut,
 } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
-import { initFeatures, openLive, openBible, openPdf, closeView, openView, readSSE } from './features.js?v=89';
-import { initScreens, openDiscover, openPlansScreen, prefetchNews } from './screens.js?v=89';
-import { protectMath, restoreMath, renderMath } from './math.js?v=89';
-import { initCode, codeCards } from './code.js?v=89';
-import { openCodingClass } from './coding.js?v=89';
-import { initOffline, openOffline } from './offline.js?v=89';
-import { homeVerse } from './bibleday.js?v=89';
-import { initLearn, teach, suggestBetter } from './learn.js?v=89';
-import { initLiveCards, addCard, cardsNode } from './livecards.js?v=89';
-import { initLens, openLens } from './lens.js?v=89';
-import { initNotebook, openNotebook, pin as pinNote, PIN_IC } from './notebook.js?v=89';
-import { initMemory, openAskChats } from './memory.js?v=89';
-import { initScrubber } from './scrubber.js?v=89';
-import { initMore, openProfile, openGems, openAttach, popMenu, rowSheet, gemAvatar, IC } from './more.js?v=89';
-import { openImageViewer } from './imgedit.js?v=89';
-import { initTabs, renderTabbar, openMore, openCharacters, closeTabPages, currentCharacter, characterId, setOwner, meAvatar, meHandle, meAvatarOn, HUB, openHub } from './tabs.js?v=89';
-import { mountCharacter } from './characters.js?v=89';
-import { initGlass } from './glass.js?v=89';
-import { initStudio, openInterpreter, openPodcast, openCanvas, openVideo, openMusic, openRumorCheck, openDocHelper, openFactCheck, openFamilyTree, openBibleClass, openDictionary } from './studio.js?v=89';
-import { initPlugins, openPlugins, enabledPlugins, afterConnect } from './plugins.js?v=89';
-import { initPlatform, openGemStore, openTeams, openTelegram, openComputer, openAdmin, openMcp, openStudy, activeTeam, isAdmin, shareGem } from './platform.js?v=89';
-import { initUsage, openUsage } from './usage.js?v=89';
-import { initLibrary, openLibrary, openProjects, openTeach, keepImage, moveToProject } from './library.js?v=89';
-import { initAgent, learnOn, addMemories, memoryChanged, memorySwitches, syncChanged, chatDeleted, pullAll, runResearch, researchCard, runDueTasks, openTasks, runAgentTask, agentCard, draftCards, followJob, AGENT_TEMPLATES, knowledgeOn, openKnowledge } from './agent.js?v=89';
+import { initFeatures, openLive, openBible, openPdf, closeView, openView, readSSE } from './features.js?v=90';
+import { initScreens, openDiscover, openPlansScreen, prefetchNews } from './screens.js?v=90';
+import { protectMath, restoreMath, renderMath } from './math.js?v=90';
+import { initCode, codeCards } from './code.js?v=90';
+import { openCodingClass } from './coding.js?v=90';
+import { initOffline, openOffline } from './offline.js?v=90';
+import { homeVerse } from './bibleday.js?v=90';
+import { initLearn, teach, suggestBetter } from './learn.js?v=90';
+import { initLiveCards, addCard, cardsNode } from './livecards.js?v=90';
+import { initLens, openLens } from './lens.js?v=90';
+import { initNotebook, openNotebook, pin as pinNote, PIN_IC } from './notebook.js?v=90';
+import { initMemory, openAskChats } from './memory.js?v=90';
+import { initScrubber } from './scrubber.js?v=90';
+import { initMore, openProfile, openGems, openAttach, popMenu, rowSheet, gemAvatar, IC } from './more.js?v=90';
+import { openImageViewer } from './imgedit.js?v=90';
+import { initTabs, renderTabbar, openMore, openCharacters, closeTabPages, currentCharacter, characterId, setOwner, meAvatar, meHandle, meAvatarOn, HUB, openHub } from './tabs.js?v=90';
+import { mountCharacter } from './characters.js?v=90';
+import { initGlass } from './glass.js?v=90';
+import { initStudio, openInterpreter, openPodcast, openCanvas, openVideo, openMusic, openRumorCheck, openDocHelper, openFactCheck, openFamilyTree, openBibleClass, openDictionary } from './studio.js?v=90';
+import { initPlugins, openPlugins, enabledPlugins, afterConnect } from './plugins.js?v=90';
+import { initPlatform, openGemStore, openTeams, openTelegram, openComputer, openAdmin, openMcp, openStudy, activeTeam, isAdmin, shareGem } from './platform.js?v=90';
+import { initUsage, openUsage } from './usage.js?v=90';
+import { initLibrary, openLibrary, openProjects, openTeach, keepImage, moveToProject } from './library.js?v=90';
+import { initAgent, learnOn, addMemories, memoryChanged, memorySwitches, syncChanged, chatDeleted, pullAll, runResearch, researchCard, runDueTasks, openTasks, runAgentTask, agentCard, draftCards, followJob, AGENT_TEMPLATES, knowledgeOn, openKnowledge } from './agent.js?v=90';
 
 // Public web client configuration (the same as /assets/js/auth.js) — not a secret.
 const firebaseConfig = {
@@ -848,7 +848,7 @@ function botNode(m, index) {
   if (m.pending && !m.text && !m.research && !m.agent) body.append(el('div', 'thinking', `<span class="shimmer">${esc(t('Thinking…'))}</span>`));
   else if (m.text) {
     const shown = (m.view && m.tr?.[m.view]) || m.text;
-    body.innerHTML = md(shown); if (!m.pending) { tableCards(body); codeCards(body); renderMath(body); swipeLang(body, m, index); }
+    body.innerHTML = md(shown); if (!m.pending) { tableCards(body); codeCards(body); renderMath(body); callouts(body); stepCards(body, m); swipeLang(body, m, index); tapCopy(body, m); }
     if (m.view && m.tr?.[m.view]) { const chip = el('button', 'tr-chip', `${I.globe}<span>${esc(TR.find((x) => x[0] === m.view)?.[1] || m.view)} · ${esc(L3('Show original', 'မူရင်း ပြ', 'A bulpi'))}</span>`); chip.onclick = () => viewIn(m, index, null); body.prepend(chip); }
   }
   if (m.pending && m.text) body.classList.add('cursor');
@@ -883,7 +883,7 @@ function botNode(m, index) {
     btn(I.like, 'Good response', () => { m.vote = m.vote === 1 ? 0 : 1; if (m.vote) teach('vote', { question: askedBefore(index), answer: m.text, vote: 1 }); saveChats(); updateAt(index); }, m.vote === 1);
     btn(I.dislike, 'Bad response', () => { m.vote = m.vote === -1 ? 0 : -1; if (m.vote) teach('vote', { question: askedBefore(index), answer: m.text, vote: -1 }); saveChats(); updateAt(index); }, m.vote === -1);
     const last = index === current.messages.length - 1;
-    if (last) btn(I.retry, L3('Regenerate', 'ပြန်ဖြေ', 'Dawng kik'), () => retry(index));
+    if (last) { const rb = btn(I.retry, L3('Regenerate', 'ပြန်ဖြေ', 'Dawng kik'), () => popMenu(rb, regenItems(index))); }
     if (m.text) {
       btn(I.copy, 'Copy', async () => { try { await navigator.clipboard.writeText(m.text); toast(t('Copied')); } catch { toast('Copy failed'); } });
       btn(I.share, 'Share', () => { if (navigator.share) navigator.share({ text: m.text }).catch(() => {}); else navigator.clipboard.writeText(m.text).then(() => toast(t('Copied'))); });
@@ -922,6 +922,42 @@ function botNode(m, index) {
     n.append(f);
   }
   return n;
+}
+/** ⚠️ / 💡 / ✅ quotes become coloured callout boxes (the server writes them as "> 💡 Tip: …"). */
+function callouts(body) {
+  for (const q of body.querySelectorAll('blockquote')) {
+    const t = q.textContent.trim();
+    const k = /^⚠️?/.test(t) ? 'warn' : /^💡/.test(t) ? 'tip' : /^✅/.test(t) ? 'done' : '';
+    if (k) q.classList.add('callout', 'co-' + k);
+  }
+}
+/** Numbered lists of 3+ steps get tick circles; ticks are kept with the message. */
+function stepCards(body, m) {
+  [...body.querySelectorAll('ol')].filter((ol) => !ol.closest('li') && ol.children.length >= 3).forEach((ol, k) => {
+    ol.classList.add('steps');
+    const done = new Set(m.ticks?.[k] || []);
+    [...ol.children].forEach((li, i) => {
+      const b = el('button', 'step-tick'); b.type = 'button'; b.setAttribute('aria-label', L3('Done', 'ပြီးပြီ', 'Zo')); b.setAttribute('aria-pressed', done.has(i));
+      li.classList.toggle('ticked', done.has(i)); li.prepend(b);
+      b.onclick = (e) => {
+        e.stopPropagation(); done.has(i) ? done.delete(i) : done.add(i);
+        (m.ticks ||= {})[k] = [...done]; li.classList.toggle('ticked', done.has(i)); b.setAttribute('aria-pressed', done.has(i)); saveChats();
+        if (done.size === ol.children.length) { buzz([6, 60, 6]); toast(L3('All steps done ✅', 'အဆင့်အားလုံး ပြီးပြီ ✅', 'Khalam khempeuh zo ✅')); }
+      };
+    });
+  });
+}
+/** Double-tap an answer on a touch screen to copy it (on a PC a double-click still selects a word). */
+function tapCopy(body, m) {
+  let last = 0, moved = false;
+  body.addEventListener('touchstart', () => { moved = false; }, { passive: true });
+  body.addEventListener('touchmove', () => { moved = true; }, { passive: true });
+  body.addEventListener('touchend', (e) => {
+    if (moved || e.target.closest('a, button, input, pre, .tbl-card')) return;
+    const now = Date.now();
+    if (now - last < 320) { last = 0; navigator.clipboard?.writeText(m.text).then(() => { toast(t('Copied')); buzz(10); }).catch(() => {}); }
+    else last = now;
+  });
 }
 // Quick follow-ups that reshape the last answer: shorter, longer, simpler, or another language.
 function adjustItems() {
@@ -1107,7 +1143,7 @@ $('#micBtn').onclick = async () => {
       $('#micBtn').classList.remove('rec'); input.placeholder = t('Ask Zolai GPT');
       const rate = ctx.sampleRate; ctx.close().catch(() => {});
       if (!heard) return;
-      const { encodeWav } = await import('./features.js?v=89');
+      const { encodeWav } = await import('./features.js?v=90');
       const form = new FormData();
       form.append('file', new Blob([encodeWav(chunks, rate, 16000)], { type: 'audio/wav' }), 'speech.wav');
       form.append('language', { zom: 'ctd' }[lang] || (AI_LANG[lang] ? lang : 'en'));
@@ -1246,12 +1282,23 @@ async function createImage(msg) {
   } catch (e) { if (e?.name !== 'AbortError') bot.error = t('failed'); }
   bot.pending = false; controller = null; updateSend(); updateLast(); current.updated = Date.now(); saveChats(); loadCredits();
 }
-function retry(index) {
+/** Regenerate choices: the same model, or once with a faster or a smarter one. */
+function regenItems(index) {
+  const once = (id) => () => { if (!allowed(id)) return toast(L3('Needs a higher plan', 'Plan မြင့်မှ ရပါမယ်', 'Plan sang kisam')); retry(index, id); };
+  return [
+    { icon: I.retry, label: L3('Regenerate', 'ပြန်ဖြေ', 'Dawng kik'), run: () => retry(index) },
+    { icon: I.bolt, label: L3('Faster (Fast model)', 'ပိုမြန် (Fast)', 'Manlang zaw (Fast)'), run: once('fast') },
+    { icon: I.think, label: L3('Smarter (Thinking model)', 'ပိုတော် (Thinking)', 'Pil zaw (Thinking)'), run: once('thinking') },
+    { icon: I.write, label: L3('Shorter', 'ပိုတို', 'Tomzaw'), run: () => send('Make your last answer shorter. Keep only the key points.') },
+    { icon: I.write, label: L3('Longer, more detail', 'ပိုအသေးစိတ်', 'Kicing zaw'), run: () => send('Expand your last answer with more detail and examples.') },
+  ];
+}
+function retry(index, once) {
   if (controller) return;
   const was = current.messages[index]; if (was?.role === 'model' && was.text) teach('regenerate', { question: askedBefore(index), answer: was.text });
   current.messages.splice(index);
   if (!current.messages.length || current.messages[current.messages.length - 1].role !== 'user') return renderMessages();
-  renderMessages(); ask(false, false, true);
+  renderMessages(); ask(false, false, true, once);
 }
 /** Files (and charts from the Code Interpreter) and app links that come with an answer. */
 function extra(bot, event, d, paint) {
@@ -1267,7 +1314,7 @@ function extra(bot, event, d, paint) {
   }
   paint();
 }
-async function ask(research = false, agentRun = false, fresh = false) {
+async function ask(research = false, agentRun = false, fresh = false, once = null) {
   const bot = { role: 'model', text: '', pending: true }; freshAnswers.add(bot);
   current.messages.push(bot);
   $('#msgs').append(botNode(bot, current.messages.length - 1)); scrollDown(true);
@@ -1279,7 +1326,7 @@ async function ask(research = false, agentRun = false, fresh = false) {
   }).filter((m) => m.text || m.images);
   const now = new Date();
   const body = {
-    messages: history, mode, gem: current.gem ? { name: current.gem.name, instructions: current.gem.instructions } : null,
+    messages: history, mode: once || mode, gem: current.gem ? { name: current.gem.name, instructions: current.gem.instructions } : null,
     context: {
       savedInfo: ctxOff('memory') ? [] : store.get('zgapp-saved', []), learn: !ctxOff('memory') && learnOn(),
       language: current.opts?.lang || AI_LANG[lang], userName: user?.displayName || undefined,
@@ -1327,7 +1374,7 @@ async function ask(research = false, agentRun = false, fresh = false) {
     } else {
       await readSSE(res, (event, d) => {
         if (event === 'text') { bot.text += d.t || ''; paint(); }
-        else if (event === 'meta') { if (d.model) bot.used = d.model; if (d.cached) bot.instant = true; bot.model = d.model && /bible/i.test(d.model) ? d.model : mode === 'auto' ? '' : MODELS.find((m) => m.id === mode)?.name || ''; }
+        else if (event === 'meta') { if (d.model) bot.used = d.model; if (d.cached) bot.instant = true; const um = once || mode; bot.model = d.model && /bible/i.test(d.model) ? d.model : um === 'auto' ? '' : MODELS.find((m) => m.id === um)?.name || ''; }
         else if (event === 'sources') { bot.sources = d.sources || []; paint(); }
         else if (event === 'card') { addCard(bot, d); paint(); }
         else if (event === 'file' || event === 'action') extra(bot, event, d, paint);

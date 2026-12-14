@@ -1768,3 +1768,12 @@ a.vrow{text-decoration:none;color:inherit}
 .pp-back{border:0;background:none;color:inherit;font:inherit;opacity:.7;padding:4px 0;cursor:pointer}
 .pp-head{display:flex;gap:12px;align-items:center;margin:8px 0}.pp-head i{width:48px;height:48px;font-size:20px}.pp-head h3{margin:0}.pp-head small{opacity:.65}
 .pp-about{line-height:1.55;margin:6px 0 10px}
+.md blockquote.callout{color:inherit;border:0;border-radius:12px;padding:8px 12px;margin:10px 0;background:color-mix(in srgb,var(--cc) 12%,transparent);box-shadow:inset 3px 0 0 var(--cc)}
+.md blockquote.callout p{margin:2px 0}
+.co-warn{--cc:#E37400}.co-tip{--cc:#1A73E8}.co-done{--cc:#0F9D58}
+.md ol.steps{list-style:none;padding-left:0;counter-reset:st}
+.md ol.steps>li{counter-increment:st;position:relative;padding:8px 10px 8px 44px;margin:6px 0;border-radius:12px;background:var(--high);transition:opacity .2s}
+.md ol.steps>li::before{content:counter(st);position:absolute;left:12px;top:8px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;background:var(--accent);color:var(--onaccent)}
+.step-tick{position:absolute;inset:0 auto 0 0;width:44px;border:0;background:none;cursor:pointer;z-index:1}
+.md ol.steps>li.ticked{opacity:.55}.md ol.steps>li.ticked::before{content:"✓";background:#0F9D58;color:#fff}
+.md ol.steps>li.ticked>p,.md ol.steps>li.ticked{text-decoration:line-through;text-decoration-color:color-mix(in srgb,currentColor 40%,transparent)}
