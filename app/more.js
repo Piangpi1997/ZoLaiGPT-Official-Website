@@ -1,8 +1,8 @@
 // Zolai GPT web app — Profile (settings), Gems, the "+" attach sheet and the
 // chat menus, as in the Android app.
-import { improveOn, openMyData } from './learn.js?v=61';
-import { openView, closeView } from './features.js?v=61';
-import { openGemStore, shareGem } from './platform.js?v=61';
+import { improveOn, openMyData } from './learn.js?v=62';
+import { openView, closeView } from './features.js?v=62';
+import { openGemStore, shareGem } from './platform.js?v=62';
 let A;
 export function initMore(helpers) { A = helpers; }
 const $ = (s, r = document) => r.querySelector(s);
@@ -171,6 +171,55 @@ const TINTS = [
   ['royal', '#7b2cbf', ['Royal ✦', 'Royal ✦', 'Royal ✦'], true], ['emerald', '#0b8a6a', ['Emerald ✦', 'Emerald ✦', 'Emerald ✦'], true],
 ];
 const isUltra = () => A.credits?.()?.plan === 'ultra' || !!A.credits?.()?.unlimited;
+/** Family seats: an Ultra owner shares Ultra with up to 5 people; members join with a 6-digit code. */
+function openFamily(after) {
+  const w = document.createElement('div'); w.className = 'fam';
+  const call = async (path, method = 'GET', body) => {
+    const r = await A.api('/family' + path, method === 'GET' ? {} : { method, headers: { 'content-type': 'application/json' }, body: JSON.stringify(body || {}) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.message || A.tx('failed'));
+    return j;
+  };
+  const n = (x) => Math.round(x).toLocaleString();
+  const draw = async (data) => {
+    let d = data;
+    if (!d) { w.innerHTML = `<p class="muted">…</p>`; try { d = await call(''); } catch (e) { w.innerHTML = `<p class="muted">${esc(e.message)}</p>`; return; } }
+    let h = `<div class="sheet-t">${esc(L('Family', 'မိသားစု', 'Innkuan'))}</div>`;
+    if (d.member) {
+      const m = d.member;
+      h += `<div class="fam-card"><b>${esc(L('You share Ultra with', 'Ultra ကို မျှသုံးနေတာ', 'Ultra hawm na'))} ${esc(m.owner)}</b>
+        <div class="us-bar"><i style="width:${Math.min(100, (m.used / Math.max(1, m.cap)) * 100)}%"></i></div>
+        <small class="muted">${m.active ? esc(L(`${n(m.left)} of ${n(m.cap)} family credits left this month`, `ဒီလ မိသားစု credit ${n(m.cap)} ထဲက ${n(m.left)} ကျန်`, `Kha sung credit ${n(m.left)} om`)) : esc(L('Sharing is paused: the owner is not on Ultra right now.', 'ပိုင်ရှင်က Ultra မဟုတ်တော့လို့ ခဏရပ်ထား။', 'Neitu Ultra ah om lo.'))}</small>
+        <small class="muted">${esc(L('When these are used up, you are back on your own plan and credits.', 'ကုန်သွားရင် ကိုယ့် plan နဲ့ credit ပြန်သုံး။', 'A bei ciangin na plan mah zang kik.'))}</small>
+        <button class="btn glass fam-leave">${esc(L('Leave family', 'မိသားစုမှ ထွက်', 'Innkuan pan pai'))}</button></div>`;
+    }
+    if (d.owner) {
+      h += `<div class="pg-sec">${esc(L('People you share Ultra with', 'Ultra မျှသုံးသူများ', 'Ultra hawm te'))} (${d.owner.members.length}/${d.owner.max})</div>` +
+        (d.owner.members.length ? d.owner.members.map((m) => `<div class="fam-row" data-e="${esc(m.email)}"><span><b>${esc(m.email)}</b><small>${esc(L(`${n(m.used)} of ${n(m.cap)} credits this month`, `ဒီလ ${n(m.cap)} ထဲက ${n(m.used)} သုံးပြီး`, `${n(m.used)}/${n(m.cap)}`))}</small></span><button class="fam-btn fam-cap">${esc(L('Amount', 'ပမာဏ', 'Zah'))}</button><button class="fam-btn fam-rm">✕</button></div>`).join('')
+        : `<p class="muted">${esc(L('No one yet.', 'မရှိသေးပါ။', 'Om nai lo.'))}</p>`) +
+        `<small class="muted">${esc(L('Members use Ultra and their use is paid from your credits, up to the amount you set for each (2,000 a month to start). You see how much they used, never their chats.', 'အဖွဲ့ဝင်တွေ Ultra သုံးပြီး သင့် credit ထဲက ပေးရပါတယ် (တစ်ဦးချင်း သတ်မှတ်ထားသလောက်၊ အစ ၂,၀၀၀)။ သုံးတဲ့ပမာဏပဲ မြင်ရပြီး chat တွေ မမြင်ရပါ။', 'Na credit pan a zang uh hi; a chat uh na mu lo hi.'))}</small>`;
+    }
+    if (d.canInvite) h += `<button class="btn dark fam-invite">${esc(L('Invite someone', 'ဖိတ်မယ်', 'Sam'))}</button><div class="fam-code" hidden></div>`;
+    if (!d.member && !d.owner?.members.length) h += `<div class="pg-sec">${esc(L('Join a family', 'မိသားစုထဲ ဝင်', 'Innkuan ah lut'))}</div><div class="fam-join"><input inputmode="numeric" maxlength="6" placeholder="${esc(L('6-digit code', 'ဂဏန်း ၆ လုံး code', 'Code (6)'))}"><button class="btn glass">${esc(L('Join', 'ဝင်', 'Lut'))}</button></div>`;
+    if (!d.canInvite && !d.member && !d.owner) h += `<small class="muted">✦ ${esc(L('Ultra owners can share Ultra with up to 5 people.', 'Ultra ပိုင်ရှင်တွေ လူ ၅ ယောက်အထိ မျှသုံးနိုင်။', 'Ultra neitu in mi 5 tawh hawm thei.'))}</small>`;
+    w.innerHTML = h;
+    const done = (j) => { draw(j); A.reloadCredits?.(); after?.(); };
+    w.querySelector('.fam-leave')?.addEventListener('click', async () => { if (!confirm(L('Leave this family?', 'ထွက်မှာ သေချာလား?', 'Pai ding maw?'))) return; try { done(await call('/leave', 'POST')); } catch (e) { A.toast(e.message); } });
+    w.querySelector('.fam-invite')?.addEventListener('click', async (ev) => {
+      try { const { code } = await call('/invite', 'POST'); const box = w.querySelector('.fam-code'); box.hidden = false; box.innerHTML = `<b>${esc(code)}</b><small class="muted">${esc(L('Send this code. It works once, for 7 days.', 'ဒီ code ကို ပို့ပါ။ ရက် ၇ ရက်အတွင်း တစ်ကြိမ်သုံးရ။', 'Hih code khak in; ni 7 sung vei khat zat theih.'))}</small>`; ev.target.hidden = true; navigator.clipboard?.writeText(code).catch(() => {}); }
+      catch (e) { A.toast(e.message); }
+    });
+    w.querySelector('.fam-join button')?.addEventListener('click', async () => { try { done(await call('/join', 'POST', { code: w.querySelector('.fam-join input').value.trim() })); A.toast(L('Welcome to the family — you now have Ultra.', 'မိသားစုထဲ ရောက်ပါပြီ — Ultra ရပါပြီ။', 'Innkuan ah na lut zo — Ultra na nei hi.')); } catch (e) { A.toast(e.message); } });
+    w.querySelectorAll('.fam-row').forEach((row) => {
+      const e = encodeURIComponent(row.dataset.e);
+      row.querySelector('.fam-rm').onclick = async () => { if (!confirm(L(`Stop sharing with ${row.dataset.e}?`, `${row.dataset.e} နဲ့ မျှသုံးတာ ရပ်မလား?`, 'Tawp ding maw?'))) return; try { done(await call('/members/' + e, 'DELETE')); } catch (er) { A.toast(er.message); } };
+      row.querySelector('.fam-cap').onclick = async () => { const v = prompt(L('Credits this person may use each month (0–15,000)', 'တစ်လ သုံးခွင့် credit (0–15,000)', 'Kha khat credit'), ''); if (v == null || v.trim() === '') return; try { done(await call('/members/' + e, 'POST', { cap: Number(v) })); } catch (er) { A.toast(er.message); } };
+    });
+  };
+  A.openSheet(w);
+  draw();
+}
+
 function chatColours(after) {
   const w = document.createElement('div'); w.className = 'tint-sheet';
   const draw = () => {
@@ -193,7 +242,7 @@ export function openProfile() {
         <div class="pcard-w"><span class="pav" style="${u?.photoURL ? `background-image:url('${u.photoURL.replace(/'/g, '')}')` : ''}">${u?.photoURL ? '' : esc((u?.displayName || u?.email || '?')[0].toUpperCase())}</span><span class="pnm"><b>${esc(u?.displayName || (u?.email || '').split('@')[0])}</b><small>${esc(u?.email || '')}</small></span></div>
         ${meCard(c)}
         <label class="psearch"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg><input type="search" autocomplete="off" placeholder="${esc(L('Search settings', 'Setting ရှာ', 'Setting zong'))}"></label>
-        <div class="pgroup">${row(IC.award, L('Plans & credits', 'Plan နဲ့ Credits', 'Plans & credits'), c?.unlimited ? '∞' : L('Buy credits', 'Credits ဝယ်မယ်', 'Buy credits'), 'plans')}${row(IC.usage, L('Usage', 'အသုံးပြုမှု', 'Zatna'), c?.unlimited ? '∞' : (c ? Math.round(c.left || 0).toLocaleString() + ' ' + L('left', 'ကျန်', 'om') : ''), 'usage')}</div>
+        <div class="pgroup">${row(IC.award, L('Plans & credits', 'Plan နဲ့ Credits', 'Plans & credits'), c?.unlimited ? '∞' : L('Buy credits', 'Credits ဝယ်မယ်', 'Buy credits'), 'plans')}${row('<svg viewBox="0 0 24 24"><circle cx="8" cy="8" r="3"/><circle cx="16.5" cy="9" r="2.5"/><path d="M2.5 19c.6-3.3 2.8-5 5.5-5s4.9 1.7 5.5 5M13.5 15.2c.9-.8 1.9-1.2 3-1.2 2.3 0 4 1.5 4.5 4.5"/></svg>', L('Family', 'မိသားစု', 'Innkuan'), c?.family ? L('Member', 'အဖွဲ့ဝင်', 'Member') : c?.plan === 'ultra' ? L('Share Ultra', 'Ultra မျှသုံး', 'Ultra hawm') : L('Join', 'ဝင်', 'Lut'), 'family')}${row(IC.usage, L('Usage', 'အသုံးပြုမှု', 'Zatna'), c?.unlimited ? '∞' : (c ? Math.round(c.left || 0).toLocaleString() + ' ' + L('left', 'ကျန်', 'om') : ''), 'usage')}</div>
         <div class="pg-sec">${esc(L('Account', 'အကောင့်', 'Account'))}</div>
         <div class="pgroup">${row(IC.globe, L('Language', 'ဘာသာစကား', 'Kampau'), (LANGS.find(([k]) => k === A.lang()) || LANGS[1])[1], 'lang')}${row(IC.bookmark, L('Saved info', 'မှတ်ထားတာ', 'Kikhol thu te'), (v('zgapp-saved', []).length || L('None', 'မရှိ', 'Om lo')) + '', 'saved')}</div>
         <div class="pg-sec">${esc(L('Look', 'ပုံစံ', 'Deihdan'))}</div>
@@ -203,7 +252,7 @@ export function openProfile() {
         <div class="pg-sec">${esc(L('Data and privacy', 'Data နဲ့ ကိုယ်ရေး', 'Data le kidalna'))}</div>
         <div class="pgroup">${row(IC.shield, L('Help improve Zolai GPT', 'Zolai GPT ကို ကူညီ', 'Zolai GPT huh'), improveOn() ? L('On', 'ဖွင့်', 'On') : L('Off', 'ပိတ်', 'Off'), 'improve')}${row(IC.bookmark, L('Export my data', 'ကိုယ့် data ထုတ်ယူ', 'Ka data la khia'), 'JSON', 'export')}${row(IC.shield, L('Privacy & terms', 'Privacy နဲ့ စည်းကမ်း', 'Privacy leh thukhun'), '', 'privacy')}</div>
         <div class="pg-sec">${esc(L('Help', 'အကူအညီ', 'Huhna'))}</div>
-        <div class="pgroup">${row(IC.help, L('Help centre', 'အကူအညီ', 'Huhna mun'), '', 'help')}${row(IC.info, L("What's new", 'အသစ်တွေ', 'A thak te'), 'v61', 'news')}${row(IC.phone, 'Android app', '4.5.3', 'android')}${row(IC.info, 'About Zolai GPT', 'Web · 4.1', 'about')}</div>
+        <div class="pgroup">${row(IC.help, L('Help centre', 'အကူအညီ', 'Huhna mun'), '', 'help')}${row(IC.info, L("What's new", 'အသစ်တွေ', 'A thak te'), 'v62', 'news')}${row(IC.phone, 'Android app', '4.5.3', 'android')}${row(IC.info, 'About Zolai GPT', 'Web · 4.1', 'about')}</div>
         <div class="pgroup">${row(IC.out, L('Sign out', 'ထွက်မယ်', 'Paikhia'), '', 'out').replace('class="prow"', 'class="prow danger"')}</div>
       </div>`;
       // Settings search: hide rows that do not match, and groups left empty.
@@ -236,6 +285,7 @@ export function openProfile() {
       else if (r === 'export') exportData();
       else if (r === 'improve') openMyData(draw);
       else if (r === 'news') whatsNew();
+      else if (r === 'family') openFamily(draw);
       else if (r === 'pers') pick(L('AI personality', 'AI ပုံစံ', 'AI ziadan'), PERS.map((k) => [k, persLabel(k)]), v('zgapp-personality', 'Default'), (k) => store.set('zgapp-personality', k));
       else if (r === 'lens') { store.set('zgapp-lens', !v('zgapp-lens', true)); draw(); }
       else if (r === 'zoom') { store.set('zgapp-zoom', !v('zgapp-zoom', true)); draw(); }
@@ -279,6 +329,7 @@ function meCard(c) {
 function whatsNew() {
   const w = document.createElement('div');
   const items = [
+    ['v62', L('Family: Ultra owners can share Ultra with up to 5 people (Profile → Family). Each member gets a monthly amount of the owner\'s credits; the owner sees how much was used, never the chats.', 'မိသားစု: Ultra ပိုင်ရှင်တွေ လူ ၅ ယောက်အထိ Ultra မျှသုံးနိုင် (Profile → Family)။ တစ်ဦးချင်း လစဉ် credit ပမာဏ သတ်မှတ်ပေးနိုင်ပြီး သုံးတဲ့ပမာဏပဲ မြင်ရ၊ chat မမြင်ရ။', 'Innkuan: Ultra mi 5 tawh hawm thei.')],
     ['v61', L('Ultra: Deep Research goes deeper (8 parts, 10 sources each) and cross-checks the sources before writing; agents up to 10 steps with 4 background jobs and 10 scheduled agents; priority when the server is busy; a monthly fair-use meter in Usage; a gold ring and two extra chat colours.', 'Ultra: Deep Research ပိုနက် (အပိုင်း ၈၊ source ၁၀ စီ) ပြီး မရေးခင် source တွေကို ပြန်စစ်၊ Agent ၁၀ ဆင့်၊ နောက်ကွယ် job ၄ ခု၊ အချိန်ဇယား agent ၁၀ ခု၊ server များချိန် ဦးစားပေး၊ Usage မှာ လစဉ် fair-use meter၊ ရွှေကွင်းနဲ့ အရောင် ၂ မျိုး။', 'Ultra a thuk zaw hi.')],
     ['v60', L('Agent can work in the background: close the app and get a notification when it is done, follow it from any device, stop it any time. Ready-made jobs (find a job, plan a church event, compare prices, Bible study pack), and scheduled tasks can run as an Agent.', 'Agent ကို နောက်ကွယ်မှာ run လို့ရပြီ: App ပိတ်ထားလည်း ဆက်လုပ်ပြီး ပြီးရင် အသိပေး၊ ဘယ်စက်ကနေမဆို ကြည့်/ရပ်လို့ရ။ အသင့်သုံး job (အလုပ်ရှာ၊ ဘုရားကျောင်းပွဲ၊ ဈေးနှိုင်း၊ ကျမ်းစာလေ့လာ) နဲ့ အချိန်ဇယား task ကို Agent အဖြစ် run နိုင်။', 'Agent in nunglam ah a sem thei hi.')],
     ['v59', L('Agent shows its plan first: change the steps, see the cost and set a limit before it starts. It checks its own work, drafts emails and calendar events for you to approve, and Plugins shows every time a connected account was read.', 'Agent က အစီအစဉ်ကို အရင်ပြ: အဆင့်ပြင်၊ ကုန်ကျစရိတ်ကြည့်၊ limit သတ်မှတ်ပြီးမှ စ။ ကိုယ့်အလုပ်ကို ပြန်စစ်၊ email နဲ့ ပြက္ခဒိန်ပွဲကို မူကြမ်းရေးပေးပြီး သင်ခွင့်ပြုမှ လုပ်။ ချိတ်ထားတဲ့ account ကို ဖတ်တိုင်း Plugins မှာ မှတ်တမ်းပြ။', 'Agent in a ngeina masa in a lak hi; na phal ciang bek a sem hi.')],

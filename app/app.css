@@ -1644,3 +1644,12 @@ a.vrow{text-decoration:none;color:inherit}
 :root[data-tint=royal]{--tl:#7b2cbf;--td:#c77dff}:root[data-tint=emerald]{--tl:#0b8a6a;--td:#5fe0b5}
 .is-ultra #avatar{box-shadow:0 0 0 2px var(--bg),0 0 0 4px #d4a72c,0 0 14px rgba(212,167,44,.45)}
 .tint-ultra{display:block;margin-top:8px}
+.fam{display:flex;flex-direction:column;gap:10px}
+.fam-card{display:flex;flex-direction:column;gap:8px;padding:14px;border-radius:16px;background:var(--high)}
+.fam-card .btn{align-self:flex-start;min-height:38px}
+.fam-row{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
+.fam-row>span{flex:1;min-width:0;display:flex;flex-direction:column}.fam-row b{font-weight:500;overflow-wrap:anywhere}.fam-row small{color:var(--muted);font-size:12px}
+.fam-code{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px;border-radius:16px;background:var(--soft)}
+.fam-code b{font-size:28px;letter-spacing:6px;font-variant-numeric:tabular-nums}
+.fam-join{display:flex;gap:8px}.fam-join input{flex:1;min-width:0;border:1px solid var(--line);background:var(--bg);color:var(--text);border-radius:12px;padding:10px 12px;font:inherit;letter-spacing:3px}
+.fam-btn{flex:none;height:32px;padding:0 12px;border-radius:16px;border:1px solid var(--line);background:var(--surface);color:var(--text);font-size:13px;cursor:pointer}
