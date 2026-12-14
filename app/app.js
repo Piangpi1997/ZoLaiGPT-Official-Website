@@ -7,27 +7,27 @@ import {
   getAuth, onAuthStateChanged, signInWithEmailAndPassword, signInWithPopup,
   GoogleAuthProvider, signOut,
 } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
-import { initFeatures, openLive, openBible, openPdf, closeView, openView, readSSE } from './features.js?v=59';
-import { initScreens, openDiscover, openPlansScreen, prefetchNews } from './screens.js?v=59';
-import { protectMath, restoreMath, renderMath } from './math.js?v=59';
-import { initCode, codeCards } from './code.js?v=59';
-import { openCodingClass } from './coding.js?v=59';
-import { homeVerse } from './bibleday.js?v=59';
-import { initLearn, teach, suggestBetter } from './learn.js?v=59';
-import { initLiveCards, addCard, cardsNode } from './livecards.js?v=59';
-import { initLens, openLens } from './lens.js?v=59';
-import { initNotebook, openNotebook, pin as pinNote, PIN_IC } from './notebook.js?v=59';
-import { initMore, openProfile, openGems, openAttach, popMenu, rowSheet, gemAvatar, IC } from './more.js?v=59';
-import { openImageViewer } from './imgedit.js?v=59';
-import { initTabs, renderTabbar, openMore, openCharacters, closeTabPages, currentCharacter, characterId, setOwner, meAvatar, meHandle, meAvatarOn, HUB, openHub } from './tabs.js?v=59';
-import { mountCharacter } from './characters.js?v=59';
-import { initGlass } from './glass.js?v=59';
-import { initStudio, openInterpreter, openPodcast, openCanvas, openVideo, openMusic } from './studio.js?v=59';
-import { initPlugins, openPlugins, enabledPlugins, afterConnect } from './plugins.js?v=59';
-import { initPlatform, openGemStore, openTeams, openTelegram, openComputer, openAdmin, openMcp, openStudy, activeTeam, isAdmin, shareGem } from './platform.js?v=59';
-import { initUsage, openUsage } from './usage.js?v=59';
-import { initLibrary, openLibrary, openProjects, openTeach, keepImage, moveToProject } from './library.js?v=59';
-import { initAgent, learnOn, addMemories, memoryChanged, memorySwitches, syncChanged, chatDeleted, pullAll, runResearch, researchCard, runDueTasks, openTasks, runAgentTask, agentCard, draftCards, knowledgeOn, openKnowledge } from './agent.js?v=59';
+import { initFeatures, openLive, openBible, openPdf, closeView, openView, readSSE } from './features.js?v=60';
+import { initScreens, openDiscover, openPlansScreen, prefetchNews } from './screens.js?v=60';
+import { protectMath, restoreMath, renderMath } from './math.js?v=60';
+import { initCode, codeCards } from './code.js?v=60';
+import { openCodingClass } from './coding.js?v=60';
+import { homeVerse } from './bibleday.js?v=60';
+import { initLearn, teach, suggestBetter } from './learn.js?v=60';
+import { initLiveCards, addCard, cardsNode } from './livecards.js?v=60';
+import { initLens, openLens } from './lens.js?v=60';
+import { initNotebook, openNotebook, pin as pinNote, PIN_IC } from './notebook.js?v=60';
+import { initMore, openProfile, openGems, openAttach, popMenu, rowSheet, gemAvatar, IC } from './more.js?v=60';
+import { openImageViewer } from './imgedit.js?v=60';
+import { initTabs, renderTabbar, openMore, openCharacters, closeTabPages, currentCharacter, characterId, setOwner, meAvatar, meHandle, meAvatarOn, HUB, openHub } from './tabs.js?v=60';
+import { mountCharacter } from './characters.js?v=60';
+import { initGlass } from './glass.js?v=60';
+import { initStudio, openInterpreter, openPodcast, openCanvas, openVideo, openMusic } from './studio.js?v=60';
+import { initPlugins, openPlugins, enabledPlugins, afterConnect } from './plugins.js?v=60';
+import { initPlatform, openGemStore, openTeams, openTelegram, openComputer, openAdmin, openMcp, openStudy, activeTeam, isAdmin, shareGem } from './platform.js?v=60';
+import { initUsage, openUsage } from './usage.js?v=60';
+import { initLibrary, openLibrary, openProjects, openTeach, keepImage, moveToProject } from './library.js?v=60';
+import { initAgent, learnOn, addMemories, memoryChanged, memorySwitches, syncChanged, chatDeleted, pullAll, runResearch, researchCard, runDueTasks, openTasks, runAgentTask, agentCard, draftCards, followJob, AGENT_TEMPLATES, knowledgeOn, openKnowledge } from './agent.js?v=60';
 
 // Public web client configuration (the same as /assets/js/auth.js) — not a secret.
 const firebaseConfig = {
@@ -526,7 +526,13 @@ document.addEventListener('keydown', (e) => { if ((e.ctrlKey || e.metaKey) && e.
 // ---------- Chats (kept on this device, per account) ----------
 let chats = [], current = null;
 const chatKey = () => 'zgapp-chats-' + (user?.uid || 'x');
-function loadChats() { chats = store.get(chatKey(), []); }
+function loadChats() { chats = store.get(chatKey(), []); setTimeout(resumeJobs, 1200); }
+/** A background Agent job's answer changed: save it and redraw it if its chat is open. */
+const jobChanged = (m) => () => { saveChats(); if (current?.messages.includes(m)) updateAt(current.messages.indexOf(m)); };
+/** Agent jobs still running on the server (the app was closed meanwhile): follow them again. */
+function resumeJobs() {
+  for (const c of chats) for (const m of c.messages || []) if (m.agent?.bg && m.agent.job && m.agent.phase === 'work') followJob(m, jobChanged(m));
+}
 function saveChats() {
   chats.sort((a, b) => b.updated - a.updated);
   chats = chats.filter((c) => c.messages.length).slice(0, 60);
@@ -975,6 +981,11 @@ function drawAttach() {
     const x = el('button', null, '✕'); x.setAttribute('aria-label', 'Turn off Agent mode');
     x.onclick = () => { agentMode = false; input.placeholder = t('Ask Zolai GPT'); drawAttach(); };
     c.append(x); row.append(c);
+    if (!input.value.trim()) for (const [label, text] of AGENT_TEMPLATES()) {
+      const b = el('button', 'tpl-chip', esc(label));
+      b.onclick = () => { input.value = text; input.dispatchEvent(new Event('input')); input.focus(); drawAttach(); };
+      row.append(b);
+    }
   }
   pending.forEach((p, i) => { const d = el('div', 'th'); const im = el('img'); im.src = p.thumb; const x = el('button', null, '✕'); x.onclick = () => { pending.splice(i, 1); drawAttach(); }; d.append(im, x); row.append(d); });
   docs.forEach((f, i) => { const d = el('div', 'th doc', `<span class="ext">${esc((f.name.split('.').pop() || 'TXT').slice(0, 4).toUpperCase())}</span><span class="dn">${esc(f.name)}</span>`); const x = el('button', null, '✕'); x.onclick = () => { docs.splice(i, 1); drawAttach(); }; d.append(x); row.append(d); });
@@ -1005,7 +1016,7 @@ $('#micBtn').onclick = async () => {
       $('#micBtn').classList.remove('rec'); input.placeholder = t('Ask Zolai GPT');
       const rate = ctx.sampleRate; ctx.close().catch(() => {});
       if (!heard) return;
-      const { encodeWav } = await import('./features.js?v=59');
+      const { encodeWav } = await import('./features.js?v=60');
       const form = new FormData();
       form.append('file', new Blob([encodeWav(chunks, rate, 16000)], { type: 'audio/wav' }), 'speech.wav');
       form.append('language', { zom: 'ctd' }[lang] || (AI_LANG[lang] ? lang : 'en'));
@@ -1051,7 +1062,7 @@ function updateSend() {
   if (typeof refreshTabbar === 'function') refreshTabbar();
   drawIntent(empty);
 }
-input.addEventListener('input', () => { input.style.height = 'auto'; input.style.height = Math.min(168, input.scrollHeight) + 'px'; updateSend(); });
+input.addEventListener('input', () => { input.style.height = 'auto'; input.style.height = Math.min(168, input.scrollHeight) + 'px'; updateSend(); if (agentMode) drawAttach(); });
 input.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && matchMedia('(pointer:fine)').matches) { e.preventDefault(); $('#composer').requestSubmit(); } });
 $('#composer').onsubmit = (e) => {
   e.preventDefault();
@@ -1144,6 +1155,12 @@ async function ask(research = false, agentRun = false, fresh = false) {
   if (agentRun) {
     try { await runAgentTask(bot, history.at(-1)?.text || '', history.slice(0, -1).slice(-10), controller.signal, paint, (event, d) => extra(bot, event, d, paint)); }
     catch (e) { if (e?.name !== 'AbortError') bot.error = t('failed'); }
+    if (bot.agent?.bg && !bot.error) {
+      // Background job: the composer is free again; the answer fills in as the server works.
+      controller = null; updateSend(); updateLast(); current.updated = Date.now(); saveChats();
+      followJob(bot, jobChanged(bot));
+      return;
+    }
     bot.pending = false;
     if (!bot.text && !bot.error && !bot.drafts) bot.error = t('failed');
     controller = null; updateSend(); updateLast(); current.updated = Date.now(); saveChats();
