@@ -1,6 +1,6 @@
 // Zolai GPT web app — screens copied from the Android app: Discover (Thuthak),
 // Bible news + Study library, and Plans & credits.
-import { openView, closeView } from './features.js?v=62';
+import { openView, closeView } from './features.js?v=63';
 let A;
 export function initScreens(helpers) { A = helpers; }
 const $ = (s, r = document) => r.querySelector(s);
@@ -96,10 +96,7 @@ export function openDiscover(bible = false) {
         c.innerHTML = `<button class="st-main">${img}<div class="when">${i === 0 ? esc(L('Trending now', 'လူကြိုက်များနေ', 'Tu-in a lar')) : esc(ago)}</div><h3 class="serif">${esc(s.title)}</h3>${s.summary ? `<p>${esc(s.summary)}</p>` : ''}</button>
           <div class="st-meta"><span>${i === 0 && ago ? esc(ago) + ' · ' : ''}${esc(s.source || host(s.url))}${s.also?.length ? ` · ${esc(s.also[0].source)}${s.also.length > 1 ? ' +' + (s.also.length - 1) : ''}` : ''}</span><button class="st-listen"><svg viewBox="0 0 24 24"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4.5" height="6.5" rx="2"/><rect x="16.5" y="14" width="4.5" height="6.5" rx="2"/></svg><span>${esc(L('Listen', 'နားထောင်', 'Ngai'))}</span></button><button class="st-share" aria-label="Share"><svg viewBox="0 0 24 24"><circle cx="18" cy="5.5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="18.5" r="2.5"/><path d="M8.2 10.8l7.6-4M8.2 13.2l7.6 4"/></svg></button></div>
           <a class="st-src" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(L('Read at the source', 'မူရင်းမှာ ဖတ်မယ်', 'A bulpi ah sim'))} ↗</a>`;
-        c.querySelector('.st-main').onclick = () => {
-          closeView();
-          A.ask(L(`Tell me more about this story: ${s.title}\n${s.url}`, `ဒီသတင်းအကြောင်း အသေးစိတ် ပြောပြပါ: ${s.title}\n${s.url}`, `Hih thuthak tawh kisai a kicing zaw in gen in: ${s.title}\n${s.url}`));
-        };
+        c.querySelector('.st-main').onclick = () => openStory(s);
         // Grouped story: the same news from other sources, so differences can be read.
         if (s.also?.length) {
           const more = document.createElement('button'); more.className = 'st-also';
@@ -126,6 +123,31 @@ export function openDiscover(bible = false) {
     }
     draw();
   });
+}
+// Story page: the story in full — what each source says, how it unfolded, what is not known yet.
+async function openStory(s) {
+  const w = document.createElement('div'); w.className = 'sp';
+  const img = s.image ? `<img class="sp-img" src="${esc(s.image)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">` : '';
+  w.innerHTML = `${img}<small class="muted">${esc(s.source || host(s.url))}${s.also?.length ? ' · ' + esc(L(`${s.also.length + 1} sources`, `သတင်းရင်းမြစ် ${s.also.length + 1} ခု`, `Source ${s.also.length + 1}`)) : ''}</small>
+    <h3 class="serif">${esc(s.title)}</h3><div class="sp-body"><p class="muted shimmer">${esc(L('Reading around this story…', 'ဒီသတင်းကို ရှာဖတ်နေတယ်…', 'Hih thu sim lai…'))}</p></div>
+    <div class="sp-act"><button class="btn dark sp-ask">${esc(L('Ask Zolai GPT', 'Zolai GPT ကို မေးမယ်', 'Zolai GPT dong'))}</button><a class="btn glass" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(L('Read at the source', 'မူရင်းမှာ ဖတ်မယ်', 'A bulpi ah sim'))} ↗</a></div>`;
+  w.querySelector('.sp-ask').onclick = () => { A.closeSheet(); closeView(); A.ask(L(`Tell me more about this story: ${s.title}\n${s.url}`, `ဒီသတင်းအကြောင်း အသေးစိတ် ပြောပြပါ: ${s.title}\n${s.url}`, `Hih thuthak tawh kisai a kicing zaw in gen in: ${s.title}\n${s.url}`)); };
+  A.openSheet(w, 'sp-sheet');
+  const body = w.querySelector('.sp-body');
+  const lang = { en: 'English', my: 'Burmese', zom: 'Zomi (Tedim)' }[A.lang()] || 'English';
+  try {
+    const r = await A.api('/studio/story', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ title: s.title, summary: s.summary, url: s.url, source: s.source, also: s.also || [], lang }) });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) { body.innerHTML = `<p class="err-box">${esc(d.message || L('Could not open this story.', 'ဒီသတင်းကို မဖွင့်နိုင်ပါ။', 'Hih thu hong thei lo.'))}</p>`; if (r.status === 402) A.openPlans(); return; }
+    const sec = (title, html) => (html ? `<div class="pg-sec">${esc(title)}</div>${html}` : '');
+    body.innerHTML = `<p>${esc(d.brief)}</p>`
+      + sec(L('What sources say', 'သတင်းရင်းမြစ်တွေ ဘာပြောလဲ', 'Source te in bang gen'), (d.sides || []).map((x) => `<div class="sp-side"><b>${esc(x.source)}</b><span>${esc(x.says)}</span></div>`).join(''))
+      + sec(L('Timeline', 'ဖြစ်စဉ်', 'A tawntung'), (d.timeline?.length ? `<ol class="sp-tl">${d.timeline.map((x) => `<li><b>${esc(x.when)}</b><span>${esc(x.what)}</span></li>`).join('')}</ol>` : ''))
+      + sec(L('Not known yet', 'မသိရသေးတာ', 'Theih nailoh'), (d.unknown?.length ? `<ul class="sp-unk">${d.unknown.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : ''))
+      + sec(L('Sources', 'ရင်းမြစ်', 'Source te'), [{ source: s.source, url: s.url, title: s.title }, ...(s.also || []), ...(d.sources || []).map((x) => ({ source: host(x.url) || x.title, url: x.url, title: x.title }))]
+        .filter((x, i, all) => x.url && all.findIndex((y) => y.url === x.url) === i).slice(0, 10)
+        .map((x) => `<a class="vrow" href="${esc(x.url)}" target="_blank" rel="noopener noreferrer"><span><b>${esc(x.source || host(x.url))}</b><small>${esc(x.title || '')}</small></span></a>`).join(''));
+  } catch { body.innerHTML = `<p class="err-box">${esc(L('Could not open this story.', 'ဒီသတင်းကို မဖွင့်နိုင်ပါ။', 'Hih thu hong thei lo.'))}</p>`; }
 }
 function agoText(t) {
   const m = Math.max(1, Math.round((Date.now() - t) / 60000));

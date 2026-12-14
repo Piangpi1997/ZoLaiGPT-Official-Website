@@ -1,8 +1,8 @@
 // Zolai GPT web app — Profile (settings), Gems, the "+" attach sheet and the
 // chat menus, as in the Android app.
-import { improveOn, openMyData } from './learn.js?v=62';
-import { openView, closeView } from './features.js?v=62';
-import { openGemStore, shareGem } from './platform.js?v=62';
+import { improveOn, openMyData } from './learn.js?v=63';
+import { openView, closeView } from './features.js?v=63';
+import { openGemStore, shareGem } from './platform.js?v=63';
 let A;
 export function initMore(helpers) { A = helpers; }
 const $ = (s, r = document) => r.querySelector(s);
@@ -252,7 +252,7 @@ export function openProfile() {
         <div class="pg-sec">${esc(L('Data and privacy', 'Data နဲ့ ကိုယ်ရေး', 'Data le kidalna'))}</div>
         <div class="pgroup">${row(IC.shield, L('Help improve Zolai GPT', 'Zolai GPT ကို ကူညီ', 'Zolai GPT huh'), improveOn() ? L('On', 'ဖွင့်', 'On') : L('Off', 'ပိတ်', 'Off'), 'improve')}${row(IC.bookmark, L('Export my data', 'ကိုယ့် data ထုတ်ယူ', 'Ka data la khia'), 'JSON', 'export')}${row(IC.shield, L('Privacy & terms', 'Privacy နဲ့ စည်းကမ်း', 'Privacy leh thukhun'), '', 'privacy')}</div>
         <div class="pg-sec">${esc(L('Help', 'အကူအညီ', 'Huhna'))}</div>
-        <div class="pgroup">${row(IC.help, L('Help centre', 'အကူအညီ', 'Huhna mun'), '', 'help')}${row(IC.info, L("What's new", 'အသစ်တွေ', 'A thak te'), 'v62', 'news')}${row(IC.phone, 'Android app', '4.5.3', 'android')}${row(IC.info, 'About Zolai GPT', 'Web · 4.1', 'about')}</div>
+        <div class="pgroup">${row(IC.help, L('Help centre', 'အကူအညီ', 'Huhna mun'), '', 'help')}${row(IC.info, L("What's new", 'အသစ်တွေ', 'A thak te'), 'v63', 'news')}${row(IC.phone, 'Android app', '4.6.0', 'android')}${row(IC.info, 'About Zolai GPT', 'Web · 4.1', 'about')}</div>
         <div class="pgroup">${row(IC.out, L('Sign out', 'ထွက်မယ်', 'Paikhia'), '', 'out').replace('class="prow"', 'class="prow danger"')}</div>
       </div>`;
       // Settings search: hide rows that do not match, and groups left empty.
@@ -329,6 +329,7 @@ function meCard(c) {
 function whatsNew() {
   const w = document.createElement('div');
   const items = [
+    ['v63', L('News story page: tap a story to see what each source says, how it unfolded and what is not known yet, with every source linked.', 'သတင်း စာမျက်နှာ: သတင်းကို နှိပ်ရင် ရင်းမြစ်တစ်ခုချင်း ဘာပြောလဲ၊ ဖြစ်စဉ်၊ မသိရသေးတာတွေကို ရင်းမြစ်လင့်ခ်တွေနဲ့ ပြ။', 'Thuthak: source khat ciat in bang gen hiam, a tawntung le theih nailoh te.')],
     ['v62', L('Family: Ultra owners can share Ultra with up to 5 people (Profile → Family). Each member gets a monthly amount of the owner\'s credits; the owner sees how much was used, never the chats.', 'မိသားစု: Ultra ပိုင်ရှင်တွေ လူ ၅ ယောက်အထိ Ultra မျှသုံးနိုင် (Profile → Family)။ တစ်ဦးချင်း လစဉ် credit ပမာဏ သတ်မှတ်ပေးနိုင်ပြီး သုံးတဲ့ပမာဏပဲ မြင်ရ၊ chat မမြင်ရ။', 'Innkuan: Ultra mi 5 tawh hawm thei.')],
     ['v61', L('Ultra: Deep Research goes deeper (8 parts, 10 sources each) and cross-checks the sources before writing; agents up to 10 steps with 4 background jobs and 10 scheduled agents; priority when the server is busy; a monthly fair-use meter in Usage; a gold ring and two extra chat colours.', 'Ultra: Deep Research ပိုနက် (အပိုင်း ၈၊ source ၁၀ စီ) ပြီး မရေးခင် source တွေကို ပြန်စစ်၊ Agent ၁၀ ဆင့်၊ နောက်ကွယ် job ၄ ခု၊ အချိန်ဇယား agent ၁၀ ခု၊ server များချိန် ဦးစားပေး၊ Usage မှာ လစဉ် fair-use meter၊ ရွှေကွင်းနဲ့ အရောင် ၂ မျိုး။', 'Ultra a thuk zaw hi.')],
     ['v60', L('Agent can work in the background: close the app and get a notification when it is done, follow it from any device, stop it any time. Ready-made jobs (find a job, plan a church event, compare prices, Bible study pack), and scheduled tasks can run as an Agent.', 'Agent ကို နောက်ကွယ်မှာ run လို့ရပြီ: App ပိတ်ထားလည်း ဆက်လုပ်ပြီး ပြီးရင် အသိပေး၊ ဘယ်စက်ကနေမဆို ကြည့်/ရပ်လို့ရ။ အသင့်သုံး job (အလုပ်ရှာ၊ ဘုရားကျောင်းပွဲ၊ ဈေးနှိုင်း၊ ကျမ်းစာလေ့လာ) နဲ့ အချိန်ဇယား task ကို Agent အဖြစ် run နိုင်။', 'Agent in nunglam ah a sem thei hi.')],
