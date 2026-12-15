@@ -1901,3 +1901,12 @@ pre.diff .d-eq{color:var(--muted)}
 .elder .el-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .elder .el-row span{display:flex;flex-direction:column}
 .elder .rc-in{margin-top:8px}
+.rv-bar:empty{display:none}
+.rv-bar{padding:12px 16px 0}
+.rv-open{width:100%;display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-radius:16px;background:var(--surface-high,rgba(127,127,127,.1));font-weight:500}
+.rv-open b{background:#1e8e3e;color:#fff;border-radius:12px;padding:1px 9px;font-size:13px}
+.rv .lq-item{border:1px solid var(--outline,#ddd);border-radius:14px;padding:12px;margin:10px 0;display:flex;flex-direction:column;gap:6px}
+.rv .lq-top{display:flex;justify-content:space-between}.rv .lq-q{color:var(--muted)}
+.rv .lq-old{text-decoration:line-through;color:var(--muted)}
+.rv .lq-fix{width:100%;border-radius:10px;border:1px solid var(--outline,#ddd);padding:8px;font:inherit;background:transparent;color:inherit}
+.rv .lq-a{display:flex;gap:8px;justify-content:flex-end}

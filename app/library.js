@@ -1,8 +1,8 @@
 // Images (your library) and Projects for the web app, like the Android app.
 // Images live in this browser's IndexedDB (they are too big for localStorage);
 // projects live in localStorage, and a project's chats are ordinary chats tagged with it.
-import { openView, closeView } from './features.js?v=104';
-import { openImageViewer } from './imgedit.js?v=104';
+import { openView, closeView } from './features.js?v=105';
+import { openImageViewer } from './imgedit.js?v=105';
 
 let A = {};
 export function initLibrary(helpers) { A = helpers; }
@@ -210,8 +210,15 @@ export function openTeach() {
     const keep = () => { try { localStorage.setItem(K, JSON.stringify(st)); } catch {} };
     let prompt = null, total = 0, stage = 'loading', msg = '', edited = null, wav = null, audio = null, rec = null, level = 0;
 
-    body.innerHTML = '<div class="page tz"></div>';
+    body.innerHTML = '<div class="rv-bar"></div><div class="page tz"></div>';
     const root = body.querySelector('.tz');
+    // Trusted Zomi speakers (and the owner) also review what others gave.
+    A.api('/review').then((r) => r.json()).then((d) => {
+      if (!d?.reviewer) return;
+      const bar = body.querySelector('.rv-bar');
+      bar.innerHTML = `<button class="rv-open">✅ ${esc(L('Review Zomi fixes', 'Zomi ပြင်ဆင်ချက်များ စစ်ပေး', 'Zomi khelna enkik'))} <b>${d.pending}</b></button>`;
+      bar.querySelector('.rv-open').onclick = openReview;
+    }).catch(() => {});
 
     const intro = () => {
       root.innerHTML = `<div class="tz-hero"><span>🎙️</span><b>${esc(L('Help Zolai GPT speak Zomi', 'Zolai GPT ကို Zomi စကား သင်ပေးပါ', 'Zolai GPT in Zomi a pau theihna dingin huh in'))}</b>
@@ -293,7 +300,7 @@ export function openTeach() {
       rec = { stop: async () => {
         rec = null; proc.disconnect(); stream.getTracks().forEach((t) => t.stop());
         const rate = ctx.sampleRate; ctx.close().catch(() => {});
-        const { encodeWav } = await import('./features.js?v=104');
+        const { encodeWav } = await import('./features.js?v=105');
         const buf = encodeWav(chunks, rate, 16000);
         const problem = quality(buf);
         if (problem) { stage = 'ready'; msg = problem; wav = null; }
@@ -343,4 +350,37 @@ export function openTeach() {
     if (st.consent) next(); else draw();
     return () => stopAll();
   }, 'studio-view');
+}
+
+/** Review queue for trusted Zomi speakers: approve, fix or reject what people gave; two approvals make it gold. */
+export function openReview() {
+  openView(L('Review Zomi fixes', 'Zomi ပြင်ဆင်ချက် စစ်ပေး', 'Zomi khelna enkik'), (body) => {
+    body.innerHTML = '<div class="page rv"></div>';
+    const root = body.querySelector('.rv');
+    const post = (path, b) => A.api(path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(b) });
+    const load = async () => {
+      root.innerHTML = '<p class="muted">…</p>';
+      const d = await A.api('/review').then((r) => r.json()).catch(() => null);
+      if (!d?.reviewer) { root.innerHTML = `<p class="muted">${esc(L('Only Zomi reviewers can see this. Ask the owner to add you.', 'Zomi reviewer တွေပဲ မြင်ရပါတယ်။ Owner ကို ထည့်ခိုင်းပါ။', 'Reviewer te bek in mu thei hi.'))}</p>`; return; }
+      root.innerHTML = `<p class="muted">${esc(L(`Check each item: is the new version correct, natural Zomi (Tedim)? Fix it if needed. When ${d.need} reviewers approve, it becomes "gold" and Zolai GPT starts using it within minutes. You never see who gave it.`, `ပြင်ထားတဲ့ စာက မှန်ကန်ပြီး သဘာဝကျတဲ့ ဇိုမီ (Tedim) ဖြစ်လား စစ်ပါ။ လိုရင် ပြင်ပါ။ Reviewer ${d.need} ယောက် approve လုပ်ရင် "gold" ဖြစ်ပြီး မိနစ်ပိုင်းအတွင်း Zolai GPT သုံးပါမယ်။ ဘယ်သူပေးလဲ မမြင်ရပါ။`, `Reviewer ${d.need} in a pom ciangin "gold" suak hi.`))}</p>
+        <div class="pg-sec">${esc(L('Waiting for review', 'စစ်ရန် ကျန်', 'Enkik ding'))} (${d.pending})</div>
+        <div class="rv-list">${d.items.map((x) => `<div class="lq-item" data-id="${esc(x.id)}"><div class="lq-top"><b>${esc(x.kind)}</b><small>${esc(x.language || '')} · ${x.approvals}/${d.need} ✓</small></div>${x.question ? `<div class="lq-q">${esc(x.question.slice(0, 300))}</div>` : ''}<div class="lq-old">${esc(x.answer.slice(0, 500))}</div><small class="muted">${esc(L('New version (edit if needed):', 'ပြင်ထားတာ (လိုရင် ပြင်ပါ):', 'Thak (khel thei):'))}</small><textarea class="lq-fix" rows="3">${esc(x.after || '')}</textarea>${x.note ? `<small class="muted">${esc(x.note)}</small>` : ''}<div class="lq-a"><button class="btn lq-no">${esc(L('Wrong', 'မှား', 'Khial'))}</button><button class="btn dark lq-ok">${esc(L('Correct', 'မှန်', 'Man'))}</button></div></div>`).join('') || `<p class="muted">🎉 ${esc(L('Nothing to review now. Thank you!', 'စစ်စရာ မရှိသေးပါ။ ကျေးဇူးတင်ပါတယ်!', 'Enkik ding om nai lo. Lungdam!'))}</p>`}</div>
+        ${d.owner ? `<div class="pg-sec">${esc(L('Reviewers (owner)', 'Reviewer များ (owner)', 'Reviewer te'))}</div><div class="rv-who"></div><input class="rc-in rv-email" type="email" placeholder="name@gmail.com"><div class="bc-acts"><button class="btn rv-add">${esc(L('Add reviewer', 'Reviewer ထည့်', 'Reviewer guang'))}</button></div>` : ''}`;
+      root.querySelectorAll('.lq-ok,.lq-no').forEach((b) => { b.onclick = async () => {
+        const it = b.closest('.lq-item'); b.disabled = true;
+        const original = it.querySelector('.lq-fix').defaultValue, fix = it.querySelector('.lq-fix').value;
+        const r = await post('/review', { id: it.dataset.id, ok: b.classList.contains('lq-ok'), fix: fix !== original ? fix : '' });
+        const j = await r.json().catch(() => ({}));
+        if (r.ok) { A.toast(j.result === 'gold' ? L('Approved — now gold ✨', 'Approve ပြီး — gold ဖြစ်ပြီ ✨', 'Gold suak zo ✨') : L('Thank you', 'ကျေးဇူးပါ', 'Lungdam')); it.remove(); } else { A.toast(j.message || 'Failed'); b.disabled = false; }
+      }; });
+      if (d.owner) {
+        const who = root.querySelector('.rv-who');
+        const paintWho = (emails) => { who.innerHTML = emails.map((e) => `<div class="vrow el-row"><span><b>${esc(e)}</b></span><button class="btn rv-del" data-e="${esc(e)}">${esc(L('Remove', 'ဖယ်', 'Paikhia'))}</button></div>`).join('') || '<p class="muted">—</p>';
+          who.querySelectorAll('.rv-del').forEach((b) => { b.onclick = async () => paintWho((await (await post('/review/reviewers', { email: b.dataset.e, on: false })).json()).emails || []); }); };
+        A.api('/review/reviewers').then((r) => r.json()).then((j) => paintWho(j.emails || []));
+        root.querySelector('.rv-add').onclick = async () => { const r = await post('/review/reviewers', { email: root.querySelector('.rv-email').value, on: true }); const j = await r.json().catch(() => ({})); if (r.ok) { root.querySelector('.rv-email').value = ''; paintWho(j.emails || []); } else A.toast(j.message || 'Failed'); };
+      }
+    };
+    load();
+  });
 }
