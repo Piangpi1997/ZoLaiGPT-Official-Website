@@ -1849,3 +1849,9 @@ a.vrow{text-decoration:none;color:inherit}
 .studio-brief p{margin:6px 0;line-height:1.5;white-space:pre-wrap}
 .studio-brief .sb-row{display:flex;gap:8px}
 .studio-brief .sb-row button{padding:6px 14px;border-radius:16px;border:1px solid var(--outline,#ccc);font-size:13px;color:var(--text)}
+
+/* Council engine notes */
+.council{margin:10px 0 0;border:1px solid var(--outline,#ddd);border-radius:14px;padding:8px 12px;font-size:13.5px}
+.council summary{cursor:pointer;font-weight:500;color:var(--muted)}
+.council .cn-v{margin-top:10px}
+.council .cn-v p{margin:3px 0 0;color:var(--muted);line-height:1.5;white-space:pre-wrap}
