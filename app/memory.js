@@ -1,7 +1,7 @@
 // Ask my chats (Personal Memory Graph, roadmap A8): finds the parts of your own chats that match
 // a question, on this device. Only when you press "Answer from these" are those parts sent, with the question.
 // The same scoring as the Android app (feature/studio/AskMyChats.kt).
-import { openView, closeView } from './features.js?v=102';
+import { openView, closeView } from './features.js?v=103';
 let A, O;
 export function initMemory(helpers, opts) { A = helpers; O = opts; }
 const L = (en, my, zom) => ({ en, my, zom })[A.lang()] || en;

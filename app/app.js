@@ -5,33 +5,33 @@
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import {
   getAuth, onAuthStateChanged, signInWithEmailAndPassword, signInWithPopup,
-  GoogleAuthProvider, signOut,
+  GoogleAuthProvider, signOut, sendEmailVerification, reload,
 } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
-import { initFeatures, openLive, openBible, openPdf, closeView, openView, readSSE } from './features.js?v=102';
-import { initScreens, openDiscover, openPlansScreen, prefetchNews } from './screens.js?v=102';
-import { protectMath, restoreMath, renderMath } from './math.js?v=102';
-import { initCode, codeCards } from './code.js?v=102';
-import { openCodingClass } from './coding.js?v=102';
-import { initOffline, openOffline } from './offline.js?v=102';
-import { homeVerse } from './bibleday.js?v=102';
-import { initLearn, teach, suggestBetter } from './learn.js?v=102';
-import { initLiveCards, addCard, cardsNode } from './livecards.js?v=102';
-import { initLens, openLens } from './lens.js?v=102';
-import { initNotebook, openNotebook, pin as pinNote, PIN_IC } from './notebook.js?v=102';
-import { initMemory, openAskChats } from './memory.js?v=102';
-import { initScrubber } from './scrubber.js?v=102';
-import { initMore, openProfile, openGems, openAttach, popMenu, rowSheet, gemAvatar, IC } from './more.js?v=102';
-import { openImageViewer } from './imgedit.js?v=102';
-import { initTabs, renderTabbar, openMore, openCharacters, closeTabPages, currentCharacter, characterId, setOwner, meAvatar, meHandle, meAvatarOn, HUB, openHub } from './tabs.js?v=102';
-import { mountCharacter } from './characters.js?v=102';
-import { initGlass } from './glass.js?v=102';
-import { initStudio, openInterpreter, openPodcast, openCanvas, openVideo, openMusic, openRumorCheck, openDocHelper, openFactCheck, openFamilyTree, openBibleClass, openDictionary, openAnalyze, openSermon } from './studio.js?v=102';
-import { initPlugins, openPlugins, enabledPlugins, afterConnect } from './plugins.js?v=102';
-import { initPlatform, openGemStore, openTeams, openTelegram, openComputer, openAdmin, openMcp, openStudy, activeTeam, isAdmin, shareGem } from './platform.js?v=102';
-import { initUsage, openUsage } from './usage.js?v=102';
-import { stripTerms, takeTerms, markCites, decorate } from './wikilinks.js?v=102';
-import { initLibrary, openLibrary, openProjects, openTeach, keepImage, moveToProject } from './library.js?v=102';
-import { initAgent, learnOn, addMemories, memoryChanged, memorySwitches, syncChanged, chatDeleted, pullAll, runResearch, researchCard, runDueTasks, openTasks, runAgentTask, agentCard, draftCards, followJob, AGENT_TEMPLATES, knowledgeOn, openKnowledge } from './agent.js?v=102';
+import { initFeatures, openLive, openBible, openPdf, closeView, openView, readSSE } from './features.js?v=103';
+import { initScreens, openDiscover, openPlansScreen, prefetchNews } from './screens.js?v=103';
+import { protectMath, restoreMath, renderMath } from './math.js?v=103';
+import { initCode, codeCards } from './code.js?v=103';
+import { openCodingClass } from './coding.js?v=103';
+import { initOffline, openOffline } from './offline.js?v=103';
+import { homeVerse } from './bibleday.js?v=103';
+import { initLearn, teach, suggestBetter } from './learn.js?v=103';
+import { initLiveCards, addCard, cardsNode } from './livecards.js?v=103';
+import { initLens, openLens } from './lens.js?v=103';
+import { initNotebook, openNotebook, pin as pinNote, PIN_IC } from './notebook.js?v=103';
+import { initMemory, openAskChats } from './memory.js?v=103';
+import { initScrubber } from './scrubber.js?v=103';
+import { initMore, openProfile, openGems, openAttach, popMenu, rowSheet, gemAvatar, IC } from './more.js?v=103';
+import { openImageViewer } from './imgedit.js?v=103';
+import { initTabs, renderTabbar, openMore, openCharacters, closeTabPages, currentCharacter, characterId, setOwner, meAvatar, meHandle, meAvatarOn, HUB, openHub } from './tabs.js?v=103';
+import { mountCharacter } from './characters.js?v=103';
+import { initGlass } from './glass.js?v=103';
+import { initStudio, openInterpreter, openPodcast, openCanvas, openVideo, openMusic, openRumorCheck, openDocHelper, openFactCheck, openFamilyTree, openBibleClass, openDictionary, openAnalyze, openSermon } from './studio.js?v=103';
+import { initPlugins, openPlugins, enabledPlugins, afterConnect } from './plugins.js?v=103';
+import { initPlatform, openGemStore, openTeams, openTelegram, openComputer, openAdmin, openMcp, openStudy, activeTeam, isAdmin, shareGem } from './platform.js?v=103';
+import { initUsage, openUsage } from './usage.js?v=103';
+import { stripTerms, takeTerms, markCites, decorate } from './wikilinks.js?v=103';
+import { initLibrary, openLibrary, openProjects, openTeach, keepImage, moveToProject } from './library.js?v=103';
+import { initAgent, learnOn, addMemories, memoryChanged, memorySwitches, syncChanged, chatDeleted, pullAll, runResearch, researchCard, runDueTasks, openTasks, runAgentTask, agentCard, draftCards, followJob, AGENT_TEMPLATES, knowledgeOn, openKnowledge } from './agent.js?v=103';
 
 // Public web client configuration (the same as /assets/js/auth.js) — not a secret.
 const firebaseConfig = {
@@ -943,6 +943,20 @@ function botNode(m, index) {
   if (m.error) {
     const e = el('div', 'err-box', `${I.warn}<div>${esc(m.error)}</div>`);
     if (m.errorKind === 'credits') { const b = el('button', 'btn dark', esc(t('seePlans'))); b.onclick = openPlans; e.lastChild.append(el('br'), b); }
+    // Email sign-up not verified yet: send the email again, or check again after opening the link.
+    if (/verification link/i.test(m.error) && user) {
+      e.lastChild.append(el('p', 'err-help', esc(L3(`We sent the link to ${user.email}. Look in Inbox, Spam and Promotions, open the link, then tap "I've verified".`, `${user.email} ကို link ပို့ထားတယ်။ Inbox၊ Spam၊ Promotions မှာ ရှာပြီး link ကို ဖွင့်ပါ၊ ပြီးရင် "Verify လုပ်ပြီးပြီ" ကို နှိပ်ပါ။`, `${user.email} ah link kong khak hi. Inbox, Spam ah zong en in, link hong in.`))));
+      const row = el('div', 'err-btns');
+      const done = el('button', 'btn dark', esc(L3("I've verified — try again", 'Verify လုပ်ပြီးပြီ — ပြန်စမ်း', 'Verify zo — sin kik')));
+      done.onclick = async () => {
+        try { await reload(user); await user.getIdToken(true); } catch {}
+        if (user.emailVerified) retry(index); else toast(L3('Not verified yet. Open the link in the email first.', 'Verify မဖြစ်သေးဘူး။ Email ထဲက link ကို အရင်ဖွင့်ပါ။', 'Verify nai lo. Link hong masa in.'));
+      };
+      const again = el('button', 'btn', esc(L3('Send the email again', 'Email ပြန်ပို့', 'Email kik khak')));
+      again.onclick = () => sendEmailVerification(user).then(() => toast(L3('Sent. Check your inbox and spam.', 'ပို့ပြီး။ Inbox နဲ့ Spam ကို ကြည့်ပါ။', 'Khak zo.'))).catch(() => toast(L3('Please wait a minute and try again.', 'ခဏစောင့်ပြီး ပြန်စမ်းပါ။', 'Hun khat ngak in.')));
+      row.append(done, again);
+      e.lastChild.append(row);
+    }
     n.append(e);
   }
   if (!m.pending) {
@@ -1282,7 +1296,7 @@ $('#micBtn').onclick = async () => {
       $('#micBtn').classList.remove('rec'); input.placeholder = t('Ask Zolai GPT');
       const rate = ctx.sampleRate; ctx.close().catch(() => {});
       if (!heard) return;
-      const { encodeWav } = await import('./features.js?v=102');
+      const { encodeWav } = await import('./features.js?v=103');
       const form = new FormData();
       form.append('file', new Blob([encodeWav(chunks, rate, 16000)], { type: 'audio/wav' }), 'speech.wav');
       form.append('language', { zom: 'ctd' }[lang] || (AI_LANG[lang] ? lang : 'en'));

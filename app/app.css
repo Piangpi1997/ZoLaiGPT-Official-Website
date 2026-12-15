@@ -1894,3 +1894,5 @@ pre.diff .d-eq{color:var(--muted)}
 .code-run details pre.diff{border-radius:10px;border:1px solid var(--outline,#ddd);margin-top:6px;white-space:normal;padding:6px 0;background:none}
 .code-run .ck-fix{align-self:flex-start;padding:7px 14px;border-radius:18px;background:#e37400;color:#fff;font-size:13px;font-weight:500}
 @media (prefers-color-scheme:dark){pre.diff .d-add{color:#81c995}pre.diff .d-del{color:#f28b82}}
+.err-help{margin:8px 0 0;color:var(--muted);font-size:13.5px;line-height:1.45}
+.err-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
