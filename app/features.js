@@ -2,13 +2,13 @@
 // Everything goes through the same signed-in /api/* calls as the Android app.
 let A; // helpers from app.js: api, t, tx, lang(), toast, openPlans, el, esc, user(), ask(text)
 
-import { openCrossRefs } from './xrefs.js?v=93';
-import { openTimeline } from './timeline.js?v=93';
-import { openBibleMaps } from './biblemap.js?v=93';
-import { openHarmony } from './harmony.js?v=93';
-import { openPeople } from './people.js?v=93';
-import { recordRead, streak, chaptersRead, openReadingPlans } from './bibleday.js?v=93';
-import { byId as characterById, drawCharacter } from './characters.js?v=93';
+import { openCrossRefs } from './xrefs.js?v=94';
+import { openTimeline } from './timeline.js?v=94';
+import { openBibleMaps } from './biblemap.js?v=94';
+import { openHarmony } from './harmony.js?v=94';
+import { openPeople } from './people.js?v=94';
+import { recordRead, streak, chaptersRead, openReadingPlans } from './bibleday.js?v=94';
+import { byId as characterById, drawCharacter } from './characters.js?v=94';
 export function initFeatures(helpers) { A = helpers; }
 
 const $ = (s, r = document) => r.querySelector(s);

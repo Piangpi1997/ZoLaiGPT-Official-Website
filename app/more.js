@@ -1,8 +1,8 @@
 // Zolai GPT web app — Profile (settings), Gems, the "+" attach sheet and the
 // chat menus, as in the Android app.
-import { improveOn, openMyData } from './learn.js?v=93';
-import { openView, closeView } from './features.js?v=93';
-import { openGemStore, shareGem } from './platform.js?v=93';
+import { improveOn, openMyData } from './learn.js?v=94';
+import { openView, closeView } from './features.js?v=94';
+import { openGemStore, shareGem } from './platform.js?v=94';
 let A;
 export function initMore(helpers) { A = helpers; }
 const $ = (s, r = document) => r.querySelector(s);
@@ -252,7 +252,7 @@ export function openProfile() {
         <div class="pg-sec">${esc(L('Data and privacy', 'Data နဲ့ ကိုယ်ရေး', 'Data le kidalna'))}</div>
         <div class="pgroup">${row(IC.shield, L('Help improve Zolai GPT', 'Zolai GPT ကို ကူညီ', 'Zolai GPT huh'), improveOn() ? L('On', 'ဖွင့်', 'On') : L('Off', 'ပိတ်', 'Off'), 'improve')}${row(IC.bookmark, L('Export my data', 'ကိုယ့် data ထုတ်ယူ', 'Ka data la khia'), 'JSON', 'export')}${row(IC.shield, L('Privacy & terms', 'Privacy နဲ့ စည်းကမ်း', 'Privacy leh thukhun'), '', 'privacy')}</div>
         <div class="pg-sec">${esc(L('Help', 'အကူအညီ', 'Huhna'))}</div>
-        <div class="pgroup">${row(IC.help, L('Help centre', 'အကူအညီ', 'Huhna mun'), '', 'help')}${row(IC.info, L("What's new", 'အသစ်တွေ', 'A thak te'), 'v93', 'news')}${row(IC.phone, 'Android app', '4.6.0', 'android')}${row(IC.info, 'About Zolai GPT', 'Web · 4.1', 'about')}</div>
+        <div class="pgroup">${row(IC.help, L('Help centre', 'အကူအညီ', 'Huhna mun'), '', 'help')}${row(IC.info, L("What's new", 'အသစ်တွေ', 'A thak te'), 'v94', 'news')}${row(IC.phone, 'Android app', '4.6.0', 'android')}${row(IC.info, 'About Zolai GPT', 'Web · 4.1', 'about')}</div>
         <div class="pgroup">${row(IC.out, L('Sign out', 'ထွက်မယ်', 'Paikhia'), '', 'out').replace('class="prow"', 'class="prow danger"')}</div>
       </div>`;
       // Settings search: hide rows that do not match, and groups left empty.
@@ -330,6 +330,7 @@ function meCard(c) {
 function whatsNew() {
   const w = document.createElement('div');
   const items = [
+    ['v94', L('Frontier models: GPT-6.3 Astra (Pro) and Claude Fable 5.2 (Ultra) in the model menu; Nano Banana Pro for sharper pictures with readable text. New Analysis Engine: any plan, idea or answer taken apart — claims rated, strengths, risks, the other side, blind spots, a score — with a second opinion from another AI.', 'ထိပ်တန်း model တွေ: GPT-6.3 Astra (Pro) နဲ့ Claude Fable 5.2 (Ultra)၊ ပုံပိုကြည်ပြီး စာပါတဲ့ ပုံအတွက် Nano Banana Pro။ Analysis Engine အသစ်: plan/အကြံ/အဖြေ ကို အချက်တစ်ချက်ချင်း၊ အားသာ/အန္တရာယ်၊ တခြားရှုထောင့်၊ အမှတ်နဲ့ သုံးသပ်ပြီး နောက် AI တစ်ခုရဲ့ ဒုတိယ အမြင်ပါ ပေးတယ်။', 'GPT-6.3 Astra, Claude Fable 5.2, Nano Banana Pro, Analysis Engine.')],
     ['v93', L('Swipe a chat in the menu: right to pin it, left to archive it (with Undo). Under each answer you now see the model and how long it took, like "Fast · 2.1s".', 'Menu ထဲက chat ကို ညာဘက်ပွတ်ရင် pin၊ ဘယ်ဘက်ပွတ်ရင် archive (ပြန်ယူလို့ရ)။ အဖြေအောက်မှာ model နဲ့ ကြာချိန် ("Fast · 2.1s") ပြပြီ။', 'Houlimna ziat in: taklam pin, veilam archive.')],
     ['v92', L('While it works, the answer shows what it is really doing: the Google search it runs, then how many sites it is reading. Above the answer, "Searched: …" lists the searches; tap it for the sources.', 'အဖြေရေးနေစဉ် တကယ်လုပ်နေတာကို ပြမယ်: ဘာကို Google မှာ ရှာနေလဲ၊ site ဘယ်နှခု ဖတ်နေလဲ။ အဖြေအပေါ်မှာ "ရှာခဲ့တာ: …" ပြပြီး နှိပ်ရင် source တွေ ကြည့်လို့ရ။', 'A sem lai te: zonna le site sim lai.')],
     ['v91', L('Answers like Wikipedia: key names and places are blue links; tap one for a short Wikipedia summary. Sentences from the web get [1] numbers; tap one to see the site and what it supports.', 'Wikipedia လို အဖြေ: အရေးကြီး နာမည်၊ နေရာတွေက အပြာရောင် link ဖြစ်ပြီး နှိပ်ရင် Wikipedia အကျဉ်း ပြမယ်။ Web က လာတဲ့ စာကြောင်းနောက်မှာ [1] နံပါတ် ပါပြီး နှိပ်ရင် ဘယ် site ကလဲ၊ ဘာကို ထောက်ခံလဲ ပြမယ်။', 'Wikipedia bang dawnna: min thupi te link, [1] te source.')],

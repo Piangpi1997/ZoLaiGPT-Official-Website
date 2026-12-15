@@ -1,5 +1,5 @@
 // Zolai GPT web app — Studio: Live Interpreter, Audio Overview (podcast), Canvas, Video.
-import { openView, closeView, readSSE, encodeWav } from './features.js?v=93';
+import { openView, closeView, readSSE, encodeWav } from './features.js?v=94';
 
 let A; // helpers from app.js: api, lang(), aiLang(), toast, esc, md, openPlans, voice()
 export function initStudio(helpers) { A = helpers; }
@@ -884,5 +884,86 @@ export function openDictionary() {
       tab = 'mine'; body.querySelectorAll('.dc-tabs button').forEach((x) => x.classList.toggle('on', x.dataset.t === 'mine')); load();
     };
     load();
+  });
+}
+
+// ---------- Analysis Engine: a text, plan or idea taken apart like an expert reviewer, with a second AI's view ----------
+const LENS = [
+  ['balanced', '⚖️', 'Balanced', 'မျှမျှတတ', 'Kibang'], ['critic', '🎯', 'Tough critic', 'ပြင်းထန်စွာ ဝေဖန်', 'Khial zong'],
+  ['decision', '🧭', 'Decision', 'ဆုံးဖြတ်ချက်', 'Thukhenna'], ['argument', '🧠', 'Logic', 'ယုတ္တိ', 'Ngaihsutna'],
+  ['business', '📈', 'Business', 'စီးပွားရေး', 'Sumbawlna'], ['science', '🔬', 'Science / health', 'သိပ္ပံ / ကျန်းမာရေး', 'Science'],
+];
+const RATE = { supported: ['#188038', 'Supported', 'အထောက်အထား ခိုင်', 'Kician'], weak: ['#E37400', 'Weak', 'အားနည်း', 'Hat lo'], unsupported: ['#C5221F', 'Unsupported', 'အထောက်အထား မရှိ', 'Kician lo'], opinion: ['#1A73E8', 'Opinion', 'ထင်မြင်ချက်', 'Ngaihsutna'] };
+const AGREE = { agree: ['#188038', 'Agrees', 'သဘောတူ', 'Pom'], partly: ['#E37400', 'Partly agrees', 'တစ်စိတ်တစ်ပိုင်း သဘောတူ', 'Pom deuh'], disagree: ['#C5221F', 'Disagrees', 'သဘောမတူ', 'Pom lo'] };
+const SECTIONS = [
+  ['strengths', '💪', 'Strengths', 'အားသာချက်', 'Hatna'], ['weaknesses', '🩹', 'Weaknesses', 'အားနည်းချက်', 'Hatlohna'],
+  ['risks', '⚠️', 'Risks', 'အန္တရာယ်', 'Lauhuaina'], ['counterpoints', '🔁', 'The other side', 'အခြားတစ်ဘက်ရှုထောင့်', 'Midang ngaihsutna'],
+  ['blindspots', '🕳️', 'Blind spots & assumptions', 'မမြင်ရသေးတာ / ယူဆချက်', 'Muh loh te'], ['biases', '🧲', 'Possible bias', 'ဘက်လိုက်မှု ဖြစ်နိုင်ချေ', 'Langkhat panna'],
+  ['next', '✅', 'Next steps', 'နောက်တစ်ဆင့်', 'A zom ding'],
+];
+function analysisHtml(d) {
+  const tone = d.score >= 70 ? '#188038' : d.score >= 45 ? '#E37400' : '#C5221F';
+  const conf = { low: L('Low confidence', 'ယုံကြည်မှု နည်း', 'Up nuam lo'), medium: L('Medium confidence', 'ယုံကြည်မှု အလယ်အလတ်', 'Up nuam deuh'), high: L('High confidence', 'ယုံကြည်မှု မြင့်', 'Up nuam') }[d.confidence] || '';
+  const sec = (k, ic, en, my, zom) => d[k]?.length ? `<div class="an-sec an-${k}"><div class="pg-sec">${ic} ${A.esc(L(en, my, zom))}</div><ul>${d[k].map((x) => `<li>${A.esc(x)}</li>`).join('')}</ul></div>` : '';
+  const s2 = d.second;
+  return `<div class="an-head" style="--c:${tone}">
+      <div class="an-score" style="--p:${d.score}"><b>${d.score}</b><small>/100</small></div>
+      <div><small class="an-title">${A.esc(d.title || '')}</small><p class="an-verdict">${A.esc(d.verdict || '')}</p><span class="an-conf">${A.esc(conf)}</span></div>
+    </div>
+    ${d.summary ? `<p class="an-sum">${A.esc(d.summary)}</p>` : ''}
+    ${d.claims?.length ? `<div class="pg-sec">🔎 ${A.esc(L('Claim by claim', 'တစ်ချက်ချင်း', 'Khat zel'))}</div>` + d.claims.map((x) => { const r = RATE[x.rating] || RATE.weak; return `<div class="rc-claim" style="--c:${r[0]}"><small>${A.esc(L(r[1], r[2], r[3]))}</small><b>${A.esc(x.claim)}</b>${x.why ? `<span>${A.esc(x.why)}</span>` : ''}</div>`; }).join('') : ''}
+    <div class="an-grid">${SECTIONS.map((x) => sec(...x)).join('')}</div>
+    ${s2 ? `<div class="an-second" style="--c:${(AGREE[s2.agree] || AGREE.partly)[0]}"><div class="an-2h"><b>🤝 ${A.esc(L('Second opinion', 'ဒုတိယ အမြင်', 'Ngaihsutna nihna'))} · ${A.esc(s2.model)}</b><span>${A.esc(L(...(AGREE[s2.agree] || AGREE.partly).slice(1)))}</span></div>${s2.summary ? `<p>${A.esc(s2.summary)}</p>` : ''}${s2.notes?.length ? `<ul>${s2.notes.map((x) => `<li>${A.esc(x)}</li>`).join('')}</ul>` : ''}</div>`
+      : d.secondAsked ? `<p class="muted an-note">${A.esc(d.secondAvailable ? L('The second opinion could not be loaded this time.', 'ဒုတိယ အမြင် ဒီတစ်ခါ မရပါ။', 'Ngaihsutna nihna ngah lo.') : L('A second opinion needs a paid plan (Claude Fable on Ultra).', 'ဒုတိယ အမြင်အတွက် ငွေပေး plan လိုပါတယ် (Ultra မှာ Claude Fable)။', 'Plan kisam hi.'))}</p>` : ''}
+    <p class="muted" style="font-size:13px">${A.esc(L('AI analysis can be wrong. Use it to think, not as the final word.', 'AI သုံးသပ်ချက် မှားနိုင်ပါတယ်။ စဉ်းစားဖို့ အကူအညီအဖြစ်သာ သုံးပါ။', 'AI a khial thei hi.'))}</p>`;
+}
+function analysisText(d) {
+  const lines = [`${d.title || 'Analysis'} — ${d.score}/100`, d.verdict, '', d.summary];
+  for (const [k, , en] of SECTIONS) if (d[k]?.length) lines.push('', en + ':', ...d[k].map((x) => '• ' + x));
+  if (d.second) lines.push('', `Second opinion (${d.second.model}): ${d.second.agree}`, d.second.summary, ...(d.second.notes || []).map((x) => '• ' + x));
+  return lines.filter((x) => x != null).join('\n');
+}
+/** The Analysis Engine page. [text]: start with this (e.g. an answer), [question]: what it answered. */
+export function openAnalyze(text = '', question = '') {
+  openView(L('Analysis Engine', 'သုံးသပ်ခြင်း Engine', 'Ensuitna Engine'), (body) => {
+    let lens = store.get('zg-an-lens', 'balanced');
+    let second = store.get('zg-an-second', true);
+    body.innerHTML = `<div class="page an">
+      <p class="muted">${A.esc(L('Paste a plan, article, claim, answer or idea. Zolai GPT takes it apart like an expert reviewer: claims, strengths, weaknesses, risks, the other side and blind spots — and another AI gives a second opinion.', 'Plan၊ ဆောင်းပါး၊ ပြောချက်၊ အဖြေ သို့ အကြံကို ထည့်ပါ။ ကျွမ်းကျင်သူလို ခွဲခြမ်းစိတ်ဖြာပေးမယ် — အချက်တစ်ချက်ချင်း၊ အားသာ/အားနည်းချက်၊ အန္တရာယ်၊ တခြားရှုထောင့်၊ မမြင်ရသေးတာတွေ — နောက် AI တစ်ခုက ဒုတိယ အမြင်ပေးမယ်။', 'Na thu koih in; ensuit ding hi.'))}</p>
+      <textarea class="an-in" rows="7" maxlength="40000" placeholder="${A.esc(L('e.g. My plan: open a small tea shop near the university with $3,000…', 'ဥပမာ - တက္ကသိုလ်နား $3,000 နဲ့ လက်ဖက်ရည်ဆိုင် ဖွင့်ဖို့ plan…', 'e.g. Ka plan…'))}"></textarea>
+      <input class="an-q" maxlength="500" placeholder="${A.esc(L('Your question (optional): Should I do it?', 'မေးခွန်း (မထည့်လည်းရ) - လုပ်သင့်လား?', 'Na dotna (deih leh)'))}">
+      <div class="an-lens">${LENS.map(([id, ic, en, my, zom]) => `<button class="chip${id === lens ? ' on' : ''}" data-l="${id}">${ic} ${A.esc(L(en, my, zom))}</button>`).join('')}</div>
+      <label class="an-two"><input type="checkbox" ${second ? 'checked' : ''}> <span>🤝 ${A.esc(L('Second opinion from another AI (Claude Fable or GPT)', 'နောက် AI တစ်ခု (Claude Fable / GPT) ရဲ့ ဒုတိယ အမြင်', 'AI dang ngaihsutna'))}</span></label>
+      <button class="btn dark an-go">${A.esc(L('Analyse', 'သုံးသပ်မယ်', 'Ensuit in'))}</button>
+      <div class="an-out"></div></div>`;
+    const input = $('.an-in', body), q = $('.an-q', body), out = $('.an-out', body), go = $('.an-go', body);
+    input.value = text; q.value = question;
+    $('.an-lens', body).onclick = (e) => { const b = e.target.closest('[data-l]'); if (!b) return; lens = b.dataset.l; store.set('zg-an-lens', lens); body.querySelectorAll('.an-lens .chip').forEach((x) => x.classList.toggle('on', x === b)); };
+    $('.an-two input', body).onchange = (e) => { second = e.target.checked; store.set('zg-an-second', second); };
+    go.onclick = async () => {
+      const t = input.value.trim(); if (t.length < 20) { input.focus(); A.toast(L('Add a bit more text to analyse.', 'သုံးသပ်ဖို့ စာ နည်းနည်း ထပ်ထည့်ပါ။', 'Thu tam zaw koih in.')); return; }
+      go.disabled = true;
+      out.innerHTML = `<p class="muted shimmer">${A.esc(second ? L('Analysing, then asking a second AI…', 'သုံးသပ်ပြီး နောက် AI ကို မေးနေ…', 'Ensuit lai…') : L('Analysing…', 'သုံးသပ်နေ…', 'Ensuit lai…'))}</p>`;
+      try {
+        const r = await A.api('/studio/analyze', json({ text: t, question: q.value.trim(), lens, second, lang: A.aiLang?.() || 'English' }));
+        if (!r.ok) { const m = await problem(r); out.innerHTML = m ? `<p class="err-box">${A.esc(m)}</p>` : ''; return; }
+        const d = await r.json();
+        out.innerHTML = analysisHtml(d);
+        const row = document.createElement('div'); row.className = 'an-acts';
+        const copy = document.createElement('button'); copy.className = 'btn glass'; copy.textContent = '⧉ ' + L('Copy', 'Copy', 'Copy');
+        copy.onclick = async () => { try { await navigator.clipboard.writeText(analysisText(d)); A.toast(L('Copied', 'Copy ပြီး', 'Copy zo')); } catch {} };
+        const share = document.createElement('button'); share.className = 'btn glass'; share.textContent = '↗ ' + L('Share', 'မျှဝေ', 'Hawm');
+        share.onclick = async () => { const tx = analysisText(d) + '\n\n' + L('Analysed with Zolai GPT', 'Zolai GPT နဲ့ သုံးသပ်ထား', 'Zolai GPT tawh') + ' · https://zolaigptofficial.com'; try { if (navigator.share) await navigator.share({ text: tx }); else { await navigator.clipboard.writeText(tx); A.toast(L('Copied', 'Copy ပြီး', 'Copy zo')); } } catch {} };
+        row.append(copy, share);
+        if (A.send) {
+          const chat = document.createElement('button'); chat.className = 'btn glass'; chat.textContent = '💬 ' + L('Discuss in chat', 'Chat မှာ ဆွေးနွေး', 'Chat ah kikum');
+          chat.onclick = () => { closeView(); A.send(L('Help me improve this, based on the analysis:', 'ဒီသုံးသပ်ချက်အရ ပိုကောင်းအောင် ကူညီပါ:', 'Hih ensuitna zui in hoihsak in:') + '\n\n' + t.slice(0, 3000) + '\n\n' + analysisText(d).slice(0, 3000)); };
+          row.append(chat);
+        }
+        out.append(row);
+      } catch { out.innerHTML = `<p class="err-box">${A.esc(L('Could not analyse. Check your connection.', 'မသုံးသပ်နိုင်ပါ။ အင်တာနက် စစ်ပါ။', 'Ensuit thei lo.'))}</p>`; }
+      finally { go.disabled = false; }
+    };
+    if (text) setTimeout(() => go.click(), 50);
   });
 }

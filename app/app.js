@@ -7,31 +7,31 @@ import {
   getAuth, onAuthStateChanged, signInWithEmailAndPassword, signInWithPopup,
   GoogleAuthProvider, signOut,
 } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
-import { initFeatures, openLive, openBible, openPdf, closeView, openView, readSSE } from './features.js?v=93';
-import { initScreens, openDiscover, openPlansScreen, prefetchNews } from './screens.js?v=93';
-import { protectMath, restoreMath, renderMath } from './math.js?v=93';
-import { initCode, codeCards } from './code.js?v=93';
-import { openCodingClass } from './coding.js?v=93';
-import { initOffline, openOffline } from './offline.js?v=93';
-import { homeVerse } from './bibleday.js?v=93';
-import { initLearn, teach, suggestBetter } from './learn.js?v=93';
-import { initLiveCards, addCard, cardsNode } from './livecards.js?v=93';
-import { initLens, openLens } from './lens.js?v=93';
-import { initNotebook, openNotebook, pin as pinNote, PIN_IC } from './notebook.js?v=93';
-import { initMemory, openAskChats } from './memory.js?v=93';
-import { initScrubber } from './scrubber.js?v=93';
-import { initMore, openProfile, openGems, openAttach, popMenu, rowSheet, gemAvatar, IC } from './more.js?v=93';
-import { openImageViewer } from './imgedit.js?v=93';
-import { initTabs, renderTabbar, openMore, openCharacters, closeTabPages, currentCharacter, characterId, setOwner, meAvatar, meHandle, meAvatarOn, HUB, openHub } from './tabs.js?v=93';
-import { mountCharacter } from './characters.js?v=93';
-import { initGlass } from './glass.js?v=93';
-import { initStudio, openInterpreter, openPodcast, openCanvas, openVideo, openMusic, openRumorCheck, openDocHelper, openFactCheck, openFamilyTree, openBibleClass, openDictionary } from './studio.js?v=93';
-import { initPlugins, openPlugins, enabledPlugins, afterConnect } from './plugins.js?v=93';
-import { initPlatform, openGemStore, openTeams, openTelegram, openComputer, openAdmin, openMcp, openStudy, activeTeam, isAdmin, shareGem } from './platform.js?v=93';
-import { initUsage, openUsage } from './usage.js?v=93';
-import { stripTerms, takeTerms, markCites, decorate } from './wikilinks.js?v=93';
-import { initLibrary, openLibrary, openProjects, openTeach, keepImage, moveToProject } from './library.js?v=93';
-import { initAgent, learnOn, addMemories, memoryChanged, memorySwitches, syncChanged, chatDeleted, pullAll, runResearch, researchCard, runDueTasks, openTasks, runAgentTask, agentCard, draftCards, followJob, AGENT_TEMPLATES, knowledgeOn, openKnowledge } from './agent.js?v=93';
+import { initFeatures, openLive, openBible, openPdf, closeView, openView, readSSE } from './features.js?v=94';
+import { initScreens, openDiscover, openPlansScreen, prefetchNews } from './screens.js?v=94';
+import { protectMath, restoreMath, renderMath } from './math.js?v=94';
+import { initCode, codeCards } from './code.js?v=94';
+import { openCodingClass } from './coding.js?v=94';
+import { initOffline, openOffline } from './offline.js?v=94';
+import { homeVerse } from './bibleday.js?v=94';
+import { initLearn, teach, suggestBetter } from './learn.js?v=94';
+import { initLiveCards, addCard, cardsNode } from './livecards.js?v=94';
+import { initLens, openLens } from './lens.js?v=94';
+import { initNotebook, openNotebook, pin as pinNote, PIN_IC } from './notebook.js?v=94';
+import { initMemory, openAskChats } from './memory.js?v=94';
+import { initScrubber } from './scrubber.js?v=94';
+import { initMore, openProfile, openGems, openAttach, popMenu, rowSheet, gemAvatar, IC } from './more.js?v=94';
+import { openImageViewer } from './imgedit.js?v=94';
+import { initTabs, renderTabbar, openMore, openCharacters, closeTabPages, currentCharacter, characterId, setOwner, meAvatar, meHandle, meAvatarOn, HUB, openHub } from './tabs.js?v=94';
+import { mountCharacter } from './characters.js?v=94';
+import { initGlass } from './glass.js?v=94';
+import { initStudio, openInterpreter, openPodcast, openCanvas, openVideo, openMusic, openRumorCheck, openDocHelper, openFactCheck, openFamilyTree, openBibleClass, openDictionary, openAnalyze } from './studio.js?v=94';
+import { initPlugins, openPlugins, enabledPlugins, afterConnect } from './plugins.js?v=94';
+import { initPlatform, openGemStore, openTeams, openTelegram, openComputer, openAdmin, openMcp, openStudy, activeTeam, isAdmin, shareGem } from './platform.js?v=94';
+import { initUsage, openUsage } from './usage.js?v=94';
+import { stripTerms, takeTerms, markCites, decorate } from './wikilinks.js?v=94';
+import { initLibrary, openLibrary, openProjects, openTeach, keepImage, moveToProject } from './library.js?v=94';
+import { initAgent, learnOn, addMemories, memoryChanged, memorySwitches, syncChanged, chatDeleted, pullAll, runResearch, researchCard, runDueTasks, openTasks, runAgentTask, agentCard, draftCards, followJob, AGENT_TEMPLATES, knowledgeOn, openKnowledge } from './agent.js?v=94';
 
 // Public web client configuration (the same as /assets/js/auth.js) — not a secret.
 const firebaseConfig = {
@@ -82,6 +82,8 @@ const I = {
   think: svg('<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/>'),
   star: svg('<path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8-4.3-4.1 5.9-.8z" fill="currentColor"/>'),
   gpt: svg('<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.5"/>'),
+  fable: svg('<path d="M12 3l1.9 5.6L19.5 10l-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.4z"/><path d="M18.5 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/>'),
+  analyze: svg('<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/><circle cx="16" cy="8" r="2.2"/>'),
   gem: svg('<path d="M6 4h12l3 5-9 11L3 9z"/><path d="M3 9h18"/>'),
   globe: svg('<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.6 2.5 14.4 0 17M12 3.5c-2.5 2.6-2.5 14.4 0 17"/>'),
   phone: svg('<rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 18.5h3"/>'),
@@ -272,7 +274,8 @@ const MODELS = [
   { id: 'fast', name: 'Fast', icon: I.bolt, desc: { en: 'Answers quickly', my: 'မြန်မြန် ဖြေ', zom: 'A manlang in dawng' } },
   { id: 'thinking', name: 'Thinking', icon: I.think, badge: 'Fast plan', desc: { en: 'Solves complex problems', my: 'ခက်ခဲတဲ့ ပြဿနာ ဖြေရှင်း', zom: 'Thu haksa te suaktheih' } },
   { id: 'pro', name: 'Pro', icon: I.star, badge: 'Pro plan', desc: { en: 'Advanced reasoning and coding', my: 'အဆင့်မြင့် စဉ်းစားခြင်းနဲ့ code', zom: 'Ngaihsutna sang leh code' } },
-  { id: 'gpt', name: 'GPT Pro', icon: I.gpt, badge: 'Pro plan', desc: { en: 'OpenAI\'s model · no web search', my: 'OpenAI model · web search မပါ', zom: 'OpenAI model · web zonna om lo' } },
+  { id: 'gpt', name: 'GPT-6.3 Astra', icon: I.gpt, badge: 'Pro plan', desc: { en: 'OpenAI\'s flagship · no web search', my: 'OpenAI ရဲ့ ထိပ်တန်း model · web search မပါ', zom: 'OpenAI model sang pen · web zonna om lo' } },
+  { id: 'claude', name: 'Claude Fable', icon: I.fable, badge: 'Ultra plan', desc: { en: 'Anthropic\'s most capable model · deep analysis, searches the web', my: 'Anthropic ရဲ့ အစွမ်းအထက်ဆုံး model · နက်နက်နဲနဲ သုံးသပ်၊ web ရှာ', zom: 'Anthropic model hat pen · ensuitna thuk' } },
 ];
 let mode = store.get('zgapp-mode', 'auto');
 function allowed(id) {
@@ -939,7 +942,7 @@ function botNode(m, index) {
     }
     // Which model answered and how long it took: "Fast · 2.1s" (⚡ when it came from the answer cache).
     if (m.ms && m.text) {
-      const name = m.model || (/gpt/i.test(m.used || '') ? 'GPT' : /pro/i.test(m.used || '') ? 'Pro' : /flash/i.test(m.used || '') ? 'Fast' : '');
+      const name = m.model || (/claude|fable/i.test(m.used || '') ? 'Claude Fable' : /gpt/i.test(m.used || '') ? 'GPT' : /pro/i.test(m.used || '') ? 'Pro' : /flash/i.test(m.used || '') ? 'Fast' : '');
       a.append(el('span', 'ans-meta', esc([m.instant ? '⚡' : '', name, (m.ms / 1000).toFixed(m.ms < 10000 ? 1 : 0) + 's'].filter(Boolean).join(' · '))));
     }
     const more = btn(I.dots, 'More', () => {
@@ -952,6 +955,7 @@ function botNode(m, index) {
         { icon: I.globe, label: L3('Translate here', 'ဒီမှာ ဘာသာပြန်', 'Hih ah let'), run: () => setTimeout(() => popMenu(more, TR.map(([k, l]) => ({ icon: (m.view || null) === k ? I.check : I.globe, label: k ? l : L3('Original', 'မူရင်း', 'A bulpi'), run: () => viewIn(m, index, k) })), L3('Swipe the answer to switch', 'အဖြေကို ပွတ်ဆွဲပြီးလည်း ပြောင်းလို့ရ', 'Dawnna khoih in khel thei')), 0) },
         { icon: I.write, label: looksZomi(m.text, askedBefore(index)) ? L3('Fix the Zomi', 'Zomi ကို ပြင်', 'Zolai khel') : L3('Suggest a better answer', 'ပိုကောင်းတဲ့ အဖြေ ပေး', 'Dawnna hoih zaw'), run: () => suggestBetter(askedBefore(index), m.text, looksZomi(m.text, askedBefore(index))) },
         { icon: I.check, label: L3('Check the facts', 'အချက်အလက် စစ်', 'Thu kician'), run: () => openFactCheck(m.text, askedBefore(index)) },
+        { icon: I.analyze, label: L3('Analyse deeply', 'နက်နက်နဲနဲ သုံးသပ်', 'Thuk takin ensuit'), run: () => { closeTabPages(); openAnalyze(m.text, askedBefore(index)); } },
         { icon: PIN_IC, label: L3('Pin to Notebook', 'Notebook ထဲ Pin', 'Notebook ah pin'), run: () => pinNote(m.text) },
         { icon: I.write, label: L3('Change this answer…', 'ဒီအဖြေကို ပြင်…', 'Hih dawnna khel…'), run: () => setTimeout(() => popMenu(more, adjustItems(), L3('Change answer', 'အဖြေ ပြင်', 'Dawnna khel')), 0) },
       );
@@ -1202,7 +1206,7 @@ $('#micBtn').onclick = async () => {
       $('#micBtn').classList.remove('rec'); input.placeholder = t('Ask Zolai GPT');
       const rate = ctx.sampleRate; ctx.close().catch(() => {});
       if (!heard) return;
-      const { encodeWav } = await import('./features.js?v=93');
+      const { encodeWav } = await import('./features.js?v=94');
       const form = new FormData();
       form.append('file', new Blob([encodeWav(chunks, rate, 16000)], { type: 'audio/wav' }), 'speech.wav');
       form.append('language', { zom: 'ctd' }[lang] || (AI_LANG[lang] ? lang : 'en'));
@@ -1272,10 +1276,12 @@ function drawIntent(empty) {
   const files = pending.length + docs.length; if (files) chip(files + ' ' + L3(files === 1 ? 'file' : 'files', 'ဖိုင်', 'file'));
   if (knowledgeOn() && !ctxOff('knowledge')) chip('Knowledge'); if (activeTeam() && !ctxOff('team')) chip('Team');
   if (mode === 'gpt' && !imageMode && !researchMode) chip(L3('No web', 'Web မပါ', 'Web om lo'));
+  if (imageMode) { const pro = store.get('zgapp-imgpro', false); parts.push(`<button type="button" class="img-q${pro ? ' on' : ''}" title="${esc(L3('Nano Banana Pro: sharper detail and readable text in pictures (paid plans)', 'Nano Banana Pro: ပိုကြည်လင်ပြီး ပုံထဲ စာ ရေးနိုင် (ငွေပေး plan)', 'Nano Banana Pro'))}">🍌 ${esc(pro ? 'Nano Banana Pro' : L3('Standard · tap for Pro', 'ပုံမှန် · Pro အတွက် နှိပ်', 'Tavuan · Pro'))}</button>`); }
   const cost = !imageMode && !researchMode && !agentMode && credits?.costs?.[mode];
   if (cost && !credits?.unlimited) chip(`~${cost} credits`);
   bar.innerHTML = parts.join('<i>·</i>'); bar.hidden = false;
   bar.querySelector('.in-mode').onclick = () => { if (!imageMode && !researchMode && !agentMode) $('#modelBtn').click(); };
+  const q = bar.querySelector('.img-q'); if (q) q.onclick = () => { store.set('zgapp-imgpro', !store.get('zgapp-imgpro', false)); drawIntent(false); input.focus(); };
 }
 function updateSend() {
   const b = $('#sendBtn');
@@ -1333,11 +1339,11 @@ async function createImage(msg) {
   current.messages.push(bot); $('#msgs').append(botNode(bot, current.messages.length - 1)); scrollDown(true);
   controller = new AbortController(); updateSend();
   try {
-    const r = await api('/image', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ prompt: msg.avatar ? msg.text.replace(new RegExp(`@(${meHandle().replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}|me)\\b`, 'gi'), 'the person in this photo (keep their face exactly the same)') : msg.text, image: msg.images?.[0] || null }), signal: controller.signal });
+    const r = await api('/image', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ quality: store.get('zgapp-imgpro', false) ? 'pro' : null, prompt: msg.avatar ? msg.text.replace(new RegExp(`@(${meHandle().replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}|me)\\b`, 'gi'), 'the person in this photo (keep their face exactly the same)') : msg.text, image: msg.images?.[0] || null }), signal: controller.signal });
     const j = await r.json().catch(() => ({}));
     if (r.status === 402) { bot.error = j.message || t('noCredits'); bot.errorKind = 'credits'; }
     else if (!r.ok) bot.error = j.message || t('failed');
-    else { bot.pics = (j.images || []).map((x) => `data:${x.mimeType};base64,${x.data}`); for (const src of bot.pics) keepImage(src, msg.text); bot.text = j.text || ''; if (!bot.pics.length && !bot.text) bot.error = t('failed'); }
+    else { if (j.model === 'pro') bot.model = 'Nano Banana Pro'; bot.pics = (j.images || []).map((x) => `data:${x.mimeType};base64,${x.data}`); for (const src of bot.pics) keepImage(src, msg.text); bot.text = j.text || ''; if (!bot.pics.length && !bot.text) bot.error = t('failed'); }
   } catch (e) { if (e?.name !== 'AbortError') bot.error = t('failed'); }
   bot.pending = false; controller = null; updateSend(); updateLast(); current.updated = Date.now(); saveChats(); loadCredits();
 }
@@ -1556,7 +1562,7 @@ initPlugins({ api, lang: () => lang, toast, esc });
 if (afterConnect()) setTimeout(() => toast(({ my: 'Account ချိတ်ပြီးပါပြီ။ Email၊ ဖိုင်၊ repo အကြောင်း မေးလို့ရပါပြီ။', zom: 'Account zom zo.' })[lang] || 'Account connected. Ask about your email, files or repos.'), 1500);
 initPlatform({ api, lang: () => lang, aiLang: () => AI_LANG[lang], toast, esc, tx, md, openSheet, closeSheet, user: () => user, startGem: (g) => helpers.startGem(g) });
 initOffline({ api, lang: () => lang, toast, esc, md });
-initStudio({ api, openSheet, closeSheet, lang: () => lang, aiLang: () => AI_LANG[lang], toast, esc, md, openPlans, credits: () => credits, voice: () => current?.gem?.voice || store.get('zgapp-voice', 'Aoede'), setLeft: (left) => { if (credits && Number.isFinite(left)) credits.left = left; } });
+initStudio({ api, send: (q) => send(q), openSheet, closeSheet, lang: () => lang, aiLang: () => AI_LANG[lang], toast, esc, md, openPlans, credits: () => credits, voice: () => current?.gem?.voice || store.get('zgapp-voice', 'Aoede'), setLeft: (left) => { if (credits && Number.isFinite(left)) credits.left = left; } });
 initAgent({
   api, lang: () => lang, aiLang: () => AI_LANG[lang], toast, esc, tx, md, openSheet, closeSheet,
   chats: () => chats, removeChat: (c) => { chats = chats.filter((x) => x !== c); if (c === current) openChat(null); },
@@ -1583,7 +1589,7 @@ initLibrary({
 initTabs({
   lang: () => lang, esc, toast, user: () => user,
   useAvatar: (draft) => { closeTabPages(); closeView(); openChat(null); startImage(); input.value = draft; input.dispatchEvent(new Event('input')); input.focus(); }, closeDrawer, refreshTabbar, openTasks: () => { closeTabPages(); openTasks(); }, startResearch,
-  openInterpreter: () => { closeTabPages(); openInterpreter(); }, openRumorCheck: () => { closeTabPages(); openRumorCheck(); }, openDocHelper: () => { closeTabPages(); openDocHelper(); }, openFamilyTree: () => { closeTabPages(); openFamilyTree(); }, openBibleClass: () => { closeTabPages(); openBibleClass(); }, openOffline: () => { closeTabPages(); openOffline(); }, openNotebook: () => { closeTabPages(); openNotebook(); }, openDictionary: () => { closeTabPages(); openDictionary(); }, openAskChats: () => { closeTabPages(); openAskChats(); }, openPodcast: () => { closeTabPages(); openPodcast(); }, openCanvas: () => { closeTabPages(); openCanvas(''); }, openVideo: () => { closeTabPages(); openVideo(); }, openPlugins: () => { closeTabPages(); openPlugins(); }, startAgent, openKnowledge: () => { closeTabPages(); openKnowledge(readDoc); }, openMusic: () => { closeTabPages(); openMusic(); },
+  openInterpreter: () => { closeTabPages(); openInterpreter(); }, openRumorCheck: () => { closeTabPages(); openRumorCheck(); }, openAnalyze: () => { closeTabPages(); openAnalyze(); }, openDocHelper: () => { closeTabPages(); openDocHelper(); }, openFamilyTree: () => { closeTabPages(); openFamilyTree(); }, openBibleClass: () => { closeTabPages(); openBibleClass(); }, openOffline: () => { closeTabPages(); openOffline(); }, openNotebook: () => { closeTabPages(); openNotebook(); }, openDictionary: () => { closeTabPages(); openDictionary(); }, openAskChats: () => { closeTabPages(); openAskChats(); }, openPodcast: () => { closeTabPages(); openPodcast(); }, openCanvas: () => { closeTabPages(); openCanvas(''); }, openVideo: () => { closeTabPages(); openVideo(); }, openPlugins: () => { closeTabPages(); openPlugins(); }, startAgent, openKnowledge: () => { closeTabPages(); openKnowledge(readDoc); }, openMusic: () => { closeTabPages(); openMusic(); },
   openGemStore: () => { closeTabPages(); openGemStore(); }, openTeams: () => { closeTabPages(); openTeams(); }, openTelegram: () => { closeTabPages(); openTelegram(); }, openComputer: () => { closeTabPages(); openComputer(); }, openAdmin: () => { closeTabPages(); openAdmin(); }, openMcp: () => { closeTabPages(); openMcp(); },
   openDiscover: (b) => { closeTabPages(); openDiscover(b); }, openGems: () => { closeTabPages(); openGems(); },
   openBible: () => { closeTabPages(); openBible(); }, openPlans: () => { closeTabPages(); openPlans(); },
