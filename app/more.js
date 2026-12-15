@@ -1,8 +1,8 @@
 // Zolai GPT web app — Profile (settings), Gems, the "+" attach sheet and the
 // chat menus, as in the Android app.
-import { improveOn, openMyData } from './learn.js?v=97';
-import { openView, closeView } from './features.js?v=97';
-import { openGemStore, shareGem } from './platform.js?v=97';
+import { improveOn, openMyData } from './learn.js?v=98';
+import { openView, closeView } from './features.js?v=98';
+import { openGemStore, shareGem } from './platform.js?v=98';
 let A;
 export function initMore(helpers) { A = helpers; }
 const $ = (s, r = document) => r.querySelector(s);
@@ -252,7 +252,7 @@ export function openProfile() {
         <div class="pg-sec">${esc(L('Data and privacy', 'Data နဲ့ ကိုယ်ရေး', 'Data le kidalna'))}</div>
         <div class="pgroup">${row(IC.shield, L('Help improve Zolai GPT', 'Zolai GPT ကို ကူညီ', 'Zolai GPT huh'), improveOn() ? L('On', 'ဖွင့်', 'On') : L('Off', 'ပိတ်', 'Off'), 'improve')}${row(IC.bookmark, L('Export my data', 'ကိုယ့် data ထုတ်ယူ', 'Ka data la khia'), 'JSON', 'export')}${row(IC.shield, L('Privacy & terms', 'Privacy နဲ့ စည်းကမ်း', 'Privacy leh thukhun'), '', 'privacy')}</div>
         <div class="pg-sec">${esc(L('Help', 'အကူအညီ', 'Huhna'))}</div>
-        <div class="pgroup">${row(IC.help, L('Help centre', 'အကူအညီ', 'Huhna mun'), '', 'help')}${row(IC.info, L("What's new", 'အသစ်တွေ', 'A thak te'), 'v97', 'news')}${row(IC.phone, 'Android app', '4.6.0', 'android')}${row(IC.info, 'About Zolai GPT', 'Web · 4.1', 'about')}</div>
+        <div class="pgroup">${row(IC.help, L('Help centre', 'အကူအညီ', 'Huhna mun'), '', 'help')}${row(IC.info, L("What's new", 'အသစ်တွေ', 'A thak te'), 'v98', 'news')}${row(IC.phone, 'Android app', '4.6.0', 'android')}${row(IC.info, 'About Zolai GPT', 'Web · 4.1', 'about')}</div>
         <div class="pgroup">${row(IC.out, L('Sign out', 'ထွက်မယ်', 'Paikhia'), '', 'out').replace('class="prow"', 'class="prow danger"')}</div>
       </div>`;
       // Settings search: hide rows that do not match, and groups left empty.
@@ -330,6 +330,7 @@ function meCard(c) {
 function whatsNew() {
   const w = document.createElement('div');
   const items = [
+    ['v98', L('Studio brief: under a Nano Banana Pro picture, open "Studio brief" to see the art direction the Studio engine wrote for it — edit it and redraw, or copy it.', 'Studio brief: Nano Banana Pro ပုံအောက်မှာ Studio engine ရေးပေးခဲ့တဲ့ ပုံဆွဲ prompt ကို ဖွင့်ကြည့်ပြီး ပြင်ဆွဲ ဒါမှမဟုတ် copy လုပ်လို့ရပြီ။', 'Studio brief en in khel thei.')],
     ['v97', L('Auto engine: it picks Deep Reason for maths, code and decisions, Insight for "why" and big questions, and Standard for the rest. When Deep Reason\'s check finds a problem, tap "Fix the answer".', 'Auto engine: သင်္ချာ/code/ဆုံးဖြတ်ချက် ဆို Deep Reason၊ "ဘာကြောင့်" လို မေးခွန်းကြီးတွေဆို Insight၊ ကျန်တာ ပုံမှန် ကို ကိုယ်တိုင် ရွေးပေးတယ်။ Deep Reason စစ်ဆေးမှုက အမှားတွေ့ရင် "အဖြေကို ပြင်ပေး" ကို နှိပ်ပါ။', 'Auto engine le "Dawnna khel".')],
     ['v96', L('Deep Reason now checks itself: after the answer, a separate checking pass redoes the working and shows ✓ Checked, ⚠ a problem it found (with the fix) or ? when it cannot be verified. The model line under answers also names the engine.', 'Deep Reason က ကိုယ့်ကိုယ်ကို ပြန်စစ်တယ်: အဖြေပြီးရင် သီးခြား စစ်ဆေးမှုက တွက်ချက်ပုံကို ပြန်လုပ်ပြီး ✓ မှန်၊ ⚠ အမှားတွေ့ (အမှန်နဲ့)၊ ? အတည်ပြုမရ လို့ ပြတယ်။ အဖြေအောက်က model စာကြောင်းမှာ engine နာမည်လည်း ပါလာပြီ။', 'Deep Reason in amah le amah enkik hi.')],
     ['v95', L('Answer engines: open the model menu and choose Deep Reason (plans, solves step by step and checks itself) or Insight (nuanced, many-sided expert answers). They work on every plan with the models you already use — no extra keys. The Analysis Engine second opinion now comes from the Skeptic engine, and Nano Banana Pro pictures get a Studio art-direction brief first.', 'အဖြေ Engine တွေ: model menu ထဲမှာ Deep Reason (အဆင့်ဆင့် တွေး၊ ဖြေ၊ ပြန်စစ်) သို့မဟုတ် Insight (ရှုထောင့်စုံ ကျွမ်းကျင်သူ အဖြေ) ရွေးပါ။ Plan တိုင်းမှာ ရှိပြီး key အသစ် မလိုပါ။ Analysis Engine ရဲ့ ဒုတိယ အမြင်ကို Skeptic engine က ပေးပြီး Nano Banana Pro ပုံတွေကို Studio engine က အရင် art direction ချပေးတယ်။', 'Deep Reason le Insight engine; Skeptic le Studio engine.')],

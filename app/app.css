@@ -1842,3 +1842,10 @@ a.vrow{text-decoration:none;color:inherit}
 .ans-check.issue{border-color:#e37400}.ans-check.issue b{color:#e37400}
 .ans-check.wait b{color:var(--muted);font-weight:500;animation:ckp 1.2s ease-in-out infinite}
 @keyframes ckp{50%{opacity:.45}}
+
+/* Studio engine brief under Pro pictures */
+.studio-brief{margin:8px 0 0;font-size:13.5px;color:var(--muted)}
+.studio-brief summary{cursor:pointer;padding:4px 0;font-weight:500}
+.studio-brief p{margin:6px 0;line-height:1.5;white-space:pre-wrap}
+.studio-brief .sb-row{display:flex;gap:8px}
+.studio-brief .sb-row button{padding:6px 14px;border-radius:16px;border:1px solid var(--outline,#ccc);font-size:13px;color:var(--text)}

@@ -7,31 +7,31 @@ import {
   getAuth, onAuthStateChanged, signInWithEmailAndPassword, signInWithPopup,
   GoogleAuthProvider, signOut,
 } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
-import { initFeatures, openLive, openBible, openPdf, closeView, openView, readSSE } from './features.js?v=97';
-import { initScreens, openDiscover, openPlansScreen, prefetchNews } from './screens.js?v=97';
-import { protectMath, restoreMath, renderMath } from './math.js?v=97';
-import { initCode, codeCards } from './code.js?v=97';
-import { openCodingClass } from './coding.js?v=97';
-import { initOffline, openOffline } from './offline.js?v=97';
-import { homeVerse } from './bibleday.js?v=97';
-import { initLearn, teach, suggestBetter } from './learn.js?v=97';
-import { initLiveCards, addCard, cardsNode } from './livecards.js?v=97';
-import { initLens, openLens } from './lens.js?v=97';
-import { initNotebook, openNotebook, pin as pinNote, PIN_IC } from './notebook.js?v=97';
-import { initMemory, openAskChats } from './memory.js?v=97';
-import { initScrubber } from './scrubber.js?v=97';
-import { initMore, openProfile, openGems, openAttach, popMenu, rowSheet, gemAvatar, IC } from './more.js?v=97';
-import { openImageViewer } from './imgedit.js?v=97';
-import { initTabs, renderTabbar, openMore, openCharacters, closeTabPages, currentCharacter, characterId, setOwner, meAvatar, meHandle, meAvatarOn, HUB, openHub } from './tabs.js?v=97';
-import { mountCharacter } from './characters.js?v=97';
-import { initGlass } from './glass.js?v=97';
-import { initStudio, openInterpreter, openPodcast, openCanvas, openVideo, openMusic, openRumorCheck, openDocHelper, openFactCheck, openFamilyTree, openBibleClass, openDictionary, openAnalyze } from './studio.js?v=97';
-import { initPlugins, openPlugins, enabledPlugins, afterConnect } from './plugins.js?v=97';
-import { initPlatform, openGemStore, openTeams, openTelegram, openComputer, openAdmin, openMcp, openStudy, activeTeam, isAdmin, shareGem } from './platform.js?v=97';
-import { initUsage, openUsage } from './usage.js?v=97';
-import { stripTerms, takeTerms, markCites, decorate } from './wikilinks.js?v=97';
-import { initLibrary, openLibrary, openProjects, openTeach, keepImage, moveToProject } from './library.js?v=97';
-import { initAgent, learnOn, addMemories, memoryChanged, memorySwitches, syncChanged, chatDeleted, pullAll, runResearch, researchCard, runDueTasks, openTasks, runAgentTask, agentCard, draftCards, followJob, AGENT_TEMPLATES, knowledgeOn, openKnowledge } from './agent.js?v=97';
+import { initFeatures, openLive, openBible, openPdf, closeView, openView, readSSE } from './features.js?v=98';
+import { initScreens, openDiscover, openPlansScreen, prefetchNews } from './screens.js?v=98';
+import { protectMath, restoreMath, renderMath } from './math.js?v=98';
+import { initCode, codeCards } from './code.js?v=98';
+import { openCodingClass } from './coding.js?v=98';
+import { initOffline, openOffline } from './offline.js?v=98';
+import { homeVerse } from './bibleday.js?v=98';
+import { initLearn, teach, suggestBetter } from './learn.js?v=98';
+import { initLiveCards, addCard, cardsNode } from './livecards.js?v=98';
+import { initLens, openLens } from './lens.js?v=98';
+import { initNotebook, openNotebook, pin as pinNote, PIN_IC } from './notebook.js?v=98';
+import { initMemory, openAskChats } from './memory.js?v=98';
+import { initScrubber } from './scrubber.js?v=98';
+import { initMore, openProfile, openGems, openAttach, popMenu, rowSheet, gemAvatar, IC } from './more.js?v=98';
+import { openImageViewer } from './imgedit.js?v=98';
+import { initTabs, renderTabbar, openMore, openCharacters, closeTabPages, currentCharacter, characterId, setOwner, meAvatar, meHandle, meAvatarOn, HUB, openHub } from './tabs.js?v=98';
+import { mountCharacter } from './characters.js?v=98';
+import { initGlass } from './glass.js?v=98';
+import { initStudio, openInterpreter, openPodcast, openCanvas, openVideo, openMusic, openRumorCheck, openDocHelper, openFactCheck, openFamilyTree, openBibleClass, openDictionary, openAnalyze } from './studio.js?v=98';
+import { initPlugins, openPlugins, enabledPlugins, afterConnect } from './plugins.js?v=98';
+import { initPlatform, openGemStore, openTeams, openTelegram, openComputer, openAdmin, openMcp, openStudy, activeTeam, isAdmin, shareGem } from './platform.js?v=98';
+import { initUsage, openUsage } from './usage.js?v=98';
+import { stripTerms, takeTerms, markCites, decorate } from './wikilinks.js?v=98';
+import { initLibrary, openLibrary, openProjects, openTeach, keepImage, moveToProject } from './library.js?v=98';
+import { initAgent, learnOn, addMemories, memoryChanged, memorySwitches, syncChanged, chatDeleted, pullAll, runResearch, researchCard, runDueTasks, openTasks, runAgentTask, agentCard, draftCards, followJob, AGENT_TEMPLATES, knowledgeOn, openKnowledge } from './agent.js?v=98';
 
 // Public web client configuration (the same as /assets/js/auth.js) — not a secret.
 const firebaseConfig = {
@@ -912,6 +912,16 @@ function botNode(m, index) {
   if (m.text || m.pending) n.append(body);
   if (m.text && !m.pending && !m.view) zoomable(n, body, m, index);
   if (m.pics?.length) { const g = el('div', 'pics'); for (const src of m.pics) { const a = el('a'); a.href = src; a.download = 'zolai-gpt.png'; a.onclick = (e) => { e.preventDefault(); viewPicture(src); }; const im = el('img'); im.src = src; im.alt = ''; a.append(im); g.append(a); } n.append(g); }
+  // Studio engine: the art-direction brief that drew a Nano Banana Pro picture; edit it and draw again.
+  if (m.brief && m.pics?.length) {
+    const d = el('details', 'studio-brief', `<summary>🎬 ${esc(L3('Studio brief', 'Studio brief (ပုံဆွဲခဲ့တဲ့ prompt)', 'Studio brief'))}</summary><p>${esc(m.brief)}</p>`);
+    const row = el('div', 'sb-row');
+    const use = el('button', null, esc(L3('Edit & redraw', 'ပြင်ပြီး ပြန်ဆွဲ', 'Khel in lim kik')));
+    use.type = 'button'; use.onclick = () => { startImage(); input.value = m.brief; input.dispatchEvent(new Event('input')); input.focus(); };
+    const cp = el('button', null, esc(L3('Copy', 'Copy', 'Copy')));
+    cp.type = 'button'; cp.onclick = () => navigator.clipboard.writeText(m.brief).then(() => toast(t('Copied'))).catch(() => {});
+    row.append(use, cp); d.append(row); n.append(d);
+  }
   if (m.files?.length) {
     const f = el('div', 'files');
     for (const file of m.files) {
@@ -1233,7 +1243,7 @@ $('#micBtn').onclick = async () => {
       $('#micBtn').classList.remove('rec'); input.placeholder = t('Ask Zolai GPT');
       const rate = ctx.sampleRate; ctx.close().catch(() => {});
       if (!heard) return;
-      const { encodeWav } = await import('./features.js?v=97');
+      const { encodeWav } = await import('./features.js?v=98');
       const form = new FormData();
       form.append('file', new Blob([encodeWav(chunks, rate, 16000)], { type: 'audio/wav' }), 'speech.wav');
       form.append('language', { zom: 'ctd' }[lang] || (AI_LANG[lang] ? lang : 'en'));
@@ -1372,7 +1382,7 @@ async function createImage(msg) {
     const j = await r.json().catch(() => ({}));
     if (r.status === 402) { bot.error = j.message || t('noCredits'); bot.errorKind = 'credits'; }
     else if (!r.ok) bot.error = j.message || t('failed');
-    else { if (j.model === 'pro') bot.model = 'Nano Banana Pro'; bot.pics = (j.images || []).map((x) => `data:${x.mimeType};base64,${x.data}`); for (const src of bot.pics) keepImage(src, msg.text); bot.text = j.text || ''; if (!bot.pics.length && !bot.text) bot.error = t('failed'); }
+    else { if (j.model === 'pro') bot.model = 'Nano Banana Pro'; if (j.brief) bot.brief = String(j.brief).slice(0, 1200); bot.pics = (j.images || []).map((x) => `data:${x.mimeType};base64,${x.data}`); for (const src of bot.pics) keepImage(src, msg.text); bot.text = j.text || ''; if (!bot.pics.length && !bot.text) bot.error = t('failed'); }
   } catch (e) { if (e?.name !== 'AbortError') bot.error = t('failed'); }
   bot.pending = false; controller = null; updateSend(); updateLast(); current.updated = Date.now(); saveChats(); loadCredits();
 }
