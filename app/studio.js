@@ -1,5 +1,5 @@
 // Zolai GPT web app — Studio: Live Interpreter, Audio Overview (podcast), Canvas, Video.
-import { openView, closeView, readSSE, encodeWav } from './features.js?v=94';
+import { openView, closeView, readSSE, encodeWav } from './features.js?v=95';
 
 let A; // helpers from app.js: api, lang(), aiLang(), toast, esc, md, openPlans, voice()
 export function initStudio(helpers) { A = helpers; }
@@ -914,7 +914,7 @@ function analysisHtml(d) {
     ${d.claims?.length ? `<div class="pg-sec">🔎 ${A.esc(L('Claim by claim', 'တစ်ချက်ချင်း', 'Khat zel'))}</div>` + d.claims.map((x) => { const r = RATE[x.rating] || RATE.weak; return `<div class="rc-claim" style="--c:${r[0]}"><small>${A.esc(L(r[1], r[2], r[3]))}</small><b>${A.esc(x.claim)}</b>${x.why ? `<span>${A.esc(x.why)}</span>` : ''}</div>`; }).join('') : ''}
     <div class="an-grid">${SECTIONS.map((x) => sec(...x)).join('')}</div>
     ${s2 ? `<div class="an-second" style="--c:${(AGREE[s2.agree] || AGREE.partly)[0]}"><div class="an-2h"><b>🤝 ${A.esc(L('Second opinion', 'ဒုတိယ အမြင်', 'Ngaihsutna nihna'))} · ${A.esc(s2.model)}</b><span>${A.esc(L(...(AGREE[s2.agree] || AGREE.partly).slice(1)))}</span></div>${s2.summary ? `<p>${A.esc(s2.summary)}</p>` : ''}${s2.notes?.length ? `<ul>${s2.notes.map((x) => `<li>${A.esc(x)}</li>`).join('')}</ul>` : ''}</div>`
-      : d.secondAsked ? `<p class="muted an-note">${A.esc(d.secondAvailable ? L('The second opinion could not be loaded this time.', 'ဒုတိယ အမြင် ဒီတစ်ခါ မရပါ။', 'Ngaihsutna nihna ngah lo.') : L('A second opinion needs a paid plan (Claude Fable on Ultra).', 'ဒုတိယ အမြင်အတွက် ငွေပေး plan လိုပါတယ် (Ultra မှာ Claude Fable)။', 'Plan kisam hi.'))}</p>` : ''}
+      : d.secondAsked ? `<p class="muted an-note">${A.esc(L('The second opinion could not be loaded this time.', 'ဒုတိယ အမြင် ဒီတစ်ခါ မရပါ။', 'Ngaihsutna nihna ngah lo.'))}</p>` : ''}
     <p class="muted" style="font-size:13px">${A.esc(L('AI analysis can be wrong. Use it to think, not as the final word.', 'AI သုံးသပ်ချက် မှားနိုင်ပါတယ်။ စဉ်းစားဖို့ အကူအညီအဖြစ်သာ သုံးပါ။', 'AI a khial thei hi.'))}</p>`;
 }
 function analysisText(d) {
@@ -933,7 +933,7 @@ export function openAnalyze(text = '', question = '') {
       <textarea class="an-in" rows="7" maxlength="40000" placeholder="${A.esc(L('e.g. My plan: open a small tea shop near the university with $3,000…', 'ဥပမာ - တက္ကသိုလ်နား $3,000 နဲ့ လက်ဖက်ရည်ဆိုင် ဖွင့်ဖို့ plan…', 'e.g. Ka plan…'))}"></textarea>
       <input class="an-q" maxlength="500" placeholder="${A.esc(L('Your question (optional): Should I do it?', 'မေးခွန်း (မထည့်လည်းရ) - လုပ်သင့်လား?', 'Na dotna (deih leh)'))}">
       <div class="an-lens">${LENS.map(([id, ic, en, my, zom]) => `<button class="chip${id === lens ? ' on' : ''}" data-l="${id}">${ic} ${A.esc(L(en, my, zom))}</button>`).join('')}</div>
-      <label class="an-two"><input type="checkbox" ${second ? 'checked' : ''}> <span>🤝 ${A.esc(L('Second opinion from another AI (Claude Fable or GPT)', 'နောက် AI တစ်ခု (Claude Fable / GPT) ရဲ့ ဒုတိယ အမြင်', 'AI dang ngaihsutna'))}</span></label>
+      <label class="an-two"><input type="checkbox" ${second ? 'checked' : ''}> <span>🤝 ${A.esc(L('Second opinion from the Skeptic engine', 'Skeptic engine ရဲ့ ဒုတိယ အမြင် (သီးခြား ပြန်စစ်)', 'Skeptic engine ngaihsutna'))}</span></label>
       <button class="btn dark an-go">${A.esc(L('Analyse', 'သုံးသပ်မယ်', 'Ensuit in'))}</button>
       <div class="an-out"></div></div>`;
     const input = $('.an-in', body), q = $('.an-q', body), out = $('.an-out', body), go = $('.an-go', body);

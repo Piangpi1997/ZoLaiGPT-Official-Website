@@ -7,31 +7,31 @@ import {
   getAuth, onAuthStateChanged, signInWithEmailAndPassword, signInWithPopup,
   GoogleAuthProvider, signOut,
 } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
-import { initFeatures, openLive, openBible, openPdf, closeView, openView, readSSE } from './features.js?v=94';
-import { initScreens, openDiscover, openPlansScreen, prefetchNews } from './screens.js?v=94';
-import { protectMath, restoreMath, renderMath } from './math.js?v=94';
-import { initCode, codeCards } from './code.js?v=94';
-import { openCodingClass } from './coding.js?v=94';
-import { initOffline, openOffline } from './offline.js?v=94';
-import { homeVerse } from './bibleday.js?v=94';
-import { initLearn, teach, suggestBetter } from './learn.js?v=94';
-import { initLiveCards, addCard, cardsNode } from './livecards.js?v=94';
-import { initLens, openLens } from './lens.js?v=94';
-import { initNotebook, openNotebook, pin as pinNote, PIN_IC } from './notebook.js?v=94';
-import { initMemory, openAskChats } from './memory.js?v=94';
-import { initScrubber } from './scrubber.js?v=94';
-import { initMore, openProfile, openGems, openAttach, popMenu, rowSheet, gemAvatar, IC } from './more.js?v=94';
-import { openImageViewer } from './imgedit.js?v=94';
-import { initTabs, renderTabbar, openMore, openCharacters, closeTabPages, currentCharacter, characterId, setOwner, meAvatar, meHandle, meAvatarOn, HUB, openHub } from './tabs.js?v=94';
-import { mountCharacter } from './characters.js?v=94';
-import { initGlass } from './glass.js?v=94';
-import { initStudio, openInterpreter, openPodcast, openCanvas, openVideo, openMusic, openRumorCheck, openDocHelper, openFactCheck, openFamilyTree, openBibleClass, openDictionary, openAnalyze } from './studio.js?v=94';
-import { initPlugins, openPlugins, enabledPlugins, afterConnect } from './plugins.js?v=94';
-import { initPlatform, openGemStore, openTeams, openTelegram, openComputer, openAdmin, openMcp, openStudy, activeTeam, isAdmin, shareGem } from './platform.js?v=94';
-import { initUsage, openUsage } from './usage.js?v=94';
-import { stripTerms, takeTerms, markCites, decorate } from './wikilinks.js?v=94';
-import { initLibrary, openLibrary, openProjects, openTeach, keepImage, moveToProject } from './library.js?v=94';
-import { initAgent, learnOn, addMemories, memoryChanged, memorySwitches, syncChanged, chatDeleted, pullAll, runResearch, researchCard, runDueTasks, openTasks, runAgentTask, agentCard, draftCards, followJob, AGENT_TEMPLATES, knowledgeOn, openKnowledge } from './agent.js?v=94';
+import { initFeatures, openLive, openBible, openPdf, closeView, openView, readSSE } from './features.js?v=95';
+import { initScreens, openDiscover, openPlansScreen, prefetchNews } from './screens.js?v=95';
+import { protectMath, restoreMath, renderMath } from './math.js?v=95';
+import { initCode, codeCards } from './code.js?v=95';
+import { openCodingClass } from './coding.js?v=95';
+import { initOffline, openOffline } from './offline.js?v=95';
+import { homeVerse } from './bibleday.js?v=95';
+import { initLearn, teach, suggestBetter } from './learn.js?v=95';
+import { initLiveCards, addCard, cardsNode } from './livecards.js?v=95';
+import { initLens, openLens } from './lens.js?v=95';
+import { initNotebook, openNotebook, pin as pinNote, PIN_IC } from './notebook.js?v=95';
+import { initMemory, openAskChats } from './memory.js?v=95';
+import { initScrubber } from './scrubber.js?v=95';
+import { initMore, openProfile, openGems, openAttach, popMenu, rowSheet, gemAvatar, IC } from './more.js?v=95';
+import { openImageViewer } from './imgedit.js?v=95';
+import { initTabs, renderTabbar, openMore, openCharacters, closeTabPages, currentCharacter, characterId, setOwner, meAvatar, meHandle, meAvatarOn, HUB, openHub } from './tabs.js?v=95';
+import { mountCharacter } from './characters.js?v=95';
+import { initGlass } from './glass.js?v=95';
+import { initStudio, openInterpreter, openPodcast, openCanvas, openVideo, openMusic, openRumorCheck, openDocHelper, openFactCheck, openFamilyTree, openBibleClass, openDictionary, openAnalyze } from './studio.js?v=95';
+import { initPlugins, openPlugins, enabledPlugins, afterConnect } from './plugins.js?v=95';
+import { initPlatform, openGemStore, openTeams, openTelegram, openComputer, openAdmin, openMcp, openStudy, activeTeam, isAdmin, shareGem } from './platform.js?v=95';
+import { initUsage, openUsage } from './usage.js?v=95';
+import { stripTerms, takeTerms, markCites, decorate } from './wikilinks.js?v=95';
+import { initLibrary, openLibrary, openProjects, openTeach, keepImage, moveToProject } from './library.js?v=95';
+import { initAgent, learnOn, addMemories, memoryChanged, memorySwitches, syncChanged, chatDeleted, pullAll, runResearch, researchCard, runDueTasks, openTasks, runAgentTask, agentCard, draftCards, followJob, AGENT_TEMPLATES, knowledgeOn, openKnowledge } from './agent.js?v=95';
 
 // Public web client configuration (the same as /assets/js/auth.js) — not a secret.
 const firebaseConfig = {
@@ -274,8 +274,7 @@ const MODELS = [
   { id: 'fast', name: 'Fast', icon: I.bolt, desc: { en: 'Answers quickly', my: 'မြန်မြန် ဖြေ', zom: 'A manlang in dawng' } },
   { id: 'thinking', name: 'Thinking', icon: I.think, badge: 'Fast plan', desc: { en: 'Solves complex problems', my: 'ခက်ခဲတဲ့ ပြဿနာ ဖြေရှင်း', zom: 'Thu haksa te suaktheih' } },
   { id: 'pro', name: 'Pro', icon: I.star, badge: 'Pro plan', desc: { en: 'Advanced reasoning and coding', my: 'အဆင့်မြင့် စဉ်းစားခြင်းနဲ့ code', zom: 'Ngaihsutna sang leh code' } },
-  { id: 'gpt', name: 'GPT-6.3 Astra', icon: I.gpt, badge: 'Pro plan', desc: { en: 'OpenAI\'s flagship · no web search', my: 'OpenAI ရဲ့ ထိပ်တန်း model · web search မပါ', zom: 'OpenAI model sang pen · web zonna om lo' } },
-  { id: 'claude', name: 'Claude Fable', icon: I.fable, badge: 'Ultra plan', desc: { en: 'Anthropic\'s most capable model · deep analysis, searches the web', my: 'Anthropic ရဲ့ အစွမ်းအထက်ဆုံး model · နက်နက်နဲနဲ သုံးသပ်၊ web ရှာ', zom: 'Anthropic model hat pen · ensuitna thuk' } },
+  { id: 'gpt', name: 'GPT Pro', icon: I.gpt, badge: 'Pro plan', desc: { en: 'OpenAI\'s model · no web search', my: 'OpenAI model · web search မပါ', zom: 'OpenAI model · web zonna om lo' } },
 ];
 let mode = store.get('zgapp-mode', 'auto');
 function allowed(id) {
@@ -283,6 +282,13 @@ function allowed(id) {
   const plan = (credits.plans || []).find((p) => p.id === credits.plan);
   return !plan || (plan.models || []).includes(id);
 }
+// Answer engines: the same models answer with a different method (deep reasoning or nuanced insight). Every plan.
+const ENGINES = [
+  { id: '', name: { en: 'Standard', my: 'ပုံမှန်', zom: 'Pangngai' }, icon: I.write, desc: { en: 'Quick, clear answers', my: 'မြန်ပြီး ရှင်းတဲ့ အဖြေ', zom: 'Dawnna olno' } },
+  { id: 'reason', name: { en: 'Deep Reason', my: 'Deep Reason', zom: 'Deep Reason' }, icon: I.think, desc: { en: 'Plans, solves step by step and checks itself · maths, code, decisions', my: 'အဆင့်ဆင့် တွေး၊ ဖြေ၊ ပြန်စစ် · သင်္ချာ၊ code၊ ဆုံးဖြတ်ချက်', zom: 'Khen khat zawh khat in ngaihsut, enkik' } },
+  { id: 'insight', name: { en: 'Insight', my: 'Insight', zom: 'Insight' }, icon: I.fable, desc: { en: 'Nuanced, many-sided expert writing · honest about uncertainty', my: 'ရှုထောင့်စုံ၊ နက်နဲ ကျွမ်းကျင်သူလို ရေး · မသေချာတာ ပွင့်ပွင့်ပြော', zom: 'Lam tuamtuam pan thugil in gen' } },
+];
+const engine = () => { const e = store.get('zgapp-engine', ''); return ENGINES.some((x) => x.id === e) ? e : ''; };
 function setModelLabel() { $('#modelName').textContent = MODELS.find((m) => m.id === mode)?.name || 'Auto'; }
 async function api(path, opts = {}) {
   const go = async (force) => fetch('/api' + path, { ...opts, headers: { ...(opts.headers || {}), authorization: 'Bearer ' + (await token(force)) } });
@@ -325,6 +331,14 @@ $('#modelBtn').onclick = () => {
   for (const x of MODELS) {
     const row = el('button', 'mm-row', `${x.icon}<span class="tx"><b>${esc(x.name)}</b>${x.badge ? `<span class="badge">${esc(x.badge)}</span>` : ''}<span class="d">${esc(x.desc[lang] || x.desc.en)}</span></span>${x.id === mode ? `<span class="check">${I.check}</span>` : ''}`);
     row.type = 'button'; row.onclick = () => pick(x); m.append(row);
+  }
+  m.append(el('div', 'mm-label mm-eng', esc(L3('Answer engine', 'အဖြေ Engine', 'Dawnna engine'))));
+  for (const x of ENGINES) {
+    const on = x.id === engine();
+    const row = el('button', 'mm-row', `${x.icon}<span class="tx"><b>${esc(x.name[lang] || x.name.en)}</b><span class="d">${esc(x.desc[lang] || x.desc.en)}</span></span>${on ? `<span class="check">${I.check}</span>` : ''}`);
+    row.type = 'button';
+    row.onclick = () => { store.set('zgapp-engine', x.id); closeModelMenu(); updateSend(); if (x.id) toast(L3(`${x.name.en} engine on`, `${x.name.my} engine ဖွင့်ပြီ`, `${x.name.zom} engine on`)); };
+    m.append(row);
   }
   m.hidden = false; $('#menuShade').hidden = false;
   function pick(x) {
@@ -942,7 +956,7 @@ function botNode(m, index) {
     }
     // Which model answered and how long it took: "Fast · 2.1s" (⚡ when it came from the answer cache).
     if (m.ms && m.text) {
-      const name = m.model || (/claude|fable/i.test(m.used || '') ? 'Claude Fable' : /gpt/i.test(m.used || '') ? 'GPT' : /pro/i.test(m.used || '') ? 'Pro' : /flash/i.test(m.used || '') ? 'Fast' : '');
+      const name = m.model || (/gpt/i.test(m.used || '') ? 'GPT' : /pro/i.test(m.used || '') ? 'Pro' : /flash/i.test(m.used || '') ? 'Fast' : '');
       a.append(el('span', 'ans-meta', esc([m.instant ? '⚡' : '', name, (m.ms / 1000).toFixed(m.ms < 10000 ? 1 : 0) + 's'].filter(Boolean).join(' · '))));
     }
     const more = btn(I.dots, 'More', () => {
@@ -1206,7 +1220,7 @@ $('#micBtn').onclick = async () => {
       $('#micBtn').classList.remove('rec'); input.placeholder = t('Ask Zolai GPT');
       const rate = ctx.sampleRate; ctx.close().catch(() => {});
       if (!heard) return;
-      const { encodeWav } = await import('./features.js?v=94');
+      const { encodeWav } = await import('./features.js?v=95');
       const form = new FormData();
       form.append('file', new Blob([encodeWav(chunks, rate, 16000)], { type: 'audio/wav' }), 'speech.wav');
       form.append('language', { zom: 'ctd' }[lang] || (AI_LANG[lang] ? lang : 'en'));
@@ -1270,6 +1284,8 @@ function drawIntent(empty) {
   const m = MODELS.find((x) => x.id === mode);
   const what = imageMode ? [I.image, L3('Make an image', 'ပုံ ဖန်တီး', 'Lim bawl')] : researchMode ? [I.globe, 'Deep research'] : agentMode ? [I.auto, 'Agent'] : [m?.icon || I.auto, m?.name || 'Auto'];
   parts.push(`<button type="button" class="in-mode">${what[0]}<span>${esc(what[1])}</span></button>`);
+  const eng = !imageMode && ENGINES.find((x) => x.id && x.id === engine());
+  if (eng) parts.push(`<span>⚙ ${esc(eng.name[lang] || eng.name.en)}</span>`);
   const chip = (txt) => parts.push(`<span>${esc(txt)}</span>`);
   if (current?.gem?.project) chip('📁 ' + current.gem.project); else if (current?.gem) chip('💎 ' + current.gem.name);
   if ((store.get('zgapp-saved', []).length || learnOn()) && !ctxOff('memory')) chip(L3('Memory', 'Memory', 'Memory'));
@@ -1400,7 +1416,7 @@ async function ask(research = false, agentRun = false, fresh = false, once = nul
       timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
       plugins: enabledPlugins(), knowledge: (!ctxOff('knowledge') && knowledgeOn()) || undefined, team: (!ctxOff('team') && activeTeam()) || undefined,
       personality: current.opts?.tone || (store.get('zgapp-personality', 'Default') === 'Default' ? undefined : store.get('zgapp-personality')),
-      fresh: fresh || undefined, terms: true,
+      engine: engine() || undefined, fresh: fresh || undefined, terms: true,
     },
   };
   let frame = 0;
