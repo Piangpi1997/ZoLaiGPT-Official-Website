@@ -1872,3 +1872,25 @@ a.vrow{text-decoration:none;color:inherit}
 .sermon .sr-line{padding:8px 0;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:2px}
 .sermon .sr-line span{color:var(--muted);font-size:14px}
 .sermon .sr-pack ul,.sermon .sr-pack ol{padding-left:20px}
+/* Code answers: diff of your code, and the sandbox run */
+.code-diff,.code-run{margin:10px 0 0;border-radius:14px;border:1px solid var(--outline,#ddd);font-size:13.5px;line-height:1.45}
+.code-diff summary{cursor:pointer;padding:9px 12px;font-weight:500}
+.code-diff i{font-style:normal;font-family:ui-monospace,monospace;font-size:12.5px}
+.cd-add{color:#1e8e3e}.cd-del{color:#d93025}
+pre.diff{margin:0;padding:8px 0;overflow-x:auto;font:12.5px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;border-top:1px solid var(--outline,#ddd)}
+pre.diff span{display:block;padding:0 12px;white-space:pre;min-width:max-content}
+pre.diff .d-add{background:rgba(30,142,62,.13);color:#137333}
+pre.diff .d-del{background:rgba(217,48,37,.12);color:#b3261e}
+pre.diff .d-gap{color:var(--muted);text-align:center}
+pre.diff .d-eq{color:var(--muted)}
+.code-run{padding:10px 12px;display:flex;flex-direction:column;gap:6px}
+.code-run b{font-weight:600}
+.code-run.ok b{color:#1e8e3e}
+.code-run.fixed{border-color:#e37400}.code-run.fixed b{color:#e37400}
+.code-run.fail{border-color:#d93025}.code-run.fail b{color:#d93025}
+.code-run.wait b{color:var(--muted);font-weight:500;animation:ckp 1.2s ease-in-out infinite}
+.code-run pre{margin:0;padding:8px 10px;border-radius:10px;background:var(--surface-high,rgba(127,127,127,.1));font:12.5px/1.5 ui-monospace,monospace;overflow-x:auto;white-space:pre-wrap}
+.code-run details summary{cursor:pointer;color:var(--muted)}
+.code-run details pre.diff{border-radius:10px;border:1px solid var(--outline,#ddd);margin-top:6px;white-space:normal;padding:6px 0;background:none}
+.code-run .ck-fix{align-self:flex-start;padding:7px 14px;border-radius:18px;background:#e37400;color:#fff;font-size:13px;font-weight:500}
+@media (prefers-color-scheme:dark){pre.diff .d-add{color:#81c995}pre.diff .d-del{color:#f28b82}}

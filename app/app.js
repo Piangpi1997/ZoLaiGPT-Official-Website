@@ -7,31 +7,31 @@ import {
   getAuth, onAuthStateChanged, signInWithEmailAndPassword, signInWithPopup,
   GoogleAuthProvider, signOut,
 } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
-import { initFeatures, openLive, openBible, openPdf, closeView, openView, readSSE } from './features.js?v=101';
-import { initScreens, openDiscover, openPlansScreen, prefetchNews } from './screens.js?v=101';
-import { protectMath, restoreMath, renderMath } from './math.js?v=101';
-import { initCode, codeCards } from './code.js?v=101';
-import { openCodingClass } from './coding.js?v=101';
-import { initOffline, openOffline } from './offline.js?v=101';
-import { homeVerse } from './bibleday.js?v=101';
-import { initLearn, teach, suggestBetter } from './learn.js?v=101';
-import { initLiveCards, addCard, cardsNode } from './livecards.js?v=101';
-import { initLens, openLens } from './lens.js?v=101';
-import { initNotebook, openNotebook, pin as pinNote, PIN_IC } from './notebook.js?v=101';
-import { initMemory, openAskChats } from './memory.js?v=101';
-import { initScrubber } from './scrubber.js?v=101';
-import { initMore, openProfile, openGems, openAttach, popMenu, rowSheet, gemAvatar, IC } from './more.js?v=101';
-import { openImageViewer } from './imgedit.js?v=101';
-import { initTabs, renderTabbar, openMore, openCharacters, closeTabPages, currentCharacter, characterId, setOwner, meAvatar, meHandle, meAvatarOn, HUB, openHub } from './tabs.js?v=101';
-import { mountCharacter } from './characters.js?v=101';
-import { initGlass } from './glass.js?v=101';
-import { initStudio, openInterpreter, openPodcast, openCanvas, openVideo, openMusic, openRumorCheck, openDocHelper, openFactCheck, openFamilyTree, openBibleClass, openDictionary, openAnalyze, openSermon } from './studio.js?v=101';
-import { initPlugins, openPlugins, enabledPlugins, afterConnect } from './plugins.js?v=101';
-import { initPlatform, openGemStore, openTeams, openTelegram, openComputer, openAdmin, openMcp, openStudy, activeTeam, isAdmin, shareGem } from './platform.js?v=101';
-import { initUsage, openUsage } from './usage.js?v=101';
-import { stripTerms, takeTerms, markCites, decorate } from './wikilinks.js?v=101';
-import { initLibrary, openLibrary, openProjects, openTeach, keepImage, moveToProject } from './library.js?v=101';
-import { initAgent, learnOn, addMemories, memoryChanged, memorySwitches, syncChanged, chatDeleted, pullAll, runResearch, researchCard, runDueTasks, openTasks, runAgentTask, agentCard, draftCards, followJob, AGENT_TEMPLATES, knowledgeOn, openKnowledge } from './agent.js?v=101';
+import { initFeatures, openLive, openBible, openPdf, closeView, openView, readSSE } from './features.js?v=102';
+import { initScreens, openDiscover, openPlansScreen, prefetchNews } from './screens.js?v=102';
+import { protectMath, restoreMath, renderMath } from './math.js?v=102';
+import { initCode, codeCards } from './code.js?v=102';
+import { openCodingClass } from './coding.js?v=102';
+import { initOffline, openOffline } from './offline.js?v=102';
+import { homeVerse } from './bibleday.js?v=102';
+import { initLearn, teach, suggestBetter } from './learn.js?v=102';
+import { initLiveCards, addCard, cardsNode } from './livecards.js?v=102';
+import { initLens, openLens } from './lens.js?v=102';
+import { initNotebook, openNotebook, pin as pinNote, PIN_IC } from './notebook.js?v=102';
+import { initMemory, openAskChats } from './memory.js?v=102';
+import { initScrubber } from './scrubber.js?v=102';
+import { initMore, openProfile, openGems, openAttach, popMenu, rowSheet, gemAvatar, IC } from './more.js?v=102';
+import { openImageViewer } from './imgedit.js?v=102';
+import { initTabs, renderTabbar, openMore, openCharacters, closeTabPages, currentCharacter, characterId, setOwner, meAvatar, meHandle, meAvatarOn, HUB, openHub } from './tabs.js?v=102';
+import { mountCharacter } from './characters.js?v=102';
+import { initGlass } from './glass.js?v=102';
+import { initStudio, openInterpreter, openPodcast, openCanvas, openVideo, openMusic, openRumorCheck, openDocHelper, openFactCheck, openFamilyTree, openBibleClass, openDictionary, openAnalyze, openSermon } from './studio.js?v=102';
+import { initPlugins, openPlugins, enabledPlugins, afterConnect } from './plugins.js?v=102';
+import { initPlatform, openGemStore, openTeams, openTelegram, openComputer, openAdmin, openMcp, openStudy, activeTeam, isAdmin, shareGem } from './platform.js?v=102';
+import { initUsage, openUsage } from './usage.js?v=102';
+import { stripTerms, takeTerms, markCites, decorate } from './wikilinks.js?v=102';
+import { initLibrary, openLibrary, openProjects, openTeach, keepImage, moveToProject } from './library.js?v=102';
+import { initAgent, learnOn, addMemories, memoryChanged, memorySwitches, syncChanged, chatDeleted, pullAll, runResearch, researchCard, runDueTasks, openTasks, runAgentTask, agentCard, draftCards, followJob, AGENT_TEMPLATES, knowledgeOn, openKnowledge } from './agent.js?v=102';
 
 // Public web client configuration (the same as /assets/js/auth.js) — not a secret.
 const firebaseConfig = {
@@ -997,6 +997,30 @@ function botNode(m, index) {
     for (const v of m.council) d.append(el('div', 'cn-v', `<b>${ic[v.role] || '•'} ${esc(v.name)}</b><p>${esc(v.text)}</p>`));
     n.append(d);
   }
+  // Code answers: what changed in the code you pasted, and the sandbox run of the Python.
+  if (m.diff?.lines?.length && !m.pending) {
+    const d = el('details', 'code-diff', `<summary>± ${esc(L3('Changes to your code', 'သင့် code မှာ ပြင်ထားတာ', 'Na code ah khelna'))} <i class="cd-add">+${m.diff.added}</i> <i class="cd-del">−${m.diff.removed}</i></summary>`);
+    d.append(diffPre(m.diff.lines));
+    n.append(d);
+  }
+  if (m.running || m.run) {
+    const r = m.run;
+    const kind = !r ? 'wait' : r.ok ? 'ok' : r.fixed ? 'fixed' : 'fail';
+    const title = { wait: L3('Running the code in a sandbox…', 'Code ကို sandbox ထဲ run ကြည့်နေ…', 'Code sandbox ah tawh lai…'), ok: L3('Ran in a sandbox — it works', 'Sandbox ထဲ run ကြည့်ပြီး — အလုပ်လုပ်တယ်', 'Sandbox ah tawh, a nasem hi'), fixed: L3('The code had an error — fixed and re-run', 'Code မှာ error ရှိခဲ့ — ပြင်ပြီး ပြန် run ပြီး', 'Code ah khialhna om — khel in tawh kik'), fail: L3('The code raised an error', 'Code က error တက်တယ်', 'Code ah khialhna om') }[kind];
+    const card = el('div', 'code-run ' + kind, `<b>${{ wait: '…', ok: '▶', fixed: '🛠', fail: '✗' }[kind]} ${esc(title)}</b>${r?.error ? `<pre class="cr-err">${esc(r.error)}</pre>` : ''}`);
+    if (r?.output) { const o = el('details', 'cr-out', `<summary>${esc(L3('Output', 'ထွက်လာတဲ့ ရလဒ်', 'Output'))}</summary><pre>${esc(r.output)}</pre>`); card.append(o); }
+    if (r?.diff?.length) { const o = el('details', 'cr-fix', `<summary>${esc(L3('What was fixed', 'ပြင်လိုက်တာ', 'Khelna'))}</summary>`); o.append(diffPre(r.diff)); card.append(o); }
+    if (r?.fixed) {
+      const b = el('button', 'ck-fix', esc(L3('Copy the fixed code', 'ပြင်ပြီး code ကို ကူး', 'Code khelsa copy')));
+      b.type = 'button'; b.onclick = () => navigator.clipboard.writeText(r.fixed).then(() => toast(t('Copied')));
+      card.append(b);
+    } else if (kind === 'fail' && !m.pending && index === current.messages.length - 1) {
+      const b = el('button', 'ck-fix', esc(L3('Fix the code', 'Code ကို ပြင်ပေး', 'Code khel')));
+      b.type = 'button'; b.onclick = () => send(L3(`Running your code gave this error:\n${r.error}\nPlease fix it and give the full corrected code.`, `Code ကို run တော့ ဒီ error တက်တယ်:\n${r.error}\nပြင်ပြီး code အပြည့်အစုံ ပေးပါ။`, `Code tawh ciangin hih khialhna om:\n${r.error}\nKhel in code buching pia in.`));
+      card.append(b);
+    }
+    n.append(card);
+  }
   // Deep Reason: the independent checking pass under the answer.
   if (m.checking || m.check) {
     const v = m.check?.verdict, look = { ok: ['✓', 'ok', L3('Checked', 'ပြန်စစ်ပြီး မှန်', 'Enkik, a man')], issue: ['⚠', 'issue', L3('Check found a problem', 'ပြန်စစ်ရာ အမှား တွေ့', 'Enkik in a khial mu')], unsure: ['?', 'unsure', L3('Could not be verified', 'အတည်ပြုလို့ မရ', 'Enkik thei lo')] }[v] || ['…', 'wait', L3('Checking the answer…', 'အဖြေကို ပြန်စစ်နေ…', 'Dawnna enkik lai…')];
@@ -1015,6 +1039,12 @@ function botNode(m, index) {
     n.append(f);
   }
   return n;
+}
+/** A line diff (+ added, − removed, … unchanged lines left out). */
+function diffPre(lines) {
+  const pre = el('pre', 'diff');
+  for (const l of lines) { const row = document.createElement('span'); row.className = l.t === '+' ? 'd-add' : l.t === '-' ? 'd-del' : l.s === '…' ? 'd-gap' : 'd-eq'; row.textContent = (l.t === '+' ? '+ ' : l.t === '-' ? '− ' : '  ') + l.s; pre.append(row); }
+  return pre;
 }
 /** The live step while waiting for the first words: real signals from the server only. */
 function stepLabel(m) {
@@ -1252,7 +1282,7 @@ $('#micBtn').onclick = async () => {
       $('#micBtn').classList.remove('rec'); input.placeholder = t('Ask Zolai GPT');
       const rate = ctx.sampleRate; ctx.close().catch(() => {});
       if (!heard) return;
-      const { encodeWav } = await import('./features.js?v=101');
+      const { encodeWav } = await import('./features.js?v=102');
       const form = new FormData();
       form.append('file', new Blob([encodeWav(chunks, rate, 16000)], { type: 'audio/wav' }), 'speech.wav');
       form.append('language', { zom: 'ctd' }[lang] || (AI_LANG[lang] ? lang : 'en'));
@@ -1501,7 +1531,9 @@ async function ask(research = false, agentRun = false, fresh = false, once = nul
         else if (event === 'card') { addCard(bot, d); paint(); }
         else if (event === 'file' || event === 'action') extra(bot, event, d, paint);
         else if (event === 'error') { bot.error = d.message || t('failed'); }
-        else if (event === 'done') { bot.pending = false; if (Number.isFinite(d.ms)) bot.ms = d.ms; if (bot.engine === 'reason' && bot.text) bot.checking = true; updateLast(); }
+        else if (event === 'done') { bot.pending = false; if (Number.isFinite(d.ms)) bot.ms = d.ms; if (bot.engine === 'reason' && bot.text) bot.checking = true; if (/```(?:python|py|python3)\n/.test(bot.text) && !bot.files?.length) bot.running = true; updateLast(); }
+        else if (event === 'diff') { bot.diff = { lines: (d.lines || []).slice(0, 600), added: d.added | 0, removed: d.removed | 0 }; updateLast(); }
+        else if (event === 'run') { bot.run = { ok: !!d.ok, output: String(d.output || '').slice(0, 2000), error: String(d.error || '').slice(0, 600), fixed: d.fixed ? String(d.fixed) : '', diff: (d.diff || []).slice(0, 600) }; bot.running = false; updateLast(); }
         else if (event === 'council') { bot.council = (d.views || []).slice(0, 3).map((v) => ({ role: String(v.role || ''), name: String(v.name || ''), text: String(v.text || '').slice(0, 1200) })); paint(); }
         else if (event === 'check') { bot.check = { verdict: d.verdict, note: String(d.note || '').slice(0, 400) }; bot.checking = false; updateLast(); }
         else if (event === 'followups') { bot.followups = d.questions || []; updateLast(); }
@@ -1512,7 +1544,7 @@ async function ask(research = false, agentRun = false, fresh = false, once = nul
   } catch (e) {
     if (e?.name !== 'AbortError') bot.error = t('failed');
   }
-  bot.pending = false; bot.checking = false;
+  bot.pending = false; bot.checking = false; bot.running = false;
   if (!bot.text && !bot.error && !bot.files && !bot.links && !bot.pics && !bot.drafts) bot.error = t('failed');
   if (!controller?.signal.aborted) buzz([6, 60, 6]);
   controller = null; updateSend(); updateLast();
