@@ -1,8 +1,8 @@
 // Zolai GPT web app — Profile (settings), Gems, the "+" attach sheet and the
 // chat menus, as in the Android app.
-import { improveOn, openMyData } from './learn.js?v=91';
-import { openView, closeView } from './features.js?v=91';
-import { openGemStore, shareGem } from './platform.js?v=91';
+import { improveOn, openMyData } from './learn.js?v=92';
+import { openView, closeView } from './features.js?v=92';
+import { openGemStore, shareGem } from './platform.js?v=92';
 let A;
 export function initMore(helpers) { A = helpers; }
 const $ = (s, r = document) => r.querySelector(s);
@@ -252,7 +252,7 @@ export function openProfile() {
         <div class="pg-sec">${esc(L('Data and privacy', 'Data နဲ့ ကိုယ်ရေး', 'Data le kidalna'))}</div>
         <div class="pgroup">${row(IC.shield, L('Help improve Zolai GPT', 'Zolai GPT ကို ကူညီ', 'Zolai GPT huh'), improveOn() ? L('On', 'ဖွင့်', 'On') : L('Off', 'ပိတ်', 'Off'), 'improve')}${row(IC.bookmark, L('Export my data', 'ကိုယ့် data ထုတ်ယူ', 'Ka data la khia'), 'JSON', 'export')}${row(IC.shield, L('Privacy & terms', 'Privacy နဲ့ စည်းကမ်း', 'Privacy leh thukhun'), '', 'privacy')}</div>
         <div class="pg-sec">${esc(L('Help', 'အကူအညီ', 'Huhna'))}</div>
-        <div class="pgroup">${row(IC.help, L('Help centre', 'အကူအညီ', 'Huhna mun'), '', 'help')}${row(IC.info, L("What's new", 'အသစ်တွေ', 'A thak te'), 'v91', 'news')}${row(IC.phone, 'Android app', '4.6.0', 'android')}${row(IC.info, 'About Zolai GPT', 'Web · 4.1', 'about')}</div>
+        <div class="pgroup">${row(IC.help, L('Help centre', 'အကူအညီ', 'Huhna mun'), '', 'help')}${row(IC.info, L("What's new", 'အသစ်တွေ', 'A thak te'), 'v92', 'news')}${row(IC.phone, 'Android app', '4.6.0', 'android')}${row(IC.info, 'About Zolai GPT', 'Web · 4.1', 'about')}</div>
         <div class="pgroup">${row(IC.out, L('Sign out', 'ထွက်မယ်', 'Paikhia'), '', 'out').replace('class="prow"', 'class="prow danger"')}</div>
       </div>`;
       // Settings search: hide rows that do not match, and groups left empty.
@@ -330,6 +330,7 @@ function meCard(c) {
 function whatsNew() {
   const w = document.createElement('div');
   const items = [
+    ['v92', L('While it works, the answer shows what it is really doing: the Google search it runs, then how many sites it is reading. Above the answer, "Searched: …" lists the searches; tap it for the sources.', 'အဖြေရေးနေစဉ် တကယ်လုပ်နေတာကို ပြမယ်: ဘာကို Google မှာ ရှာနေလဲ၊ site ဘယ်နှခု ဖတ်နေလဲ။ အဖြေအပေါ်မှာ "ရှာခဲ့တာ: …" ပြပြီး နှိပ်ရင် source တွေ ကြည့်လို့ရ။', 'A sem lai te: zonna le site sim lai.')],
     ['v91', L('Answers like Wikipedia: key names and places are blue links; tap one for a short Wikipedia summary. Sentences from the web get [1] numbers; tap one to see the site and what it supports.', 'Wikipedia လို အဖြေ: အရေးကြီး နာမည်၊ နေရာတွေက အပြာရောင် link ဖြစ်ပြီး နှိပ်ရင် Wikipedia အကျဉ်း ပြမယ်။ Web က လာတဲ့ စာကြောင်းနောက်မှာ [1] နံပါတ် ပါပြီး နှိပ်ရင် ဘယ် site ကလဲ၊ ဘာကို ထောက်ခံလဲ ပြမယ်။', 'Wikipedia bang dawnna: min thupi te link, [1] te source.')],
     ['v90', L('Answers: numbered steps become a checklist you can tick, tips and warnings show as coloured boxes, Regenerate can try a Faster or Smarter model once, and a double-tap on an answer copies it (phone).', 'အဖြေ: အဆင့်တွေကို tick ချလို့ရတဲ့ checklist ဖြစ်လာပြီ၊ Tip နဲ့ သတိပေးချက်တွေ အရောင်ဘောင်နဲ့ ပြမယ်၊ ပြန်ဖြေ ခလုတ်မှာ ပိုမြန်/ပိုတော် model နဲ့ တစ်ခါ စမ်းလို့ရ၊ အဖြေကို နှစ်ချက်နှိပ်ရင် copy ကူး (ဖုန်း)။', 'Dawnna: khalam te tick thei, tip le lauhuai te mel tawh.')],
     ['v89', L('Bible people: in the Bible menu, short profiles of 16 main people (Abraham to Paul), each with a mini-timeline and Read buttons, plus the family line from Abraham to Jesus.', 'ကျမ်းစာ လူပုဂ္ဂိုလ်များ: Bible menu မှာ အာဗြဟံမှ ပေါလုအထိ အဓိက လူ ၁၆ ယောက်ရဲ့ အကြောင်း၊ အချိန်ဇယားငယ်နဲ့ ဖတ်ရန် ခလုတ်တွေ၊ အာဗြဟံမှ ယေရှုအထိ မျိုးရိုးစဉ်လည်း ပါတယ်။', 'Lai Siangtho mite: mi thupi 16 te tangthu.')],

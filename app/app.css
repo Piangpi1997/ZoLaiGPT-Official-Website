@@ -1792,3 +1792,7 @@ a.vrow{text-decoration:none;color:inherit}
 .tc-desc{opacity:.65;font-style:italic;margin:0 0 6px}.tc-text{line-height:1.6;margin:0 0 10px}
 .tc-wiki{display:inline-block;color:var(--link);text-decoration:none;font-weight:500;margin-bottom:12px}
 .term-card .tc-ask{display:block;width:100%;clear:both;margin-top:6px}
+.searched{display:flex;align-items:center;gap:6px;max-width:100%;border:0;background:none;color:var(--muted);font:inherit;font-size:12.5px;padding:2px 0 6px;cursor:pointer;text-align:left}
+.searched svg{width:14px;height:14px;flex:none}
+.searched span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.searched.open span{white-space:normal}
