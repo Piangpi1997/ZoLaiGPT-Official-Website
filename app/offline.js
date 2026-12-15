@@ -2,7 +2,7 @@
 // 1) Chrome's built-in Gemini Nano (Prompt API) when the browser has it.
 // 2) Otherwise the same on-device model as the Android app (a MediaPipe .task file from
 //    /api/app/offline-model), downloaded once into this browser's cache and run with WebGPU.
-import { openView } from './features.js?v=107';
+import { openView } from './features.js?v=108';
 
 let A; // helpers from app.js: api, lang(), toast, esc, md
 export function initOffline(helpers) { A = helpers; }
@@ -138,4 +138,55 @@ export function openOffline() {
     }
     draw();
   });
+}
+
+/**
+ * Offline Village (the web side): a browser cannot use Bluetooth like the Android app, so chats travel
+ * as a small file — shared with the phone's Share sheet (Quick Share, Bluetooth, Messenger…) or saved,
+ * then opened on another phone or computer. Android reads and writes the same file.
+ */
+export function openVillage() {
+  openView(L('Offline Village', 'အော့ဖ်လိုင်း ရွာ', 'Offline Khua'), (body) => {
+    const list = (A.getChats?.() || []).filter((c) => c.messages?.some((m) => m.text)).slice(0, 40);
+    body.innerHTML = `<div class="page rc vil">
+      <p class="muted">${A.esc(L('No internet in the village? On Android, open More › Offline Village: phones close to each other connect by Bluetooth and Wi-Fi, one phone with internet answers for everyone, and the newest app can be passed on. Here you can pass chats as a small file and open files others sent you.', 'ရွာမှာ Internet မရှိဘူးလား? Android မှာ More › အော့ဖ်လိုင်း ရွာ ကိုဖွင့်ပါ — အနီးက ဖုန်းတွေ Bluetooth/Wi-Fi နဲ့ ချိတ်ပြီး Internet ရှိတဲ့ ဖုန်းတစ်လုံးက အားလုံးအတွက် ဖြေပေးမယ်၊ app အသစ်ကိုလည်း ဖုန်းချင်း ပို့နိုင်တယ်။ ဒီမှာတော့ chat တွေကို ဖိုင်လေးအဖြစ် ပို့နိုင်ပြီး တခြားသူ ပို့တဲ့ ဖိုင်ကို ဖွင့်နိုင်တယ်။', 'Internet om lo khua ah zong phone te kizopin a kithuah thei uh hi.'))}</p>
+      <div class="pj-card"><b>${A.esc(L('Open a file someone sent', 'ပို့ထားတဲ့ ဖိုင် ဖွင့်', 'File hong'))}</b>
+        <label class="btn dark vil-open-l">${A.esc(L('Choose file', 'ဖိုင် ရွေး', 'File teel'))}<input type="file" accept=".json,.zolai,application/json" hidden class="vil-open"></label></div>
+      <div class="pj-card"><b>${A.esc(L('Share chats', 'Chat တွေ ပို့', 'Chat khak'))}</b>
+        ${list.length ? `<div class="vil-list">${list.map((c, i) => `<label class="vil-row"><input type="checkbox" value="${i}"> <span>${A.esc(c.title || L('Chat', 'Chat', 'Chat'))}</span></label>`).join('')}</div>
+        <button class="btn dark vil-share" disabled>${A.esc(L('Share as a file', 'ဖိုင်အဖြစ် ပို့', 'File in khak'))}</button>` : `<p class="muted">${A.esc(L('No chats yet', 'Chat မရှိသေး', 'Chat om nai lo'))}</p>`}</div></div>`;
+    const picked = () => [...body.querySelectorAll('.vil-row input:checked')].map((x) => list[+x.value]);
+    body.querySelectorAll('.vil-row input').forEach((x) => { x.onchange = () => { $('.vil-share', body).disabled = !picked().length; }; });
+    $('.vil-share', body)?.addEventListener('click', async () => {
+      const file = new File([JSON.stringify(villagePack(picked()))], `zolai-chats-${new Date().toISOString().slice(0, 10)}.zolai.json`, { type: 'application/json' });
+      try {
+        if (navigator.canShare?.({ files: [file] })) { await navigator.share({ files: [file], title: 'Zolai GPT' }); return; }
+      } catch (e) { if (e.name === 'AbortError') return; }
+      const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(file), download: file.name }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+      A.toast(L('Saved. Send the file with Bluetooth, Messenger or Viber.', 'သိမ်းပြီ။ ဖိုင်ကို Bluetooth/Messenger/Viber နဲ့ ပို့ပါ။', 'Khol zo.'));
+    });
+    $('.vil-open', body).onchange = async (e) => {
+      const f = e.target.files[0]; if (!f) return;
+      if (f.size > 5e6) { A.toast(L('This file is too big.', 'ဖိုင် ကြီးလွန်းတယ်။', 'A lian lua.')); return; }
+      const got = villageRead(await f.text());
+      if (!got.length) { A.toast(L('This is not a Zolai GPT chat file.', 'Zolai GPT chat ဖိုင် မဟုတ်ပါ။', 'Zolai GPT file hi lo.')); return; }
+      A.addChats(got);
+      A.toast(L(`${got.length} chats added to your chats`, `Chat ${got.length} ခု ထည့်ပြီး`, `Chat ${got.length} guang zo`));
+    };
+  });
+}
+
+/** The shared file format (same as the Android app): {zolai:'village', v:1, chats:[{title, m:[{r:'u'|'m', t}]}]}. */
+export function villagePack(list) {
+  return { zolai: 'village', v: 1, chats: list.map((c) => ({ title: String(c.title || '').slice(0, 80), m: c.messages.filter((m) => m.text).slice(-200).map((m) => ({ r: m.role === 'user' ? 'u' : 'm', t: String(m.text).slice(0, 20000) })) })) };
+}
+export function villageRead(text) {
+  let d; try { d = JSON.parse(text); } catch { return []; }
+  if (d?.zolai !== 'village' || !Array.isArray(d.chats)) return [];
+  const now = Date.now();
+  return d.chats.slice(0, 100).map((c, i) => ({
+    id: 'c' + (now + i).toString(36) + Math.random().toString(36).slice(2, 5),
+    title: '📶 ' + String(c.title || 'Shared chat').slice(0, 80), updated: now - i,
+    messages: (Array.isArray(c.m) ? c.m : []).filter((m) => typeof m?.t === 'string' && m.t.trim()).slice(0, 200).map((m) => ({ role: m.r === 'u' ? 'user' : 'model', text: m.t.slice(0, 20000) })),
+  })).filter((c) => c.messages.length);
 }
