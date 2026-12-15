@@ -1,8 +1,8 @@
 // Zolai GPT web app — Profile (settings), Gems, the "+" attach sheet and the
 // chat menus, as in the Android app.
-import { improveOn, openMyData } from './learn.js?v=100';
-import { openView, closeView } from './features.js?v=100';
-import { openGemStore, shareGem } from './platform.js?v=100';
+import { improveOn, openMyData } from './learn.js?v=101';
+import { openView, closeView } from './features.js?v=101';
+import { openGemStore, shareGem } from './platform.js?v=101';
 let A;
 export function initMore(helpers) { A = helpers; }
 const $ = (s, r = document) => r.querySelector(s);
@@ -252,7 +252,7 @@ export function openProfile() {
         <div class="pg-sec">${esc(L('Data and privacy', 'Data နဲ့ ကိုယ်ရေး', 'Data le kidalna'))}</div>
         <div class="pgroup">${row(IC.shield, L('Help improve Zolai GPT', 'Zolai GPT ကို ကူညီ', 'Zolai GPT huh'), improveOn() ? L('On', 'ဖွင့်', 'On') : L('Off', 'ပိတ်', 'Off'), 'improve')}${row(IC.bookmark, L('Export my data', 'ကိုယ့် data ထုတ်ယူ', 'Ka data la khia'), 'JSON', 'export')}${row(IC.shield, L('Privacy & terms', 'Privacy နဲ့ စည်းကမ်း', 'Privacy leh thukhun'), '', 'privacy')}</div>
         <div class="pg-sec">${esc(L('Help', 'အကူအညီ', 'Huhna'))}</div>
-        <div class="pgroup">${row(IC.help, L('Help centre', 'အကူအညီ', 'Huhna mun'), '', 'help')}${row(IC.info, L("What's new", 'အသစ်တွေ', 'A thak te'), 'v100', 'news')}${row(IC.phone, 'Android app', '4.6.0', 'android')}${row(IC.info, 'About Zolai GPT', 'Web · 4.1', 'about')}</div>
+        <div class="pgroup">${row(IC.help, L('Help centre', 'အကူအညီ', 'Huhna mun'), '', 'help')}${row(IC.info, L("What's new", 'အသစ်တွေ', 'A thak te'), 'v101', 'news')}${row(IC.phone, 'Android app', '4.6.0', 'android')}${row(IC.info, 'About Zolai GPT', 'Web · 4.1', 'about')}</div>
         <div class="pgroup">${row(IC.out, L('Sign out', 'ထွက်မယ်', 'Paikhia'), '', 'out').replace('class="prow"', 'class="prow danger"')}</div>
       </div>`;
       // Settings search: hide rows that do not match, and groups left empty.
@@ -330,6 +330,7 @@ function meCard(c) {
 function whatsNew() {
   const w = document.createElement('div');
   const items = [
+    ['v101', L('Sermon Live Room (More › Sermon Live Room): preach in Zomi, Burmese or English and the congregation scans a QR code to read it live in their own language — Burmese, English, Malay, Thai, Chinese or Zomi — with no sign-in, and can listen with their phone voice. At the end everyone gets a summary, the verses and small-group questions.', 'တရားဒေသနာ Live Room (More › တရားဒေသနာ Live): ဇိုမီ/မြန်မာ/အင်္ဂလိပ်လို ဟောရင် ပရိသတ်က QR scan ဖတ်ပြီး ကိုယ့်ဘာသာ (မြန်မာ၊ အင်္ဂလိပ်၊ မလေး၊ ထိုင်း၊ တရုတ်၊ ဇိုမီ) နဲ့ တိုက်ရိုက် ဖတ်/နားထောင်နိုင်တယ် — sign in မလို။ ပြီးရင် အကျဉ်းချုပ်၊ ကျမ်းချက်၊ အုပ်စု မေးခွန်းတွေ ရမယ်။', 'Thugenna Live Room: QR scan in amau pau in sim thei uh hi.')],
     ['v100', L('Regenerate with another engine: tap ↻ under an answer and choose Deep Reason, the Council or Insight for just that answer — your usual engine stays as it is.', 'တခြား engine နဲ့ ပြန်ဖြေ: အဖြေအောက်က ↻ ကို နှိပ်ပြီး Deep Reason၊ Council ဒါမှမဟုတ် Insight ကို ဒီအဖြေတစ်ခုအတွက်ပဲ ရွေးလို့ရပြီ။', 'Engine dang tawh dawng kik thei.')],
     ['v99', L('New Council engine: three experts — Expert, Critic and Practical — answer your question first, then one balanced answer weighs them and ends with a verdict. Open "Council notes" under the answer to see what each said.', 'Council engine အသစ်: Expert၊ Critic၊ Practical ကျွမ်းကျင်သူ ၃ ယောက် အရင်ဖြေပြီး သူတို့ အမြင်တွေကို ချိန်ဆကာ အဖြေတစ်ခုတည်းနဲ့ ဆုံးဖြတ်ချက် ပေးတယ်။ အဖြေအောက်က "ကောင်စီ မှတ်ချက်များ" မှာ တစ်ယောက်ချင်းစီ ဘာပြောလဲ ကြည့်လို့ရတယ်။', 'Council engine thak.')],
     ['v98', L('Studio brief: under a Nano Banana Pro picture, open "Studio brief" to see the art direction the Studio engine wrote for it — edit it and redraw, or copy it.', 'Studio brief: Nano Banana Pro ပုံအောက်မှာ Studio engine ရေးပေးခဲ့တဲ့ ပုံဆွဲ prompt ကို ဖွင့်ကြည့်ပြီး ပြင်ဆွဲ ဒါမှမဟုတ် copy လုပ်လို့ရပြီ။', 'Studio brief en in khel thei.')],

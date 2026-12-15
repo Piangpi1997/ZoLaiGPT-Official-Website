@@ -1,7 +1,7 @@
 // Bible people: short profiles of main figures, each with a mini-timeline,
 // plus the family line from Abraham to Jesus (Matthew 1). Same data as Android (people.json).
 let data;
-const load = () => (data ||= fetch('/app/people.json?v=100').then((r) => r.json()));
+const load = () => (data ||= fetch('/app/people.json?v=101').then((r) => r.json()));
 const COLORS = ['#8E7CFF', '#E3A008', '#1A73E8', '#0F9D58', '#D93025', '#12B5CB', '#C5221F', '#7B1FA2'];
 
 /** Opens the Bible people sheet. `go(book, chapter)` opens the reader there. */

@@ -1855,3 +1855,20 @@ a.vrow{text-decoration:none;color:inherit}
 .council summary{cursor:pointer;font-weight:500;color:var(--muted)}
 .council .cn-v{margin-top:10px}
 .council .cn-v p{margin:3px 0 0;color:var(--muted);line-height:1.5;white-space:pre-wrap}
+/* Sermon Live Room (host) */
+.sermon .sr-langs{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 10px}
+.sermon .sr-l{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:14px}
+.sermon .sr-share{display:flex;gap:16px;align-items:center;flex-wrap:wrap;background:var(--high);border-radius:18px;padding:14px;margin:6px 0 12px}
+.sermon .sr-qr{width:132px;height:132px;background:#fff;border-radius:10px;padding:4px;flex:none}
+.sermon .sr-qr svg{width:100%;height:100%;display:block}
+.sermon .sr-codebox{display:flex;flex-direction:column;min-width:0}
+.sermon .sr-codebox span,.sermon .sr-codebox small{color:var(--muted);font-size:13px;word-break:break-all}
+.sermon .sr-codebox b{font-size:30px;letter-spacing:5px;font-family:ui-monospace,monospace}
+.sermon .sr-share.big{position:fixed;inset:0;z-index:99;border-radius:0;justify-content:center;flex-direction:column;background:var(--bg)}
+.sermon .sr-share.big .sr-qr{width:min(70vw,60vh);height:min(70vw,60vh)}
+.sermon .sr-share.big .sr-codebox{align-items:center}.sermon .sr-share.big .sr-codebox b{font-size:56px}
+.sermon .sr-mic{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:6px 0}
+.sermon .sr-lines{max-height:46vh;overflow:auto;margin:10px 0}
+.sermon .sr-line{padding:8px 0;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:2px}
+.sermon .sr-line span{color:var(--muted);font-size:14px}
+.sermon .sr-pack ul,.sermon .sr-pack ol{padding-left:20px}

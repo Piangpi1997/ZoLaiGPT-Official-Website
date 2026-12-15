@@ -1,8 +1,8 @@
 // The tab bar (Home, your character, pinned places, More), the More grid and the
 // Characters page — the same as the Android app (feature/shell/Tabs.kt,
 // feature/more/MoreScreen.kt, feature/avatar/CharactersScreen.kt).
-import { CHARACTERS, byId, mountCharacter } from './characters.js?v=100';
-import { rowSheet } from './more.js?v=100';
+import { CHARACTERS, byId, mountCharacter } from './characters.js?v=101';
+import { rowSheet } from './more.js?v=101';
 
 let H = null; // helpers from app.js
 const get = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } };
@@ -20,6 +20,7 @@ export const HUB = [
   { id: 'discover', label: ['Discover', 'သတင်း', 'Thuthak'], note: ['News and ideas to ask about', 'မေးစရာ သတင်းနဲ့ အကြံ', 'Thuthak le ngaihsutna'], icon: svg('<circle cx="12" cy="12" r="8.5"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>') },
   { id: 'rumor', label: ['Rumor Check', 'ကောလာဟလ စစ်', 'Thu kician'], note: ['Is this message true?', 'ဒီစာ မှန်လား?', 'Hih thu dik maw?'], icon: svg('<path d="M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>') },
   { id: 'analyze', label: ['Analysis Engine', 'သုံးသပ်ခြင်း Engine', 'Ensuitna Engine'], note: ['Take any idea apart, with a second AI', 'အကြံ/plan ကို နက်နက်နဲနဲ သုံးသပ်', 'Ngaihsutna ensuit'], icon: svg('<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/><circle cx="16" cy="8" r="2.2"/>') },
+  { id: 'sermon', label: ['Sermon Live Room', 'တရားဒေသနာ Live', 'Thugenna Live'], note: ['Preach — everyone reads it live in their language', 'ဟော — လူတိုင်း ကိုယ့်ဘာသာနဲ့ တိုက်ရိုက် ဖတ်', 'Gen in — mi khempeuh in amau pau in sim'], icon: svg('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M8 21h8"/>') },
   { id: 'bibleclass', label: ['Bible Class', 'ကျမ်းစာ အတန်း', 'Lai Siangtho sang'], note: ['Courses, lessons and quizzes together', 'Course၊ သင်ခန်းစာ၊ quiz အတူတူ', 'Sinna le quiz khawm'], icon: svg('<path d="M3 8l9-4 9 4-9 4z"/><path d="M7 10v5c0 1.5 2.5 3 5 3s5-1.5 5-3v-5M21 8v6"/>') },
   { id: 'memory', label: ['Ask my chats', 'ကိုယ့် chat တွေကို မေး', 'Ka chat te dong'], note: ['Find and answer from your past chats', 'အရင် chat တွေထဲက ရှာပြီး ဖြေ', 'Chat lui te pan dawng'], icon: svg('<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4M8.5 11h5M11 8.5v5"/>') },
   { id: 'notebook', label: ['Notebook', 'Notebook', 'Notebook'], note: ['Facts, verses and code you pinned', 'Pin လုပ်ထားတဲ့ အချက်၊ ကျမ်းချက်၊ code', 'Na pin te'], icon: svg('<path d="M9 4h6l-1 6 3 3H7l3-3zM12 13v7"/>') },
@@ -99,7 +100,7 @@ export function openHub(id) {
     discover: () => H.openDiscover(false), gems: () => H.openGems(), bible: () => H.openBible(), plans: () => H.openPlans(),
     customize: () => H.openProfile(), help: () => window.open('/contact/', '_blank'), pdf: () => H.openPdf(),
     research: () => H.startResearch(), scheduled: () => H.openTasks(), offline: () => H.openOffline(),
-    interpreter: () => H.openInterpreter(), rumor: () => H.openRumorCheck(), analyze: () => H.openAnalyze(), document: () => H.openDocHelper(), khang: () => H.openFamilyTree(), notebook: () => H.openNotebook(), dict: () => H.openDictionary(), memory: () => H.openAskChats(), bibleclass: () => H.openBibleClass(), podcast: () => H.openPodcast(), canvas: () => H.openCanvas(), video: () => H.openVideo(), plugins: () => H.openPlugins(), agent: () => H.startAgent(), knowledge: () => H.openKnowledge(), music: () => H.openMusic(),
+    interpreter: () => H.openInterpreter(), rumor: () => H.openRumorCheck(), analyze: () => H.openAnalyze(), document: () => H.openDocHelper(), khang: () => H.openFamilyTree(), notebook: () => H.openNotebook(), dict: () => H.openDictionary(), memory: () => H.openAskChats(), bibleclass: () => H.openBibleClass(), sermon: () => H.openSermon(), podcast: () => H.openPodcast(), canvas: () => H.openCanvas(), video: () => H.openVideo(), plugins: () => H.openPlugins(), agent: () => H.startAgent(), knowledge: () => H.openKnowledge(), music: () => H.openMusic(),
     store: () => H.openGemStore(), teams: () => H.openTeams(), computer: () => H.openComputer(), telegram: () => H.openTelegram(), mcp: () => H.openMcp(), admin: () => H.openAdmin(),
   }[id];
   if (run) run();
@@ -131,7 +132,7 @@ const HUB_GROUPS = [
   [['Create', 'ဖန်တီး', 'Bawl'], ['library', 'video', 'music', 'canvas', 'podcast', 'projects']],
   [['Ask & research', 'မေး / သုတေသန', 'Dotna'], ['research', 'memory', 'agent', 'discover', 'analyze', 'rumor', 'document', 'knowledge', 'interpreter', 'computer', 'pdf']],
   [['Connect', 'ချိတ်ဆက်', 'Zopna'], ['plugins', 'mcp', 'telegram', 'teams', 'scheduled', 'offline']],
-  [['Yours', 'ကိုယ်ပိုင်', 'Na mah'], ['gems', 'store', 'notebook', 'bible', 'bibleclass', 'khang', 'coding', 'dict', 'teach', 'plans', 'customize', 'help', 'admin']],
+  [['Yours', 'ကိုယ်ပိုင်', 'Na mah'], ['gems', 'store', 'notebook', 'bible', 'bibleclass', 'sermon', 'khang', 'coding', 'dict', 'teach', 'plans', 'customize', 'help', 'admin']],
 ];
 const FACE = svg('<circle cx="12" cy="12" r="9"/><path d="M9 10h.01M15 10h.01M8.5 14.5a4.5 4.5 0 0 0 7 0"/>');
 const CHEV = svg('<path d="M9 6l6 6-6 6"/>');

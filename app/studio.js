@@ -1,5 +1,5 @@
 // Zolai GPT web app — Studio: Live Interpreter, Audio Overview (podcast), Canvas, Video.
-import { openView, closeView, readSSE, encodeWav } from './features.js?v=100';
+import { openView, closeView, readSSE, encodeWav } from './features.js?v=101';
 
 let A; // helpers from app.js: api, lang(), aiLang(), toast, esc, md, openPlans, voice()
 export function initStudio(helpers) { A = helpers; }
@@ -965,5 +965,148 @@ export function openAnalyze(text = '', question = '') {
       finally { go.disabled = false; }
     };
     if (text) setTimeout(() => go.click(), 50);
+  });
+}
+
+// =====================================================================
+// Sermon Live Room (host): the sermon goes to the server in ~12 s audio pieces; each piece is
+// written down and translated once; listeners scan the QR code and read along without signing in.
+// =====================================================================
+let qrLib = null;
+function loadQr() {
+  if (qrLib) return qrLib;
+  qrLib = new Promise((ok, no) => { const s = document.createElement('script'); s.src = '/app/vendor/qrcode.min.js?v=1'; s.onload = () => ok(window.qrcode); s.onerror = no; document.head.append(s); });
+  return qrLib;
+}
+const SERMON_LANGS = ['Zomi (Tedim)', 'Burmese', 'English', 'Malay', 'Thai', 'Chinese'];
+const roomLink = (code) => `${location.origin}/room/?c=${code}`;
+
+export function openSermon() {
+  let rec = null, stream = null, cycle = 0, sending = 0, stopped = true, poller = 0;
+  const stopMic = () => { stopped = true; clearTimeout(cycle); try { rec?.state !== 'inactive' && rec?.stop(); } catch {} stream?.getTracks().forEach((t) => t.stop()); stream = null; };
+  openView(L('Sermon Live Room', 'တရားဒေသနာ Live Room', 'Thugenna Live Room'), (body) => {
+    const root = document.createElement('div'); root.className = 'page rc bc sermon'; body.append(root);
+    const err = (d, fallback) => `<p class="err-box">${A.esc(d?.message || fallback)}</p>`;
+    const call = async (path, opts) => { const r = await A.api('/sermon' + path, opts); const d = await r.json().catch(() => ({})); if (r.status === 402) A.openPlans(); return { ok: r.ok, status: r.status, d }; };
+
+    async function home() {
+      stopMic(); clearTimeout(poller);
+      root.innerHTML = `<p class="muted">${A.esc(L('Preach in Zomi, Burmese or English — the congregation scans a QR code and reads it live in their own language (and can listen with their phone voice). At the end everyone gets a summary, the verses and small-group questions.', 'ဇိုမီ၊ မြန်မာ ဒါမှမဟုတ် အင်္ဂလိပ်လို ဟောပါ — ပရိသတ်က QR scan ဖတ်ပြီး ကိုယ့်ဘာသာနဲ့ တိုက်ရိုက် ဖတ်/နားထောင်နိုင်တယ်။ ပြီးရင် အကျဉ်းချုပ်၊ ကျမ်းချက်၊ အုပ်စု ဆွေးနွေးရန် မေးခွန်းတွေ ရမယ်။', 'Zolai, Kawlpau ahih kei leh Mangpau in gen in — mipite in QR scan in amau pau in sim thei uh hi.'))}</p>
+        <div class="bc-acts"><button class="btn dark sr-new">${A.esc(L('Start a room', 'Room ဖွင့်', 'Room hong'))}</button></div>
+        <div class="bc-list"><p class="muted shimmer">…</p></div>`;
+      $('.sr-new', root).onclick = create;
+      const { ok, d } = await call('');
+      const list = $('.bc-list', root);
+      if (!ok) { list.innerHTML = err(d, 'Could not load your rooms.'); return; }
+      list.innerHTML = d.rooms?.length ? `<div class="pg-sec">${A.esc(L('Your rooms', 'သင့် room များ', 'Na room te'))}</div>` + d.rooms.map((r) => `<button class="vrow bc-row" data-code="${A.esc(r.code)}"><span><b>${A.esc(r.title)}</b><small>${A.esc(r.code)} · ${new Date(r.created).toLocaleDateString()} · ${r.live ? '🔴 LIVE' : A.esc(L('ended', 'ပြီး', 'zo'))} · ${r.lines} ${A.esc(L('lines', 'ကြောင်း', 'kiang'))}</small></span></button>`).join('')
+        : `<p class="muted">${A.esc(L('No rooms yet.', 'Room မရှိသေးပါ။', 'Room om nai lo.'))}</p>`;
+      list.querySelectorAll('.bc-row').forEach((b) => { b.onclick = () => open(b.dataset.code); });
+    }
+
+    function create() {
+      const opt = (l, on) => `<label class="sr-l"><input type="checkbox" value="${A.esc(l)}"${on ? ' checked' : ''}> ${A.esc(l)}</label>`;
+      root.innerHTML = `<div class="pg-sec">${A.esc(L('New room', 'Room အသစ်', 'Room thak'))}</div>
+        <input class="rc-in sr-title" maxlength="80" placeholder="${A.esc(L('Title, e.g. Sunday service', 'ခေါင်းစဉ်၊ ဥပမာ တနင်္ဂနွေ ဝတ်ပြု', 'Min'))}">
+        <input class="rc-in sr-church" maxlength="80" placeholder="${A.esc(L('Church (optional)', 'ဘုရားကျောင်း (မထည့်လည်းရ)', 'Biakinn'))}">
+        <label class="muted">${A.esc(L('The preacher speaks', 'ဟောပြောသူ ပြောမယ့် ဘာသာ', 'Gen pau'))}</label>
+        <select class="rc-in sr-src">${SERMON_LANGS.map((l) => `<option>${A.esc(l)}</option>`).join('')}</select>
+        <label class="muted">${A.esc(L('Translate into (up to 4)', 'ဘာသာပြန်မယ့် ဘာသာများ (၄ ခုထိ)', 'Let ding pau'))}</label>
+        <div class="sr-langs">${SERMON_LANGS.map((l) => opt(l, l === 'Burmese' || l === 'English')).join('')}</div>
+        <div class="bc-acts"><button class="btn dark sr-go">${A.esc(L('Open the room', 'Room ဖွင့်', 'Room hong'))}</button><button class="btn glass sr-back">${A.esc(L('Back', 'နောက်သို့', 'Kik'))}</button></div><div class="bc-msg"></div>`;
+      $('.sr-back', root).onclick = home;
+      $('.sr-go', root).onclick = async () => {
+        const langs = [...root.querySelectorAll('.sr-langs input:checked')].map((x) => x.value);
+        const r = await call('', json({ title: $('.sr-title', root).value, church: $('.sr-church', root).value, source: $('.sr-src', root).value, langs }));
+        if (r.ok) show(r.d); else $('.bc-msg', root).innerHTML = err(r.d, 'Could not open the room.');
+      };
+    }
+
+    async function open(code) {
+      const r = await call('/' + code);
+      if (r.ok) show(r.d); else A.toast(r.d?.message || 'Not found');
+    }
+
+    function show(room) {
+      const link = roomLink(room.code);
+      root.innerHTML = `<div class="bc-head"><b>${A.esc(room.title)}</b><small>${A.esc([room.church, room.source + ' → ' + room.langs.join(', ')].filter(Boolean).join(' · '))}</small></div>
+        <div class="sr-share"><div class="sr-qr" aria-label="QR code"></div><div class="sr-codebox"><span>${A.esc(L('Code', 'Code', 'Code'))}</span><b>${A.esc(room.code)}</b><small>${A.esc(link.replace(/^https?:\/\//, ''))}</small>
+          <div class="bc-acts"><button class="btn glass sr-copy">${A.esc(L('Copy link', 'Link copy', 'Link copy'))}</button><button class="btn glass sr-big">${A.esc(L('Show big', 'အကြီးပြ', 'Lian in lak'))}</button></div></div></div>
+        ${room.live ? `<div class="sr-mic"><button class="btn dark sr-rec">🎙️ ${A.esc(L('Start listening', 'နားထောင်ခြင်း စ', 'Ngaih kipan'))}</button><span class="sr-status muted"></span></div>
+        <div class="sr-type"><input class="rc-in sr-text" placeholder="${A.esc(L('…or type what is said and press Enter', '…ဒါမှမဟုတ် ပြောတာကို ရိုက်ပြီး Enter နှိပ်', '…ahih kei leh at in Enter'))}"></div>` : ''}
+        <div class="sr-lines"></div>
+        ${room.live ? `<div class="bc-acts"><button class="btn glass sr-end">${A.esc(L('End and make the summary', 'ပြီးဆုံးပြီး အကျဉ်းချုပ် လုပ်', 'Zo sak in tomkaina bawl'))}</button></div>` : ''}
+        <div class="sr-pack"></div>
+        <div class="bc-acts"><button class="btn glass sr-back">${A.esc(L('All rooms', 'Room အားလုံး', 'Room te'))}</button><button class="btn glass sr-del">${A.esc(L('Delete room', 'Room ဖျက်', 'Room phiat'))}</button></div>`;
+      loadQr().then((qr) => { const q = qr(0, 'M'); q.addData(link); q.make(); $('.sr-qr', root).innerHTML = q.createSvgTag({ cellSize: 5, margin: 2, scalable: true }); }).catch(() => {});
+      $('.sr-copy', root).onclick = () => navigator.clipboard.writeText(link).then(() => A.toast(L('Link copied', 'Link copy ပြီး', 'Copy zo'))).catch(() => {});
+      $('.sr-big', root).onclick = () => { const s = $('.sr-share', root); s.classList.toggle('big'); if (s.classList.contains('big')) s.requestFullscreen?.().catch(() => {}); else if (document.fullscreenElement) document.exitFullscreen?.(); };
+      $('.sr-back', root).onclick = home;
+      $('.sr-del', root).onclick = async () => { if (!confirm(L('Delete this room for everyone?', 'ဒီ room ကို အားလုံးအတွက် ဖျက်မလား?', 'Phiat ding ahi hiam?'))) return; await call('/' + room.code, { method: 'DELETE' }); home(); };
+      const lines = $('.sr-lines', root);
+      const addLine = (x) => { const first = room.langs[0]; const p = document.createElement('div'); p.className = 'sr-line'; p.innerHTML = `<b>${A.esc(x.src)}</b>${x.tr?.[first] ? `<span>${A.esc(first)}: ${A.esc(x.tr[first])}</span>` : ''}`; lines.append(p); p.scrollIntoView({ block: 'nearest' }); };
+      (room.lines || []).forEach(addLine);
+      if (room.pack) drawPack(room);
+      if (!room.live) return;
+      const status = $('.sr-status', root);
+      const setStatus = () => { status.textContent = stopped ? '' : sending ? L(`🔴 Live · translating ${sending}…`, `🔴 Live · ဘာသာပြန်နေ ${sending}…`, `🔴 Live · let lai ${sending}…`) : L('🔴 Live · listening', '🔴 Live · နားထောင်နေ', '🔴 Live · ngai lai'); };
+      async function sendPiece(payload) {
+        sending++; setStatus();
+        try {
+          const r = await call(`/${room.code}/piece`, json(payload));
+          if (r.ok && r.d.line) addLine(r.d.line);
+          else if (!r.ok) { A.toast(r.d?.message || L('A piece could not be translated.', 'တစ်ပိုင်း ဘာသာမပြန်နိုင်ပါ။', 'Let thei lo.')); if (r.status === 402 || r.status === 403) stopMic(); }
+        } catch { A.toast(L('No connection — that piece was skipped.', 'Internet မရ — အဲဒီအပိုင်း ကျော်သွားတယ်။', 'Internet om lo.')); }
+        sending--; setStatus();
+      }
+      const toB64 = (blob) => new Promise((ok) => { const f = new FileReader(); f.onload = () => ok(String(f.result).split(',')[1] || ''); f.readAsDataURL(blob); });
+      function piece() {
+        if (stopped || !stream) return;
+        const type = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg'].find((t) => window.MediaRecorder?.isTypeSupported?.(t)) || '';
+        rec = new MediaRecorder(stream, type ? { mimeType: type } : undefined);
+        const parts = [];
+        rec.ondataavailable = (e) => { if (e.data.size) parts.push(e.data); };
+        rec.onstop = async () => {
+          if (!stopped) piece(); // the next piece starts at once
+          const blob = new Blob(parts, { type: rec?.mimeType || type || 'audio/webm' });
+          if (blob.size > 3000) sendPiece({ audio: { mimeType: blob.type.split(';')[0] || 'audio/webm', data: await toB64(blob) } });
+        };
+        rec.start();
+        cycle = setTimeout(() => { try { rec.stop(); } catch {} }, 12_000);
+      }
+      const recBtn = $('.sr-rec', root);
+      recBtn.onclick = async () => {
+        if (!stopped) { stopMic(); recBtn.innerHTML = '🎙️ ' + A.esc(L('Start listening', 'နားထောင်ခြင်း စ', 'Ngaih kipan')); setStatus(); return; }
+        try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); }
+        catch { A.toast(L('Allow the microphone to start.', 'Microphone ခွင့်ပြုပါ။', 'Microphone phal in.')); return; }
+        stopped = false; piece(); setStatus();
+        recBtn.innerHTML = '⏸ ' + A.esc(L('Pause', 'ခဏရပ်', 'Tawl'));
+      };
+      const text = $('.sr-text', root);
+      text.onkeydown = (e) => { if (e.key === 'Enter' && text.value.trim()) { sendPiece({ text: text.value.trim() }); text.value = ''; } };
+      $('.sr-end', root).onclick = async (e) => {
+        if (!confirm(L('End the room? Listeners keep the text and get the summary.', 'Room ကို ပိတ်မလား? နားထောင်သူတွေ စာနဲ့ အကျဉ်းချုပ် ရမယ်။', 'Zo sak ding?'))) return;
+        stopMic(); e.target.disabled = true; e.target.textContent = L('Making the summary…', 'အကျဉ်းချုပ် လုပ်နေ…', 'Bawl lai…');
+        const r = await call(`/${room.code}/end`, { method: 'POST' });
+        if (r.ok) show(r.d); else { A.toast(r.d?.message || 'Failed'); e.target.disabled = false; }
+      };
+    }
+
+    function drawPack(room) {
+      const p = room.pack, box = $('.sr-pack', root);
+      const langs = [room.source, ...room.langs].filter((l) => p.summary?.[l] || p.questions?.[l]);
+      if (!langs.length && !p.verses?.length) return;
+      const draw = (l) => {
+        box.innerHTML = `<div class="pg-sec">${A.esc(L('Take-home pack', 'အိမ်ယူသွားရန်', 'Inn ah la ding'))}</div>
+          <div class="bc-acts">${langs.map((x) => `<button class="chip${x === l ? ' on' : ''}" data-l="${A.esc(x)}">${A.esc(x)}</button>`).join('')}</div>
+          ${p.summary?.[l] ? `<p>${A.esc(p.summary[l])}</p>` : ''}
+          ${p.verses?.length ? `<b>${A.esc(L('Verses', 'ကျမ်းချက်များ', 'Lai Siangtho'))}</b><ul>${p.verses.map((v) => `<li>${A.esc(v)}</li>`).join('')}</ul>` : ''}
+          ${p.questions?.[l]?.length ? `<b>${A.esc(L('Small-group questions', 'အုပ်စု ဆွေးနွေးရန်', 'Dotnate'))}</b><ol>${p.questions[l].map((v) => `<li>${A.esc(v)}</li>`).join('')}</ol>` : ''}`;
+        box.querySelectorAll('[data-l]').forEach((b) => { b.onclick = () => draw(b.dataset.l); });
+      };
+      draw(langs[0] || room.source);
+    }
+
+    home();
+    return () => { stopMic(); clearTimeout(poller); };
   });
 }

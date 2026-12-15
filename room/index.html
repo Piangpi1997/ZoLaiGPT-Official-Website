@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sermon live · Zolai GPT</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/app/icons/icon-192.png">
+<link rel="preload" href="/app/fonts/google-sans-flex.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:'GSF';src:url(/app/fonts/google-sans-flex.woff2) format('woff2');font-display:swap}
+:root{--bg:#fff;--text:#1f1f1f;--muted:#5f6368;--line:#e3e3e3;--soft:#f0f4f9;--accent:#1a62e8;--live:#d93025}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#131314;--text:#e3e3e3;--muted:#9aa0a6;--line:#333;--soft:#1f2022;--accent:#8ab4f8;--live:#f28b82}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text)}
+body{font:17px/1.6 GSF,system-ui,-apple-system,'Segoe UI',Roboto,'Noto Sans Myanmar',sans-serif}
+header{position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 16px;display:flex;align-items:center;gap:10px;z-index:2}
+header img{width:28px;height:28px;border-radius:8px}
+header .t{flex:1;min-width:0}
+header b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header small{color:var(--muted);font-size:13px}
+.live{display:inline-flex;align-items:center;gap:6px;color:var(--live);font-size:13px;font-weight:600}
+.live i{width:8px;height:8px;border-radius:50%;background:var(--live);animation:p 1.4s infinite}
+@keyframes p{50%{opacity:.3}}
+.bar{display:flex;gap:8px;flex-wrap:wrap;padding:10px 16px;border-bottom:1px solid var(--line);position:sticky;top:57px;background:var(--bg);z-index:1}
+.bar button,.bar select{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--soft);color:var(--text);border-radius:999px;padding:6px 14px;cursor:pointer}
+.bar button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+main{max-width:760px;margin:0 auto;padding:16px 16px 120px}
+.ln{margin:0 0 14px;animation:in .4s ease}
+.ln small{display:block;color:var(--muted);font-size:14px}
+.ln.big{font-size:22px;line-height:1.5}
+@keyframes in{from{opacity:0;transform:translateY(6px)}}
+.join{max-width:420px;margin:12vh auto 0;text-align:center}
+.join input{font:inherit;font-size:24px;letter-spacing:4px;text-align:center;text-transform:uppercase;width:100%;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--soft);color:var(--text)}
+.join button{margin-top:12px;font:inherit;padding:10px 24px;border-radius:999px;border:0;background:var(--accent);color:#fff;cursor:pointer}
+.muted{color:var(--muted)}
+.pack{border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-top:20px;background:var(--soft)}
+.pack h2{font-size:18px;margin:0 0 8px}
+.pack h3{font-size:15px;margin:14px 0 4px}
+.pack ul,.pack ol{margin:0;padding-left:20px}
+.err{color:var(--live)}
+#end{height:1px}
+</style>
+</head>
+<body>
+<header><img src="/app/icons/icon-192.png" alt=""><span class="t"><b id="title">Sermon live</b><small id="sub">Zolai GPT</small></span><span id="state"></span></header>
+<div class="bar" id="bar" hidden>
+  <select id="lang" aria-label="Language"></select>
+  <button id="orig" type="button">Original</button>
+  <button id="big" type="button">A+</button>
+  <button id="speak" type="button">🔊 Read aloud</button>
+</div>
+<main id="main"></main>
+<div id="end"></div>
+<script>
+(() => {
+  const $ = (s) => document.querySelector(s);
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  const ui = navigator.language?.startsWith('my') ? 'Burmese' : 'English';
+  const T = (en, my) => (ui === 'Burmese' ? my : en);
+  const params = new URLSearchParams(location.search);
+  const code = (params.get('c') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
+  const store = { get: (k, d) => { try { return localStorage.getItem(k) ?? d; } catch { return d; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch {} } };
+  let lang = params.get('lang') || store.get('zg-room-lang', ''), after = -1, original = store.get('zg-room-orig', '') === '1', big = store.get('zg-room-big', '') === '1', speak = false, timer = 0, follow = true;
+
+  if (code.length !== 6) {
+    $('#main').innerHTML = `<div class="join"><h1>${esc(T('Join a sermon', 'တရားဒေသနာ နားထောင်ရန်'))}</h1><p class="muted">${esc(T('Type the 6-letter code shown in church.', 'ဘုရားကျောင်းမှာ ပြထားတဲ့ စာလုံး ၆ လုံး code ကို ရိုက်ပါ။'))}</p><input id="code" maxlength="6" autocomplete="off" placeholder="ABC234"><br><button id="go">${esc(T('Join', 'ဝင်မယ်'))}</button></div>`;
+    const go = () => { const v = $('#code').value.toUpperCase().replace(/[^A-Z0-9]/g, ''); if (v.length === 6) location.search = '?c=' + v; };
+    $('#go').onclick = go; $('#code').onkeydown = (e) => { if (e.key === 'Enter') go(); };
+    return;
+  }
+
+  addEventListener('scroll', () => { follow = innerHeight + scrollY >= document.body.scrollHeight - 120; }, { passive: true });
+  $('#orig').classList.toggle('on', original);
+  $('#big').classList.toggle('on', big);
+  $('#orig').onclick = () => { original = !original; store.set('zg-room-orig', original ? '1' : ''); $('#orig').classList.toggle('on', original); reset(); };
+  $('#big').onclick = () => { big = !big; store.set('zg-room-big', big ? '1' : ''); $('#big').classList.toggle('on', big); document.querySelectorAll('.ln').forEach((x) => x.classList.toggle('big', big)); };
+  $('#speak').onclick = () => {
+    if (!('speechSynthesis' in window)) { alert(T('This browser cannot read aloud.', 'ဒီ browser က အသံထွက် မဖတ်နိုင်ပါ။')); return; }
+    speak = !speak; $('#speak').classList.toggle('on', speak); if (!speak) speechSynthesis.cancel();
+  };
+  $('#lang').onchange = () => { lang = $('#lang').value; store.set('zg-room-lang', lang); reset(); };
+
+  const voiceCode = { English: 'en', Burmese: 'my', Malay: 'ms', Thai: 'th', Chinese: 'zh', 'Zomi (Tedim)': 'en' };
+  function say(text) {
+    if (!speak || !text) return;
+    const u = new SpeechSynthesisUtterance(text); u.lang = voiceCode[lang] || 'en';
+    const v = speechSynthesis.getVoices().find((x) => x.lang?.toLowerCase().startsWith(u.lang)); if (v) u.voice = v;
+    speechSynthesis.speak(u);
+  }
+  function reset() { after = -1; $('#main').innerHTML = ''; clearTimeout(timer); poll(); }
+
+  async function poll() {
+    let d;
+    try {
+      const r = await fetch(`/api/room/${code}?lang=${encodeURIComponent(lang)}&after=${after}${original ? '&original=1' : ''}`, { cache: 'no-store' });
+      d = await r.json();
+      if (!r.ok) { $('#main').innerHTML = `<p class="err">${esc(d.message || T('Room not found.', 'Room မတွေ့ပါ။'))}</p>`; return; }
+    } catch { timer = setTimeout(poll, 5000); return; }
+    $('#title').textContent = d.title || 'Sermon';
+    $('#sub').textContent = [d.church, 'Zolai GPT'].filter(Boolean).join(' · ');
+    $('#state').innerHTML = d.live ? `<span class="live"><i></i>LIVE</span>` : `<small class="muted">${esc(T('Ended', 'ပြီးဆုံး'))}</small>`;
+    if (!lang || !d.langs.includes(lang)) lang = d.lang;
+    const sel = $('#lang');
+    if (sel.options.length !== d.langs.length) sel.innerHTML = d.langs.map((l) => `<option${l === lang ? ' selected' : ''}>${esc(l)}</option>`).join('');
+    $('#bar').hidden = false; $('#bar').style.top = document.querySelector('header').offsetHeight + 'px';
+    if (after < 0 && !d.lines.length && d.live) $('#main').innerHTML = `<p class="muted" id="wait">${esc(T('Waiting for the preacher…', 'ဟောပြောသူကို စောင့်နေပါတယ်…'))}</p>`;
+    for (const x of d.lines) {
+      $('#wait')?.remove();
+      const p = document.createElement('p'); p.className = 'ln' + (big ? ' big' : '');
+      p.innerHTML = esc(x.text) + (x.src ? `<small>${esc(x.src)}</small>` : '');
+      $('#main').append(p); after = Math.max(after, x.n); say(x.text);
+    }
+    if (d.lines.length && follow) $('#end').scrollIntoView({ behavior: 'smooth' });
+    if (d.pack && !document.querySelector('.pack')) {
+      const k = document.createElement('section'); k.className = 'pack';
+      k.innerHTML = `<h2>${esc(T('Take-home', 'အိမ်ယူသွားရန်'))}</h2>${d.pack.summary ? `<p>${esc(d.pack.summary)}</p>` : ''}` +
+        (d.pack.verses?.length ? `<h3>${esc(T('Verses', 'ကျမ်းချက်များ'))}</h3><ul>${d.pack.verses.map((v) => `<li>${esc(v)}</li>`).join('')}</ul>` : '') +
+        (d.pack.questions?.length ? `<h3>${esc(T('For small groups', 'အုပ်စုလိုက် ဆွေးနွေးရန်'))}</h3><ol>${d.pack.questions.map((v) => `<li>${esc(v)}</li>`).join('')}</ol>` : '');
+      $('#main').append(k);
+    }
+    if (d.live) timer = setTimeout(poll, document.hidden ? 8000 : 2500);
+    else if (!d.pack) timer = setTimeout(poll, 10000);
+  }
+  poll();
+})();
+</script>
+</body>
+</html>
