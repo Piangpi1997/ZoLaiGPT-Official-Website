@@ -1,6 +1,6 @@
 // Zolai GPT web app — screens copied from the Android app: Discover (Thuthak),
 // Bible news + Study library, and Plans & credits.
-import { openView, closeView } from './features.js?v=105';
+import { openView, closeView } from './features.js?v=106';
 let A;
 export function initScreens(helpers) { A = helpers; }
 const $ = (s, r = document) => r.querySelector(s);
@@ -322,6 +322,13 @@ export async function openPlansScreen() {
     const inner = $('.plus-in', body);
     const snow = $('.snow', body); if (snow) for (let i = 0; i < 40; i++) { const f = document.createElement('i'); f.style.cssText = `left:${Math.random() * 100}%;animation-delay:${-Math.random() * 12}s;animation-duration:${8 + Math.random() * 8}s;width:${2 + Math.random() * 4}px;height:${2 + Math.random() * 4}px`; snow.append(f); }
     let timer = 0;
+    /** The success moment: a big tick, at once (the page then shows the new plan). */
+    function paidDone(item) {
+      const ok = document.createElement('div'); ok.className = 'pay-ok';
+      ok.innerHTML = `<div><i>✓</i><b>${esc(L('Payment successful', 'ငွေပေးချေမှု အောင်မြင်ပါပြီ', 'Sum piakna a zo hi'))}</b><p>${esc(item.name)} ${esc(L('is on your account now.', 'ကို သင့် account ထဲ ထည့်ပြီးပါပြီ။', 'na account ah om zo hi.'))}</p></div>`;
+      body.append(ok); ok.onclick = () => ok.remove(); setTimeout(() => ok.remove(), 3500);
+      try { navigator.vibrate?.(30); } catch {}
+    }
     async function load(force) {
       const c = force || !A.credits() ? await A.reloadCredits() : A.credits();
       if (!c) { inner.innerHTML = `<div class="err-box" style="margin-top:80px">${esc(A.t('failed'))}</div>`; return; }
@@ -346,7 +353,7 @@ export async function openPlansScreen() {
         ${(c.packs || []).map((p) => `<button class="topup" data-id="${p.id}"><span><b>${esc(p.name)}</b><small>${p.credits.toLocaleString()} credits · never expire · any plan</small></span><span class="pr">${off ? `<s>${money(p.price, cur)}</s>` : ''}<b>${money(sale(p.price), cur)}</b></span></button>`).join('')}
         ${c.subscription?.status === 'ACTIVE' ? `<div class="subcard"><b>${esc(L('Renews every 30 days', 'ရက် ၃၀ တိုင်း အလိုအလျောက် သက်တမ်းတိုးနေပါတယ်', 'Ni 30 khat ciangin a thak in kizom'))} · ${esc((c.plans || []).find((p) => p.id === c.subscription.item)?.name || c.subscription.item)}</b><small>${esc(L('PayPal charges the plan price each month. Stop any time; the days you paid for stay.', 'PayPal က လစဉ် plan ဈေးကို ဖြတ်ပါမယ်။ ဘယ်အချိန်မဆို ရပ်လို့ရပြီး ပေးပြီးသား ရက်တွေ ကျန်ပါမယ်။', 'PayPal in kha simin plan man la ding hi.'))}</small><button class="stopsub">${esc(L('Stop renewal', 'သက်တမ်းတိုးခြင်း ရပ်မယ်', 'Kizom khawl in'))}</button></div>` : ''}
         ${c.payment?.subscribe && c.subscription?.status !== 'ACTIVE' ? `<label class="monthly"><span><b>${esc(L('Renew every month automatically', 'လစဉ် အလိုအလျောက် သက်တမ်းတိုးမယ်', 'Kha simin amah tawh kizom'))}</b><small>${esc(L('No need to buy again each month. Stop any time.', 'လတိုင်း ပြန်ဝယ်စရာ မလိုပါ။ ဘယ်အချိန်မဆို ရပ်လို့ရပါတယ်။', 'Kha simin lei kik kul lo.'))}</small></span><input type="checkbox" class="monthlybox"></label>` : ''}
-        ${c.payment?.auto ? `<button class="paynow"><b>${esc(L('Pay now with PayPal or card', 'PayPal / Card နဲ့ ချက်ချင်း ပေးမယ်', 'PayPal / card tawh pia in'))}</b><small>${esc(L('Credits are added automatically in a few seconds.', 'ငွေပေးပြီးတာနဲ့ credits အလိုအလျောက် ဝင်ပါမယ်။', 'Credits a kisam in hong lut pah ding hi.'))}</small></button><p class="muted or">${esc(L('or pay with Touch \'n Go below', 'ဒါမှမဟုတ် Touch \'n Go နဲ့ အောက်မှာ ပေးပါ', 'ahih kei leh Touch \'n Go tawh'))}</p>` : ''}
+        ${c.payment?.auto ? `<button class="paynow"><b>${esc(L('Pay now with PayPal or card', 'PayPal / Card နဲ့ ချက်ချင်း ပေးမယ်', 'PayPal / card tawh pia in'))}</b><small>${esc(L('Credits are added automatically in a few seconds.', 'ငွေပေးပြီးတာနဲ့ credits အလိုအလျောက် ဝင်ပါမယ်။', 'Credits a kisam in hong lut pah ding hi.'))}</small></button><div class="pp-inline" hidden></div><p class="muted or">${esc(L('or pay with Touch \'n Go below', 'ဒါမှမဟုတ် Touch \'n Go နဲ့ အောက်မှာ ပေးပါ', 'ahih kei leh Touch \'n Go tawh'))}</p>` : ''}
         <h3 class="ph paystart">${esc(L('How to pay', 'ငွေပေးချေနည်း', 'Bangci pia ding'))}</h3>
         <ol class="steps2"><li><i>1</i><span class="s1"></span></li><li><i>2</i>Pay with Touch 'n Go eWallet or PayPal: scan the QR below, or save it and open it in your banking app.</li><li><i>3</i>Send the payment screenshot on WhatsApp. The message already has your account and plan.</li><li><i>4</i>Your credits are added as soon as the payment is checked (usually within a few hours). Pull this page down or reopen it to see them.</li></ol>
         <div class="glass-tabs dark paytabs"></div><img class="qr-img" alt="Payment QR">
@@ -459,6 +466,33 @@ export async function openPlansScreen() {
         if (btn) btn.disabled = false;
       };
       if ($('.paynow', inner)) $('.paynow', inner).onclick = payNow;
+      // One tap: PayPal / card buttons right here (PayPal's own secure popup), credits added the moment it is paid.
+      const inline = $('.pp-inline', inner);
+      if (inline && c.payment?.paypalClientId) {
+        const swap = () => { const monthly = !!$('.monthlybox', inner)?.checked && plans.includes(chosen); inline.hidden = monthly || !inline.childElementCount; const pn = $('.paynow', inner); if (pn) pn.hidden = !inline.hidden; };
+        $('.monthlybox', inner)?.addEventListener('change', swap);
+        loadPayPal(c.payment.paypalClientId, c.payment.currency || 'USD').then((pp) => {
+          if (!pp || !inline.isConnected) return;
+          pp.Buttons({
+            style: { layout: 'vertical', shape: 'pill', label: 'pay', height: 48 },
+            createOrder: async () => {
+              const r = await A.api('/pay/paypal/create', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ item: chosen.id, from: 'web', inline: true }) });
+              const j = await r.json().catch(() => ({}));
+              if (!r.ok || !j.id) { A.toast(j.message || A.t('failed')); throw new Error('create'); }
+              return j.id;
+            },
+            onApprove: async (data) => {
+              inline.classList.add('busy');
+              const r = await A.api('/pay/paypal/check', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ orderId: data.orderID }) });
+              const j = await r.json().catch(() => ({}));
+              inline.classList.remove('busy');
+              if (j.ok) { paidDone(chosen); await load(true); }
+              else A.toast(j.message || A.t('failed'));
+            },
+            onError: () => A.toast(L('PayPal could not finish. Nothing was charged — please try again.', 'PayPal မပြီးဆုံးပါ။ ငွေ မဖြတ်ပါ — ပြန်စမ်းပါ။', 'PayPal zo thei lo, sum kila lo hi.')),
+          }).render(inline).then(swap).catch(swap);
+        });
+      }
       const stop = $('.stopsub', inner);
       if (stop) stop.onclick = async () => {
         if (!confirm(L('Stop the monthly renewal? Your plan stays until its end date.', 'လစဉ် သက်တမ်းတိုးခြင်းကို ရပ်မလား။ Plan က ကုန်ဆုံးရက်အထိ ဆက်သုံးလို့ရပါတယ်။', 'Kizom khawl ding maw?'))) return;
@@ -486,4 +520,17 @@ export async function openPlansScreen() {
     load(false);
     return () => clearInterval(timer);
   }, 'plus-view');
+}
+
+/** PayPal's checkout script, loaded once (from paypal.com) when the Plans page needs it. */
+let ppScript = null;
+function loadPayPal(clientId, currency) {
+  if (window.paypal?.Buttons) return Promise.resolve(window.paypal);
+  ppScript ||= new Promise((ok) => {
+    const s = document.createElement('script');
+    s.src = `https://www.paypal.com/sdk/js?client-id=${encodeURIComponent(clientId)}&currency=${encodeURIComponent(currency)}&intent=capture&components=buttons&enable-funding=card`;
+    s.onload = () => ok(window.paypal || null); s.onerror = () => { ppScript = null; ok(null); };
+    document.head.append(s);
+  });
+  return ppScript;
 }

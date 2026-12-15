@@ -1910,3 +1910,10 @@ pre.diff .d-eq{color:var(--muted)}
 .rv .lq-old{text-decoration:line-through;color:var(--muted)}
 .rv .lq-fix{width:100%;border-radius:10px;border:1px solid var(--outline,#ddd);padding:8px;font:inherit;background:transparent;color:inherit}
 .rv .lq-a{display:flex;gap:8px;justify-content:flex-end}
+.pp-inline{margin:12px 0 4px;min-height:48px;position:relative}
+.pp-inline.busy{opacity:.5;pointer-events:none}
+.pay-ok{position:fixed;inset:0;z-index:99;display:grid;place-items:center;background:rgba(0,0,0,.55);animation:pokf .2s ease-out}
+.pay-ok>div{background:var(--bg,#fff);color:inherit;border-radius:24px;padding:28px 32px;text-align:center;max-width:320px;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.pay-ok i{display:grid;place-items:center;width:72px;height:72px;margin:0 auto 12px;border-radius:50%;background:#1e8e3e;color:#fff;font-size:40px;font-style:normal;animation:popk .35s cubic-bezier(.2,1.6,.4,1)}
+.pay-ok b{font-size:20px;display:block}.pay-ok p{color:var(--muted);margin:6px 0 0}
+@keyframes popk{from{transform:scale(.3)}to{transform:scale(1)}}@keyframes pokf{from{opacity:0}}
