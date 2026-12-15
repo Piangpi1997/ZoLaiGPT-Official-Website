@@ -7,31 +7,31 @@ import {
   getAuth, onAuthStateChanged, signInWithEmailAndPassword, signInWithPopup,
   GoogleAuthProvider, signOut,
 } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
-import { initFeatures, openLive, openBible, openPdf, closeView, openView, readSSE } from './features.js?v=92';
-import { initScreens, openDiscover, openPlansScreen, prefetchNews } from './screens.js?v=92';
-import { protectMath, restoreMath, renderMath } from './math.js?v=92';
-import { initCode, codeCards } from './code.js?v=92';
-import { openCodingClass } from './coding.js?v=92';
-import { initOffline, openOffline } from './offline.js?v=92';
-import { homeVerse } from './bibleday.js?v=92';
-import { initLearn, teach, suggestBetter } from './learn.js?v=92';
-import { initLiveCards, addCard, cardsNode } from './livecards.js?v=92';
-import { initLens, openLens } from './lens.js?v=92';
-import { initNotebook, openNotebook, pin as pinNote, PIN_IC } from './notebook.js?v=92';
-import { initMemory, openAskChats } from './memory.js?v=92';
-import { initScrubber } from './scrubber.js?v=92';
-import { initMore, openProfile, openGems, openAttach, popMenu, rowSheet, gemAvatar, IC } from './more.js?v=92';
-import { openImageViewer } from './imgedit.js?v=92';
-import { initTabs, renderTabbar, openMore, openCharacters, closeTabPages, currentCharacter, characterId, setOwner, meAvatar, meHandle, meAvatarOn, HUB, openHub } from './tabs.js?v=92';
-import { mountCharacter } from './characters.js?v=92';
-import { initGlass } from './glass.js?v=92';
-import { initStudio, openInterpreter, openPodcast, openCanvas, openVideo, openMusic, openRumorCheck, openDocHelper, openFactCheck, openFamilyTree, openBibleClass, openDictionary } from './studio.js?v=92';
-import { initPlugins, openPlugins, enabledPlugins, afterConnect } from './plugins.js?v=92';
-import { initPlatform, openGemStore, openTeams, openTelegram, openComputer, openAdmin, openMcp, openStudy, activeTeam, isAdmin, shareGem } from './platform.js?v=92';
-import { initUsage, openUsage } from './usage.js?v=92';
-import { stripTerms, takeTerms, markCites, decorate } from './wikilinks.js?v=92';
-import { initLibrary, openLibrary, openProjects, openTeach, keepImage, moveToProject } from './library.js?v=92';
-import { initAgent, learnOn, addMemories, memoryChanged, memorySwitches, syncChanged, chatDeleted, pullAll, runResearch, researchCard, runDueTasks, openTasks, runAgentTask, agentCard, draftCards, followJob, AGENT_TEMPLATES, knowledgeOn, openKnowledge } from './agent.js?v=92';
+import { initFeatures, openLive, openBible, openPdf, closeView, openView, readSSE } from './features.js?v=93';
+import { initScreens, openDiscover, openPlansScreen, prefetchNews } from './screens.js?v=93';
+import { protectMath, restoreMath, renderMath } from './math.js?v=93';
+import { initCode, codeCards } from './code.js?v=93';
+import { openCodingClass } from './coding.js?v=93';
+import { initOffline, openOffline } from './offline.js?v=93';
+import { homeVerse } from './bibleday.js?v=93';
+import { initLearn, teach, suggestBetter } from './learn.js?v=93';
+import { initLiveCards, addCard, cardsNode } from './livecards.js?v=93';
+import { initLens, openLens } from './lens.js?v=93';
+import { initNotebook, openNotebook, pin as pinNote, PIN_IC } from './notebook.js?v=93';
+import { initMemory, openAskChats } from './memory.js?v=93';
+import { initScrubber } from './scrubber.js?v=93';
+import { initMore, openProfile, openGems, openAttach, popMenu, rowSheet, gemAvatar, IC } from './more.js?v=93';
+import { openImageViewer } from './imgedit.js?v=93';
+import { initTabs, renderTabbar, openMore, openCharacters, closeTabPages, currentCharacter, characterId, setOwner, meAvatar, meHandle, meAvatarOn, HUB, openHub } from './tabs.js?v=93';
+import { mountCharacter } from './characters.js?v=93';
+import { initGlass } from './glass.js?v=93';
+import { initStudio, openInterpreter, openPodcast, openCanvas, openVideo, openMusic, openRumorCheck, openDocHelper, openFactCheck, openFamilyTree, openBibleClass, openDictionary } from './studio.js?v=93';
+import { initPlugins, openPlugins, enabledPlugins, afterConnect } from './plugins.js?v=93';
+import { initPlatform, openGemStore, openTeams, openTelegram, openComputer, openAdmin, openMcp, openStudy, activeTeam, isAdmin, shareGem } from './platform.js?v=93';
+import { initUsage, openUsage } from './usage.js?v=93';
+import { stripTerms, takeTerms, markCites, decorate } from './wikilinks.js?v=93';
+import { initLibrary, openLibrary, openProjects, openTeach, keepImage, moveToProject } from './library.js?v=93';
+import { initAgent, learnOn, addMemories, memoryChanged, memorySwitches, syncChanged, chatDeleted, pullAll, runResearch, researchCard, runDueTasks, openTasks, runAgentTask, agentCard, draftCards, followJob, AGENT_TEMPLATES, knowledgeOn, openKnowledge } from './agent.js?v=93';
 
 // Public web client configuration (the same as /assets/js/auth.js) — not a secret.
 const firebaseConfig = {
@@ -633,20 +633,52 @@ function openBranchMap(c) {
   }
   openSheet(w);
 }
+function toggleArchive(c) {
+  const was = c.archived; c.archived = !was; saveChats(); if (c === current && c.archived) openChat(null); renderChatList();
+  // Undo for 5 seconds, as for delete.
+  snack(was ? L3('Moved back to Recent', 'Recent ထဲ ပြန်ရွှေ့ပြီး', 'Recent ah kik koih') : L3('Archived', 'Archive လုပ်ပြီး', 'Koihkhol zo hi'), L3('Undo', 'ပြန်ယူ', 'Lakkik'), () => { c.archived = was; saveChats(); renderChatList(); });
+}
+function togglePin(c) {
+  c.pinned = !c.pinned; saveChats(); renderChatList();
+  toast(c.pinned ? L3('Pinned', 'Pin ထားပြီ', 'Pin zo') : L3('Unpinned', 'Pin ဖြုတ်ပြီ', 'Pin phiat zo'));
+}
+/** Swipe a chat in the list: right to pin, left to archive (with Undo). Long-press still opens the menu. */
+function swipeRow(row, c) {
+  const wrap = el('div', 'ci-wrap');
+  const pinL = el('span', 'ci-act ci-pin', `${IC.pin}<b>${esc(c.pinned ? L3('Unpin', 'Pin ဖြုတ်', 'Pin phiat') : 'Pin')}</b>`);
+  const arcL = el('span', 'ci-act ci-arc', `<b>${esc(L3('Archive', 'Archive', 'Archive'))}</b>${IC.archive}`);
+  wrap.append(pinL, arcL, row);
+  let s = null;
+  row.addEventListener('touchstart', (e) => { const t = e.touches[0]; s = { x: t.clientX, y: t.clientY, on: false, dx: 0 }; }, { passive: true });
+  row.addEventListener('touchmove', (e) => {
+    if (!s) return;
+    const t = e.touches[0], dx = t.clientX - s.x, dy = t.clientY - s.y;
+    if (!s.on) { if (Math.abs(dx) < 14 || Math.abs(dy) > Math.abs(dx)) { if (Math.abs(dy) > 10) s = null; return; } s.on = true; wrap.classList.add('swiping'); }
+    e.stopPropagation(); // keep the menu's own swipe-to-close out of it
+    s.dx = Math.max(-140, Math.min(140, dx));
+    row.style.transform = `translateX(${s.dx}px)`;
+    wrap.dataset.dir = s.dx > 0 ? 'pin' : 'arc'; wrap.classList.toggle('armed', Math.abs(s.dx) > 80);
+  }, { passive: true });
+  row.addEventListener('touchend', (e) => {
+    if (!s?.on) { s = null; return; }
+    e.preventDefault(); e.stopPropagation();
+    const dx = s.dx; s = null;
+    row.style.transition = 'transform .18s'; row.style.transform = '';
+    setTimeout(() => { row.style.transition = ''; wrap.classList.remove('swiping', 'armed'); }, 200);
+    if (Math.abs(dx) > 80) { buzz(10); if (dx > 0) togglePin(c); else toggleArchive(c); }
+  });
+  return wrap;
+}
 function chatActions(c) {
   const fam = branchFamily(c).length;
   return [
     ...(fam > 1 ? [{ icon: I.branch, label: L3(`Branches (${fam})`, `Branch များ (${fam})`, `Zomna (${fam})`), run: () => openBranchMap(c) }] : []),
     { icon: IC.share, label: L3('Share chat', 'Chat မျှဝေ', 'Houlimna hawmsawn'), run: () => shareChat(c) },
     { icon: IC.gear, label: L3('Chat options', 'ဒီ chat ရဲ့ options', 'Houlimna options') + (c.opts && Object.keys(c.opts).length ? ' •' : ''), run: () => chatOptions(c) },
-    { icon: IC.pin, label: c.pinned ? L3('Unpin', 'Pin ဖြုတ်', 'Pin phiat') : 'Pin', run: () => { c.pinned = !c.pinned; saveChats(); renderChatList(); } },
+    { icon: IC.pin, label: c.pinned ? L3('Unpin', 'Pin ဖြုတ်', 'Pin phiat') : 'Pin', run: () => togglePin(c) },
     { icon: IC.edit, label: L3('Rename', 'နာမည်ပြောင်း', 'Min khel'), run: () => { const n = prompt(L3('Rename', 'နာမည်ပြောင်း', 'Min khel'), c.title); if (n && n.trim()) { c.title = n.trim().slice(0, 80); saveChats(); renderChatList(); } } },
     { icon: IC.archive, label: c.project ? L3('Move or remove project', 'Project ပြောင်း', 'Project khel') : L3('Move to project', 'Project ထဲ ရွှေ့', 'Project ah suan'), run: () => moveToProject(c, () => { saveChats(); renderChatList(); if (c === current) { $('#headName').textContent = c.gem ? c.gem.name : 'Zolai GPT'; $('#modelName').hidden = !!c.gem; } }) },
-    { icon: IC.archive, label: c.archived ? L3('Unarchive', 'Archive ဖြုတ်', 'Archive phiat') : 'Archive', run: () => {
-      const was = c.archived; c.archived = !was; saveChats(); if (c === current && c.archived) openChat(null); renderChatList();
-      // Undo for 5 seconds, as for delete.
-      snack(was ? L3('Moved back to Recent', 'Recent ထဲ ပြန်ရွှေ့ပြီး', 'Recent ah kik koih') : L3('Archived', 'Archive လုပ်ပြီး', 'Koihkhol zo hi'), L3('Undo', 'ပြန်ယူ', 'Lakkik'), () => { c.archived = was; saveChats(); renderChatList(); });
-    } },
+    { icon: IC.archive, label: c.archived ? L3('Unarchive', 'Archive ဖြုတ်', 'Archive phiat') : 'Archive', run: () => toggleArchive(c) },
     { icon: IC.trash, label: L3('Delete', 'ဖျက်', 'Phiat'), danger: true, run: () => { const at = chats.indexOf(c); chats = chats.filter((x) => x !== c); saveChats(); if (c === current) openChat(null); renderChatList();
       // Undo instead of a confirm box: the server copy is removed only after 5 seconds.
       const timer = setTimeout(() => chatDeleted(c.id), 5000);
@@ -670,7 +702,7 @@ function renderChatList() {
     row.addEventListener('touchstart', () => { timer = setTimeout(() => { timer = 'fired'; menu(); }, 550); }, { passive: true });
     row.addEventListener('touchend', (e) => { if (timer === 'fired') e.preventDefault(); clearTimeout(timer); });
     row.addEventListener('touchmove', () => clearTimeout(timer), { passive: true });
-    list.append(row);
+    list.append(swipeRow(row, c));
   }
 }
 
@@ -904,6 +936,11 @@ function botNode(m, index) {
     if (m.text) {
       // Save as a file, as in the Android app: subtitles, a ZIP of the code, PDF, Word, Excel.
       const save = btn(I.download, L3('Save as file', 'File အဖြစ် သိမ်း', 'File in khol'), () => popMenu(save, exportItems(m.text)));
+    }
+    // Which model answered and how long it took: "Fast · 2.1s" (⚡ when it came from the answer cache).
+    if (m.ms && m.text) {
+      const name = m.model || (/gpt/i.test(m.used || '') ? 'GPT' : /pro/i.test(m.used || '') ? 'Pro' : /flash/i.test(m.used || '') ? 'Fast' : '');
+      a.append(el('span', 'ans-meta', esc([m.instant ? '⚡' : '', name, (m.ms / 1000).toFixed(m.ms < 10000 ? 1 : 0) + 's'].filter(Boolean).join(' · '))));
     }
     const more = btn(I.dots, 'More', () => {
       const chat = current;
@@ -1165,7 +1202,7 @@ $('#micBtn').onclick = async () => {
       $('#micBtn').classList.remove('rec'); input.placeholder = t('Ask Zolai GPT');
       const rate = ctx.sampleRate; ctx.close().catch(() => {});
       if (!heard) return;
-      const { encodeWav } = await import('./features.js?v=92');
+      const { encodeWav } = await import('./features.js?v=93');
       const form = new FormData();
       form.append('file', new Blob([encodeWav(chunks, rate, 16000)], { type: 'audio/wav' }), 'speech.wav');
       form.append('language', { zom: 'ctd' }[lang] || (AI_LANG[lang] ? lang : 'en'));
@@ -1403,7 +1440,7 @@ async function ask(research = false, agentRun = false, fresh = false, once = nul
         else if (event === 'card') { addCard(bot, d); paint(); }
         else if (event === 'file' || event === 'action') extra(bot, event, d, paint);
         else if (event === 'error') { bot.error = d.message || t('failed'); }
-        else if (event === 'done') { bot.pending = false; updateLast(); }
+        else if (event === 'done') { bot.pending = false; if (Number.isFinite(d.ms)) bot.ms = d.ms; updateLast(); }
         else if (event === 'followups') { bot.followups = d.questions || []; updateLast(); }
         else if (event === 'usage' && credits && Number.isFinite(d.left)) { credits.left = d.left; }
         else if (event === 'memory') addMemories(d.add);
