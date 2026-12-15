@@ -1833,3 +1833,11 @@ a.vrow{text-decoration:none;color:inherit}
 .an-second ul{margin:6px 0 0;padding-left:18px}.an-second li{margin:4px 0}
 .an-acts{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
 .an-note{font-size:13px}
+/* Deep Reason checking pass */
+.ans-check{margin:10px 0 0;padding:10px 12px;border-radius:14px;border:1px solid var(--outline,#ddd);font-size:13.5px;line-height:1.45;display:flex;flex-direction:column;gap:2px}
+.ans-check b{font-weight:600}
+.ans-check span{color:var(--muted)}
+.ans-check.ok b{color:#1e8e3e}
+.ans-check.issue{border-color:#e37400}.ans-check.issue b{color:#e37400}
+.ans-check.wait b{color:var(--muted);font-weight:500;animation:ckp 1.2s ease-in-out infinite}
+@keyframes ckp{50%{opacity:.45}}
