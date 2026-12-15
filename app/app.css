@@ -1917,3 +1917,10 @@ pre.diff .d-eq{color:var(--muted)}
 .pay-ok i{display:grid;place-items:center;width:72px;height:72px;margin:0 auto 12px;border-radius:50%;background:#1e8e3e;color:#fff;font-size:40px;font-style:normal;animation:popk .35s cubic-bezier(.2,1.6,.4,1)}
 .pay-ok b{font-size:20px;display:block}.pay-ok p{color:var(--muted);margin:6px 0 0}
 @keyframes popk{from{transform:scale(.3)}to{transform:scale(1)}}@keyframes pokf{from{opacity:0}}
+.pj-code.busy{opacity:.5;pointer-events:none}
+.pj-code-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.pj-code-acts label{cursor:pointer}
+.pj-files summary{cursor:pointer;color:var(--muted);margin-top:6px}
+.pj-f{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid var(--outline,#eee)}
+.pj-f span{display:flex;flex-direction:column;min-width:0}.pj-f b{font:500 13px ui-monospace,monospace;overflow-wrap:anywhere}.pj-f small{color:var(--muted)}
+.pj-f button{color:var(--muted);padding:4px 8px}

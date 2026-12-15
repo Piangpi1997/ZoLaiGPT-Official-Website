@@ -1,8 +1,8 @@
 // Images (your library) and Projects for the web app, like the Android app.
 // Images live in this browser's IndexedDB (they are too big for localStorage);
 // projects live in localStorage, and a project's chats are ordinary chats tagged with it.
-import { openView, closeView } from './features.js?v=106';
-import { openImageViewer } from './imgedit.js?v=106';
+import { openView, closeView } from './features.js?v=107';
+import { openImageViewer } from './imgedit.js?v=107';
 
 let A = {};
 export function initLibrary(helpers) { A = helpers; }
@@ -159,6 +159,7 @@ function openProject(p) {
           <button class="pj-more" aria-label="More">${SV(IC.dots)}</button></div>
         <button class="pj-start">${SV(IC.chat)} ${esc(L('New chat in this project', 'ဒီ project ထဲမှာ chat အသစ်', 'Hih project ah houlimna thak'))}</button>
         <div class="pj-card"><div class="pj-card-h"><b>${esc(L('Instructions', 'ညွှန်ကြားချက်', 'Thuhilh'))}</b><button class="pj-edit">${SV(IC.edit)} ${esc(L('Edit', 'ပြင်', 'Khel'))}</button></div><p class="pj-ins-t"></p></div>
+        <div class="pj-lbl">${esc(L('Code', 'Code ဖိုင်များ', 'Code'))}</div><div class="pj-card pj-code"><p class="muted">…</p></div>
         <div class="pj-lbl">${esc(L('Chats', 'Chats', 'Houlimna'))}</div><div class="pj-chats"></div></div>`;
       body.querySelector('.pj-head b').textContent = p.name;
       body.querySelector('.pj-ins-t').textContent = p.instructions || L('No instructions yet. Add some so every chat here knows the context.', 'ညွှန်ကြားချက် မရှိသေးပါ။', 'Thuhilh om nai lo.');
@@ -170,6 +171,7 @@ function openProject(p) {
         for (const c of A.chats?.() || []) if (c.project === p.id) { delete c.project; c.gem = null; }
         A.chatsChanged?.(); openProjects();
       };
+      codeCard(p, body.querySelector('.pj-code'));
       const box = body.querySelector('.pj-chats');
       if (!chats.length) box.innerHTML = `<div class="pj-none">${esc(L('No chats here yet. Start one above, or move a chat here from its menu.', 'Chat မရှိသေးပါ။ အပေါ်က စတင်ပါ၊ ဒါမှမဟုတ် chat menu ကနေ ရွှေ့ပါ။', 'Houlimna om nai lo.'))}</div>`;
       for (const c of chats) {
@@ -300,7 +302,7 @@ export function openTeach() {
       rec = { stop: async () => {
         rec = null; proc.disconnect(); stream.getTracks().forEach((t) => t.stop());
         const rate = ctx.sampleRate; ctx.close().catch(() => {});
-        const { encodeWav } = await import('./features.js?v=106');
+        const { encodeWav } = await import('./features.js?v=107');
         const buf = encodeWav(chunks, rate, 16000);
         const problem = quality(buf);
         if (problem) { stage = 'ready'; msg = problem; wav = null; }
@@ -383,4 +385,25 @@ export function openReview() {
     };
     load();
   });
+}
+
+/** The project's code (project cache): upload a ZIP or files once; each question then reads only the files that matter. */
+function codeCard(p, box) {
+  const id = String(p.id).replace(/[^\w-]/g, '').slice(0, 80);
+  const call = async (method, b) => { const r = await A.api('/projects/' + id, { method, ...(b ? { headers: { 'content-type': 'application/json' }, body: JSON.stringify(b) } : {}) }); const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.message || 'Failed'); return j; };
+  const paint = (d) => {
+    const files = d.files || [];
+    box.innerHTML = `<p class="muted">${esc(files.length
+      ? L(`${files.length} files · ${Math.round((d.total || 0) / 1000)}k characters. Each question reads only the files that matter.`, `ဖိုင် ${files.length} ခု · စာလုံး ${Math.round((d.total || 0) / 1000)}k။ မေးတိုင်း သက်ဆိုင်တဲ့ ဖိုင်တွေကိုပဲ ဖတ်ပါမယ်။`, `File ${files.length}.`)
+      : L('Add your code (a ZIP or files) once. Every chat in this project then knows it and reads only the files each question needs. .env, keys and build folders are left out.', 'Code (ZIP ဒါမှမဟုတ် ဖိုင်များ) ကို တစ်ခါ ထည့်ပါ။ ဒီ project ထဲက chat တိုင်းက သိပြီး မေးခွန်းအလိုက် လိုတဲ့ ဖိုင်ပဲ ဖတ်ပါမယ်။ .env၊ key နဲ့ build folder တွေ မပါပါ။', 'Na code koih in.'))}</p>
+      ${d.skipped ? `<p class="muted">${esc(L(`${d.skipped} files left out (not code, too big or secret).`, `ဖိုင် ${d.skipped} ခု မထည့်ပါ (code မဟုတ်/ကြီးလွန်း/လျှို့ဝှက်)။`, `File ${d.skipped} koih lo.`))}</p>` : ''}
+      <details class="pj-files"${files.length ? '' : ' hidden'}><summary>${esc(L('Files', 'ဖိုင်များ', 'File te'))}</summary>${files.map((f) => `<div class="pj-f"><span><b>${esc(f.path)}</b><small>${esc(f.symbols.slice(0, 6).join(', '))}</small></span><button data-p="${esc(f.path)}" aria-label="Remove">✕</button></div>`).join('')}</details>
+      <div class="pj-code-acts"><label class="btn dark">${esc(files.length ? L('Replace with a ZIP', 'ZIP နဲ့ အစားထိုး', 'ZIP tawh laih') : L('Upload a ZIP', 'ZIP တင်', 'ZIP koih'))}<input type="file" accept=".zip" hidden class="pj-zip"></label><label class="btn">${esc(L('Add files', 'ဖိုင် ထည့်', 'File guang'))}<input type="file" multiple hidden class="pj-add-f"></label>${files.length ? `<button class="btn pj-clear">${esc(L('Remove all', 'အားလုံး ဖယ်', 'Khempeuh paikhia'))}</button>` : ''}</div>`;
+    const busy = async (fn) => { box.classList.add('busy'); try { paint(await fn()); A.toast(L('Project code saved', 'Project code သိမ်းပြီး', 'Code khol zo')); } catch (e) { A.toast(e.message); box.classList.remove('busy'); } box.classList.remove('busy'); };
+    box.querySelector('.pj-zip').onchange = (e) => { const f = e.target.files[0]; if (!f) return; if (f.size > 10e6) { A.toast(L('ZIP is too big (10 MB max).', 'ZIP ကြီးလွန်း (10 MB အထိ)။', 'ZIP a lian lua.')); return; } busy(async () => { const b64 = await new Promise((ok) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.readAsDataURL(f); }); return call('PUT', { zip: b64 }); }); };
+    box.querySelector('.pj-add-f').onchange = (e) => { const list = [...e.target.files].filter((f) => f.size < 200e3); if (!list.length) return; busy(async () => call('POST', { files: await Promise.all(list.map(async (f) => ({ path: f.webkitRelativePath || f.name, text: await f.text() }))) })); };
+    box.querySelector('.pj-clear')?.addEventListener('click', () => { if (confirm(L('Remove all code from this project?', 'Project ထဲက code အားလုံး ဖယ်မလား?', 'Code khempeuh paikhia ding maw?'))) busy(() => call('DELETE')); });
+    box.querySelectorAll('.pj-f button').forEach((b) => { b.onclick = () => busy(async () => { const r = await A.api(`/projects/${id}/file?path=${encodeURIComponent(b.dataset.p)}`, { method: 'DELETE' }); return r.json(); }); });
+  };
+  call('GET').then(paint).catch(() => paint({ files: [] }));
 }
