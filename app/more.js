@@ -1,8 +1,8 @@
 // Zolai GPT web app — Profile (settings), Gems, the "+" attach sheet and the
 // chat menus, as in the Android app.
-import { improveOn, openMyData } from './learn.js?v=99';
-import { openView, closeView } from './features.js?v=99';
-import { openGemStore, shareGem } from './platform.js?v=99';
+import { improveOn, openMyData } from './learn.js?v=100';
+import { openView, closeView } from './features.js?v=100';
+import { openGemStore, shareGem } from './platform.js?v=100';
 let A;
 export function initMore(helpers) { A = helpers; }
 const $ = (s, r = document) => r.querySelector(s);
@@ -252,7 +252,7 @@ export function openProfile() {
         <div class="pg-sec">${esc(L('Data and privacy', 'Data နဲ့ ကိုယ်ရေး', 'Data le kidalna'))}</div>
         <div class="pgroup">${row(IC.shield, L('Help improve Zolai GPT', 'Zolai GPT ကို ကူညီ', 'Zolai GPT huh'), improveOn() ? L('On', 'ဖွင့်', 'On') : L('Off', 'ပိတ်', 'Off'), 'improve')}${row(IC.bookmark, L('Export my data', 'ကိုယ့် data ထုတ်ယူ', 'Ka data la khia'), 'JSON', 'export')}${row(IC.shield, L('Privacy & terms', 'Privacy နဲ့ စည်းကမ်း', 'Privacy leh thukhun'), '', 'privacy')}</div>
         <div class="pg-sec">${esc(L('Help', 'အကူအညီ', 'Huhna'))}</div>
-        <div class="pgroup">${row(IC.help, L('Help centre', 'အကူအညီ', 'Huhna mun'), '', 'help')}${row(IC.info, L("What's new", 'အသစ်တွေ', 'A thak te'), 'v99', 'news')}${row(IC.phone, 'Android app', '4.6.0', 'android')}${row(IC.info, 'About Zolai GPT', 'Web · 4.1', 'about')}</div>
+        <div class="pgroup">${row(IC.help, L('Help centre', 'အကူအညီ', 'Huhna mun'), '', 'help')}${row(IC.info, L("What's new", 'အသစ်တွေ', 'A thak te'), 'v100', 'news')}${row(IC.phone, 'Android app', '4.6.0', 'android')}${row(IC.info, 'About Zolai GPT', 'Web · 4.1', 'about')}</div>
         <div class="pgroup">${row(IC.out, L('Sign out', 'ထွက်မယ်', 'Paikhia'), '', 'out').replace('class="prow"', 'class="prow danger"')}</div>
       </div>`;
       // Settings search: hide rows that do not match, and groups left empty.
@@ -330,6 +330,7 @@ function meCard(c) {
 function whatsNew() {
   const w = document.createElement('div');
   const items = [
+    ['v100', L('Regenerate with another engine: tap ↻ under an answer and choose Deep Reason, the Council or Insight for just that answer — your usual engine stays as it is.', 'တခြား engine နဲ့ ပြန်ဖြေ: အဖြေအောက်က ↻ ကို နှိပ်ပြီး Deep Reason၊ Council ဒါမှမဟုတ် Insight ကို ဒီအဖြေတစ်ခုအတွက်ပဲ ရွေးလို့ရပြီ။', 'Engine dang tawh dawng kik thei.')],
     ['v99', L('New Council engine: three experts — Expert, Critic and Practical — answer your question first, then one balanced answer weighs them and ends with a verdict. Open "Council notes" under the answer to see what each said.', 'Council engine အသစ်: Expert၊ Critic၊ Practical ကျွမ်းကျင်သူ ၃ ယောက် အရင်ဖြေပြီး သူတို့ အမြင်တွေကို ချိန်ဆကာ အဖြေတစ်ခုတည်းနဲ့ ဆုံးဖြတ်ချက် ပေးတယ်။ အဖြေအောက်က "ကောင်စီ မှတ်ချက်များ" မှာ တစ်ယောက်ချင်းစီ ဘာပြောလဲ ကြည့်လို့ရတယ်။', 'Council engine thak.')],
     ['v98', L('Studio brief: under a Nano Banana Pro picture, open "Studio brief" to see the art direction the Studio engine wrote for it — edit it and redraw, or copy it.', 'Studio brief: Nano Banana Pro ပုံအောက်မှာ Studio engine ရေးပေးခဲ့တဲ့ ပုံဆွဲ prompt ကို ဖွင့်ကြည့်ပြီး ပြင်ဆွဲ ဒါမှမဟုတ် copy လုပ်လို့ရပြီ။', 'Studio brief en in khel thei.')],
     ['v97', L('Auto engine: it picks Deep Reason for maths, code and decisions, Insight for "why" and big questions, and Standard for the rest. When Deep Reason\'s check finds a problem, tap "Fix the answer".', 'Auto engine: သင်္ချာ/code/ဆုံးဖြတ်ချက် ဆို Deep Reason၊ "ဘာကြောင့်" လို မေးခွန်းကြီးတွေဆို Insight၊ ကျန်တာ ပုံမှန် ကို ကိုယ်တိုင် ရွေးပေးတယ်။ Deep Reason စစ်ဆေးမှုက အမှားတွေ့ရင် "အဖြေကို ပြင်ပေး" ကို နှိပ်ပါ။', 'Auto engine le "Dawnna khel".')],
