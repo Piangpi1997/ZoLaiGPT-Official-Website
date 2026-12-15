@@ -1,8 +1,8 @@
 // Zolai GPT web app — Profile (settings), Gems, the "+" attach sheet and the
 // chat menus, as in the Android app.
-import { improveOn, openMyData } from './learn.js?v=103';
-import { openView, closeView } from './features.js?v=103';
-import { openGemStore, shareGem } from './platform.js?v=103';
+import { improveOn, openMyData } from './learn.js?v=104';
+import { openView, closeView } from './features.js?v=104';
+import { openGemStore, shareGem } from './platform.js?v=104';
 let A;
 export function initMore(helpers) { A = helpers; }
 const $ = (s, r = document) => r.querySelector(s);
@@ -252,7 +252,7 @@ export function openProfile() {
         <div class="pg-sec">${esc(L('Data and privacy', 'Data နဲ့ ကိုယ်ရေး', 'Data le kidalna'))}</div>
         <div class="pgroup">${row(IC.shield, L('Help improve Zolai GPT', 'Zolai GPT ကို ကူညီ', 'Zolai GPT huh'), improveOn() ? L('On', 'ဖွင့်', 'On') : L('Off', 'ပိတ်', 'Off'), 'improve')}${row(IC.bookmark, L('Export my data', 'ကိုယ့် data ထုတ်ယူ', 'Ka data la khia'), 'JSON', 'export')}${row(IC.shield, L('Privacy & terms', 'Privacy နဲ့ စည်းကမ်း', 'Privacy leh thukhun'), '', 'privacy')}</div>
         <div class="pg-sec">${esc(L('Help', 'အကူအညီ', 'Huhna'))}</div>
-        <div class="pgroup">${row(IC.help, L('Help centre', 'အကူအညီ', 'Huhna mun'), '', 'help')}${row(IC.info, L("What's new", 'အသစ်တွေ', 'A thak te'), 'v102', 'news')}${row(IC.phone, 'Android app', '4.6.0', 'android')}${row(IC.info, 'About Zolai GPT', 'Web · 4.1', 'about')}</div>
+        <div class="pgroup">${row(IC.help, L('Help centre', 'အကူအညီ', 'Huhna mun'), '', 'help')}${row(IC.info, L("What's new", 'အသစ်တွေ', 'A thak te'), 'v104', 'news')}${row(IC.phone, 'Android app', '4.6.0', 'android')}${row(IC.info, 'About Zolai GPT', 'Web · 4.1', 'about')}</div>
         <div class="pgroup">${row(IC.out, L('Sign out', 'ထွက်မယ်', 'Paikhia'), '', 'out').replace('class="prow"', 'class="prow danger"')}</div>
       </div>`;
       // Settings search: hide rows that do not match, and groups left empty.
@@ -330,6 +330,7 @@ function meCard(c) {
 function whatsNew() {
   const w = document.createElement('div');
   const items = [
+    ['v104', L('Elder Voice Line (More › Elder Voice Line): parents and grandparents who do not type can talk to Zolai GPT. Send a voice note to the Telegram bot and it answers in words and by voice; when the phone line is on, add their numbers and they simply call. Also: if your email is not verified yet, the chat now has "Send the email again" and "I\'ve verified" buttons.', 'သက်ကြီး အသံ Line (More › သက်ကြီး အသံ Line): စာမရိုက်တတ်တဲ့ မိဘ၊ အဘိုးအဘွားတွေ Zolai GPT နဲ့ စကားပြောနိုင်ပြီ။ Telegram bot ကို voice ပို့ရင် စာရော အသံရော ပြန်ဖြေမယ်။ ဖုန်း line ဖွင့်ထားရင် သူတို့ နံပါတ်ကို ထည့်ပေးရုံနဲ့ ဖုန်းခေါ်ပြီး ပြောလို့ရမယ်။ နောက်ပြီး email verify မလုပ်ရသေးရင် chat ထဲမှာ "Email ပြန်ပို့" နဲ့ "Verify လုပ်ပြီးပြီ" ခလုတ်တွေ ပါလာပြီ။', 'Upa te aw line: Pu le Pi te in Zolai GPT tawh pau thei uh hi.')],
     ['v102', L('Code you can trust: when an answer has Python, Zolai GPT runs it in a sandbox first and shows whether it works (and the output). If it fails, it makes the smallest fix, runs it again and shows exactly what changed. When you paste code to fix, "Changes to your code" shows the edits line by line.', 'ယုံရတဲ့ code: အဖြေထဲ Python ပါရင် sandbox ထဲ အရင် run ကြည့်ပြီး အလုပ်လုပ်/မလုပ်နဲ့ output ကို ပြမယ်။ Error တက်ရင် အနည်းဆုံး ပြင်ပြီး ပြန် run ကာ ဘာပြင်လဲ ပြမယ်။ Code ထည့်ပြီး ပြင်ခိုင်းရင် "သင့် code မှာ ပြင်ထားတာ" မှာ တစ်ကြောင်းချင်း ကြည့်နိုင်တယ်။', 'Python code sandbox ah tawh masa a, a khial leh khel hi.')],
     ['v101', L('Sermon Live Room (More › Sermon Live Room): preach in Zomi, Burmese or English and the congregation scans a QR code to read it live in their own language — Burmese, English, Malay, Thai, Chinese or Zomi — with no sign-in, and can listen with their phone voice. At the end everyone gets a summary, the verses and small-group questions.', 'တရားဒေသနာ Live Room (More › တရားဒေသနာ Live): ဇိုမီ/မြန်မာ/အင်္ဂလိပ်လို ဟောရင် ပရိသတ်က QR scan ဖတ်ပြီး ကိုယ့်ဘာသာ (မြန်မာ၊ အင်္ဂလိပ်၊ မလေး၊ ထိုင်း၊ တရုတ်၊ ဇိုမီ) နဲ့ တိုက်ရိုက် ဖတ်/နားထောင်နိုင်တယ် — sign in မလို။ ပြီးရင် အကျဉ်းချုပ်၊ ကျမ်းချက်၊ အုပ်စု မေးခွန်းတွေ ရမယ်။', 'Thugenna Live Room: QR scan in amau pau in sim thei uh hi.')],
     ['v100', L('Regenerate with another engine: tap ↻ under an answer and choose Deep Reason, the Council or Insight for just that answer — your usual engine stays as it is.', 'တခြား engine နဲ့ ပြန်ဖြေ: အဖြေအောက်က ↻ ကို နှိပ်ပြီး Deep Reason၊ Council ဒါမှမဟုတ် Insight ကို ဒီအဖြေတစ်ခုအတွက်ပဲ ရွေးလို့ရပြီ။', 'Engine dang tawh dawng kik thei.')],
