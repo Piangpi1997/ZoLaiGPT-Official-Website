@@ -1,7 +1,7 @@
 // Zolai GPT web app — screens copied from the Android app: Discover (Thuthak),
 // Bible news + Study library, and Plans & credits.
-import { openView, closeView } from './features.js?v=118';
-import { tngButton } from './tng.js?v=118';
+import { openView, closeView } from './features.js?v=119';
+import { tngButton } from './tng.js?v=119';
 let A;
 export function initScreens(helpers) { A = helpers; }
 const $ = (s, r = document) => r.querySelector(s);
@@ -27,6 +27,11 @@ function newsCached(cat) {
   return null;
 }
 const inflight = new Map();
+// News feeds sometimes send HTML in titles and summaries ("<p>…</p><ul><li>"); show plain text.
+function plainText(t) {
+  if (!t || !/[<&]/.test(t)) return t || '';
+  return (new DOMParser().parseFromString(t, 'text/html').body.textContent || '').replace(/\s+/g, ' ').trim();
+}
 export function fetchNews(cat) {
   const key = cat + '|' + newsLang();
   if (inflight.has(key)) return inflight.get(key);
@@ -77,6 +82,7 @@ export function openDiscover(bible = false) {
       } catch (e) { if (!hit && want === cur) list.innerHTML = `<div class="err-box">${esc(e.message)}</div>`; }
     }
     function render(stories) {
+      stories = stories.map(s => ({ ...s, title: plainText(s.title), summary: plainText(s.summary) }));
       if (!stories.length) { list.innerHTML = `<p class="muted" style="text-align:center;padding:40px 0">${esc(L('No stories right now.', 'သတင်း မရှိသေးပါ။', 'Thu om nai lo hi.'))}</p>`; return; }
       list.innerHTML = '';
       // "Today in 60 seconds": the top stories as swipeable cards, plus one short audio briefing.

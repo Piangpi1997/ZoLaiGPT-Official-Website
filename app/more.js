@@ -1,13 +1,13 @@
 // Zolai GPT web app — Profile (settings), Gems, the "+" attach sheet and the
 // chat menus, as in the Android app.
-import { improveOn, openMyData } from './learn.js?v=118';
-import { PET_CHOICES, petChoice, setPetChoice } from './pet.js?v=118';
-import { openView, closeView } from './features.js?v=118';
-import { openGemStore, shareGem } from './platform.js?v=118';
+import { improveOn, openMyData } from './learn.js?v=119';
+import { PET_CHOICES, petChoice, setPetChoice } from './pet.js?v=119';
+import { openView, closeView } from './features.js?v=119';
+import { openGemStore, shareGem } from './platform.js?v=119';
 let A;
 export function initMore(helpers) { A = helpers; }
 // Shown in Profile (keep in step with sw.js VERSION and the Android versionName).
-const WEB_VERSION = 'v118', ANDROID_VERSION = '4.8.0';
+const WEB_VERSION = 'v119', ANDROID_VERSION = '4.8.2';
 const $ = (s, r = document) => r.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const L = (en, my, zom) => ({ en, my, zom })[A.lang()] || en;
@@ -288,7 +288,7 @@ export function openProfile() {
       else if (r === 'export') exportData();
       else if (r === 'improve') openMyData(draw);
       else if (r === 'news') whatsNew();
-      else if (r === 'teach') { closeView(); import('./library.js?v=118').then((m) => m.openTeach()); }
+      else if (r === 'teach') { closeView(); import('./library.js?v=119').then((m) => m.openTeach()); }
       else if (r === 'family') openFamily(draw);
       else if (r === 'pers') pick(L('AI personality', 'AI ပုံစံ', 'AI ziadan'), PERS.map((k) => [k, persLabel(k)]), v('zgapp-personality', 'Default'), (k) => store.set('zgapp-personality', k));
       else if (r === 'lens') { store.set('zgapp-lens', !v('zgapp-lens', true)); draw(); }
@@ -335,6 +335,7 @@ function meCard(c) {
 function whatsNew() {
   const w = document.createElement('div');
   const items = [
+    ['v119', L("Fixes: news summaries no longer show code like <p> or <li> — just clean text.", "ပြင်ဆင်ချက်: သတင်းအကျဉ်းတွေမှာ <p>၊ <li> လို code တွေ မပေါ်တော့ဘဲ စာသက်သက်ပဲ ပြပါပြီ။", "Thu tomkimnate ah <p>, <li> bang code kilang nawn lo hi.")],
     ['v118', L("Pay with Touch 'n Go in one tap: on the plans page, tap Open Touch 'n Go. It saves the QR to your phone and opens the TNG app — then Scan › Gallery › pick the QR and pay.", "Touch 'n Go နဲ့ တစ်ချက်တည်း ပေးလို့ရပြီ: Plans စာမျက်နှာမှာ Touch 'n Go ဖွင့်မယ် ကို နှိပ်ပါ။ QR ကို ဖုန်းထဲ သိမ်းပြီး TNG app ကို ဖွင့်ပေးမယ် — Scan › Gallery › QR ကို ရွေးပြီး ပေးပါ။", "Touch 'n Go tawh khat bek nek in pia thei.")],
     ['v117', L('Your pet grows with you: chatting, reading the Bible and practising Zomi words give it XP (up to 60 a day) and it levels up from New friend to Family. Days in a row make a streak, with a free freeze each week. Tap the pet › Bond & streak › Practice words for daily Zomi word cards.', 'Pet က သင်နဲ့အတူ ကြီးလာမယ်: Chat၊ ကျမ်းစာဖတ်တာ၊ Zomi စကားလုံး လေ့ကျင့်တာက XP ပေးပြီး (တစ်ရက် 60 အထိ) Level တက်လာမယ်။ ရက်ဆက်တိုက် သုံးရင် Streak ရမယ်၊ အပတ်တိုင်း Freeze တစ်ခု ရမယ်။ Pet ကို နှိပ် › ရင်းနှီးမှု နဲ့ Streak › စကားလုံး လေ့ကျင့် မှာ နေ့စဉ် Zomi စကားလုံးကတ်တွေ ရှိတယ်။', 'Pet in nang tawh khang hi.')],
     ['v116', L('Web and Android match more closely: code blocks are dark with line numbers and have Run, Explain, Download, Share and Copy; "Teach Zolai GPT Zomi" is in Profile.', 'Web နဲ့ Android ပိုတူသွားပါပြီ: Code block တွေက အမည်းရောင်၊ လိုင်းနံပါတ်နဲ့ Run၊ Explain၊ Download၊ Share၊ Copy ပါပါတယ်။ Profile မှာ "Teach Zolai GPT Zomi" ပါပါပြီ။', 'Web le Android kibang zaw hi.')],
