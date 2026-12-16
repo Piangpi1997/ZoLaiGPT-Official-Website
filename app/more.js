@@ -1,11 +1,13 @@
 // Zolai GPT web app — Profile (settings), Gems, the "+" attach sheet and the
 // chat menus, as in the Android app.
-import { improveOn, openMyData } from './learn.js?v=115';
-import { PET_CHOICES, petChoice, setPetChoice } from './pet.js?v=115';
-import { openView, closeView } from './features.js?v=115';
-import { openGemStore, shareGem } from './platform.js?v=115';
+import { improveOn, openMyData } from './learn.js?v=116';
+import { PET_CHOICES, petChoice, setPetChoice } from './pet.js?v=116';
+import { openView, closeView } from './features.js?v=116';
+import { openGemStore, shareGem } from './platform.js?v=116';
 let A;
 export function initMore(helpers) { A = helpers; }
+// Shown in Profile (keep in step with sw.js VERSION and the Android versionName).
+const WEB_VERSION = 'v116', ANDROID_VERSION = '4.7.5';
 const $ = (s, r = document) => r.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const L = (en, my, zom) => ({ en, my, zom })[A.lang()] || en;
@@ -253,7 +255,7 @@ export function openProfile() {
         <div class="pg-sec">${esc(L('Data and privacy', 'Data နဲ့ ကိုယ်ရေး', 'Data le kidalna'))}</div>
         <div class="pgroup">${row(IC.shield, L('Help improve Zolai GPT', 'Zolai GPT ကို ကူညီ', 'Zolai GPT huh'), improveOn() ? L('On', 'ဖွင့်', 'On') : L('Off', 'ပိတ်', 'Off'), 'improve')}${row(IC.bookmark, L('Export my data', 'ကိုယ့် data ထုတ်ယူ', 'Ka data la khia'), 'JSON', 'export')}${row(IC.shield, L('Privacy & terms', 'Privacy နဲ့ စည်းကမ်း', 'Privacy leh thukhun'), '', 'privacy')}</div>
         <div class="pg-sec">${esc(L('Help', 'အကူအညီ', 'Huhna'))}</div>
-        <div class="pgroup">${row(IC.help, L('Help centre', 'အကူအညီ', 'Huhna mun'), '', 'help')}${row(IC.info, L("What's new", 'အသစ်တွေ', 'A thak te'), 'v108', 'news')}${row(IC.phone, 'Android app', '4.6.0', 'android')}${row(IC.info, 'About Zolai GPT', 'Web · 4.1', 'about')}</div>
+        <div class="pgroup">${row(IC.help, L('Help centre', 'အကူအညီ', 'Huhna mun'), '', 'help')}${row(IC.voice, L('Teach Zolai GPT Zomi', 'Zolai GPT ကို Zomi သင်ပေး', 'Zolai GPT Zomi hilh'), L('Give your voice', 'သင့်အသံ ပေး', 'Na aw pia in'), 'teach')}${row(IC.info, L("What's new", 'အသစ်တွေ', 'A thak te'), WEB_VERSION, 'news')}${row(IC.phone, 'Android app', ANDROID_VERSION, 'android')}${row(IC.info, 'About Zolai GPT', 'Web · 4.1', 'about')}</div>
         <div class="pgroup">${row(IC.out, L('Sign out', 'ထွက်မယ်', 'Paikhia'), '', 'out').replace('class="prow"', 'class="prow danger"')}</div>
       </div>`;
       // Settings search: hide rows that do not match, and groups left empty.
@@ -286,6 +288,7 @@ export function openProfile() {
       else if (r === 'export') exportData();
       else if (r === 'improve') openMyData(draw);
       else if (r === 'news') whatsNew();
+      else if (r === 'teach') { closeView(); import('./library.js?v=116').then((m) => m.openTeach()); }
       else if (r === 'family') openFamily(draw);
       else if (r === 'pers') pick(L('AI personality', 'AI ပုံစံ', 'AI ziadan'), PERS.map((k) => [k, persLabel(k)]), v('zgapp-personality', 'Default'), (k) => store.set('zgapp-personality', k));
       else if (r === 'lens') { store.set('zgapp-lens', !v('zgapp-lens', true)); draw(); }
@@ -332,6 +335,7 @@ function meCard(c) {
 function whatsNew() {
   const w = document.createElement('div');
   const items = [
+    ['v116', L('Web and Android match more closely: code blocks are dark with line numbers and have Run, Explain, Download, Share and Copy; "Teach Zolai GPT Zomi" is in Profile.', 'Web နဲ့ Android ပိုတူသွားပါပြီ: Code block တွေက အမည်းရောင်၊ လိုင်းနံပါတ်နဲ့ Run၊ Explain၊ Download၊ Share၊ Copy ပါပါတယ်။ Profile မှာ "Teach Zolai GPT Zomi" ပါပါပြီ။', 'Web le Android kibang zaw hi.')],
     ['v114', L('Tap your pet (or its ✏️) for Change avatar, Edit name and Change voice, as in Muse. Verse of the day is a card, as on Android.', 'Pet (သို့) ✏️ ကို နှိပ်ရင် Avatar ပြောင်း၊ နာမည် ပြင်၊ အသံ ပြောင်း လုပ်လို့ရပါပြီ။ ယနေ့ ကျမ်းချက်က Android လို ကတ်ပုံစံ ဖြစ်ပါပြီ။', 'Na pet hen in.')],
     ['v111', L('Your pet now sits at the top of the chat in a round window, with its name and what it is doing under it (is coding, is reading the Bible, is thinking…). HTML code has a ▶ Run button, as on Android. The character tab is gone from the bottom bar: open characters from the menu or by tapping the pet.', 'Pet က Chat အပေါ် အလယ်မှာ ဝိုင်းလေးထဲ ရှိနေပြီး နာမည်နဲ့ လုပ်နေတာ (Code ရေးနေတယ်၊ ကျမ်းစာ ဖတ်နေတယ်၊ စဉ်းစားနေတယ်…) ကို အောက်မှာ ပြပါတယ်။ HTML code မှာ Android လိုပဲ ▶ Run ခလုတ် ပါပါပြီ။', 'Pet in chat tung ah a om hi.')],
     ['v110', L('All characters are now fluffy 3D pets: Zozo, Pumpum, Lavi, Mintu, Bubu, Sunny, Koko, Rosy and Puffy, plus Star, Cloud, Bean and Puff. In Live your character listens, thinks and moves its mouth as it talks. Any of them can also be your pet in the chat.', 'Character အားလုံး Fluffy 3D Pet ဖြစ်သွားပါပြီ: Zozo, Pumpum, Lavi, Mintu, Bubu, Sunny, Koko, Rosy, Puffy နဲ့ Star, Cloud, Bean, Puff။ Live မှာ နားထောင်၊ တွေးပြီး ပြောတဲ့အခါ ပါးစပ် လှုပ်ပါတယ်။ ဘယ်တစ်ကောင်မဆို chat ထဲက Pet အဖြစ် ရွေးလို့ ရပါတယ်။', 'Character te khempeuh 3D pet suak hi.')],

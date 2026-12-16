@@ -9,6 +9,7 @@ const IC = {
   dl: S('<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>'),
   run: S('<path d="M8 5v14l11-7z"/>'),
   eye: S('<path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/>'),
+  share: S('<circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"/>'),
   ask: S('<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/>'),
 };
 const EXT = { javascript: 'js', js: 'js', typescript: 'ts', ts: 'ts', python: 'py', py: 'py', html: 'html', css: 'css', json: 'json', kotlin: 'kt', java: 'java', bash: 'sh', sh: 'sh', shell: 'sh', sql: 'sql', xml: 'xml', yaml: 'yml', yml: 'yml', markdown: 'md', go: 'go', rust: 'rs', php: 'php', ruby: 'rb', swift: 'swift', c: 'c', cpp: 'cpp', csharp: 'cs', dart: 'dart', svg: 'svg', jsx: 'jsx', tsx: 'tsx' };
@@ -47,6 +48,10 @@ export function codeCards(body) {
     btn(IC.dl, 'Download', () => {
       const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([src], { type: 'text/plain' }));
       a.download = file ? file.split('/').pop() : `code.${EXT[lang] || 'txt'}`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+    });
+    btn(IC.share, L('Share', 'မျှဝေ', 'Hawm'), () => {
+      if (navigator.share) navigator.share({ text: src }).catch(() => {});
+      else navigator.clipboard.writeText(src).then(() => A.toast?.(L('Copied', 'ကူးပြီး', 'Copy zo'))).catch(() => {});
     });
     const cp = btn(IC.copy, 'Copy', () => navigator.clipboard.writeText(src).then(() => { cp.classList.add('ok'); setTimeout(() => cp.classList.remove('ok'), 1200); }).catch(() => {}));
     pre.replaceWith(card); card.append(head, pre);
