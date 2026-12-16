@@ -1,9 +1,9 @@
 // Zolai GPT web app — Profile (settings), Gems, the "+" attach sheet and the
 // chat menus, as in the Android app.
-import { improveOn, openMyData } from './learn.js?v=113';
-import { PET_CHOICES, petChoice, setPetChoice } from './pet.js?v=113';
-import { openView, closeView } from './features.js?v=113';
-import { openGemStore, shareGem } from './platform.js?v=113';
+import { improveOn, openMyData } from './learn.js?v=114';
+import { PET_CHOICES, petChoice, setPetChoice } from './pet.js?v=114';
+import { openView, closeView } from './features.js?v=114';
+import { openGemStore, shareGem } from './platform.js?v=114';
 let A;
 export function initMore(helpers) { A = helpers; }
 const $ = (s, r = document) => r.querySelector(s);
@@ -332,6 +332,7 @@ function meCard(c) {
 function whatsNew() {
   const w = document.createElement('div');
   const items = [
+    ['v114', L('Tap your pet (or its ✏️) for Change avatar, Edit name and Change voice, as in Muse. Verse of the day is a card, as on Android.', 'Pet (သို့) ✏️ ကို နှိပ်ရင် Avatar ပြောင်း၊ နာမည် ပြင်၊ အသံ ပြောင်း လုပ်လို့ရပါပြီ။ ယနေ့ ကျမ်းချက်က Android လို ကတ်ပုံစံ ဖြစ်ပါပြီ။', 'Na pet hen in.')],
     ['v111', L('Your pet now sits at the top of the chat in a round window, with its name and what it is doing under it (is coding, is reading the Bible, is thinking…). HTML code has a ▶ Run button, as on Android. The character tab is gone from the bottom bar: open characters from the menu or by tapping the pet.', 'Pet က Chat အပေါ် အလယ်မှာ ဝိုင်းလေးထဲ ရှိနေပြီး နာမည်နဲ့ လုပ်နေတာ (Code ရေးနေတယ်၊ ကျမ်းစာ ဖတ်နေတယ်၊ စဉ်းစားနေတယ်…) ကို အောက်မှာ ပြပါတယ်။ HTML code မှာ Android လိုပဲ ▶ Run ခလုတ် ပါပါပြီ။', 'Pet in chat tung ah a om hi.')],
     ['v110', L('All characters are now fluffy 3D pets: Zozo, Pumpum, Lavi, Mintu, Bubu, Sunny, Koko, Rosy and Puffy, plus Star, Cloud, Bean and Puff. In Live your character listens, thinks and moves its mouth as it talks. Any of them can also be your pet in the chat.', 'Character အားလုံး Fluffy 3D Pet ဖြစ်သွားပါပြီ: Zozo, Pumpum, Lavi, Mintu, Bubu, Sunny, Koko, Rosy, Puffy နဲ့ Star, Cloud, Bean, Puff။ Live မှာ နားထောင်၊ တွေးပြီး ပြောတဲ့အခါ ပါးစပ် လှုပ်ပါတယ်။ ဘယ်တစ်ကောင်မဆို chat ထဲက Pet အဖြစ် ရွေးလို့ ရပါတယ်။', 'Character te khempeuh 3D pet suak hi.')],
     ['v109', L('Fluffy pets in the chat: a 3D pet (Star, Cloud, Bean or Puff) sits above the message box and acts out what you ask — a laptop for code, turning pages for the Bible, an easel for pictures, a thinking cloud for questions, tears when you are sad, jumps when you are happy, and it gets sleepy when you are away. Tap it to change or hide it (also in Settings › Fluffy pet in chat).', 'Chat ထဲမှာ Fluffy Pet: 3D Pet (Star, Cloud, Bean, Puff) က စာရိုက်တဲ့ box အပေါ်မှာ နေပြီး ခိုင်းတာကို လုပ်ပြပါတယ် — code ဆို laptop၊ ကျမ်းစာဆို စာမျက်နှာလှန်၊ ပုံဆွဲခိုင်းရင် ပုံဆွဲ၊ မေးခွန်းဆို တွေး၊ ဝမ်းနည်းရင် ငို၊ ပျော်ရင် ခုန်ပြီး ကြာကြာ မသုံးရင် အိပ်ငိုက်ပါတယ်။ နှိပ်ပြီး ပြောင်း/ဖျောက်လို့ ရပါတယ် (Settings › Chat ထဲက Fluffy Pet)။', 'Chat sungah Fluffy pet: na thu nget bangin a hih hi. Hen in a khel thei hi.')],

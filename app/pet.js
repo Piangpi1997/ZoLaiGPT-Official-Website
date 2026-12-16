@@ -2,7 +2,7 @@
 // The pet acts out what you asked: code → laptop, Bible → turns the pages, a picture → paints,
 // a question → thinks, sad → cries, happy → jumps. Tap it to change pet or hide it.
 // The 3D engine (/app/vendor/zolai-pet.js, three.js inside) loads only when the pet is on.
-import { popMenu } from './more.js?v=113';
+import { popMenu, rowSheet, VOICES } from './more.js?v=114';
 
 const KEY = 'zgapp-pet';
 const PETS = [['star', '⭐', 'Star'], ['cloud', '☁️', 'Cloud'], ['bean', '🫘', 'Bean'], ['puff', '🔵', 'Puff'], ['zozo', '💜', 'Zozo'], ['pumpum', '🧡', 'Pumpum'], ['lavi', '🐰', 'Lavi'], ['mintu', '🌱', 'Mintu'], ['bubu', '🐻', 'Bubu'], ['sunny', '🌼', 'Sunny'], ['koko', '🐱', 'Koko'], ['rosy', '🌸', 'Rosy'], ['puffy', '☁️', 'Puffy']];
@@ -21,7 +21,16 @@ const STATUS = {
   sleepy: ['is sleepy', 'အိပ်ငိုက်နေတယ်', 'ihmut kuk hi'], cry: ['is sad', 'ဝမ်းနည်းနေတယ်', 'lungkham hi'],
   jump: ['is happy', 'ပျော်နေတယ်', 'lungdam hi'], happy: ['is happy', 'ပျော်နေတယ်', 'lungdam hi'], done: ['is done', 'ပြီးပါပြီ', 'zo hi'],
 };
-const petName = (id) => (PETS.find((p) => p[0] === id) || [, , 'Pet'])[2];
+const petName = (id) => { try { const n = JSON.parse(localStorage.getItem('zgapp-pet-name') || '""'); if (n) return n; } catch {} return (PETS.find((p) => p[0] === id) || [, , 'Pet'])[2]; };
+const svg = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const ICON = {
+  avatar: svg('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="10" r="3"/><path d="M6.5 18.5c1.3-2.2 3.2-3.3 5.5-3.3s4.2 1.1 5.5 3.3"/>'),
+  name: '<b class="pet-aa">Aa</b>',
+  voice: svg('<path d="M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4"/>'),
+  all: svg('<rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/>'),
+  hide: svg('<path d="M3 3l18 18M10.6 6.1A9.6 9.6 0 0 1 12 6c5 0 8.5 4.5 9 6-.3.9-1.2 2.4-2.6 3.7M6.3 7.6C4.4 8.9 3.3 10.8 3 12c.5 1.5 4 6 9 6 1.5 0 2.9-.4 4.1-1"/>'),
+  pen: svg('<path d="M4 20h4L19 9l-4-4L4 16z"/>'),
+};
 
 function glOk() { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch { return false; } }
 function engine() {
@@ -50,7 +59,8 @@ async function sync() {
   const tag = document.createElement('div'); tag.className = 'pet-tag';
   const nm = document.createElement('b'); nm.textContent = petName(want);
   label = document.createElement('span'); label.setAttribute('aria-live', 'polite');
-  tag.append(nm, label); box.append(ring, tag);
+  const pen = document.createElement('span'); pen.className = 'pet-pen'; pen.innerHTML = ICON.pen;
+  tag.append(nm, label); box.append(ring, pen, tag);
   // A zero-height slot just above the chat, below the top bar and the context chips.
   const slot = document.createElement('div'); slot.className = 'pet-slot'; slot.append(box); scroll.before(slot); document.body.classList.add('has-pet');
   status('hello');
@@ -73,13 +83,28 @@ function drop() {
   try { pet?.destroy(); } catch {}
   pet = null; mounted = ''; box?.parentElement?.remove(); box = null; ring = null; label = null; document.body.classList.remove('has-pet');
 }
+// Muse-style menu: change avatar, edit name, change voice.
 function menu() {
   const cur = get();
   popMenu(box, [
-    ...PETS.map(([id, e, name]) => ({ label: `${id === cur ? '✓ ' : ''}${e} ${name}`, run: () => { set(id); sync(); } })),
-    { label: L3('All characters', 'Character အားလုံး', 'Character khempeuh'), run: () => dispatchEvent(new Event('zg-characters')) },
-    { label: L3('Hide pet', 'Pet ဖျောက်ထား', 'Pet sel'), run: () => { set('off'); sync(); } },
-  ], L3('Fluffy pet', 'Fluffy Pet', 'Fluffy pet'));
+    { icon: ICON.avatar, label: L3('Change avatar', 'Avatar ပြောင်း', 'Avatar khel'), run: () => rowSheet(L3('Change avatar', 'Avatar ပြောင်း', 'Avatar khel'),
+      PETS.map(([id, e, name]) => ({ label: `${id === cur ? '✓ ' : '   '}${e} ${name}`, run: () => { set(id); sync(); } }))) },
+    { icon: ICON.name, label: L3('Edit name', 'နာမည် ပြင်', 'Min khel'), run: () => {
+      const v = prompt(L3('Your pet\'s name', 'Pet နာမည်', 'Na pet min'), petName(cur));
+      if (v === null) return;
+      try { localStorage.setItem('zgapp-pet-name', JSON.stringify(v.trim().slice(0, 24))); } catch {}
+      const b = box?.querySelector('.pet-tag b'); if (b) b.textContent = petName(cur);
+    } },
+    { icon: ICON.voice, label: L3('Change voice', 'အသံ ပြောင်း', 'Aw khel'), run: () => {
+      let now = 'Aoede'; try { now = JSON.parse(localStorage.getItem('zgapp-voice') || '"Aoede"'); } catch {}
+      rowSheet(L3('Change voice', 'အသံ ပြောင်း', 'Aw khel'), VOICES.map((x) => ({ label: (x === now ? '✓  ' : '     ') + x, run: () => { try { localStorage.setItem('zgapp-voice', JSON.stringify(x)); } catch {} } })));
+    } },
+    { icon: ICON.all, label: L3('All characters', 'Character အားလုံး', 'Character khempeuh'), run: () => dispatchEvent(new Event('zg-characters')) },
+    { icon: ICON.hide, label: L3('Hide pet', 'Pet ဖျောက်ထား', 'Pet sel'), run: () => { set('off'); sync(); } },
+  ]);
+  // Centred under the pet, as in Muse.
+  const m = document.getElementById('pop'), r = ring?.getBoundingClientRect();
+  if (m && r) { m.style.left = `${Math.max(8, Math.min(innerWidth - m.offsetWidth - 8, r.left + r.width / 2 - m.offsetWidth / 2))}px`; m.style.right = 'auto'; }
 }
 /** No chatting for a while → the pet gets sleepy; any activity wakes it up. */
 function awake() {
