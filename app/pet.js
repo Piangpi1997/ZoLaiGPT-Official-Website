@@ -2,7 +2,7 @@
 // The pet acts out what you asked: code → laptop, Bible → turns the pages, a picture → paints,
 // a question → thinks, sad → cries, happy → jumps. Tap it to change pet or hide it.
 // The 3D engine (/app/vendor/zolai-pet.js, three.js inside) loads only when the pet is on.
-import { popMenu } from './more.js?v=111';
+import { popMenu } from './more.js?v=112';
 
 const KEY = 'zgapp-pet';
 const PETS = [['star', '⭐', 'Star'], ['cloud', '☁️', 'Cloud'], ['bean', '🫘', 'Bean'], ['puff', '🔵', 'Puff'], ['zozo', '💜', 'Zozo'], ['pumpum', '🧡', 'Pumpum'], ['lavi', '🐰', 'Lavi'], ['mintu', '🌱', 'Mintu'], ['bubu', '🐻', 'Bubu'], ['sunny', '🌼', 'Sunny'], ['koko', '🐱', 'Koko'], ['rosy', '🌸', 'Rosy'], ['puffy', '☁️', 'Puffy']];
