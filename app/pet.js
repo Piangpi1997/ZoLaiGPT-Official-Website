@@ -77,6 +77,7 @@ function menu() {
   const cur = get();
   popMenu(box, [
     ...PETS.map(([id, e, name]) => ({ label: `${id === cur ? '✓ ' : ''}${e} ${name}`, run: () => { set(id); sync(); } })),
+    { label: L3('All characters', 'Character အားလုံး', 'Character khempeuh'), run: () => dispatchEvent(new Event('zg-characters')) },
     { label: L3('Hide pet', 'Pet ဖျောက်ထား', 'Pet sel'), run: () => { set('off'); sync(); } },
   ], L3('Fluffy pet', 'Fluffy Pet', 'Fluffy pet'));
 }

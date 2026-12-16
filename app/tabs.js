@@ -64,7 +64,7 @@ export const characterId = () => get('zgapp-character', 'zozo');
 export const currentCharacter = () => byId(characterId()) || CHARACTERS[0];
 const pins = () => get('zgapp-pins', []).filter((id) => HUB.some((h) => h.id === id)).slice(-2);
 
-export function initTabs(helpers) { H = helpers; }
+export function initTabs(helpers) { H = helpers; addEventListener('zg-characters', () => openCharacters()); }
 
 /** The tab bar inside [host]; [selected] is 'home', 'character', 'more' or a pinned id. */
 export function renderTabbar(host, selected) {
@@ -78,9 +78,7 @@ export function renderTabbar(host, selected) {
     host.append(b); return b;
   };
   add('home', L('Home', 'ပင်မ', 'Inn'), HOME_ICON);
-  const ch = currentCharacter();
-  const cb = add('character', characterId() === 'photo' ? L('My photo', 'ကိုယ့်ပုံ', 'Ka lim') : ch.name, '<canvas width="56" height="56"></canvas>');
-  mountCharacter(cb.querySelector('canvas'), ch, { animate: false });
+  // Characters open from the drawer and from the pet at the top of the chat (no tab).
   for (const id of pins()) { const h = HUB.find((x) => x.id === id); add(id, hubLabel(h), h.icon); }
   add('more', L('More', 'နောက်ထပ်', 'A dang te'), MORE_ICON);
 }
