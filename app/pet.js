@@ -2,7 +2,7 @@
 // The pet acts out what you asked: code → laptop, Bible → turns the pages, a picture → paints,
 // a question → thinks, sad → cries, happy → jumps. Tap it to change pet or hide it.
 // The 3D engine (/app/vendor/zolai-pet.js, three.js inside) loads only when the pet is on.
-import { popMenu, rowSheet, VOICES } from './more.js?v=114';
+import { popMenu, rowSheet, VOICES } from './more.js?v=115';
 
 const KEY = 'zgapp-pet';
 const PETS = [['star', '⭐', 'Star'], ['cloud', '☁️', 'Cloud'], ['bean', '🫘', 'Bean'], ['puff', '🔵', 'Puff'], ['zozo', '💜', 'Zozo'], ['pumpum', '🧡', 'Pumpum'], ['lavi', '🐰', 'Lavi'], ['mintu', '🌱', 'Mintu'], ['bubu', '🐻', 'Bubu'], ['sunny', '🌼', 'Sunny'], ['koko', '🐱', 'Koko'], ['rosy', '🌸', 'Rosy'], ['puffy', '☁️', 'Puffy']];
@@ -64,12 +64,8 @@ async function sync() {
   // A zero-height slot just above the chat, below the top bar and the context chips.
   const slot = document.createElement('div'); slot.className = 'pet-slot'; slot.append(box); scroll.before(slot); document.body.classList.add('has-pet');
   status('hello');
-  let down = null;
-  box.addEventListener('pointerdown', (e) => { down = [e.clientX, e.clientY, Date.now()]; });
-  box.addEventListener('pointerup', (e) => {
-    if (!down) return; const moved = Math.hypot(e.clientX - down[0], e.clientY - down[1]); const quick = Date.now() - down[2] < 450; down = null;
-    if (moved < 8 && quick) menu();
-  });
+  // A click (not pointerup): on phones the click that follows a tap would otherwise land on the menu's shade and close it.
+  box.addEventListener('click', (e) => { e.preventDefault(); menu(); });
   try {
     const Z = await engine();
     if (!box || get() !== want) return;
