@@ -2,7 +2,7 @@
 // The pet acts out what you asked: code → laptop, Bible → turns the pages, a picture → paints,
 // a question → thinks, sad → cries, happy → jumps. Tap it to change pet or hide it.
 // The 3D engine (/app/vendor/zolai-pet.js, three.js inside) loads only when the pet is on.
-import { popMenu } from './more.js?v=110';
+import { popMenu } from './more.js?v=111';
 
 const KEY = 'zgapp-pet';
 const PETS = [['star', '⭐', 'Star'], ['cloud', '☁️', 'Cloud'], ['bean', '🫘', 'Bean'], ['puff', '🔵', 'Puff'], ['zozo', '💜', 'Zozo'], ['pumpum', '🧡', 'Pumpum'], ['lavi', '🐰', 'Lavi'], ['mintu', '🌱', 'Mintu'], ['bubu', '🐻', 'Bubu'], ['sunny', '🌼', 'Sunny'], ['koko', '🐱', 'Koko'], ['rosy', '🌸', 'Rosy'], ['puffy', '☁️', 'Puffy']];
@@ -10,7 +10,18 @@ const get = () => { try { const v = JSON.parse(localStorage.getItem(KEY) || '"st
 const set = (v) => { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch {} };
 
 let L3 = (en) => en;
-let box = null, pet = null, label = null, labelT = 0, loading = null, idleT = 0, backT = 0, mounted = '';
+let box = null, ring = null, pet = null, label = null, loading = null, idleT = 0, backT = 0, mounted = '';
+// Muse-style status under the pet's name: what it is doing right now.
+const STATUS = {
+  idle: ['is here', 'ဒီမှာ ရှိတယ်', 'hi lai hi'], hello: ['says hi', 'နှုတ်ဆက်နေတယ်', 'na hopih hi'],
+  think: ['is thinking', 'စဉ်းစားနေတယ်', 'ngaihsun lai hi'], code: ['is coding', 'Code ရေးနေတယ်', 'code gelh lai hi'],
+  bible: ['is reading the Bible', 'ကျမ်းစာ ဖတ်နေတယ်', 'Laisiangtho sim lai hi'], draw: ['is painting', 'ပုံဆွဲနေတယ်', 'lim suai lai hi'],
+  write: ['is writing', 'စာရေးနေတယ်', 'gelh lai hi'], search: ['is searching', 'ရှာနေတယ်', 'zong lai hi'],
+  translate: ['is translating', 'ဘာသာပြန်နေတယ်', 'teikhia lai hi'], sing: ['is singing', 'သီချင်းဆိုနေတယ်', 'la sa lai hi'],
+  sleepy: ['is sleepy', 'အိပ်ငိုက်နေတယ်', 'ihmut kuk hi'], cry: ['is sad', 'ဝမ်းနည်းနေတယ်', 'lungkham hi'],
+  jump: ['is happy', 'ပျော်နေတယ်', 'lungdam hi'], happy: ['is happy', 'ပျော်နေတယ်', 'lungdam hi'], done: ['is done', 'ပြီးပါပြီ', 'zo hi'],
+};
+const petName = (id) => (PETS.find((p) => p[0] === id) || [, , 'Pet'])[2];
 
 function glOk() { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch { return false; } }
 function engine() {
@@ -18,22 +29,31 @@ function engine() {
   if (!loading) loading = new Promise((ok, no) => { const s = document.createElement('script'); s.src = '/app/vendor/zolai-pet.js?v=2'; s.onload = () => ok(window.ZolaiPet); s.onerror = no; document.head.append(s); });
   return loading;
 }
-function showLabel(text) {
-  if (!label || !text) return;
-  label.textContent = text; label.classList.add('on');
-  clearTimeout(labelT); labelT = setTimeout(() => label.classList.remove('on'), 2600);
+function status(action) {
+  if (!label) return;
+  const t = STATUS[action] || STATUS.idle;
+  label.textContent = L3(...t);
+  box?.classList.toggle('busy', !['idle', 'sleepy', 'done'].includes(action));
 }
 /** Mounts (or removes) the pet to match the saved choice. */
 async function sync() {
   const want = get();
-  const wrap = document.querySelector('.composer-wrap');
-  if (want === 'off' || !wrap || !glOk()) { drop(); return; }
+  const scroll = document.getElementById('scroll');
+  if (want === 'off' || !scroll || !glOk()) { drop(); return; }
   if (pet && mounted === want) return;
   drop();
+  // Muse style: a round window at the top centre with the pet inside, and its name and status below.
   box = document.createElement('div'); box.className = 'pet'; box.setAttribute('role', 'button');
   box.setAttribute('aria-label', L3('Your pet. Tap to change or hide it.', 'သင့် Pet · နှိပ်ပြီး ပြောင်း/ဖျောက်', 'Na pet'));
-  label = document.createElement('div'); label.className = 'pet-label';
-  box.append(label); wrap.prepend(box); document.body.classList.add('has-pet');
+  ring = document.createElement('div'); ring.className = 'pet-ring';
+  const img = document.createElement('img'); img.src = `/app/pets/${want}.webp`; img.alt = ''; img.className = 'pet-still'; ring.append(img);
+  const tag = document.createElement('div'); tag.className = 'pet-tag';
+  const nm = document.createElement('b'); nm.textContent = petName(want);
+  label = document.createElement('span'); label.setAttribute('aria-live', 'polite');
+  tag.append(nm, label); box.append(ring, tag);
+  // A zero-height slot just above the chat, below the top bar and the context chips.
+  const slot = document.createElement('div'); slot.className = 'pet-slot'; slot.append(box); scroll.before(slot); document.body.classList.add('has-pet');
+  status('hello');
   let down = null;
   box.addEventListener('pointerdown', (e) => { down = [e.clientX, e.clientY, Date.now()]; });
   box.addEventListener('pointerup', (e) => {
@@ -43,14 +63,15 @@ async function sync() {
   try {
     const Z = await engine();
     if (!box || get() !== want) return;
-    pet = Z.mount(box, { char: want, quality: innerWidth < 600 ? 'low' : 'mid', fps: 30, start: 'hello', onLabel: (l) => showLabel(l) });
-    mounted = want; backT = setTimeout(() => { if (pet && !pet.working) pet.play('idle'); }, 3500);
+    pet = Z.mount(ring, { char: want, quality: innerWidth < 600 ? 'low' : 'mid', fps: 30, frame: 'close', bare: true, start: 'hello', onLabel: (l, a) => status(a) });
+    ring.classList.add('live');
+    mounted = want; backT = setTimeout(() => { if (pet && !pet.working) { pet.play('idle'); status('idle'); } }, 3500);
     awake();
   } catch { drop(); }
 }
 function drop() {
   try { pet?.destroy(); } catch {}
-  pet = null; mounted = ''; box?.remove(); box = null; label = null; document.body.classList.remove('has-pet');
+  pet = null; mounted = ''; box?.parentElement?.remove(); box = null; ring = null; label = null; document.body.classList.remove('has-pet');
 }
 function menu() {
   const cur = get();
@@ -64,7 +85,7 @@ function awake() {
   clearTimeout(idleT);
   idleT = setTimeout(() => { if (pet && !pet.working && pet.action === 'idle') pet.play('sleepy'); }, 120000);
 }
-function settle(ms) { clearTimeout(backT); backT = setTimeout(() => { if (pet && !pet.working) pet.play('idle'); awake(); }, ms); }
+function settle(ms) { clearTimeout(backT); backT = setTimeout(() => { if (pet && !pet.working) { pet.play('idle'); status('idle'); } awake(); }, ms); }
 
 /** A message was sent: act it out until the answer is done. */
 export function petAsk(text, mode = {}) {
@@ -80,7 +101,7 @@ export function petAsk(text, mode = {}) {
 export function petDone(failed) {
   if (!pet) return;
   if (failed) { pet.play('cry', { work: true }); setTimeout(() => pet?.finish(), 3200); settle(6500); return; }
-  if (pet.working) { pet.finish(); settle(4000); }
+  if (pet.working) { pet.finish(); status('done'); settle(4000); }
 }
 /** The user is typing: wake up and listen. */
 export function petTyping() {

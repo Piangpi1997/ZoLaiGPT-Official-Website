@@ -39,7 +39,7 @@ export function codeCards(body) {
     const btn = (icon, label, fn) => { const b = document.createElement('button'); b.type = 'button'; b.innerHTML = `${icon}<span>${A.esc(label)}</span>`; b.title = label; b.onclick = fn; head.append(b); return b; };
     const isWeb = ['html', 'svg', 'xml'].includes(lang) && /<(html|body|div|svg|canvas|script|style|h1|p)\b/i.test(src);
     const isJs = ['js', 'javascript'].includes(lang) && !/\b(require\(|import\s.+from|process\.|fs\.)/.test(src);
-    if (isWeb) btn(IC.eye, L('Preview', 'ကြည့်', 'En'), () => preview(card, src, lang));
+    if (isWeb) btn(IC.run, L('Run', 'Run', 'Run'), () => preview(card, src, lang));
     if (isJs) btn(IC.run, 'Run', () => runJs(card, src));
     const isPy = ['python', 'py'].includes(lang) && !/\binput\s*\(/.test(src);
     if (isPy) btn(IC.run, 'Run', () => runPy(card, src));
