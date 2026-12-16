@@ -1,6 +1,7 @@
 // Zolai GPT web app — screens copied from the Android app: Discover (Thuthak),
 // Bible news + Study library, and Plans & credits.
-import { openView, closeView } from './features.js?v=117';
+import { openView, closeView } from './features.js?v=118';
+import { tngButton } from './tng.js?v=118';
 let A;
 export function initScreens(helpers) { A = helpers; }
 const $ = (s, r = document) => r.querySelector(s);
@@ -415,7 +416,9 @@ export async function openPlansScreen() {
       const methods = [];
       if (c.payment?.tng !== false) methods.push(["Touch 'n Go", '/app/pay/tng.jpg']);
       if (c.payment?.paypal !== false) methods.push(['PayPal', '/app/pay/paypal.jpg']);
-      methods.forEach(([n, src], i) => { const b = document.createElement('button'); b.textContent = n; b.onclick = () => { pay.querySelectorAll('button').forEach((x) => x.classList.remove('on')); b.classList.add('on'); qr.src = src; }; pay.append(b); if (!i) b.click(); });
+      const tng = tngButton(A.toast, L); qr.after(tng);
+      methods.forEach(([n, src], i) => { const b = document.createElement('button'); b.textContent = n; b.onclick = () => { pay.querySelectorAll('button').forEach((x) => x.classList.remove('on')); b.classList.add('on'); qr.src = src; tng.hidden = !src.includes('tng'); }; pay.append(b); if (!i) b.click(); });
+      if (!methods.length) tng.hidden = true;
       const wallets = c.payment?.local || [];
       let wallet = wallets[0];
       const mmk = (usd) => c.payment?.mmkRate ? Math.ceil((usd * c.payment.mmkRate) / 100) * 100 : 0;

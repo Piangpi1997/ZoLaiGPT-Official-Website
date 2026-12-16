@@ -2,7 +2,7 @@
 // Map: Natural Earth (public domain), cut to the Bible lands; the same biblemap.json is in the Android app.
 let data = null;
 const NS = 'http://www.w3.org/2000/svg';
-const load = () => (data ||= fetch('/app/biblemap.json?v=117').then((r) => r.json()));
+const load = () => (data ||= fetch('/app/biblemap.json?v=118').then((r) => r.json()));
 
 export function openBibleMaps(A, go) {
   const L = (en, my, zom) => ({ en, my, zom })[A.lang()] || en;

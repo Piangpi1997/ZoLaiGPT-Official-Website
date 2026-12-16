@@ -1982,3 +1982,5 @@ pre.diff .d-eq{color:var(--muted)}
 .wp-done{text-align:center;padding:30px 10px}
 .wp-big{font-size:48px;line-height:1.3;margin-bottom:8px}
 .wp-load{padding:40px;text-align:center}
+.btn.tng{display:flex;flex-direction:column;align-items:center;gap:3px;margin:12px auto 0;max-width:340px;padding:13px 18px;border-radius:var(--pill);background:#005abb;color:#fff;text-align:center;line-height:1.3}
+.btn.tng b{font-size:16px}.btn.tng small{font-size:12px;opacity:.85}.btn.tng[hidden]{display:none}
