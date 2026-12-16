@@ -1,13 +1,13 @@
 // Zolai GPT web app — Profile (settings), Gems, the "+" attach sheet and the
 // chat menus, as in the Android app.
-import { improveOn, openMyData } from './learn.js?v=116';
-import { PET_CHOICES, petChoice, setPetChoice } from './pet.js?v=116';
-import { openView, closeView } from './features.js?v=116';
-import { openGemStore, shareGem } from './platform.js?v=116';
+import { improveOn, openMyData } from './learn.js?v=117';
+import { PET_CHOICES, petChoice, setPetChoice } from './pet.js?v=117';
+import { openView, closeView } from './features.js?v=117';
+import { openGemStore, shareGem } from './platform.js?v=117';
 let A;
 export function initMore(helpers) { A = helpers; }
 // Shown in Profile (keep in step with sw.js VERSION and the Android versionName).
-const WEB_VERSION = 'v116', ANDROID_VERSION = '4.7.6';
+const WEB_VERSION = 'v117', ANDROID_VERSION = '4.7.6';
 const $ = (s, r = document) => r.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const L = (en, my, zom) => ({ en, my, zom })[A.lang()] || en;
@@ -288,7 +288,7 @@ export function openProfile() {
       else if (r === 'export') exportData();
       else if (r === 'improve') openMyData(draw);
       else if (r === 'news') whatsNew();
-      else if (r === 'teach') { closeView(); import('./library.js?v=116').then((m) => m.openTeach()); }
+      else if (r === 'teach') { closeView(); import('./library.js?v=117').then((m) => m.openTeach()); }
       else if (r === 'family') openFamily(draw);
       else if (r === 'pers') pick(L('AI personality', 'AI ပုံစံ', 'AI ziadan'), PERS.map((k) => [k, persLabel(k)]), v('zgapp-personality', 'Default'), (k) => store.set('zgapp-personality', k));
       else if (r === 'lens') { store.set('zgapp-lens', !v('zgapp-lens', true)); draw(); }
@@ -335,6 +335,7 @@ function meCard(c) {
 function whatsNew() {
   const w = document.createElement('div');
   const items = [
+    ['v117', L('Your pet grows with you: chatting, reading the Bible and practising Zomi words give it XP (up to 60 a day) and it levels up from New friend to Family. Days in a row make a streak, with a free freeze each week. Tap the pet › Bond & streak › Practice words for daily Zomi word cards.', 'Pet က သင်နဲ့အတူ ကြီးလာမယ်: Chat၊ ကျမ်းစာဖတ်တာ၊ Zomi စကားလုံး လေ့ကျင့်တာက XP ပေးပြီး (တစ်ရက် 60 အထိ) Level တက်လာမယ်။ ရက်ဆက်တိုက် သုံးရင် Streak ရမယ်၊ အပတ်တိုင်း Freeze တစ်ခု ရမယ်။ Pet ကို နှိပ် › ရင်းနှီးမှု နဲ့ Streak › စကားလုံး လေ့ကျင့် မှာ နေ့စဉ် Zomi စကားလုံးကတ်တွေ ရှိတယ်။', 'Pet in nang tawh khang hi.')],
     ['v116', L('Web and Android match more closely: code blocks are dark with line numbers and have Run, Explain, Download, Share and Copy; "Teach Zolai GPT Zomi" is in Profile.', 'Web နဲ့ Android ပိုတူသွားပါပြီ: Code block တွေက အမည်းရောင်၊ လိုင်းနံပါတ်နဲ့ Run၊ Explain၊ Download၊ Share၊ Copy ပါပါတယ်။ Profile မှာ "Teach Zolai GPT Zomi" ပါပါပြီ။', 'Web le Android kibang zaw hi.')],
     ['v114', L('Tap your pet (or its ✏️) for Change avatar, Edit name and Change voice, as in Muse. Verse of the day is a card, as on Android.', 'Pet (သို့) ✏️ ကို နှိပ်ရင် Avatar ပြောင်း၊ နာမည် ပြင်၊ အသံ ပြောင်း လုပ်လို့ရပါပြီ။ ယနေ့ ကျမ်းချက်က Android လို ကတ်ပုံစံ ဖြစ်ပါပြီ။', 'Na pet hen in.')],
     ['v111', L('Your pet now sits at the top of the chat in a round window, with its name and what it is doing under it (is coding, is reading the Bible, is thinking…). HTML code has a ▶ Run button, as on Android. The character tab is gone from the bottom bar: open characters from the menu or by tapping the pet.', 'Pet က Chat အပေါ် အလယ်မှာ ဝိုင်းလေးထဲ ရှိနေပြီး နာမည်နဲ့ လုပ်နေတာ (Code ရေးနေတယ်၊ ကျမ်းစာ ဖတ်နေတယ်၊ စဉ်းစားနေတယ်…) ကို အောက်မှာ ပြပါတယ်။ HTML code မှာ Android လိုပဲ ▶ Run ခလုတ် ပါပါပြီ။', 'Pet in chat tung ah a om hi.')],
