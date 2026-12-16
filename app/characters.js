@@ -10,6 +10,10 @@ export const CHARACTERS = [
   { id: 'koko', name: 'Koko', light: '#f0d9c6', base: '#b07a55', deep: '#6e4429', ears: 'cat', tag: 'Clever and cosy' },
   { id: 'rosy', name: 'Rosy', light: '#ffe3ec', base: '#ff97b7', deep: '#d25586', ears: 'none', sx: 1.04, cheek: '#ff5f8f', tag: 'Sweet and playful' },
   { id: 'puffy', name: 'Puffy', light: '#ffffff', base: '#dce3f0', deep: '#98a6c0', ears: 'puffs', sx: 1.08, sy: 0.92, tag: 'Soft as a cloud' },
+  { id: 'star', name: 'Star', light: '#fff1b0', base: '#ffd02e', deep: '#d9a400', ears: 'none', tag: 'Bright and cheerful' },
+  { id: 'cloud', name: 'Cloud', light: '#e3f1fc', base: '#8cc3ec', deep: '#4f8fc4', ears: 'none', tag: 'Soft and dreamy' },
+  { id: 'bean', name: 'Bean', light: '#ffdce2', base: '#ff7a8c', deep: '#d94a60', ears: 'none', tag: 'Shy and sweet' },
+  { id: 'puff', name: 'Puff', light: '#dce0ff', base: '#6f7dff', deep: '#3f4bd0', ears: 'none', tag: 'Fluffy and loyal' },
 ];
 export const byId = (id) => CHARACTERS.find((c) => c.id === id) || null;
 
@@ -158,21 +162,53 @@ export function drawCharacter(g, W, H, ch, t = 0, level = 0, expr = 'idle') {
 }
 
 /**
- * Puts a character in [canvas]. Returns { set(expr, level), stop() }.
- * animate=false draws one still frame.
+ * Puts a character in [canvas]: the fluffy 3D pet (the same 3D pets as the chat and Android).
+ * animate=false draws its rendered picture; animate=true runs the live 3D pet and copies it into
+ * the canvas. Returns { set(expr, level), stop() }. (drawCharacter above stays as the 2D fallback.)
  */
-export function mountCharacter(canvas, ch, { animate = true, expr = 'idle' } = {}) {
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  const fit = () => { const b = canvas.getBoundingClientRect(); const s = Math.max(1, Math.round((b.width || canvas.width) * dpr)); if (canvas.width !== s) { canvas.width = s; canvas.height = s; } };
-  fit();
-  const g = canvas.getContext('2d');
-  const st = { expr, level: 0, run: animate };
-  const frame = (ms) => {
-    if (!canvas.isConnected && st.started) { st.run = false; return; }
-    st.started = true; fit();
-    drawCharacter(g, canvas.width, canvas.height, ch, (ms || 0) / 1000, st.level, st.expr);
-    if (st.run) requestAnimationFrame(frame);
+const ACTION = { idle: 'idle', listen: 'listen', think: 'think', talk: 'talk', happy: 'happy', sleepy: 'sleepy', sad: 'sad' };
+let engineP = null;
+function petEngine() {
+  if (window.ZolaiPet) return Promise.resolve(window.ZolaiPet);
+  if (!engineP) engineP = new Promise((ok, no) => { const s = document.createElement('script'); s.src = '/app/vendor/zolai-pet.js?v=2'; s.onload = () => ok(window.ZolaiPet); s.onerror = no; document.head.append(s); });
+  return engineP;
+}
+const glOk = (() => { let v; return () => v ??= (() => { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch { return false; } })(); })();
+function picture(canvas, ch) {
+  const img = new Image(); img.decoding = 'async'; img.src = `/app/pets/${ch.id}.webp`;
+  img.onload = () => {
+    const b = canvas.getBoundingClientRect(); const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const s = Math.max(1, Math.round((b.width || canvas.width) * dpr)); canvas.width = s; canvas.height = s;
+    const g = canvas.getContext('2d'); g.clearRect(0, 0, s, s); const pad = s * 0.1; g.drawImage(img, pad, pad, s - pad * 2, s - pad * 2);
   };
-  if (animate) requestAnimationFrame(frame); else requestAnimationFrame(() => { fit(); drawCharacter(g, canvas.width, canvas.height, ch, 0.5, 0, expr); });
-  return { set(e, l = 0) { st.expr = e; st.level = l; }, stop() { st.run = false; } };
+}
+export function mountCharacter(canvas, ch, { animate = true, expr = 'idle' } = {}) {
+  const st = { expr, level: 0, run: true, pet: null, box: null };
+  picture(canvas, ch);
+  if (!animate || !glOk()) return { set() {}, stop() { st.run = false; } };
+  petEngine().then((Z) => {
+    if (!st.run || !canvas.isConnected) return;
+    const b = canvas.getBoundingClientRect(); const size = Math.max(120, Math.round(b.width || 300));
+    st.box = Object.assign(document.createElement('div'), { ariaHidden: 'true' });
+    st.box.style.cssText = `position:fixed;left:-10000px;top:0;width:${size}px;height:${size}px;pointer-events:none`;
+    document.body.append(st.box);
+    st.pet = Z.mount(st.box, { char: ch.id, frame: 'close', bare: true, quality: 'mid', fps: 30, start: expr === 'happy' ? 'hello' : ACTION[expr] || 'idle' });
+    if (expr === 'happy') setTimeout(() => { if (st.pet && st.expr === 'happy') st.pet.play('happy'); }, 2800);
+    const src = st.pet.canvas;
+    const copy = () => {
+      if (!st.run || !canvas.isConnected) { stop(); return; }
+      if (canvas.width !== src.width || canvas.height !== src.height) { canvas.width = src.width; canvas.height = src.height; }
+      const g = canvas.getContext('2d'); g.clearRect(0, 0, canvas.width, canvas.height); g.drawImage(src, 0, 0);
+      requestAnimationFrame(copy);
+    };
+    requestAnimationFrame(copy);
+  }).catch(() => {});
+  function stop() { st.run = false; try { st.pet?.destroy(); } catch {} st.pet = null; st.box?.remove(); st.box = null; }
+  return {
+    set(e, l = 0) {
+      st.level = l; st.pet?.setLevel(l);
+      if (e !== st.expr) { st.expr = e; st.pet?.play(ACTION[e] || 'idle'); }
+    },
+    stop,
+  };
 }

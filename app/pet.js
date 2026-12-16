@@ -2,10 +2,10 @@
 // The pet acts out what you asked: code → laptop, Bible → turns the pages, a picture → paints,
 // a question → thinks, sad → cries, happy → jumps. Tap it to change pet or hide it.
 // The 3D engine (/app/vendor/zolai-pet.js, three.js inside) loads only when the pet is on.
-import { popMenu } from './more.js?v=109';
+import { popMenu } from './more.js?v=110';
 
 const KEY = 'zgapp-pet';
-const PETS = [['star', '⭐', 'Star'], ['cloud', '☁️', 'Cloud'], ['bean', '🫘', 'Bean'], ['puff', '🔵', 'Puff']];
+const PETS = [['star', '⭐', 'Star'], ['cloud', '☁️', 'Cloud'], ['bean', '🫘', 'Bean'], ['puff', '🔵', 'Puff'], ['zozo', '💜', 'Zozo'], ['pumpum', '🧡', 'Pumpum'], ['lavi', '🐰', 'Lavi'], ['mintu', '🌱', 'Mintu'], ['bubu', '🐻', 'Bubu'], ['sunny', '🌼', 'Sunny'], ['koko', '🐱', 'Koko'], ['rosy', '🌸', 'Rosy'], ['puffy', '☁️', 'Puffy']];
 const get = () => { try { const v = JSON.parse(localStorage.getItem(KEY) || '"star"'); return v === 'off' || PETS.some((p) => p[0] === v) ? v : 'star'; } catch { return 'star'; } };
 const set = (v) => { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch {} };
 
@@ -15,7 +15,7 @@ let box = null, pet = null, label = null, labelT = 0, loading = null, idleT = 0,
 function glOk() { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch { return false; } }
 function engine() {
   if (window.ZolaiPet) return Promise.resolve(window.ZolaiPet);
-  if (!loading) loading = new Promise((ok, no) => { const s = document.createElement('script'); s.src = '/app/vendor/zolai-pet.js?v=1'; s.onload = () => ok(window.ZolaiPet); s.onerror = no; document.head.append(s); });
+  if (!loading) loading = new Promise((ok, no) => { const s = document.createElement('script'); s.src = '/app/vendor/zolai-pet.js?v=2'; s.onload = () => ok(window.ZolaiPet); s.onerror = no; document.head.append(s); });
   return loading;
 }
 function showLabel(text) {

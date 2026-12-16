@@ -1,9 +1,9 @@
 // Zolai GPT web app — Profile (settings), Gems, the "+" attach sheet and the
 // chat menus, as in the Android app.
-import { improveOn, openMyData } from './learn.js?v=109';
-import { PET_CHOICES, petChoice, setPetChoice } from './pet.js?v=109';
-import { openView, closeView } from './features.js?v=109';
-import { openGemStore, shareGem } from './platform.js?v=109';
+import { improveOn, openMyData } from './learn.js?v=110';
+import { PET_CHOICES, petChoice, setPetChoice } from './pet.js?v=110';
+import { openView, closeView } from './features.js?v=110';
+import { openGemStore, shareGem } from './platform.js?v=110';
 let A;
 export function initMore(helpers) { A = helpers; }
 const $ = (s, r = document) => r.querySelector(s);
@@ -332,6 +332,7 @@ function meCard(c) {
 function whatsNew() {
   const w = document.createElement('div');
   const items = [
+    ['v110', L('All characters are now fluffy 3D pets: Zozo, Pumpum, Lavi, Mintu, Bubu, Sunny, Koko, Rosy and Puffy, plus Star, Cloud, Bean and Puff. In Live your character listens, thinks and moves its mouth as it talks. Any of them can also be your pet in the chat.', 'Character အားလုံး Fluffy 3D Pet ဖြစ်သွားပါပြီ: Zozo, Pumpum, Lavi, Mintu, Bubu, Sunny, Koko, Rosy, Puffy နဲ့ Star, Cloud, Bean, Puff။ Live မှာ နားထောင်၊ တွေးပြီး ပြောတဲ့အခါ ပါးစပ် လှုပ်ပါတယ်။ ဘယ်တစ်ကောင်မဆို chat ထဲက Pet အဖြစ် ရွေးလို့ ရပါတယ်။', 'Character te khempeuh 3D pet suak hi.')],
     ['v109', L('Fluffy pets in the chat: a 3D pet (Star, Cloud, Bean or Puff) sits above the message box and acts out what you ask — a laptop for code, turning pages for the Bible, an easel for pictures, a thinking cloud for questions, tears when you are sad, jumps when you are happy, and it gets sleepy when you are away. Tap it to change or hide it (also in Settings › Fluffy pet in chat).', 'Chat ထဲမှာ Fluffy Pet: 3D Pet (Star, Cloud, Bean, Puff) က စာရိုက်တဲ့ box အပေါ်မှာ နေပြီး ခိုင်းတာကို လုပ်ပြပါတယ် — code ဆို laptop၊ ကျမ်းစာဆို စာမျက်နှာလှန်၊ ပုံဆွဲခိုင်းရင် ပုံဆွဲ၊ မေးခွန်းဆို တွေး၊ ဝမ်းနည်းရင် ငို၊ ပျော်ရင် ခုန်ပြီး ကြာကြာ မသုံးရင် အိပ်ငိုက်ပါတယ်။ နှိပ်ပြီး ပြောင်း/ဖျောက်လို့ ရပါတယ် (Settings › Chat ထဲက Fluffy Pet)။', 'Chat sungah Fluffy pet: na thu nget bangin a hih hi. Hen in a khel thei hi.')],
     ['v108', L('Offline Village (More › Offline Village): no internet in the village? On Android, phones close to each other connect by Bluetooth and Wi-Fi — one phone with internet answers for everyone, chats are passed on and the newest app can be shared. On the web, chats travel as a small file you can share and open.', 'အော့ဖ်လိုင်း ရွာ (More › အော့ဖ်လိုင်း ရွာ): ရွာမှာ Internet မရှိဘူးလား? Android မှာ အနီးက ဖုန်းတွေ Bluetooth/Wi-Fi နဲ့ ချိတ်ပြီး Internet ရှိတဲ့ ဖုန်းတစ်လုံးက အားလုံးအတွက် ဖြေပေးမယ်၊ chat တွေ ပို့နိုင်ပြီး app အသစ်ကိုလည်း ဖုန်းချင်း ပို့နိုင်တယ်။ Web မှာတော့ chat တွေကို ဖိုင်လေးအဖြစ် ပို့/ဖွင့်နိုင်တယ်။', 'Internet om lo khua ah zong phone te kithuah thei uh hi.')],
     ['v107', L('Projects understand your code: open a project and add a ZIP or your files under "Code". Every chat in that project knows the whole file map and reads only the files each question needs (secrets like .env are left out). Also: pay with PayPal or a card right on the Plans page in one tap, and trusted Zomi speakers can now review community fixes (Teach › Review).', 'Project က သင့် code ကို နားလည်ပြီ: Project ဖွင့်ပြီး "Code" မှာ ZIP ဒါမှမဟုတ် ဖိုင်တွေ ထည့်ပါ။ အဲဒီ project ထဲက chat တိုင်းက ဖိုင်စာရင်း အကုန်သိပြီး မေးခွန်းအလိုက် လိုတဲ့ ဖိုင်ပဲ ဖတ်မယ် (.env လို လျှို့ဝှက်ဖိုင် မပါ)။ နောက်ပြီး Plans စာမျက်နှာမှာ PayPal/Card နဲ့ တစ်ချက်နှိပ်ရုံ ငွေချေနိုင်ပြီ၊ ယုံကြည်ရတဲ့ ဇိုမီ စကားပြောသူတွေ community ပြင်ဆင်ချက်တွေကို စစ်ပေးနိုင်ပြီ (Teach › Review)။', 'Project in na code a thei hi.')],

@@ -2,13 +2,13 @@
 // Everything goes through the same signed-in /api/* calls as the Android app.
 let A; // helpers from app.js: api, t, tx, lang(), toast, openPlans, el, esc, user(), ask(text)
 
-import { openCrossRefs } from './xrefs.js?v=109';
-import { openTimeline } from './timeline.js?v=109';
-import { openBibleMaps } from './biblemap.js?v=109';
-import { openHarmony } from './harmony.js?v=109';
-import { openPeople } from './people.js?v=109';
-import { recordRead, streak, chaptersRead, openReadingPlans } from './bibleday.js?v=109';
-import { byId as characterById, drawCharacter } from './characters.js?v=109';
+import { openCrossRefs } from './xrefs.js?v=110';
+import { openTimeline } from './timeline.js?v=110';
+import { openBibleMaps } from './biblemap.js?v=110';
+import { openHarmony } from './harmony.js?v=110';
+import { openPeople } from './people.js?v=110';
+import { recordRead, streak, chaptersRead, openReadingPlans } from './bibleday.js?v=110';
+import { byId as characterById, mountCharacter } from './characters.js?v=110';
 export function initFeatures(helpers) { A = helpers; }
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -110,7 +110,12 @@ class Live {
       // Your companion from the character tab: a Zolai GPT character or your photo (else the classic orb).
       if (character || photo) {
         const expr = { start: 'happy', listening: 'listen', hearing: 'listen', thinking: 'think', speaking: 'talk', paused: 'sleepy', sad: 'sad', curious: 'listen' }[mood] || 'idle';
-        if (character) drawCharacter(g, W, W, character, clock, talk, expr);
+        if (character) {
+          // The live 3D pet: listens, thinks and moves its mouth with the voice.
+          if (!this.pet3d) this.pet3d = mountCharacter(cv, character, { animate: true, expr: 'happy' });
+          this.pet3d.set(expr, talk);
+          if (!this.root.isConnected || this.stopped) this.pet3d.stop();
+        }
         else {
           g.clearRect(0, 0, W, W);
           const pr = W * 0.34 * (1 + 0.02 * Math.sin(clock * 1.6) + talk * 0.06);
@@ -376,7 +381,7 @@ class Live {
   }
   stop() {
     if (this.stopped) return;
-    this.stopped = true; this.stopAudio(); this.stopCamera(); this.stopScreen(); clearInterval(this.clock);
+    this.stopped = true; this.pet3d?.stop(); this.pet3d = null; this.stopAudio(); this.stopCamera(); this.stopScreen(); clearInterval(this.clock);
     if (this.t0 && this.history.length) A.saveLive?.(this.history, Math.round((Date.now() - this.t0) / 1000));
     this.mic?.getTracks().forEach((t) => t.stop());
     try { this.proc?.disconnect(); } catch {}
