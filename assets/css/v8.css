@@ -268,13 +268,15 @@ body.v8 .skip-link{background:#fff;color:#000}
   .x-card--wide{grid-column:1/-1;grid-row:auto}
   .x-bible__phone{position:relative;top:0;min-height:0;order:-1}
   .x-faq .x-head{position:static}
+  .x-stage{transform-style:flat;overflow:hidden;overflow:clip}
+  .x-chip{transform:none;z-index:5}
 }
 @media (max-width:680px){
   .x-hero{min-height:0}
   .x-stage{height:440px}
   .x-phone{width:190px}
   .x-chip{font-size:.74rem;padding:.4rem .6rem}
-  .x-chip--1{left:0;top:6%}.x-chip--2{right:0;top:2%}.x-chip--3{left:0;bottom:6%}.x-chip--4{right:0;bottom:10%}
+  .x-chip--1{left:8px;top:6%}.x-chip--2{right:8px;top:2%}.x-chip--3{left:8px;bottom:6%}.x-chip--4{right:8px;bottom:10%}
   .x-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
   .x-langs,.x-bento,.x-plans,.x-dl,.x-trust{grid-template-columns:1fr}
   .x-card--shot{grid-template-columns:1fr;min-height:0}
