@@ -1,13 +1,13 @@
 // Zolai GPT web app — Profile (settings), Gems, the "+" attach sheet and the
 // chat menus, as in the Android app.
-import { improveOn, openMyData } from './learn.js?v=119';
-import { PET_CHOICES, petChoice, setPetChoice } from './pet.js?v=119';
-import { openView, closeView } from './features.js?v=119';
-import { openGemStore, shareGem } from './platform.js?v=119';
+import { improveOn, openMyData } from './learn.js?v=120';
+import { PET_CHOICES, petChoice, setPetChoice } from './pet.js?v=120';
+import { openView, closeView } from './features.js?v=120';
+import { openGemStore, shareGem } from './platform.js?v=120';
 let A;
 export function initMore(helpers) { A = helpers; }
 // Shown in Profile (keep in step with sw.js VERSION and the Android versionName).
-const WEB_VERSION = 'v119', ANDROID_VERSION = '4.8.2';
+const WEB_VERSION = 'v120', ANDROID_VERSION = '4.8.3';
 const $ = (s, r = document) => r.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const L = (en, my, zom) => ({ en, my, zom })[A.lang()] || en;
@@ -249,7 +249,7 @@ export function openProfile() {
         <div class="pg-sec">${esc(L('Account', 'အကောင့်', 'Account'))}</div>
         <div class="pgroup">${row(IC.globe, L('Language', 'ဘာသာစကား', 'Kampau'), (LANGS.find(([k]) => k === A.lang()) || LANGS[1])[1], 'lang')}${row(IC.bookmark, L('Saved info', 'မှတ်ထားတာ', 'Kikhol thu te'), (v('zgapp-saved', []).length || L('None', 'မရှိ', 'Om lo')) + '', 'saved')}</div>
         <div class="pg-sec">${esc(L('Look', 'ပုံစံ', 'Deihdan'))}</div>
-        <div class="pgroup">${row(IC.moon, L('Theme', 'Theme', 'Muhdan'), { system: L('System', 'ဖုန်းအတိုင်း', 'Phone bang'), light: L('Light', 'အလင်း', 'Vak'), dark: L('Dark', 'အမှောင်', 'Mial') }[v('zgapp-theme', 'system')], 'theme')}${row(IC.tt, L('Text size', 'စာလုံးအရွယ်', 'Laimal lianzah'), { s: L('Small', 'သေး', 'Neu'), m: L('Normal', 'ပုံမှန်', 'Pangngai'), l: L('Large', 'ကြီး', 'Lian') }[v('zgapp-size', 'm')], 'size')}${row(IC.palette, L('Chat colour', 'Chat အရောင်', 'Chat rong'), L(...(TINTS.find((x) => x[0] === v('zgapp-tint', 'purple')) || TINTS[0])[2]), 'tint', `<span class="tint-dot" style="background:${(TINTS.find((x) => x[0] === v('zgapp-tint', 'purple')) || TINTS[0])[1]}"></span>`)}${row(IC.book, L('Verse of the day on home', 'ပင်မမှာ ယနေ့ ကျမ်းချက်', 'Inn ah tuni Lai Siangtho'), v('zgapp-votd', true) ? L('On', 'ဖွင့်', 'On') : L('Off', 'ပိတ်', 'Off'), 'votd')}${row(IC.palette, L('Fluffy pet in chat', 'Chat ထဲက Fluffy Pet', 'Chat sung pet'), ((x) => x === 'off' ? L('Off', 'ပိတ်', 'Off') : (PET_CHOICES.find((p) => p[0] === x) || PET_CHOICES[0]).slice(1).join(' '))(petChoice()), 'pet')}</div>
+        <div class="pgroup">${row(IC.moon, L('Theme', 'Theme', 'Muhdan'), { system: L('System', 'ဖုန်းအတိုင်း', 'Phone bang'), light: L('Light', 'အလင်း', 'Vak'), dark: L('Dark', 'အမှောင်', 'Mial') }[v('zgapp-theme', 'system')], 'theme')}${row(IC.tt, L('Text size', 'စာလုံးအရွယ်', 'Laimal lianzah'), { s: L('Small', 'သေး', 'Neu'), m: L('Normal', 'ပုံမှန်', 'Pangngai'), l: L('Large', 'ကြီး', 'Lian') }[v('zgapp-size', 'm')], 'size')}${row(IC.palette, L('Chat colour', 'Chat အရောင်', 'Chat rong'), L(...(TINTS.find((x) => x[0] === v('zgapp-tint', 'purple')) || TINTS[0])[2]), 'tint', `<span class="tint-dot" style="background:${(TINTS.find((x) => x[0] === v('zgapp-tint', 'purple')) || TINTS[0])[1]}"></span>`)}${row(IC.palette, L('Home widgets', 'ပင်မ Widget များ', 'Inn widget te'), v('zgapp-hw', true) ? L('On', 'ဖွင့်', 'On') : L('Off', 'ပိတ်', 'Off'), 'hw')}${row(IC.book, L('Verse of the day on home', 'ပင်မမှာ ယနေ့ ကျမ်းချက်', 'Inn ah tuni Lai Siangtho'), v('zgapp-votd', true) ? L('On', 'ဖွင့်', 'On') : L('Off', 'ပိတ်', 'Off'), 'votd')}${row(IC.palette, L('Fluffy pet in chat', 'Chat ထဲက Fluffy Pet', 'Chat sung pet'), ((x) => x === 'off' ? L('Off', 'ပိတ်', 'Off') : (PET_CHOICES.find((p) => p[0] === x) || PET_CHOICES[0]).slice(1).join(' '))(petChoice()), 'pet')}</div>
         <div class="pg-sec">${esc(L('AI and voice', 'AI နဲ့ အသံ', 'AI le aw'))}</div>
         <div class="pgroup">${row(IC.voice, L('AI personality', 'AI ပုံစံ', 'AI ziadan'), persLabel(v('zgapp-personality', 'Default')), 'pers')}${row(IC.tt, L('Long answers in old chats', 'Chat ဟောင်းက အဖြေရှည်', 'Chat lui dawnna sau'), v('zgapp-zoom', true) ? L('Short first', 'အတိုအရင်', 'A tom masa') : L('Full', 'အပြည့်', 'A bup'), 'zoom')}${row(IC.book, L('Tap a word for its meaning', 'စကားလုံး နှိပ်ရင် အဓိပ္ပာယ်', 'Kammal hen leh a deihna'), v('zgapp-lens', true) ? L('On', 'ဖွင့်', 'On') : L('Off', 'ပိတ်', 'Off'), 'lens')}${row(IC.phone, L('Vibrate on send and answer', 'ပို့/ဖြေပြီးရင် တုန်ခါ', 'Thot ciangin ling'), v('zgapp-haptics', true) ? L('On', 'ဖွင့်', 'On') : L('Off', 'ပိတ်', 'Off'), 'haptics')}${row(IC.voice, L('Live voice', 'Live အသံ', 'Live aw'), v('zgapp-voice', 'Aoede'), 'voice')}${row(IC.book, 'Tedim Lai Siangtho', v('zgapp-bible2', { v: 'TB77' }).v, 'bible')}</div>
         <div class="pg-sec">${esc(L('Data and privacy', 'Data နဲ့ ကိုယ်ရေး', 'Data le kidalna'))}</div>
@@ -288,13 +288,14 @@ export function openProfile() {
       else if (r === 'export') exportData();
       else if (r === 'improve') openMyData(draw);
       else if (r === 'news') whatsNew();
-      else if (r === 'teach') { closeView(); import('./library.js?v=119').then((m) => m.openTeach()); }
+      else if (r === 'teach') { closeView(); import('./library.js?v=120').then((m) => m.openTeach()); }
       else if (r === 'family') openFamily(draw);
       else if (r === 'pers') pick(L('AI personality', 'AI ပုံစံ', 'AI ziadan'), PERS.map((k) => [k, persLabel(k)]), v('zgapp-personality', 'Default'), (k) => store.set('zgapp-personality', k));
       else if (r === 'lens') { store.set('zgapp-lens', !v('zgapp-lens', true)); draw(); }
       else if (r === 'haptics') { store.set('zgapp-haptics', !v('zgapp-haptics', true)); draw(); }
       else if (r === 'zoom') { store.set('zgapp-zoom', !v('zgapp-zoom', true)); draw(); }
       else if (r === 'pet') pick(L('Fluffy pet in chat', 'Chat ထဲက Fluffy Pet', 'Chat sung pet'), [['off', L('Off', 'ပိတ်', 'Off')], ...PET_CHOICES.map(([k, e, n]) => [k, `${e} ${n}`])], petChoice(), (k) => setPetChoice(k));
+      else if (r === 'hw') { const on = !v('zgapp-hw', true); store.set('zgapp-hw', on); if (!on) document.querySelector('#empty .hw')?.remove(); draw(); }
       else if (r === 'votd') { const on = !v('zgapp-votd', true); store.set('zgapp-votd', on); if (!on) document.querySelector('#empty .votd')?.remove(); draw(); }
       else if (r === 'sc-projects') A.openProjects();
       else if (r === 'sc-images') A.openLibrary();
@@ -335,6 +336,7 @@ function meCard(c) {
 function whatsNew() {
   const w = document.createElement('div');
   const items = [
+    ['v120', L('Home widgets: a hub with Live, Bible, News and Tasks, a glowing Live orb and a new Verse of the day card. Long-press the installed app icon for shortcuts. Turn widgets off in Settings.', 'ပင်မ Widget များ — Live၊ သမ္မာကျမ်း၊ သတင်း၊ Task ခလုတ်တွေပါတဲ့ hub၊ တောက်ပတဲ့ Live orb နဲ့ ယနေ့ ကျမ်းချက် ကတ်အသစ်။ Install လုပ်ထားတဲ့ app icon ကို ဖိထားရင် shortcut တွေ ပေါ်ပါတယ်။ Setting မှာ ပိတ်လို့ရပါတယ်။', 'Inn widget thak te: Live, Lai Siangtho, Thuthak, Nasep.')],
     ['v119', L("Fixes: news summaries no longer show code like <p> or <li> — just clean text.", "ပြင်ဆင်ချက်: သတင်းအကျဉ်းတွေမှာ <p>၊ <li> လို code တွေ မပေါ်တော့ဘဲ စာသက်သက်ပဲ ပြပါပြီ။", "Thu tomkimnate ah <p>, <li> bang code kilang nawn lo hi.")],
     ['v118', L("Pay with Touch 'n Go in one tap: on the plans page, tap Open Touch 'n Go. It saves the QR to your phone and opens the TNG app — then Scan › Gallery › pick the QR and pay.", "Touch 'n Go နဲ့ တစ်ချက်တည်း ပေးလို့ရပြီ: Plans စာမျက်နှာမှာ Touch 'n Go ဖွင့်မယ် ကို နှိပ်ပါ။ QR ကို ဖုန်းထဲ သိမ်းပြီး TNG app ကို ဖွင့်ပေးမယ် — Scan › Gallery › QR ကို ရွေးပြီး ပေးပါ။", "Touch 'n Go tawh khat bek nek in pia thei.")],
     ['v117', L('Your pet grows with you: chatting, reading the Bible and practising Zomi words give it XP (up to 60 a day) and it levels up from New friend to Family. Days in a row make a streak, with a free freeze each week. Tap the pet › Bond & streak › Practice words for daily Zomi word cards.', 'Pet က သင်နဲ့အတူ ကြီးလာမယ်: Chat၊ ကျမ်းစာဖတ်တာ၊ Zomi စကားလုံး လေ့ကျင့်တာက XP ပေးပြီး (တစ်ရက် 60 အထိ) Level တက်လာမယ်။ ရက်ဆက်တိုက် သုံးရင် Streak ရမယ်၊ အပတ်တိုင်း Freeze တစ်ခု ရမယ်။ Pet ကို နှိပ် › ရင်းနှီးမှု နဲ့ Streak › စကားလုံး လေ့ကျင့် မှာ နေ့စဉ် Zomi စကားလုံးကတ်တွေ ရှိတယ်။', 'Pet in nang tawh khang hi.')],

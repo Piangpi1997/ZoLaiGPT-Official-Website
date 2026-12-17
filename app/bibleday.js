@@ -1,5 +1,5 @@
 // Bible extras: reading streak + chapters read (kept on this device), and the verse of the day.
-import { record } from './bond.js?v=119';
+import { record } from './bond.js?v=120';
 const get = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } };
 const put = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
 const day = (t = Date.now()) => { const d = new Date(t); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
@@ -44,11 +44,12 @@ export async function homeVerse(A, host) {
     try { const r = await A.api(`/bible/${version}/${b}/${c}`); if (!r.ok) return; text = (await r.json()).verses?.[v - 1]; } catch { return; }
     if (!text) return; put(key, text);
   }
+  if (!host.isConnected) return;
   host.querySelector('.votd')?.remove();
   const el = document.createElement('button'); el.type = 'button'; el.className = 'votd';
   const L = (en, my, zom) => ({ en, my, zom })[A.lang()] || en;
   const n = streak();
-  el.innerHTML = `<small>${A.esc(L('Verse of the day', 'ယနေ့ ကျမ်းချက်', 'Tuni Lai Siangtho'))} · ${b} ${c}:${v}${n > 1 ? ` · 🔥 ${n}` : ''}</small><span></span>`;
+  el.innerHTML = `<small>✦ ${A.esc(L('Verse of the day', 'ယနေ့ ကျမ်းချက်', 'Tuni Lai Siangtho'))}</small><span></span><em>${b} ${c}:${v} · ${version}${n > 1 ? ` · 🔥 ${n}` : ''}</em>`;
   el.querySelector('span').textContent = text;
   el.onclick = () => { put('zgapp-bible2', { ...get('zgapp-bible2', {}), v: version, b, c }); A.openBible(); };
   host.append(el);
