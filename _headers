@@ -5,6 +5,16 @@
   X-Frame-Options: SAMEORIGIN
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()
   Cross-Origin-Opener-Policy: same-origin-allow-popups
+  Strict-Transport-Security: max-age=31536000
+  X-Permitted-Cross-Domain-Policies: none
+  Origin-Agent-Cluster: ?1
+
+# Homepage (v8): strict Content Security Policy. No inline scripts are allowed;
+# AdSense and Firebase load from https only. object/base/frame-ancestors locked down.
+/
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-eval' https:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https:; frame-src https:; worker-src 'self' blob:; manifest-src 'self'; media-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'; upgrade-insecure-requests
+/index.html
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-eval' https:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https:; frame-src https:; worker-src 'self' blob:; manifest-src 'self'; media-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'; upgrade-insecure-requests
 
 /app/
   Cache-Control: no-cache
@@ -28,6 +38,8 @@
 /assets/js/*
   Cache-Control: public, max-age=0, must-revalidate
 /assets/brand/*
+  Cache-Control: public, max-age=2592000
+/assets/v8/*
   Cache-Control: public, max-age=2592000
 /chat/_next/static/*
   Cache-Control: public, max-age=31536000, immutable
