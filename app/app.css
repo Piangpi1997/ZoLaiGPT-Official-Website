@@ -2005,9 +2005,12 @@ pre.diff .d-eq{color:var(--muted)}
 .pet.busy .pet-ico{animation:petIco .7s ease-in-out infinite alternate}
 @keyframes petIco{to{transform:scale(1.18)}}
 .pet-pen{z-index:2}
+.pet{transition:transform .25s ease,left .25s ease}
+.pet.pet-compact{left:auto;right:10px;transform:scale(.5);transform-origin:top right}
+.pet.pet-compact .pet-tag,.pet.pet-compact .pet-pen{display:none}
 .pet-pen::before{content:"";position:absolute;inset:-12px}
 @media (max-width:600px){.pet-xp{width:92px;height:92px}}
-@media (prefers-reduced-motion:reduce){.pet.busy .pet-ico{animation:none}.pet-xp .val{transition:none}}
+@media (prefers-reduced-motion:reduce){.pet.busy .pet-ico{animation:none}.pet-xp .val{transition:none}.pet{transition:none}}
 .bond{padding:4px 4px 8px}
 .bond-head{display:flex;align-items:center;gap:14px;margin-bottom:14px}
 .bond-head img{width:64px;height:64px;border-radius:50%;background:var(--high);object-fit:contain;padding:6px}

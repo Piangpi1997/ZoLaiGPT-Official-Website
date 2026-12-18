@@ -13,7 +13,7 @@ const get = () => { try { const v = JSON.parse(localStorage.getItem(KEY) || '"st
 const set = (v) => { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch {} };
 
 let L3 = (en) => en;
-let box = null, ring = null, pet = null, mood = null, label = null, loading = null, typeT = 0, mounted = '';
+let box = null, ring = null, pet = null, mood = null, label = null, loading = null, typeT = 0, mounted = '', onScroll = null;
 // Muse-style status under the pet's name: what it is doing right now.
 const STATUS = {
   idle: ['is here', 'ဒီမှာ ရှိတယ်', 'hi lai hi'], hello: ['says hi', 'နှုတ်ဆက်နေတယ်', 'na hopih hi'],
@@ -84,6 +84,9 @@ async function sync() {
   box.append(xp, ring, pen, tag); badge();
   // A zero-height slot just above the chat, below the top bar and the context chips.
   const slot = document.createElement('div'); slot.className = 'pet-slot'; slot.append(box); scroll.before(slot); document.body.classList.add('has-pet');
+  // Pet 2.0: while messages are under the pet it shrinks into the top corner (no name card), as on Android.
+  onScroll = () => box?.classList.toggle('pet-compact', scroll.scrollTop > 40 && !!document.getElementById('msgs')?.children.length);
+  scroll.addEventListener('scroll', onScroll, { passive: true }); onScroll();
   // Tap the pet: it reacts. Long-press it, or tap the pencil or the card: the menu.
   // (A click, not pointerup: on phones the click that follows a tap would otherwise land on the menu's shade and close it.)
   let holdT = 0, held = false;
@@ -123,7 +126,8 @@ function badge() {
 }
 function drop() {
   try { pet?.destroy(); } catch {}
-  pet = null; mood = null; clearTimeout(typeT); mounted = ''; box?.parentElement?.remove(); box = null; ring = null; label = null; document.body.classList.remove('has-pet');
+  if (onScroll) document.getElementById('scroll')?.removeEventListener('scroll', onScroll);
+  pet = null; mood = null; clearTimeout(typeT); mounted = ''; onScroll = null; box?.parentElement?.remove(); box = null; ring = null; label = null; document.body.classList.remove('has-pet');
 }
 // Muse-style menu: change avatar, edit name, change voice.
 function menu() {
