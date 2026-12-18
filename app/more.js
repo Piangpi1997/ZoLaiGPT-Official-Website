@@ -1,13 +1,13 @@
 // Zolai GPT web app — Profile (settings), Gems, the "+" attach sheet and the
 // chat menus, as in the Android app.
-import { improveOn, openMyData } from './learn.js?v=121';
-import { PET_CHOICES, petChoice, setPetChoice } from './pet.js?v=121';
-import { openView, closeView } from './features.js?v=121';
-import { openGemStore, shareGem } from './platform.js?v=121';
+import { improveOn, openMyData } from './learn.js?v=122';
+import { PET_CHOICES, petChoice, setPetChoice } from './pet.js?v=122';
+import { openView, closeView } from './features.js?v=122';
+import { openGemStore, shareGem } from './platform.js?v=122';
 let A;
 export function initMore(helpers) { A = helpers; }
 // Shown in Profile (keep in step with sw.js VERSION and the Android versionName).
-const WEB_VERSION = 'v121', ANDROID_VERSION = '4.8.3';
+const WEB_VERSION = 'v122', ANDROID_VERSION = '4.8.3';
 const $ = (s, r = document) => r.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const L = (en, my, zom) => ({ en, my, zom })[A.lang()] || en;
@@ -288,7 +288,7 @@ export function openProfile() {
       else if (r === 'export') exportData();
       else if (r === 'improve') openMyData(draw);
       else if (r === 'news') whatsNew();
-      else if (r === 'teach') { closeView(); import('./library.js?v=121').then((m) => m.openTeach()); }
+      else if (r === 'teach') { closeView(); import('./library.js?v=122').then((m) => m.openTeach()); }
       else if (r === 'family') openFamily(draw);
       else if (r === 'pers') pick(L('AI personality', 'AI ပုံစံ', 'AI ziadan'), PERS.map((k) => [k, persLabel(k)]), v('zgapp-personality', 'Default'), (k) => store.set('zgapp-personality', k));
       else if (r === 'lens') { store.set('zgapp-lens', !v('zgapp-lens', true)); draw(); }
@@ -336,6 +336,7 @@ function meCard(c) {
 function whatsNew() {
   const w = document.createElement('div');
   const items = [
+    ['v122', L('Your pet has softer fur, a new level ring and a mood card. Tap to play or hold to edit.', 'Pet မှာ အမွေးနုနု၊ Level ကွင်းနဲ့ ခံစားချက်ပြ ကတ်အသစ် ပါလာပါတယ်။ တစ်ချက်နှိပ်ရင် တုံ့ပြန်ပြီး ဖိထားရင် ပြင်နိုင်ပါတယ်။', 'Na pet · 3D · Lv · Bond & streak')],
     ['v121', L('Your pet now has feelings: it listens while you type, thinks, talks as the answer comes in, is happy when it is done, proud when you level up, sleepy when you are away and sad if something fails. It remembers what you ask about most and does it as a hobby when things are quiet (this stays on your device). With Reduce motion on, it shows a still picture.', 'သင့် Pet မှာ စိတ်ခံစားမှုတွေ ရှိလာပါပြီ။ စာရိုက်နေရင် နားထောင်၊ စဉ်းစား၊ အဖြေထွက်လာရင် ပြော၊ ပြီးရင် ပျော်၊ Level တက်ရင် ဂုဏ်ယူ၊ မသုံးတာကြာရင် အိပ်ငိုက်၊ မအောင်မြင်ရင် ဝမ်းနည်းပါတယ်။ သင် အများဆုံး မေးတာကို မှတ်ထားပြီး အားတဲ့အခါ ဝါသနာအဖြစ် လုပ်ပါတယ် (သင့် device ပေါ်မှာပဲ သိမ်းပါတယ်)။ Reduce motion ဖွင့်ထားရင် ပုံသေ ပြပါတယ်။', 'Na pet in lungsim nei hi: a ngai, a ngaihsun, a dawng, a lungdam hi.')],
     ['v120', L('Home widgets: a hub with Live, Bible, News and Tasks, a glowing Live orb and a new Verse of the day card. Long-press the installed app icon for shortcuts. Turn widgets off in Settings.', 'ပင်မ Widget များ — Live၊ သမ္မာကျမ်း၊ သတင်း၊ Task ခလုတ်တွေပါတဲ့ hub၊ တောက်ပတဲ့ Live orb နဲ့ ယနေ့ ကျမ်းချက် ကတ်အသစ်။ Install လုပ်ထားတဲ့ app icon ကို ဖိထားရင် shortcut တွေ ပေါ်ပါတယ်။ Setting မှာ ပိတ်လို့ရပါတယ်။', 'Inn widget thak te: Live, Lai Siangtho, Thuthak, Nasep.')],
     ['v119', L("Fixes: news summaries no longer show code like <p> or <li> — just clean text.", "ပြင်ဆင်ချက်: သတင်းအကျဉ်းတွေမှာ <p>၊ <li> လို code တွေ မပေါ်တော့ဘဲ စာသက်သက်ပဲ ပြပါပြီ။", "Thu tomkimnate ah <p>, <li> bang code kilang nawn lo hi.")],

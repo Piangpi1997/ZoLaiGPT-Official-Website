@@ -1,6 +1,6 @@
 // Home widgets: the same three widgets as the Android home screen — a hub (greeting, Live, Bible,
 // News, Tasks), a Live orb, and the verse of the day (added by bibleday.js into the same grid).
-import { streak } from './bibleday.js?v=121';
+import { streak } from './bibleday.js?v=122';
 
 const GREET = [
   [5, ['Good night', 'ညချမ်းသာပါစေ', 'Zanin nuam ta'], '🌙'],

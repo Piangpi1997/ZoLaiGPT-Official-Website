@@ -170,7 +170,7 @@ const ACTION = { idle: 'idle', listen: 'listen', think: 'think', talk: 'talk', h
 let engineP = null;
 function petEngine() {
   if (window.ZolaiPet) return Promise.resolve(window.ZolaiPet);
-  if (!engineP) engineP = new Promise((ok, no) => { const s = document.createElement('script'); s.src = '/app/vendor/zolai-pet.js?v=2'; s.onload = () => ok(window.ZolaiPet); s.onerror = no; document.head.append(s); });
+  if (!engineP) engineP = new Promise((ok, no) => { const s = document.createElement('script'); s.src = '/app/vendor/zolai-pet.js?v=122'; s.onload = () => ok(window.ZolaiPet); s.onerror = no; document.head.append(s); });
   return engineP;
 }
 const glOk = (() => { let v; return () => v ??= (() => { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch { return false; } })(); })();
@@ -192,12 +192,13 @@ export function mountCharacter(canvas, ch, { animate = true, expr = 'idle' } = {
     st.box = Object.assign(document.createElement('div'), { ariaHidden: 'true' });
     st.box.style.cssText = `position:fixed;left:-10000px;top:0;width:${size}px;height:${size}px;pointer-events:none`;
     document.body.append(st.box);
-    st.pet = Z.mount(st.box, { char: ch.id, frame: 'close', bare: true, quality: 'mid', fps: 30, start: expr === 'happy' ? 'hello' : ACTION[expr] || 'idle' });
+    st.pet = Z.mount(st.box, { visibilityTarget: canvas, char: ch.id, frame: 'close', bare: true, quality: 'mid', fps: 30, start: expr === 'happy' ? 'hello' : ACTION[expr] || 'idle' });
     if (expr === 'happy') setTimeout(() => { if (st.pet && st.expr === 'happy') st.pet.play('happy'); }, 2800);
     const src = st.pet.canvas;
     const copy = () => {
       if (!st.run || !canvas.isConnected) { stop(); return; }
       if (canvas.width !== src.width || canvas.height !== src.height) { canvas.width = src.width; canvas.height = src.height; }
+      if (!st.box.classList.contains('live')) { requestAnimationFrame(copy); return; }
       const g = canvas.getContext('2d'); g.clearRect(0, 0, canvas.width, canvas.height); g.drawImage(src, 0, 0);
       requestAnimationFrame(copy);
     };

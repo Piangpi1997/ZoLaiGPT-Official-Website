@@ -1,11 +1,9 @@
 // Fluffy 3D pet in the chat (the same pets as Android: feature/avatar/FluffyPet.kt).
-// The pet acts out what you asked: code → laptop, Bible → turns the pages, a picture → paints,
-// a question → thinks, sad → cries, happy → jumps. Tap it to change pet or hide it.
-// The 3D engine (/app/vendor/zolai-pet.js, three.js inside) loads only when the pet is on.
-import { popMenu, rowSheet, VOICES } from './more.js?v=121';
-import { bond, levelOf, streakNow, openBond } from './bond.js?v=121';
+// Tap for a reaction. Hold or use the pencil for the existing menu.
+import { popMenu, rowSheet, VOICES } from './more.js?v=122';
+import { bond, levelOf, streakNow, openBond } from './bond.js?v=122';
 // Pet 2.0 mood layer: the same file as Android's assets/pet/pet-mood.js (sets window.ZolaiPetMood).
-import './pet-mood.js?v=121';
+import './pet-mood.js?v=122';
 
 const KEY = 'zgapp-pet';
 const PETS = [['star', '⭐', 'Star'], ['cloud', '☁️', 'Cloud'], ['bean', '🫘', 'Bean'], ['puff', '🔵', 'Puff'], ['zozo', '💜', 'Zozo'], ['pumpum', '🧡', 'Pumpum'], ['lavi', '🐰', 'Lavi'], ['mintu', '🌱', 'Mintu'], ['bubu', '🐻', 'Bubu'], ['sunny', '🌼', 'Sunny'], ['koko', '🐱', 'Koko'], ['rosy', '🌸', 'Rosy'], ['puffy', '☁️', 'Puffy']];
@@ -37,15 +35,17 @@ const ICON = {
   heart: svg('<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>'),
 };
 
-function glOk() { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch { return false; } }
 function engine() {
   if (window.ZolaiPet) return Promise.resolve(window.ZolaiPet);
-  if (!loading) loading = new Promise((ok, no) => { const s = document.createElement('script'); s.src = '/app/vendor/zolai-pet.js?v=2'; s.onload = () => ok(window.ZolaiPet); s.onerror = no; document.head.append(s); });
+  if (!loading) loading = new Promise((ok, no) => { const s = document.createElement('script'); s.src = '/app/vendor/zolai-pet.js?v=122'; s.onload = () => ok(window.ZolaiPet); s.onerror = no; document.head.append(s); });
   return loading;
 }
 function status(action) {
   if (!label) return;
   const t = STATUS[action] || STATUS.idle;
+  const marks = { idle:'✧', listen:'◖', think:'…', talk:'◍', jump:'♛', sleepy:'☾', cry:'☂',
+    done:'♥', happy:'♥', hello:'♥', code:'‹›', bible:'▤', draw:'✎', sing:'♫' };
+  label.dataset.icon = marks[action] || '✎';
   label.textContent = L3(...t);
   box?.classList.toggle('busy', !['idle', 'sleepy', 'done'].includes(action));
 }
@@ -53,46 +53,85 @@ function status(action) {
 async function sync() {
   const want = get();
   const scroll = document.getElementById('scroll');
-  if (want === 'off' || !scroll || !glOk()) { drop(); return; }
-  if (pet && mounted === want) return;
+  if (want === 'off' || !scroll) { drop(); return; }
+  if (box && mounted === want) return;
   drop();
   // Muse style: a round window at the top centre with the pet inside, and its name and status below.
-  box = document.createElement('div'); box.className = 'pet'; box.setAttribute('role', 'button');
-  box.setAttribute('aria-label', L3('Your pet. Tap to change or hide it.', 'သင့် Pet · နှိပ်ပြီး ပြောင်း/ဖျောက်', 'Na pet'));
-  ring = document.createElement('div'); ring.className = 'pet-ring';
+  box = document.createElement('div'); box.className = 'pet'; box.setAttribute('role', 'group');
+  ring = document.createElement('button'); ring.className = 'pet-ring';
+  ring.type = 'button';
+  ring.setAttribute('aria-label', petName(want));
   const img = document.createElement('img'); img.src = `/app/pets/${want}.webp`; img.alt = ''; img.className = 'pet-still'; ring.append(img);
+  ring.insertAdjacentHTML('beforeend','<svg aria-hidden="true" class="pet-xp" viewBox="0 0 106 106"><circle cx="53" cy="53" r="51.5" stroke="#ac8ead44"/><circle cx="53" cy="53" r="51.5" pathLength="100" stroke="#e5aa34"/></svg>');
   const tag = document.createElement('div'); tag.className = 'pet-tag';
   const nm = document.createElement('b'); nm.textContent = petName(want);
   label = document.createElement('span'); label.setAttribute('aria-live', 'polite');
-  const pen = document.createElement('span'); pen.className = 'pet-pen'; pen.innerHTML = ICON.pen;
+  const pen = document.createElement('button'); pen.type = 'button'; pen.setAttribute('aria-label', L3('Edit name','နာမည် ပြင်','Min khel')); pen.className = 'pet-pen'; pen.innerHTML = ICON.pen;
   const lv = document.createElement('i'); lv.className = 'pet-lv';
-  tag.append(nm, lv, label); box.append(ring, pen, tag); badge();
+  const title = document.createElement('div');
+  title.append(nm, lv);
+  tag.append(title, label); box.append(ring, pen, tag); badge();
   // A zero-height slot just above the chat, below the top bar and the context chips.
   const slot = document.createElement('div'); slot.className = 'pet-slot'; slot.append(box); scroll.before(slot); document.body.classList.add('has-pet');
-  // A click (not pointerup): on phones the click that follows a tap would otherwise land on the menu's shade and close it.
-  box.addEventListener('click', (e) => { e.preventDefault(); menu(); });
+  let hold, held = false, pressedAt = null;
+  const openHeld = () => {
+    if (held || !tag.isConnected) return;
+    held = true;
+    menu();
+  };
+  const cancel = () => clearTimeout(hold);
+  ring.addEventListener('pointerdown', e => {
+    if (!e.isPrimary || e.button !== 0) return;
+    held = false;
+    pressedAt = e.timeStamp;
+    hold = setTimeout(openHeld, 500);
+  });
+  for (const ev of ['pointercancel','pointerleave']) ring.addEventListener(ev, () => {
+    cancel();
+    pressedAt = null;
+  });
+  ring.addEventListener('pointerup', e => {
+    cancel();
+    if (pressedAt !== null && e.timeStamp - pressedAt >= 500) openHeld();
+    pressedAt = null;
+  });
+  ring.addEventListener('contextmenu', e => e.preventDefault());
+  ring.addEventListener('click', e => {
+    if (!held || !e.detail) {
+      const b = ring.getBoundingClientRect();
+      if (e.detail) pet?.react(2*(e.clientX-b.left)/b.width-1,1-2*(e.clientY-b.top)/b.height);
+      else pet?.react();
+    }
+    held = false;
+  });
+  pen.addEventListener('click', menu);
+  tag.addEventListener('click', menu);
   // Pet 2.0: the mood layer decides what the pet feels; the status line follows it.
   const M = window.ZolaiPetMood;
   let store = null; try { store = localStorage; } catch {}
-  mood = M ? M.create({ store, onMood: (m, a) => status(a) }) : null;
+  mood = M ? M.create({ store, onMood: (m, a) => { if (tag.isConnected) status(a); } }) : null;
+  status('hello');
   mood?.settle(3500);
   mounted = want;
   // Reduced motion: keep the still picture and do not start the 3D pet (same as Android).
   if (M?.reducedMotion()) return;
   try {
     const Z = await engine();
-    if (!box || get() !== want) return;
-    pet = Z.mount(ring, { char: want, quality: innerWidth < 600 ? 'low' : 'mid', fps: 30, frame: 'close', bare: true, start: 'hello' });
-    ring.classList.add('live');
+    if (!tag.isConnected || get() !== want) return;
+    pet = Z.mount(ring, { char: want, input: document.getElementById('input'), frame: 'close', bare: true, start: 'hello' });
     mood?.attach(pet);
-  } catch { drop(); }
+  } catch { /* Keep the still and the accessible controls. */ }
 }
 /** "Lv 3 · 🔥 5" next to the pet's name. */
 function badge() {
   const el = box?.querySelector('.pet-lv'); if (!el) return;
+  const xp = bond().xp, level = levelOf(xp);
+  const progress = level === 10 ? 1 : (xp - 25*(level-1)**2)/(25*(2*level-1));
+  ring.querySelector('.pet-xp circle:last-child').setAttribute('stroke-dasharray', (100*progress) + ' 100');
   const s = streakNow().n; el.textContent = `Lv ${levelOf(bond().xp)}${s > 1 ? ` · 🔥${s}` : ''}`;
 }
 function drop() {
+  mood?.attach(null);
   try { pet?.destroy(); } catch {}
   pet = null; mood = null; clearTimeout(typeT); mounted = ''; box?.parentElement?.remove(); box = null; ring = null; label = null; document.body.classList.remove('has-pet');
 }
@@ -108,6 +147,7 @@ function menu() {
       if (v === null) return;
       try { localStorage.setItem('zgapp-pet-name', JSON.stringify(v.trim().slice(0, 24))); } catch {}
       const b = box?.querySelector('.pet-tag b'); if (b) b.textContent = petName(cur);
+      ring?.setAttribute('aria-label', petName(cur));
     } },
     { icon: ICON.voice, label: L3('Change voice', 'အသံ ပြောင်း', 'Aw khel'), run: () => {
       let now = 'Aoede'; try { now = JSON.parse(localStorage.getItem('zgapp-voice') || '"Aoede"'); } catch {}
