@@ -147,8 +147,8 @@
       typing: function () { return send({ type: 'typing' }); },
       /** A level up, a streak or a finished practice. */
       cheer: function () { return send({ type: 'cheer' }); },
-      /** The user tapped the pet. */
-      poke: function () { if (pet && pet.poke) try { pet.poke(); } catch (e) {} var r = send({ type: 'poke' }); awake(); return r; },
+      /** The user tapped the pet; x, y (optional, -1..1): where on the pet's window. */
+      poke: function (x, y) { if (pet && pet.poke) try { pet.poke(x, y); } catch (e) {} var r = send({ type: 'poke' }); awake(); return r; },
       /** Settle back to idle after the greeting (or after ms). */
       settle: function (ms) { timers.clear(holdT); holdT = timers.set(function () { send({ type: 'settle' }); }, ms || 0); },
       /** The 3D engine finished loading (web loads it later): play what the pet is doing now. */

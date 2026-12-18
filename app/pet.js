@@ -85,7 +85,7 @@ async function sync() {
   // A zero-height slot just above the chat, below the top bar and the context chips.
   const slot = document.createElement('div'); slot.className = 'pet-slot'; slot.append(box); scroll.before(slot); document.body.classList.add('has-pet');
   // Pet 2.0: while messages are under the pet it shrinks into the top corner (no name card), as on Android.
-  onScroll = () => box?.classList.toggle('pet-compact', scroll.scrollTop > 40 && !!document.getElementById('msgs')?.children.length);
+  onScroll = () => { box?.classList.toggle('pet-compact', scroll.scrollTop > 40 && !!document.getElementById('msgs')?.children.length); setTimeout(aimAtInput, 300); };
   scroll.addEventListener('scroll', onScroll, { passive: true }); onScroll();
   // Tap the pet: it reacts. Long-press it, or tap the pencil or the card: the menu.
   // (A click, not pointerup: on phones the click that follows a tap would otherwise land on the menu's shade and close it.)
@@ -93,8 +93,14 @@ async function sync() {
   ring.addEventListener('pointerdown', () => { held = false; clearTimeout(holdT); holdT = setTimeout(() => { held = true; menu(); }, 550); });
   ['pointerup', 'pointercancel', 'pointerleave'].forEach((ev) => ring.addEventListener(ev, () => clearTimeout(holdT)));
   ring.addEventListener('contextmenu', (e) => e.preventDefault());
-  ring.addEventListener('click', (e) => { e.preventDefault(); if (held) return; mood ? mood.poke() : pet?.poke?.(); });
-  ring.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); mood ? mood.poke() : pet?.poke?.(); } else if (e.key === 'ContextMenu') menu(); });
+  // The pet reacts where it was tapped (-1..1 from the centre of its window).
+  ring.addEventListener('click', (e) => {
+    e.preventDefault(); if (held) return;
+    const b = ring.getBoundingClientRect();
+    const x = e.detail && b.width ? (2 * (e.clientX - b.left)) / b.width - 1 : 0, y = e.detail && b.height ? 1 - (2 * (e.clientY - b.top)) / b.height : 0;
+    mood ? mood.poke(x, y) : pet?.poke?.(x, y);
+  });
+  ring.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); mood ? mood.poke(0, 0) : pet?.poke?.(0, 0); } else if (e.key === 'ContextMenu') menu(); });
   for (const el of [pen, tag]) {
     el.addEventListener('click', (e) => { e.preventDefault(); menu(); });
     el.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); menu(); } });
@@ -113,7 +119,16 @@ async function sync() {
     pet = Z.mount(ring, { char: want, quality: innerWidth < 600 ? 'low' : 'mid', fps: 30, dpr: 2, frame: 'close', bare: true, start: mood?.state.action || 'hello' });
     ring.classList.add('live');
     mood?.attach(pet);
+    aimAtInput();
   } catch { drop(); }
+}
+/** The pet glances at the input box: its direction from the pet, -1..1 each way. */
+function aimAtInput() {
+  const i = document.getElementById('input')?.getBoundingClientRect(), r = ring?.getBoundingClientRect();
+  if (!pet?.setGaze || !i?.width || !r?.width) return;
+  const dx = i.left + i.width / 2 - (r.left + r.width / 2), dy = r.top + r.height / 2 - (i.top + i.height / 2);
+  const len = Math.hypot(dx, dy) || 1;
+  pet.setGaze((dx / len) * 0.9, (dy / len) * 0.9);
 }
 /** "Lv 3 · 🔥 5" next to the pet's name, and the gold ring: how far to the next level. */
 function badge() {
@@ -171,6 +186,7 @@ export function petTyping() {
 export function initPet(helpers = {}) {
   if (helpers.L3) L3 = helpers.L3;
   addEventListener('zg-pet', sync);
+  addEventListener('resize', () => aimAtInput(), { passive: true });
   addEventListener('zg-bond', badge);
   // A level up (or a finished word practice): a happy jump.
   addEventListener('zg-bond-up', () => { badge(); mood?.cheer(); });
