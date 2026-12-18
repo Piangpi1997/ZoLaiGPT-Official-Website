@@ -42,7 +42,7 @@ function glOk() { try { const c = document.createElement('canvas'); return !!(c.
 // It is window.ZolaiPet2, so it can sit next to the first engine that the Characters screen uses.
 function engine() {
   if (window.ZolaiPet2) return Promise.resolve(window.ZolaiPet2);
-  if (!loading) loading = new Promise((ok, no) => { const s = document.createElement('script'); s.src = '/app/vendor/zolai-pet2.js?v=1'; s.onload = () => (window.ZolaiPet2 ? ok(window.ZolaiPet2) : no()); s.onerror = no; document.head.append(s); });
+  if (!loading) loading = new Promise((ok, no) => { const s = document.createElement('script'); s.src = '/app/vendor/zolai-pet2.js?v=2'; s.onload = () => (window.ZolaiPet2 ? ok(window.ZolaiPet2) : no()); s.onerror = no; document.head.append(s); });
   return loading;
 }
 /** A small icon for what the pet is doing (same as Android's petIcon). */
@@ -116,7 +116,7 @@ async function sync() {
   try {
     const Z = await engine();
     if (!box || get() !== want) return;
-    pet = Z.mount(ring, { char: want, quality: innerWidth < 600 ? 'low' : 'mid', fps: 30, dpr: 2, frame: 'close', bare: true, start: mood?.state.action || 'hello' });
+    pet = Z.mount(ring, { char: want, quality: 'mid', fps: 30, dpr: 2, frame: 'close', bare: true, start: mood?.state.action || 'hello' });
     ring.classList.add('live');
     mood?.attach(pet);
     aimAtInput();
