@@ -1985,7 +1985,29 @@ pre.diff .d-eq{color:var(--muted)}
 .has-pet #emptyMark{display:none}
 @media (max-width:600px){.pet-ring{width:84px;height:84px}.has-pet .msgs{padding-top:136px}}
 /* Pet bond, streak and word practice (bond.js) */
-.pet-lv{font-style:normal;font-size:11px;font-weight:600;color:var(--accent,#1a73e8);margin:0 2px}
+.pet-lv{font-style:normal;font-size:10px;font-weight:600;line-height:16px;padding:0 6px;border-radius:999px;color:var(--pet-gold-ink);background:var(--pet-gold-bg);white-space:nowrap}
+/* Pet 2.0 card: gold level ring, frosted glass name card, mood icon */
+:root{--pet-gold:#c99a2e;--pet-gold-ink:#7a4f00;--pet-gold-bg:#fff1c9;--pet-glass:rgba(255,255,255,.78);--pet-edge:rgba(255,255,255,.6)}
+@media (prefers-color-scheme:dark){:root{--pet-gold:#f3c969;--pet-gold-ink:#f3c969;--pet-gold-bg:rgba(243,201,105,.2);--pet-glass:rgba(29,28,35,.82);--pet-edge:rgba(255,255,255,.12)}}
+:root[data-theme=light]{--pet-gold:#c99a2e;--pet-gold-ink:#7a4f00;--pet-gold-bg:#fff1c9;--pet-glass:rgba(255,255,255,.78);--pet-edge:rgba(255,255,255,.6)}
+:root[data-theme=dark]{--pet-gold:#f3c969;--pet-gold-ink:#f3c969;--pet-gold-bg:rgba(243,201,105,.2);--pet-glass:rgba(29,28,35,.82);--pet-edge:rgba(255,255,255,.12)}
+.pet-xp{position:absolute;left:50%;top:-4px;width:104px;height:104px;transform:translateX(-50%) rotate(-90deg);pointer-events:none;z-index:1}
+.pet-xp circle{fill:none;stroke:var(--pet-gold);stroke-width:2.6}
+.pet-xp .trk{opacity:.22}
+.pet-xp .val{stroke-linecap:round;transition:stroke-dasharray .6s}
+.pet-ring{touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.pet-ring:focus-visible,.pet-tag:focus-visible,.pet-pen:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.pet .pet-tag{margin-top:-8px;padding:6px 14px 7px;border-radius:20px;background:var(--pet-glass);border:1px solid var(--pet-edge);-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);box-shadow:0 8px 24px rgba(30,20,60,.14),inset 0 1px 0 var(--pet-edge);min-height:36px;justify-content:center}
+.pet-top,.pet-line{display:flex;align-items:center;gap:6px;max-width:220px}
+.pet .pet-tag b{font-weight:500}
+.pet-line{gap:4px}
+.pet-ico{font-style:normal;font-size:11px;line-height:1;display:inline-block}
+.pet.busy .pet-ico{animation:petIco .7s ease-in-out infinite alternate}
+@keyframes petIco{to{transform:scale(1.18)}}
+.pet-pen{z-index:2}
+.pet-pen::before{content:"";position:absolute;inset:-12px}
+@media (max-width:600px){.pet-xp{width:92px;height:92px}}
+@media (prefers-reduced-motion:reduce){.pet.busy .pet-ico{animation:none}.pet-xp .val{transition:none}}
 .bond{padding:4px 4px 8px}
 .bond-head{display:flex;align-items:center;gap:14px;margin-bottom:14px}
 .bond-head img{width:64px;height:64px;border-radius:50%;background:var(--high);object-fit:contain;padding:6px}

@@ -2,10 +2,10 @@
 // The pet acts out what you asked: code → laptop, Bible → turns the pages, a picture → paints,
 // a question → thinks, sad → cries, happy → jumps. Tap it to change pet or hide it.
 // The 3D engine (/app/vendor/zolai-pet.js, three.js inside) loads only when the pet is on.
-import { popMenu, rowSheet, VOICES } from './more.js?v=121';
-import { bond, levelOf, streakNow, openBond } from './bond.js?v=121';
+import { popMenu, rowSheet, VOICES } from './more.js?v=122';
+import { bond, levelOf, xpFor, streakNow, openBond } from './bond.js?v=122';
 // Pet 2.0 mood layer: the same file as Android's assets/pet/pet-mood.js (sets window.ZolaiPetMood).
-import './pet-mood.js?v=121';
+import './pet-mood.js?v=122';
 
 const KEY = 'zgapp-pet';
 const PETS = [['star', '⭐', 'Star'], ['cloud', '☁️', 'Cloud'], ['bean', '🫘', 'Bean'], ['puff', '🔵', 'Puff'], ['zozo', '💜', 'Zozo'], ['pumpum', '🧡', 'Pumpum'], ['lavi', '🐰', 'Lavi'], ['mintu', '🌱', 'Mintu'], ['bubu', '🐻', 'Bubu'], ['sunny', '🌼', 'Sunny'], ['koko', '🐱', 'Koko'], ['rosy', '🌸', 'Rosy'], ['puffy', '☁️', 'Puffy']];
@@ -38,15 +38,20 @@ const ICON = {
 };
 
 function glOk() { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch { return false; } }
+// Pet 2.0 engine (source: pet-engine/ in the Android repo; the same file as Android's assets/pet/zolai-pet2.js).
+// It is window.ZolaiPet2, so it can sit next to the first engine that the Characters screen uses.
 function engine() {
-  if (window.ZolaiPet) return Promise.resolve(window.ZolaiPet);
-  if (!loading) loading = new Promise((ok, no) => { const s = document.createElement('script'); s.src = '/app/vendor/zolai-pet.js?v=2'; s.onload = () => ok(window.ZolaiPet); s.onerror = no; document.head.append(s); });
+  if (window.ZolaiPet2) return Promise.resolve(window.ZolaiPet2);
+  if (!loading) loading = new Promise((ok, no) => { const s = document.createElement('script'); s.src = '/app/vendor/zolai-pet2.js?v=1'; s.onload = () => (window.ZolaiPet2 ? ok(window.ZolaiPet2) : no()); s.onerror = no; document.head.append(s); });
   return loading;
 }
+/** A small icon for what the pet is doing (same as Android's petIcon). */
+const ICONS = { hello: '👋', listen: '👂', talk: '💬', think: '💭', code: '💻', bible: '📖', draw: '🎨', write: '✍️', search: '🔎', translate: '🌐', sing: '🎵', sleepy: '💤', cry: '💧', sad: '💧', jump: '✨', happy: '✨', done: '✅' };
 function status(action) {
   if (!label) return;
   const t = STATUS[action] || STATUS.idle;
   label.textContent = L3(...t);
+  const ico = box?.querySelector('.pet-ico'); if (ico) ico.textContent = ICONS[action] || '';
   box?.classList.toggle('busy', !['idle', 'sleepy', 'done'].includes(action));
 }
 /** Mounts (or removes) the pet to match the saved choice. */
@@ -57,20 +62,40 @@ async function sync() {
   if (pet && mounted === want) return;
   drop();
   // Muse style: a round window at the top centre with the pet inside, and its name and status below.
-  box = document.createElement('div'); box.className = 'pet'; box.setAttribute('role', 'button');
-  box.setAttribute('aria-label', L3('Your pet. Tap to change or hide it.', 'သင့် Pet · နှိပ်ပြီး ပြောင်း/ဖျောက်', 'Na pet'));
-  ring = document.createElement('div'); ring.className = 'pet-ring';
+  box = document.createElement('div'); box.className = 'pet';
+  // Pet 2.0 card: a gold ring around the pet shows the progress to the next level.
+  const xp = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); xp.setAttribute('class', 'pet-xp'); xp.setAttribute('viewBox', '0 0 100 100'); xp.setAttribute('aria-hidden', 'true');
+  xp.innerHTML = '<circle class="trk" cx="50" cy="50" r="48"/><circle class="val" cx="50" cy="50" r="48" pathLength="100" stroke-dasharray="0 100"/>';
+  ring = document.createElement('div'); ring.className = 'pet-ring'; ring.setAttribute('role', 'button'); ring.tabIndex = 0;
+  ring.setAttribute('aria-label', L3('Your pet. Tap to play, long-press to change or hide it.', 'သင့် Pet · နှိပ်ရင် ကစား၊ ဖိထားရင် ပြောင်း/ဖျောက်', 'Na pet'));
   const img = document.createElement('img'); img.src = `/app/pets/${want}.webp`; img.alt = ''; img.className = 'pet-still'; ring.append(img);
-  const tag = document.createElement('div'); tag.className = 'pet-tag';
+  // Frosted glass card: the name with a gold level badge, then what the pet is doing with a small icon.
+  const tag = document.createElement('div'); tag.className = 'pet-tag'; tag.setAttribute('role', 'button'); tag.tabIndex = 0;
+  const top = document.createElement('div'); top.className = 'pet-top';
   const nm = document.createElement('b'); nm.textContent = petName(want);
-  label = document.createElement('span'); label.setAttribute('aria-live', 'polite');
-  const pen = document.createElement('span'); pen.className = 'pet-pen'; pen.innerHTML = ICON.pen;
   const lv = document.createElement('i'); lv.className = 'pet-lv';
-  tag.append(nm, lv, label); box.append(ring, pen, tag); badge();
+  top.append(nm, lv);
+  const line = document.createElement('div'); line.className = 'pet-line';
+  const ico = document.createElement('em'); ico.className = 'pet-ico'; ico.setAttribute('aria-hidden', 'true');
+  label = document.createElement('span'); label.setAttribute('aria-live', 'polite');
+  line.append(ico, label);
+  tag.append(top, line);
+  const pen = document.createElement('span'); pen.className = 'pet-pen'; pen.setAttribute('role', 'button'); pen.setAttribute('aria-label', L3('Change or hide', 'ပြောင်း/ဖျောက်', 'Khel')); pen.innerHTML = ICON.pen;
+  box.append(xp, ring, pen, tag); badge();
   // A zero-height slot just above the chat, below the top bar and the context chips.
   const slot = document.createElement('div'); slot.className = 'pet-slot'; slot.append(box); scroll.before(slot); document.body.classList.add('has-pet');
-  // A click (not pointerup): on phones the click that follows a tap would otherwise land on the menu's shade and close it.
-  box.addEventListener('click', (e) => { e.preventDefault(); menu(); });
+  // Tap the pet: it reacts. Long-press it, or tap the pencil or the card: the menu.
+  // (A click, not pointerup: on phones the click that follows a tap would otherwise land on the menu's shade and close it.)
+  let holdT = 0, held = false;
+  ring.addEventListener('pointerdown', () => { held = false; clearTimeout(holdT); holdT = setTimeout(() => { held = true; menu(); }, 550); });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach((ev) => ring.addEventListener(ev, () => clearTimeout(holdT)));
+  ring.addEventListener('contextmenu', (e) => e.preventDefault());
+  ring.addEventListener('click', (e) => { e.preventDefault(); if (held) return; mood ? mood.poke() : pet?.poke?.(); });
+  ring.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); mood ? mood.poke() : pet?.poke?.(); } else if (e.key === 'ContextMenu') menu(); });
+  for (const el of [pen, tag]) {
+    el.addEventListener('click', (e) => { e.preventDefault(); menu(); });
+    el.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); menu(); } });
+  }
   // Pet 2.0: the mood layer decides what the pet feels; the status line follows it.
   const M = window.ZolaiPetMood;
   let store = null; try { store = localStorage; } catch {}
@@ -82,15 +107,19 @@ async function sync() {
   try {
     const Z = await engine();
     if (!box || get() !== want) return;
-    pet = Z.mount(ring, { char: want, quality: innerWidth < 600 ? 'low' : 'mid', fps: 30, frame: 'close', bare: true, start: 'hello' });
+    pet = Z.mount(ring, { char: want, quality: innerWidth < 600 ? 'low' : 'mid', fps: 30, dpr: 2, frame: 'close', bare: true, start: mood?.state.action || 'hello' });
     ring.classList.add('live');
     mood?.attach(pet);
   } catch { drop(); }
 }
-/** "Lv 3 · 🔥 5" next to the pet's name. */
+/** "Lv 3 · 🔥 5" next to the pet's name, and the gold ring: how far to the next level. */
 function badge() {
   const el = box?.querySelector('.pet-lv'); if (!el) return;
-  const s = streakNow().n; el.textContent = `Lv ${levelOf(bond().xp)}${s > 1 ? ` · 🔥${s}` : ''}`;
+  const xp = bond().xp, lv = levelOf(xp), s = streakNow().n;
+  el.textContent = `Lv ${lv}${s > 1 ? ` · 🔥${s}` : ''}`;
+  const pct = lv >= 10 ? 100 : Math.max(0, Math.min(100, ((xp - xpFor(lv)) / (xpFor(lv + 1) - xpFor(lv))) * 100));
+  box.querySelector('.pet-xp .val')?.setAttribute('stroke-dasharray', `${pct.toFixed(1)} 100`);
+  box.querySelector('.pet-xp')?.setAttribute('aria-label', `Lv ${lv}, ${Math.round(pct)}%`);
 }
 function drop() {
   try { pet?.destroy(); } catch {}

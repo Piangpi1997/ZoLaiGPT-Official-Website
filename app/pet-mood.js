@@ -17,7 +17,7 @@
   var HOBBY = ['code', 'bible', 'draw', 'write', 'search', 'translate', 'sing'];
   var T = {
     hello: 3500, wake: 2500, listen: 6000, happy: 4000, proud: 5000, sad: 6500, cry: 3200,
-    hobby: 60000, hobbyPlay: 5000, sleep: 120000,
+    hobby: 60000, hobbyPlay: 5000, sleep: 120000, poke: 2500,
   };
   var LIKES_KEY = 'zgapp-pet-likes';
   var HOBBY_MIN = 3;
@@ -57,6 +57,10 @@
       case 'cheer':
         if (s.working) return out;
         go('proud', 'jump', T.proud); return out;
+      case 'poke':
+        // A tap on the pet: a happy little reaction (the engine also squashes and bounces).
+        if (s.working || s.mood === 'proud') return out;
+        go('happy', 'happy', T.poke); return out;
       case 'hobby':
         if (s.working || s.action !== 'idle' || !ev.action) return out;
         go('idle', ev.action, T.hobbyPlay); return out;
@@ -143,10 +147,12 @@
       typing: function () { return send({ type: 'typing' }); },
       /** A level up, a streak or a finished practice. */
       cheer: function () { return send({ type: 'cheer' }); },
+      /** The user tapped the pet. */
+      poke: function () { if (pet && pet.poke) try { pet.poke(); } catch (e) {} var r = send({ type: 'poke' }); awake(); return r; },
       /** Settle back to idle after the greeting (or after ms). */
       settle: function (ms) { timers.clear(holdT); holdT = timers.set(function () { send({ type: 'settle' }); }, ms || 0); },
       /** The 3D engine finished loading (web loads it later): play what the pet is doing now. */
-      attach: function (p) { pet = p || null; if (pet) try { pet.play(s.action, s.working ? { work: true } : undefined); } catch (e) {} },
+      attach: function (p) { pet = p || null; if (pet) try { pet.play(s.action === 'done' ? 'happy' : s.action, s.working ? { work: true } : undefined); } catch (e) {} },
       get state() { return { mood: s.mood, action: s.action, working: s.working }; },
       memory: mem,
     };
