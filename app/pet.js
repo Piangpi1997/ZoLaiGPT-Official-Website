@@ -2,8 +2,10 @@
 // The pet acts out what you asked: code → laptop, Bible → turns the pages, a picture → paints,
 // a question → thinks, sad → cries, happy → jumps. Tap it to change pet or hide it.
 // The 3D engine (/app/vendor/zolai-pet.js, three.js inside) loads only when the pet is on.
-import { popMenu, rowSheet, VOICES } from './more.js?v=120';
-import { bond, levelOf, streakNow, openBond } from './bond.js?v=120';
+import { popMenu, rowSheet, VOICES } from './more.js?v=121';
+import { bond, levelOf, streakNow, openBond } from './bond.js?v=121';
+// Pet 2.0 mood layer: the same file as Android's assets/pet/pet-mood.js (sets window.ZolaiPetMood).
+import './pet-mood.js?v=121';
 
 const KEY = 'zgapp-pet';
 const PETS = [['star', '⭐', 'Star'], ['cloud', '☁️', 'Cloud'], ['bean', '🫘', 'Bean'], ['puff', '🔵', 'Puff'], ['zozo', '💜', 'Zozo'], ['pumpum', '🧡', 'Pumpum'], ['lavi', '🐰', 'Lavi'], ['mintu', '🌱', 'Mintu'], ['bubu', '🐻', 'Bubu'], ['sunny', '🌼', 'Sunny'], ['koko', '🐱', 'Koko'], ['rosy', '🌸', 'Rosy'], ['puffy', '☁️', 'Puffy']];
@@ -11,10 +13,11 @@ const get = () => { try { const v = JSON.parse(localStorage.getItem(KEY) || '"st
 const set = (v) => { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch {} };
 
 let L3 = (en) => en;
-let box = null, ring = null, pet = null, label = null, loading = null, idleT = 0, backT = 0, mounted = '';
+let box = null, ring = null, pet = null, mood = null, label = null, loading = null, typeT = 0, mounted = '';
 // Muse-style status under the pet's name: what it is doing right now.
 const STATUS = {
   idle: ['is here', 'ဒီမှာ ရှိတယ်', 'hi lai hi'], hello: ['says hi', 'နှုတ်ဆက်နေတယ်', 'na hopih hi'],
+  listen: ['is listening', 'နားထောင်နေတယ်', 'ngai lai hi'], talk: ['is answering', 'ဖြေနေတယ်', 'dawng lai hi'],
   think: ['is thinking', 'စဉ်းစားနေတယ်', 'ngaihsun lai hi'], code: ['is coding', 'Code ရေးနေတယ်', 'code gelh lai hi'],
   bible: ['is reading the Bible', 'ကျမ်းစာ ဖတ်နေတယ်', 'Laisiangtho sim lai hi'], draw: ['is painting', 'ပုံဆွဲနေတယ်', 'lim suai lai hi'],
   write: ['is writing', 'စာရေးနေတယ်', 'gelh lai hi'], search: ['is searching', 'ရှာနေတယ်', 'zong lai hi'],
@@ -66,16 +69,22 @@ async function sync() {
   tag.append(nm, lv, label); box.append(ring, pen, tag); badge();
   // A zero-height slot just above the chat, below the top bar and the context chips.
   const slot = document.createElement('div'); slot.className = 'pet-slot'; slot.append(box); scroll.before(slot); document.body.classList.add('has-pet');
-  status('hello');
   // A click (not pointerup): on phones the click that follows a tap would otherwise land on the menu's shade and close it.
   box.addEventListener('click', (e) => { e.preventDefault(); menu(); });
+  // Pet 2.0: the mood layer decides what the pet feels; the status line follows it.
+  const M = window.ZolaiPetMood;
+  let store = null; try { store = localStorage; } catch {}
+  mood = M ? M.create({ store, onMood: (m, a) => status(a) }) : null;
+  mood?.settle(3500);
+  mounted = want;
+  // Reduced motion: keep the still picture and do not start the 3D pet (same as Android).
+  if (M?.reducedMotion()) return;
   try {
     const Z = await engine();
     if (!box || get() !== want) return;
-    pet = Z.mount(ring, { char: want, quality: innerWidth < 600 ? 'low' : 'mid', fps: 30, frame: 'close', bare: true, start: 'hello', onLabel: (l, a) => status(a) });
+    pet = Z.mount(ring, { char: want, quality: innerWidth < 600 ? 'low' : 'mid', fps: 30, frame: 'close', bare: true, start: 'hello' });
     ring.classList.add('live');
-    mounted = want; backT = setTimeout(() => { if (pet && !pet.working) { pet.play('idle'); status('idle'); } }, 3500);
-    awake();
+    mood?.attach(pet);
   } catch { drop(); }
 }
 /** "Lv 3 · 🔥 5" next to the pet's name. */
@@ -85,7 +94,7 @@ function badge() {
 }
 function drop() {
   try { pet?.destroy(); } catch {}
-  pet = null; mounted = ''; box?.parentElement?.remove(); box = null; ring = null; label = null; document.body.classList.remove('has-pet');
+  pet = null; mood = null; clearTimeout(typeT); mounted = ''; box?.parentElement?.remove(); box = null; ring = null; label = null; document.body.classList.remove('has-pet');
 }
 // Muse-style menu: change avatar, edit name, change voice.
 function menu() {
@@ -111,41 +120,27 @@ function menu() {
   const m = document.getElementById('pop'), r = ring?.getBoundingClientRect();
   if (m && r) { m.style.left = `${Math.max(8, Math.min(innerWidth - m.offsetWidth - 8, r.left + r.width / 2 - m.offsetWidth / 2))}px`; m.style.right = 'auto'; }
 }
-/** No chatting for a while → the pet gets sleepy; any activity wakes it up. */
-function awake() {
-  clearTimeout(idleT);
-  idleT = setTimeout(() => { if (pet && !pet.working && pet.action === 'idle') pet.play('sleepy'); }, 120000);
-}
-function settle(ms) { clearTimeout(backT); backT = setTimeout(() => { if (pet && !pet.working) { pet.play('idle'); status('idle'); } awake(); }, ms); }
-
+const classify = (t) => { try { return pet ? pet.classify(t) : 'think'; } catch { return 'think'; } };
 /** A message was sent: act it out until the answer is done. */
-export function petAsk(text, mode = {}) {
-  if (!pet) return;
-  clearTimeout(backT); awake();
-  let a = mode.image ? 'draw' : mode.research ? 'search' : mode.agent ? 'code' : pet.classify(String(text || ''));
-  if (a === 'hello') { pet.play('hello'); settle(3500); return; }
-  // Feelings play out by themselves; the rest keep working until the answer arrives.
-  if (a === 'sleepy' || a === 'jump' || a === 'sing' || a === 'translate') { pet.play(a); settle(a === 'sleepy' ? 9000 : 7000); return; }
-  pet.play(a, { work: true });
-}
+export function petAsk(text, mode = {}) { mood?.ask(text, mode, classify); }
+/** The answer started to come in: a plain question turns into talking. */
+export function petSpeak() { mood?.speak(); }
 /** The answer finished (or failed). */
-export function petDone(failed) {
-  if (!pet) return;
-  if (failed) { pet.play('cry', { work: true }); setTimeout(() => pet?.finish(), 3200); settle(6500); return; }
-  if (pet.working) { pet.finish(); status('done'); settle(4000); }
-}
-/** The user is typing: wake up and listen. */
+export function petDone(failed) { mood?.done(failed); }
+/** The user is typing: the pet listens while there is text in the box (same as Android). */
 export function petTyping() {
-  if (!pet) return;
-  awake();
-  if (pet.action === 'sleepy') { pet.play('hello'); settle(2500); }
+  clearTimeout(typeT);
+  const input = document.getElementById('input');
+  if (!mood || !input?.value.trim()) return;
+  mood.typing();
+  typeT = setTimeout(petTyping, 4000);
 }
 export function initPet(helpers = {}) {
   if (helpers.L3) L3 = helpers.L3;
   addEventListener('zg-pet', sync);
   addEventListener('zg-bond', badge);
   // A level up (or a finished word practice): a happy jump.
-  addEventListener('zg-bond-up', () => { badge(); if (pet && !pet.working) { pet.play('jump'); settle(5000); } });
+  addEventListener('zg-bond-up', () => { badge(); mood?.cheer(); });
   document.getElementById('input')?.addEventListener('input', petTyping);
   document.addEventListener('visibilitychange', () => { if (!pet) return; document.hidden ? pet.pause() : pet.resume(); });
   const start = () => sync();
