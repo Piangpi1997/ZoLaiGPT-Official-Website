@@ -96,21 +96,22 @@
     var canvas = o.canvas, g = canvas.getContext('2d'), pet = null, box = null, char = '', busy = null, no3d = false, cuts = {};
     canvas.width = W; canvas.height = H;
 
-    /** The pet in a pose, cut out: { img, x, y, w, h } (the part of the picture that is drawn on). */
-    function cut(id, act) {
-      var key = id + act; if (cuts[key]) return Promise.resolve(cuts[key]);
+    function name(d) { return d.pet + d.act + JSON.stringify(d.wear || {}); }
+    /** The pet in a pose, with what it wears, cut out: { img, x, y, w, h } (the part of the picture that is drawn on). */
+    function cut(d) {
+      var id = d.pet, act = d.act, wear = d.wear || {}, key = name(d); if (cuts[key]) return Promise.resolve(cuts[key]);
       return (no3d ? Promise.reject() : Promise.resolve(o.engine())).then(function (Z) {
         if (!pet) {
           box = document.createElement('div'); box.setAttribute('aria-hidden', 'true'); box.style.cssText = 'position:fixed;left:-3000px;top:0;width:1500px;height:1500px;pointer-events:none;opacity:0'; document.body.append(box);
-          pet = Z.mount(box, { char: id, frame: 'close', dpr: 1, bare: true, back: 1.7, quality: 'high', onLost: function () { pet = null; no3d = true; } }); pet.pause(); char = id;
+          pet = Z.mount(box, { char: id, wear: wear, frame: 'close', dpr: 1, bare: true, back: 1.7, quality: 'high', onLost: function () { pet = null; no3d = true; } }); pet.pause(); char = id;
         }
-        if (char !== id) { pet.setChar(id); char = id; }
+        if (char !== id) { pet.setChar(id, wear); char = id; } else pet.setWear(wear);
         pet.still(act, AT[act] || 1.2);
         var c = document.createElement('canvas'); c.width = pet.canvas.width; c.height = pet.canvas.height; c.getContext('2d').drawImage(pet.canvas, 0, 0);
         var b = bounds(c); if (!b) throw new Error('nothing drawn');
         return (cuts[key] = b);
       }).catch(function () {
-        // No 3D on this device: the picture of the same pet.
+        // No 3D on this device: the picture of the same pet (without its things).
         no3d = true;
         return new Promise(function (ok, bad) { var i = new Image(); i.onload = function () { var c = document.createElement('canvas'); c.width = i.naturalWidth; c.height = i.naturalHeight; c.getContext('2d').drawImage(i, 0, 0); var b = bounds(c); if (b) ok(cuts[key] = b); else bad(); }; i.onerror = bad; i.src = o.picture(id, act); });
       });
@@ -182,8 +183,8 @@
         last = d; var me = ++turn, f = document.fonts, want = (d.text || '') + (d.name || '') + (d.ref || '') + 'Zolai';
         var fonts = f ? Promise.all([540, 680].map(function (w) { return f.load(w + ' 40px GSF', want); }).concat(MYANMAR.test(want) ? f.load('540 40px MM', want) : [])).catch(function () { }) : Promise.resolve();
         return fonts.then(function () {
-          if (me !== turn) return false; var b = cuts[d.pet + d.act], done = b || d.act === 'none', first = !painted; if (done || first) paint(d, b); painted = true;
-          return done ? true : (first ? seen() : Promise.resolve()).then(function () { return me === turn ? cut(d.pet, d.act) : null; }).then(function (c) { if (me !== turn) return false; paint(d, c); return true; }, function () { if (me !== turn) return false; paint(d, null); return true; });
+          if (me !== turn) return false; var b = cuts[name(d)], done = b || d.act === 'none', first = !painted; if (done || first) paint(d, b); painted = true;
+          return done ? true : (first ? seen() : Promise.resolve()).then(function () { return me === turn ? cut(d) : null; }).then(function (c) { if (me !== turn) return false; paint(d, c); return true; }, function () { if (me !== turn) return false; paint(d, null); return true; });
         });
       },
       /** The finished picture. */

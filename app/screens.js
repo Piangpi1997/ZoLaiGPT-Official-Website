@@ -1,7 +1,7 @@
 // Zolai GPT web app — screens copied from the Android app: Discover (Thuthak),
 // Bible news + Study library, and Plans & credits.
-import { openView, closeView } from './features.js?v=127';
-import { tngButton } from './tng.js?v=127';
+import { openView, closeView } from './features.js?v=128';
+import { tngButton } from './tng.js?v=128';
 let A;
 export function initScreens(helpers) { A = helpers; }
 const $ = (s, r = document) => r.querySelector(s);

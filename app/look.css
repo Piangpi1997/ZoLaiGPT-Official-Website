@@ -114,6 +114,12 @@ body:not(.has-pet) .empty{margin-block:auto}
 .room-who button{flex:0 0 96px;display:grid;justify-items:center;border-radius:24px;background:var(--high);padding:6px 4px 9px;border:3px solid transparent;line-height:1.4}
 .room-who img{width:84px;height:84px;object-fit:contain}.room-who b{font-size:15px;font-weight:650}.room-who small{font-size:13px;color:var(--muted)}
 .room-who [aria-checked=true]{border-color:var(--accent);background:var(--soft);color:var(--onsoft)}
+.room-wear h4{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:14px 2px 6px}.room-wear h4 span{font-weight:550;font-variant-numeric:tabular-nums}.room-wear .room-tip{margin-top:6px}
+.room-things{display:flex;gap:10px;overflow-x:auto;margin:0 -20px;padding:3px 20px 6px;scrollbar-width:none}.room-things::-webkit-scrollbar{display:none}
+.room-things button{position:relative;flex:0 0 96px;display:grid;justify-items:center;align-content:start;border-radius:24px;background:var(--high);padding:8px 4px 9px;border:3px solid transparent;line-height:1.4;transition:transform .15s}.room-things button:active{transform:scale(.95)}
+.room-things img{width:68px;height:68px;object-fit:contain}.room-things b{font-size:13.5px;font-weight:600}.room-things small{font-size:13px;color:var(--muted)}
+.room-things [aria-pressed=true],.room-things .try{border-color:var(--accent);background:var(--soft);color:var(--onsoft)}.room-things .far img{filter:grayscale(1);opacity:.42}.room-things .far b{color:var(--muted)}.room-things .try img{filter:none;opacity:1}.room-things .try{border-style:dashed}
+.room-things i{position:absolute;right:8px;top:8px;width:11px;height:11px;border-radius:50%;background:#ffb627;box-shadow:0 0 0 2.5px var(--high)}
 .room-name{display:flex;align-items:center;gap:14px;width:100%;margin-top:10px;padding:9px 16px;border-radius:20px;background:var(--high);text-align:left;line-height:1.45}.room-name span{display:grid}.room-name small{color:var(--muted);font-size:13px}.room-name b{font-weight:650}.room-name svg{width:20px;height:20px;color:var(--muted)}
 .room-tip{margin:12px 2px 0;color:var(--muted);font-size:15px}
 .room-acts{display:flex;flex-wrap:wrap;gap:8px}.room-acts button{min-height:44px;padding:6px 16px;border-radius:99px;background:var(--high);font-weight:550;font-size:15px;transition:transform .15s}.room-acts button:active{transform:scale(.95);background:var(--soft)}
@@ -324,5 +330,8 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
   .has-pet #stage{border-left:1px solid var(--line)}
   .pet-box{top:14%;bottom:24%}.pet-tag{bottom:calc(24% - 62px)}.pet-say{left:auto;right:24px;top:10%;max-width:70%}
   .has-pet .main>.install{position:absolute}
+  /* the pet's room opens beside the pet, which stays where it stands (before, it was gone while the room was open) */
+  .room-open.has-pet #stage,.room-open.has-pet.in-chat #stage{position:relative}.room-open .pet-box,.room-open.in-chat .pet-box{top:14%;bottom:24%}
+  .room-open .sheet.room-sheet{left:var(--side);right:min((100vw - var(--side))*.4,560px);height:auto;max-height:min(90dvh,900px)}.room-open.in-chat .sheet.room-sheet{right:300px}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}}

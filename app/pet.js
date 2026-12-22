@@ -2,14 +2,15 @@
 // It stands in the middle of the plain page, with a card for its name and what it does. It does what you tell it
 // ("ခုန်ပြီး ကပြ", "jump 3 times", "laam in": pet-brain.js, on this device, no AI credits),
 // acts out what you ask the AI, listens while you type and celebrates when the answer is done.
-// Tap it to play; tap its name for the pet room (choose, name, actions, bond, voice, hide).
-import { rowSheet, VOICES } from './more.js?v=127';
-import { bond, levelOf, xpFor, streakNow, openBond } from './bond.js?v=127';
-import { openCard } from './card.js?v=127';
+// Tap it to play; tap its name for the pet room (choose, dress, name, actions, bond, voice, hide).
+import { rowSheet, VOICES } from './more.js?v=128';
+import { bond, levelOf, xpFor, streakNow, openBond } from './bond.js?v=128';
+import { openCard } from './card.js?v=128';
+import { wearOf, wearRow, unseen } from './wear.js?v=128';
 // The mood layer: the same file as Android's assets/pet/pet-mood.js (sets window.ZolaiPetMood).
-import './pet-mood.js?v=127';
+import './pet-mood.js?v=128';
 // What the words mean for the pet: the same file as Android's (sets window.ZolaiPetBrain).
-import './pet-brain.js?v=127';
+import './pet-brain.js?v=128';
 
 const KEY = 'zgapp-pet';
 const PETS = [['koko', '🧡', 'Koko'], ['zozo', '💜', 'Zozo'], ['mintu', '💚', 'Mintu'], ['sunny', '💛', 'Sunny'], ['rosy', '🩷', 'Rosy'], ['lavi', '🐰', 'Lavi'], ['bubu', '💙', 'Bubu'], ['pumpum', '❤️', 'Pumpum'], ['puffy', '🤍', 'Puffy']];
@@ -23,7 +24,7 @@ const put = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catc
 const set = (v) => { put(KEY, v); try { const c = JSON.parse(localStorage.getItem('zgapp-character') || 'null'); if (v !== 'off' && c !== 'photo' && c !== 'orb') put('zgapp-character', v); } catch { /* keep */ } }; // one friend everywhere: home, chat, Live
 
 let L3 = (en) => en, H = {};
-let stage = null, box = null, pet = null, mood = null, label = null, loading = null, typeT = 0, sayT = 0, mounted = '', busyOrder = false, job = '', now = 'idle', resizer = null;
+let stage = null, box = null, pet = null, easel = null, mood = null, label = null, loading = null, typeT = 0, sayT = 0, mounted = '', busyOrder = false, job = '', now = 'idle', resizer = null;
 
 // act → [status en, my, zom], [what it says en, my, zom], sky. Zomi is given only where the app or the Tedim Bible has the word.
 const A = {
@@ -78,7 +79,7 @@ function glOk() { try { const c = document.createElement('canvas'); return !!(c.
 /** Loads the 3D engine once (also used by characters.js for Live). */
 export function petEngine() {
   if (window.ZolaiPet3) return Promise.resolve(window.ZolaiPet3);
-  if (!loading) loading = new Promise((ok, no) => { const s = document.createElement('script'); s.src = '/app/zolai-pet3.js?v=127'; s.onload = () => (window.ZolaiPet3 ? ok(window.ZolaiPet3) : no()); s.onerror = no; document.head.append(s); });
+  if (!loading) loading = new Promise((ok, no) => { const s = document.createElement('script'); s.src = '/app/zolai-pet3.js?v=128'; s.onload = () => (window.ZolaiPet3 ? ok(window.ZolaiPet3) : no()); s.onerror = no; document.head.append(s); });
   return loading;
 }
 // Pictures for phones without WebGL (and with less motion): the closest still for each action.
@@ -92,7 +93,45 @@ function onAct(a) {
   stage?.classList.toggle('busy', a !== 'idle' && a !== 'sleep');
   if (busyOrder) say(say3(x[1]));
   if (a === 'idle' && busyOrder) { busyOrder = false; mood?.settle(50); }
-  if (!pet && box) { const i = box.querySelector('img'); if (i) i.src = petPicture(mounted, a); }
+  if (!pet) { picture(a); easel?.still(STILL[a] || 'idle', 1.2); }
+}
+/** The picture under the 3D pet, for as long as that does not show. */
+function picture(a) {
+  const i = box?.querySelector('img'), id = mounted; if (!i) return;
+  if (!dressed(id)) i.src = petPicture(id, a); else petLook(id, a).then((u) => { if (now === a && mounted === id && i.isConnected) i.src = u; });
+}
+
+// Pictures of the pet in what it wears, for the second before the 3D pet shows and for notifications. Drawn once for
+// each outfit, when nothing else goes on, and kept in this browser (a new version of the app draws them again).
+const LOOKS = 'zg-looks', dressed = (id) => Object.keys(wearOf(id)).length > 0;
+const lookAt = (id, act) => `/app/looks/${petKind(id)}-${STILL[act] || 'idle'}?w=${encodeURIComponent(JSON.stringify(wearOf(id)))}`;
+/** Its picture for an action: in its clothes when there is one. */
+export async function petLook(id, act = 'idle') {
+  if (dressed(id)) try { const c = await caches.open(LOOKS), r = await c.match(lookAt(id, act)) || await c.match(lookAt(id, 'idle')); if (r) return await r.text(); } catch { /* a private window */ }
+  return petPicture(id, act);
+}
+let lookT = 0;
+function saveLooks(wait) {
+  clearTimeout(lookT); lookT = setTimeout(async () => {
+    const id = mounted; if (!(pet || easel) || !dressed(id) || document.hidden || document.body.classList.contains('room-open')) return;
+    try {
+      const c = await caches.open(LOOKS), need = [];
+      for (const a of ['dance', 'idle', 'complete', ...(pet ? [] : ['think', 'sing', 'happy', 'sleep'])]) if (!await c.match(lookAt(id, a))) need.push(a);
+      if (!need.length) return;
+      for (const k of (await c.keys()).slice(0, -20)) c.delete(k);
+      window.ZolaiPet3.looks({ char: id, wear: wearOf(id), names: need }, (n, k) => c.put(lookAt(id, n), new Response(k.toDataURL('image/webp', .86))));
+    } catch { /* a private window */ }
+  }, wait);
+}
+/** Less motion: when the pet wears something the engine draws its picture for each action, and still nothing moves. */
+async function dress(w) {
+  if (!glOk()) return; const on = Object.keys(w).length;
+  if (!on) { easel?.destroy(); easel = null; stage?.classList.remove('live'); return; }
+  try {
+    const Z = await petEngine(); if (!stage || pet) return;
+    if (easel) easel.setWear(w); else { easel = Z.mount(box, { char: mounted, frame: 'full', wear: w, onLost() { easel = null; stage?.classList.remove('live'); } }); easel.pause(); stage.classList.add('live'); }
+    easel.still(STILL[now] || 'idle', 1.2);
+  } catch { easel = null; }
 }
 function say(t) {
   const s = stage?.querySelector('.pet-say'); if (!s) return; clearTimeout(sayT);
@@ -104,7 +143,7 @@ const pics = { q: [], t: 0, on: false,
   next() { clearTimeout(this.t); const s = this.q.shift(); if (!s) { onAct('idle'); return; } onAct(s.act); if (s.secs !== 0) this.t = setTimeout(() => this.next(), (s.secs || 3.6) * 1000); },
   sequence(l) { this.q = l.slice(); this.on = false; this.next(); }, play(a, o = {}) { this.sequence([{ act: a, secs: a === 'idle' ? 0 : o.secs }]); },
   work(a) { this.q = []; clearTimeout(this.t); this.on = true; onAct(a); }, finish(ok = true) { if (this.on) this.play(ok ? 'complete' : 'cry', { secs: 3.2 }); }, stop() { this.q = []; this.on = false; this.next(); },
-  poke(x, y) { const a = y > .18 ? 'pat' : Math.abs(x) > .34 ? 'highfive' : 'tickle'; if (!this.on) this.play(a, { secs: 2.6 }); return a; }, setGaze() {}, setChar() {}, setFrame() {}, setLevel() {}, get working() { return this.on; } };
+  poke(x, y) { const a = y > .18 ? 'pat' : Math.abs(x) > .34 ? 'highfive' : 'tickle'; if (!this.on) this.play(a, { secs: 2.6 }); return a; }, setGaze() {}, setChar() {}, setWear: dress, setFrame() {}, setLevel() {}, get working() { return this.on; } };
 const P = () => pet || pics;
 // The mood layer speaks the first engine's words; this passes them on.
 const NAME = { sleepy: 'sleep', done: 'complete', sad: 'cry' };
@@ -124,11 +163,11 @@ async function sync() {
   const want = get();
   if (want === 'off' || !document.getElementById('main')) { drop(); return; }
   if (stage && mounted === want) return;
-  if (stage && pet) { mounted = want; pet.setChar(want); P().play('hello'); tag(); return; }
+  if (stage && pet) { mounted = want; pet.setChar(want, wearOf(want)); P().play('hello'); tag(); saveLooks(6000); return; }
   drop(); mounted = want;
   document.body.classList.add('has-pet');
   stage = document.createElement('div'); stage.id = 'stage';
-  stage.innerHTML = `<div class="pet-box" role="button" tabindex="0"><img alt="" src="${petPicture(want)}"></div><div class="pet-say" role="status"></div><button type="button" class="pet-tag"><b></b><i class="pet-lv"></i><span class="pet-line" aria-live="polite"></span></button>`;
+  stage.innerHTML = `<div class="pet-box" role="button" tabindex="0"><img alt=""></div><div class="pet-say" role="status"></div><button type="button" class="pet-tag"><b></b><i class="pet-lv"></i><span class="pet-line" aria-live="polite"></span></button>`;
   box = stage.querySelector('.pet-box'); label = stage.querySelector('.pet-line');
   document.getElementById('main').prepend(stage); tag(); onAct('hello'); room();
   const msgs = document.getElementById('msgs'); resizer = new MutationObserver(room); if (msgs) resizer.observe(msgs, { childList: true });
@@ -144,11 +183,11 @@ async function sync() {
   const M = window.ZolaiPetMood; let store = null; try { store = localStorage; } catch { /* no */ }
   mood = M ? M.create({ store, pet: forMood }) : null; mood?.settle(3500);
   // Less motion: the pictures change, nothing moves.
-  if (M?.reducedMotion() || !glOk()) { stage.classList.add('flat'); return; }
+  if (M?.reducedMotion() || !glOk()) { stage.classList.add('flat'); dress(wearOf(want)); saveLooks(6000); return; }
   try {
     const Z = await petEngine(); if (!stage || get() !== want) return;
-    pet = Z.mount(box, { char: want, style: 'real', frame: 'full', onAction: onAct, onLost() { pet = null; stage?.classList.remove('live'); onAct('idle'); } });
-    stage.classList.add('live'); if (job) pet.work(job); aimAtInput();
+    pet = Z.mount(box, { char: want, style: 'real', frame: 'full', wear: wearOf(want), onAction: onAct, onLost() { pet = null; stage?.classList.remove('live'); onAct('idle'); } });
+    stage.classList.add('live'); if (job) pet.work(job); aimAtInput(); saveLooks(6000);
   } catch { pet = null; stage?.classList.add('flat'); }
 }
 const awake = () => { try { mood.settle(3200); } catch { /* no */ } };
@@ -163,28 +202,30 @@ function tag() {
   const t = stage?.querySelector('.pet-tag'); if (!t) return;
   const xp = bond().xp, lv = levelOf(xp), s = streakNow().n, pct = lv >= 10 ? 100 : Math.max(0, Math.min(100, ((xp - xpFor(lv)) / (xpFor(lv + 1) - xpFor(lv))) * 100));
   t.querySelector('b').textContent = petName(get());
-  const el = t.querySelector('.pet-lv'); el.textContent = `Lv ${lv}${s > 1 ? ` · 🔥${s}` : ''}`; el.style.setProperty('--p', pct.toFixed(1) + '%');
+  const el = t.querySelector('.pet-lv'); el.textContent = `Lv ${lv}${s > 1 ? ` · 🔥${s}` : ''}${unseen().length ? ' 🎁' : ''}`; el.style.setProperty('--p', pct.toFixed(1) + '%'); // the gift: something new to wear
   t.setAttribute('aria-label', L3(`${petName(get())}, level ${lv}. Open the pet room`, `${petName(get())}၊ Level ${lv} · Pet အခန်း ဖွင့်ရန်`, `${petName(get())}, level ${lv}`));
   box.setAttribute('aria-label', L3('Your pet. Tap to play, hold for the pet room.', 'သင့် Pet · နှိပ်ရင် ကစား၊ ဖိထားရင် Pet အခန်း', 'Na pet'));
 }
 function drop() {
-  try { pet?.destroy(); } catch { /* gone */ }
-  clearTimeout(typeT); clearTimeout(sayT); clearTimeout(pics.t); resizer?.disconnect(); stage?.remove();
-  pet = mood = stage = box = label = resizer = null; mounted = ''; document.body.classList.remove('has-pet', 'in-chat');
+  try { pet?.destroy(); easel?.destroy(); } catch { /* gone */ }
+  clearTimeout(typeT); clearTimeout(sayT); clearTimeout(lookT); clearTimeout(pics.t); resizer?.disconnect(); stage?.remove();
+  pet = easel = mood = stage = box = label = resizer = null; mounted = ''; document.body.classList.remove('has-pet', 'in-chat');
 }
 
-/** The pet room: who, what it does, its name, bond, voice, hide. */
+/** The pet room: who, what it wears and does, its name, bond, voice, hide. */
 export function openPetRoom() {
   const w = document.createElement('div'); w.className = 'room'; const cur = get();
-  const pick = (id) => { set(id); dispatchEvent(new Event('zg-pet')); w.querySelectorAll('.room-who button').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.k === id))); w.querySelector('.room-name b').textContent = petName(id); };
+  const row = wearRow(petLast(), { show: (x) => P().setWear(x), act: (a) => order([{ act: a }]) });
+  const pick = (id) => { set(id); dispatchEvent(new Event('zg-pet')); row.pet(id); w.querySelectorAll('.room-who button').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.k === id))); w.querySelector('.room-name b').textContent = petName(id); };
   w.innerHTML = `<div class="room-top"><h3>${esc(L3('Your pet', 'သင့် Pet', 'Na pet'))}</h3><button type="button" class="icon-btn" data-m="close" aria-label="${esc(L3('Close', 'ပိတ်', 'Close'))}">${svg('<path d="M6 6l12 12M18 6L6 18"/>')}</button></div>
     <div class="room-who" role="radiogroup">${PETS.map(([id, , n]) => `<button type="button" role="radio" aria-checked="${id === cur}" data-k="${id}"><img src="${petPicture(id, 'face')}" alt="" width="84" height="84"><b>${n}</b><small>${esc(L3(KIND[id][0], KIND[id][1], KIND[id][0]))}</small></button>`).join('')}</div>
     <button type="button" class="room-name">${ICON.name}<span><small>${esc(L3('Name', 'နာမည်', 'Min'))}</small><b>${esc(petName(cur))}</b></span></button>
     <p class="room-tip">${esc(L3('Tell it what to do in the message box too, like "jump 3 times then sleep".', 'စာရေးတဲ့ box မှာလည်း ခိုင်းလို့ရတယ်။ ဥပမာ "၃ ခါ ခုန်ပြီး အိပ်"', '"laam in", "diang in", "la sa in"'))}</p>
     ${ROOM.map(([t, l]) => `<h4>${esc(L3(...t))}</h4><div class="room-acts">${l.map(([a, en, my, zom]) => `<button type="button" data-a="${a}">${esc(L3(en, my, zom || en))}</button>`).join('')}</div>`).join('')}
     <div class="room-more"><button type="button" class="set-row" data-m="card">${ICON.card}<span>${esc(L3('Share card', 'Pet ပုံကတ် မျှဝေမယ်', 'Share card'))}</span></button><button type="button" class="set-row" data-m="bond">${ICON.heart}<span>${esc(L3('Bond & streak', 'ရင်းနှီးမှု နဲ့ Streak', 'Bond & streak'))}</span></button><button type="button" class="set-row" data-m="voice">${ICON.voice}<span>${esc(L3('Change voice', 'အသံ ပြောင်း', 'Aw khel'))}</span></button><button type="button" class="set-row" data-m="hide">${ICON.hide}<span>${esc(cur === 'off' ? L3('Show pet', 'Pet ပြန်ပြ', 'Pet lak') : L3('Hide pet', 'Pet ဖျောက်ထား', 'Pet sel'))}</span></button></div>`;
+  if (glOk()) w.querySelector('.room-who').after(row.box);
   w.onclick = (e) => {
-    const b = e.target.closest('button'); if (!b) return;
+    const b = e.target.closest('button'); if (!b || b.dataset.w) return;
     if (b.dataset.k) return pick(b.dataset.k);
     if (b.dataset.a) { try { navigator.vibrate?.(8); } catch { /* no */ } w.querySelectorAll('.room-acts .on').forEach((x) => x.classList.remove('on')); b.classList.add('on'); order([{ act: b.dataset.a }]); return; }
     if (b.classList.contains('room-name')) {
@@ -198,10 +239,12 @@ export function openPetRoom() {
     if (b.dataset.m === 'hide') { H.closeSheet?.(); set(get() === 'off' ? 'koko' : 'off'); dispatchEvent(new Event('zg-pet')); }
   };
   H.openSheet?.(w, 'room-sheet');
+  const who = w.querySelector('.room-who'), on = who.querySelector('[aria-checked=true]')?.getBoundingClientRect(), all = who.getBoundingClientRect();
+  if (on) who.scrollLeft = on.left - all.left - (all.width - on.width) / 2; // your pet is in sight, not only the first few
   // While the room is open the pet stands on the big stage above it, so you see it do what you tap.
   const sheet = document.getElementById('sheet'); if (!sheet) return;
   document.body.classList.add('room-open');
-  const ob = new MutationObserver(() => { if (sheet.classList.contains('open') && sheet.contains(w)) return; if (sheet.contains(w) && !shown) return; document.body.classList.remove('room-open'); ob.disconnect(); });
+  const ob = new MutationObserver(() => { if (sheet.classList.contains('open') && sheet.contains(w)) return; if (sheet.contains(w) && !shown) return; document.body.classList.remove('room-open'); ob.disconnect(); row.end(); saveLooks(1500); });
   let shown = false; setTimeout(() => { shown = true; }, 400);
   ob.observe(sheet, { attributes: true, attributeFilter: ['class'], childList: true, subtree: true });
 }

@@ -5,6 +5,8 @@
 //    A broken streak just starts again — no guilt.
 //  • Words: approved words from the Zomi Living Dictionary (/api/dict), scheduled with FSRS-4.5 (90% recall).
 //    At most 5 new words a day; a session is at most 15 cards.
+import { levelGift } from './wear.js?v=128';
+
 const get = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } };
 const put = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
 const ymd = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -51,7 +53,7 @@ export function record(kind) {
     const before = levelOf(b.xp); b.xp += add; b.got += add; put('zgapp-bond', b);
     const after = levelOf(b.xp);
     if (after > before) {
-      A?.toast(L(`💛 Level ${after} — ${titleOf(after)}!`, `💛 Level ${after} — ${titleOf(after)}!`));
+      A?.toast(`💛 Level ${after} — ${titleOf(after)}!${levelGift(after)}`);
       dispatchEvent(new CustomEvent('zg-bond-up', { detail: after }));
     }
   }

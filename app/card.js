@@ -1,10 +1,11 @@
 // The share card: a Bible verse or your pet as a picture for Facebook, Messenger or the phone's gallery.
 // pet-card.js draws it (the same file as in the Android app); this is the sheet around it: the pose, the paper,
 // what the pet says, and Share or Save. Made on this device, no AI credits.
-import './pet-card.js?v=127';
-import { petEngine, petPicture, petChoice, petLast, petName, petAct } from './pet.js?v=127';
-import { bond, levelOf, streakNow } from './bond.js?v=127';
-import { GREET } from './widgets.js?v=127';
+import './pet-card.js?v=128';
+import { petEngine, petPicture, petChoice, petLast, petName, petAct } from './pet.js?v=128';
+import { bond, levelOf, streakNow } from './bond.js?v=128';
+import { wearOf } from './wear.js?v=128';
+import { GREET } from './widgets.js?v=128';
 
 let H = {}, L3 = (en) => en;
 export function initCard(helpers) { H = helpers; L3 = helpers.L3; }
@@ -19,7 +20,7 @@ export function openCard(verse) {
   // Someone who put the pet away starts with only the words.
   const first = verse && petChoice() === 'off' ? 'none' : poses[0];
   const s = streakNow().n, [, hi, icon] = GREET.find(([end]) => new Date().getHours() < end);
-  const card = { kind, pet, act: first, look: keep.get(), text: verse ? verse.text : `${L3(...hi)} ${icon}`, ref: verse?.ref, ver: verse?.ver, name: petName(pet), badge: `Lv ${levelOf(bond().xp)}${s > 1 ? ` · 🔥${s}` : ''}` };
+  const card = { kind, pet, wear: wearOf(pet), act: first, look: keep.get(), text: verse ? verse.text : `${L3(...hi)} ${icon}`, ref: verse?.ref, ver: verse?.ver, name: petName(pet), badge: `Lv ${levelOf(bond().xp)}${s > 1 ? ` · 🔥${s}` : ''}` };
   const w = document.createElement('div'); w.className = verse ? 'petcard of-verse' : 'petcard';
   const poseName = (a) => (a === 'none' ? L3('No pet', 'Pet မပါ', 'No pet') : a === 'bible' ? L3('Bible', 'ကျမ်းစာ', 'Lai Siangtho') : petAct(a));
   w.innerHTML = `<div class="room-top"><h3>${esc(L3('Share card', 'ပုံကတ် မျှဝေမယ်', 'Share card'))}</h3><button type="button" class="icon-btn" data-m="close" aria-label="${esc(L3('Close', 'ပိတ်', 'Close'))}">${X}</button></div>

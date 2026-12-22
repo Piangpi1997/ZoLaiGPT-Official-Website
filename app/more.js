@@ -1,13 +1,13 @@
 // Zolai GPT web app — Profile (settings), Gems, the "+" attach sheet and the
 // chat menus, as in the Android app.
-import { improveOn, openMyData } from './learn.js?v=127';
-import { PET_CHOICES, petChoice, setPetChoice } from './pet.js?v=127';
-import { openView, closeView } from './features.js?v=127';
-import { openGemStore, shareGem } from './platform.js?v=127';
+import { improveOn, openMyData } from './learn.js?v=128';
+import { PET_CHOICES, petChoice, setPetChoice } from './pet.js?v=128';
+import { openView, closeView } from './features.js?v=128';
+import { openGemStore, shareGem } from './platform.js?v=128';
 let A;
 export function initMore(helpers) { A = helpers; }
 // Shown in Profile (keep in step with sw.js VERSION and the Android versionName).
-const WEB_VERSION = 'v127', ANDROID_VERSION = '4.9.2';
+const WEB_VERSION = 'v128', ANDROID_VERSION = '4.9.3';
 const $ = (s, r = document) => r.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const L = (en, my, zom) => ({ en, my, zom })[A.lang()] || en;
@@ -288,7 +288,7 @@ export function openProfile() {
       else if (r === 'export') exportData();
       else if (r === 'improve') openMyData(draw);
       else if (r === 'news') whatsNew();
-      else if (r === 'teach') { closeView(); import('./library.js?v=127').then((m) => m.openTeach()); }
+      else if (r === 'teach') { closeView(); import('./library.js?v=128').then((m) => m.openTeach()); }
       else if (r === 'family') openFamily(draw);
       else if (r === 'pers') pick(L('AI personality', 'AI ပုံစံ', 'AI ziadan'), PERS.map((k) => [k, persLabel(k)]), v('zgapp-personality', 'Default'), (k) => store.set('zgapp-personality', k));
       else if (r === 'lens') { store.set('zgapp-lens', !v('zgapp-lens', true)); draw(); }
@@ -336,6 +336,7 @@ function meCard(c) {
 function whatsNew() {
   const w = document.createElement('div');
   const items = [
+    ['v128', L("Your pet can wear things now: a hat, glasses, a crown and more, 18 in all. Some are after Zomi dress: Puanlaisan, Puandum, a white hat, red beads, a puan round the waist and a horn. Tap your pet's name to open its room, then tap one to put it on. They are never for sale. Each new level brings one, and so do days in a row with the Bible: a flower after 3 days, red beads after 5. What you have stays yours, even when you miss a day. Each pet keeps its own clothes. You see them on Home, in chats, in Live, on picture cards and in notifications, and in the Android app on the phone's home screen too. On a computer the pet now stays in sight while its room is open.", 'Pet ကို အဝတ်အစား ဝတ်ပေးလို့ ရပါပြီ။ ဦးထုပ်၊ မျက်မှန်၊ သရဖူ စသဖြင့် ၁၈ မျိုး ရှိပါတယ်။ Zomi ဝတ်စုံပုံစံတွေလည်း ပါပါတယ်: Puanlaisan၊ Puandum၊ ဦးထုပ်ဖြူ၊ ပုတီးနီ၊ Puan လုံချည်နဲ့ ဦးချို။ Pet ရဲ့ နာမည် card ကို နှိပ်ရင် Pet အခန်း ပွင့်လာပါမယ်၊ ကြိုက်တာကို နှိပ်လိုက်ရုံနဲ့ ဝတ်ပါတယ်။ ပိုက်ဆံနဲ့ ရောင်းတာ မဟုတ်ပါ။ Level တက်တိုင်း တစ်ခု ရပြီး ကျမ်းစာ ရက်ဆက် ဖတ်ရင်လည်း ရပါတယ်: ၃ ရက်ဆိုရင် ပန်းပွင့်၊ ၅ ရက်ဆိုရင် ပုတီးနီ။ တစ်ရက် ပျက်သွားလည်း ရပြီးသားတွေ မပျောက်ပါဘူး။ Pet တစ်ကောင်စီမှာ ကိုယ်ပိုင် အဝတ်အစား ရှိပါတယ်။ ပင်မ၊ chat၊ Live၊ ပုံကတ်နဲ့ notification မှာ ဝတ်ထားတဲ့အတိုင်း မြင်ရပြီး Android app မှာဆိုရင် ဖုန်း Home screen ပေါ်မှာပါ မြင်ရပါတယ်။ ကွန်ပျူတာမှာ Pet အခန်း ဖွင့်ထားတဲ့အချိန် Pet ကို ဆက်မြင်နေရပါပြီ။')],
     ['v127', L('Picture cards: turn a Bible verse or your pet into a picture for Facebook or Messenger. Tap a verse and choose Card, or open the pet room and choose Share card. Pick the paper, the pose and the words, then share or save it. It is made on your device and uses no credits. When an Agent task is done, your pet brings the notification. In the Android app your pet can also live on the home screen of the phone.', 'ပုံကတ်: ကျမ်းပိုဒ် ဒါမှမဟုတ် သင့် Pet ကို Facebook၊ Messenger မှာ တင်လို့ရတဲ့ ပုံလေး လုပ်ပေးပါတယ်။ ကျမ်းပိုဒ်ကို နှိပ်ပြီး "ပုံကတ်" ကို ရွေးပါ၊ ဒါမှမဟုတ် Pet အခန်းထဲက "Pet ပုံကတ် မျှဝေမယ်" ကို ရွေးပါ။ နောက်ခံအရောင်၊ ပုံစံ၊ စာတွေ ရွေးပြီး မျှဝေ ဒါမှမဟုတ် သိမ်းနိုင်ပါတယ်။ သင့်စက်ထဲမှာပဲ လုပ်တာမို့ credit မကုန်ပါဘူး။ Agent အလုပ် ပြီးရင် Pet က notification နဲ့ လာပြောပေးပါတယ်။ Android app မှာဆိုရင် Pet ကို ဖုန်းရဲ့ Home screen ပေါ်မှာလည်း ထားလို့ ရပါတယ်။')],
     ['v126', L('A new look for the whole app: your pet is in the middle of a clean page, with a small card that shows its name and what it is doing. Each family of tools has its own colour. The pets are now nine round balls of long fur with big googly eyes, each in its own colour: Koko, Zozo, Mintu, Sunny, Rosy, Lavi, Bubu, Pumpum and Puffy. They code on a laptop, write, paint, read, think, sleep, wake up and cheer when the work is done. Tell your pet what to do in the message box, like "jump 3 times then sleep"; it does it at once and uses no credits.', 'App တစ်ခုလုံး ဒီဇိုင်းအသစ်: သန့်သန့်ရှင်းရှင်း စာမျက်နှာအလယ်မှာ Pet ရှိပြီး သူ့နာမည်နဲ့ ဘာလုပ်နေတယ်ဆိုတာကို card လေးနဲ့ ပြပါတယ်။ Tool အုပ်စု တစ်ခုစီမှာ ကိုယ်ပိုင်အရောင် ရှိပါတယ်။ Pet တွေက အမွေးရှည် မျက်လုံးကြီး အလုံးလေး ၉ ကောင် ဖြစ်သွားပြီး အရောင် မတူကြပါဘူး: Koko၊ Zozo၊ Mintu၊ Sunny၊ Rosy၊ Lavi၊ Bubu၊ Pumpum၊ Puffy။ Laptop နဲ့ code ရေး၊ စာရေး၊ ပုံဆွဲ၊ စာဖတ်၊ စဉ်းစား၊ အိပ်၊ နိုးပြီး အလုပ်ပြီးရင် ပျော်ပြပါတယ်။ စာရေးကွက်မှာ "၃ ခါ ခုန်ပြီး အိပ်" လို့ ခိုင်းလိုက်ရင် ချက်ချင်း လုပ်ပေးပြီး credit မကုန်ပါဘူး။')],
     ['v122', L('A new card for your pet: a gold ring shows your progress to the next level, and a small icon shows what it is doing. Tap the pet to play; long-press it to change or hide it. When you scroll up through a chat, the pet moves to the corner so it does not cover your messages.', 'Pet card ပုံစံသစ်: Level တက်ဖို့ ဘယ်လောက် ကျန်လဲကို ရွှေရောင် ကွင်းနဲ့ ပြပြီး Pet ဘာလုပ်နေလဲကို icon လေးနဲ့ ပြပါတယ်။ Pet ကို နှိပ်ရင် ကစားပြီး ဖိထားရင် ပြောင်း/ဖျောက်လို့ ရပါတယ်။ Chat ကို အပေါ်ဘက် scroll လုပ်ရင် Pet က ထောင့်ကို ရွှေ့သွားလို့ စာတွေကို မဖုံးတော့ပါ။', 'Na pet in card thak a nei hi.')],

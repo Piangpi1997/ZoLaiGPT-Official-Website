@@ -1,5 +1,6 @@
 // Bible extras: reading streak + chapters read (kept on this device), and the verse of the day.
-import { record } from './bond.js?v=127';
+import { record } from './bond.js?v=128';
+import { bibleGift } from './wear.js?v=128';
 const get = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } };
 const put = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
 const day = (t = Date.now()) => { const d = new Date(t); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
@@ -7,7 +8,8 @@ const day = (t = Date.now()) => { const d = new Date(t); return `${d.getFullYear
 /** Call after a chapter has been shown. */
 export function recordRead(b, c) {
   const days = get('zgapp-bible-days', []);
-  const today = day(); if (days[days.length - 1] !== today) put('zgapp-bible-days', [...days, today].slice(-400));
+  const today = day(), fresh = days[days.length - 1] !== today; if (fresh) put('zgapp-bible-days', [...days, today].slice(-400));
+  if (fresh) bibleGift(); // after some days in a row the pet gets something to wear
   record('bible');
   const read = get('zgapp-bible-read', []); const k = `${b}.${c}`;
   if (!read.includes(k)) put('zgapp-bible-read', [...read, k].slice(-1200));

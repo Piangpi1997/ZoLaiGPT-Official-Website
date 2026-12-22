@@ -1,6 +1,7 @@
 // Zolai GPT's companions: the same balls of fur as the chat pet and Android.
 // Live, the drawer and the Characters page draw them through mountCharacter.
-import { petEngine, petKind, petPicture } from './pet.js?v=127';
+import { petEngine, petKind, petLook, petPicture } from './pet.js?v=128';
+import { wearOf } from './wear.js?v=128';
 export const CHARACTERS = [
   { id: 'koko', name: 'Koko', tag: 'Clever and cosy' },
   { id: 'zozo', name: 'Zozo', tag: 'Curious and kind' },
@@ -32,11 +33,12 @@ function picture(canvas, src) {
  */
 export function mountCharacter(canvas, ch, { animate = true, expr = 'idle' } = {}) {
   const st = { expr, run: true, pet: null, box: null };
-  const face = () => petPicture(ch.id, 'face');
-  picture(canvas, animate ? petPicture(ch.id, ACTION[expr] || 'idle') : face());
+  if (!animate) picture(canvas, petPicture(ch.id, 'face'));
+  const show = () => petLook(ch.id, ACTION[st.expr] || 'idle').then((src) => { if (st.run && !st.pet) picture(canvas, src); });
+  if (animate) show();
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (!animate) return { set() {}, stop() {} };
-  if (!glOk() || still) return { set(e) { if (e !== st.expr) { st.expr = e; picture(canvas, petPicture(ch.id, ACTION[e] || 'idle')); } }, stop() {} };
+  if (!glOk() || still) return { set(e) { if (e !== st.expr) { st.expr = e; show(); } }, stop() { st.run = false; } };
   petEngine().then((Z) => {
     if (!st.run || !canvas.isConnected) return;
     // The live pet stands exactly where the canvas is; the canvas keeps the place in the layout.
@@ -44,7 +46,7 @@ export function mountCharacter(canvas, ch, { animate = true, expr = 'idle' } = {
     st.box = document.createElement('div'); st.box.setAttribute('aria-hidden', 'true');
     st.box.style.cssText = `position:absolute;pointer-events:none;left:${canvas.offsetLeft}px;top:${canvas.offsetTop}px;width:${canvas.offsetWidth}px;height:${canvas.offsetHeight}px`;
     host.append(st.box); canvas.style.opacity = 0;
-    st.pet = Z.mount(st.box, { char: ch.id, style: 'real', frame: 'full', onLost: stop });
+    st.pet = Z.mount(st.box, { char: ch.id, style: 'real', frame: 'full', wear: wearOf(ch.id), onLost: stop });
     st.pet.canvas.style.cssText += ';width:100%;height:100%';
     if (st.expr !== 'happy' && st.expr !== 'idle') st.pet.play(ACTION[st.expr], { secs: 0 });
   }).catch(() => {});

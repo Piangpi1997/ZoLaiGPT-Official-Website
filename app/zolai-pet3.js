@@ -197,6 +197,33 @@ void main(){if(uShadow>.5){float d=length(vP);float a=uAlpha*pow(max(0.,1.-d),1.
     return { v: new Float32Array(V), i: new Uint16Array(ix), stride: 15 };
   }
 
+  /** A surface from at(u, v), both 0..1. col(u, v) paints it; with sharp every square has one colour, like threads. out: a point it looks away from. */
+  function sheet(n, m, at, col, sharp, out) {
+    const e = 2e-3, grid = [], V = new Float32Array((sharp ? n * m * 4 : (n + 1) * (m + 1)) * 15), ix = []; let k = 0;
+    const spot = (i, j) => grid[i * (m + 1) + j] || (grid[i * (m + 1) + j] = ((u, v) => { const p = at(u, v), N = norm(cross(sub(at(u + e, v), at(u - e, v)), sub(at(u, v + e), at(u, v - e)))), s = out && dot(N, sub(p, out(u, v))) < 0 ? -1 : 1; return [p[0], p[1], p[2], N[0] * s, N[1] * s, N[2] * s]; })(i / n, j / m));
+    const put = (i, j, c) => { V.set(spot(i, j), k * 15); V.set(c, k * 15 + 6); return k++; };
+    if (sharp) for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) { const c = col((i + .5) / n, (j + .5) / m); if (!c) continue; const b = put(i, j, c); put(i + 1, j, c); put(i, j + 1, c); put(i + 1, j + 1, c); ix.push(b, b + 1, b + 3, b, b + 3, b + 2); }
+    else { for (let i = 0; i <= n; i++) for (let j = 0; j <= m; j++) put(i, j, col(i / n, j / m)); for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) { const p = i * (m + 1) + j; ix.push(p, p + m + 1, p + m + 2, p, p + m + 2, p + 1); } }
+    return { v: V.slice(0, k * 15), i: new Uint16Array(ix), stride: 15 };
+  }
+  /** Remembers what f gave: a line is asked for the same places again and again. */
+  const memo = (f) => { const m = new Map(); return (t) => { let v = m.get(t); if (!v) m.set(t, v = f(t)); return v; }; };
+  /** A band along a line: at(u) → { p: its middle, x: across, y: outwards, w, h: half its width and thickness }. */
+  function band(n, m, at, col, sharp) {
+    const pow1 = (v, k) => Math.sign(v) * pow(abs(v), k); at = memo(at);
+    return sheet(n, m, (u, v) => { const a = v * 2 * PI, q = at(u), c = pow1(cos(a), .55) * q.w, s = pow1(sin(a), .8) * q.h; return [0, 1, 2].map((k) => q.p[k] + q.x[k] * c + q.y[k] * s); }, (u, v) => col(u, cos(v * 2 * PI), sin(v * 2 * PI)), sharp, (u) => at(u).p);
+  }
+  /** Several pieces in one: [[piece, matrix, colour], ...]. */
+  function join(list) {
+    let n = 0, k = 0; for (const [g] of list) { n += g.v.length; k += g.i.length; } const V = new Float32Array(n), ix = new Uint16Array(k); n = k = 0;
+    for (const [g, m = I(), c] of list) {
+      const b = n / 15; V.set(g.v, n);
+      for (let i = n; i < n + g.v.length; i += 15) { const p = at(m, [V[i], V[i + 1], V[i + 2]]), x = V[i + 3], y = V[i + 4], z = V[i + 5], N = norm([m[0] * x + m[4] * y + m[8] * z, m[1] * x + m[5] * y + m[9] * z, m[2] * x + m[6] * y + m[10] * z]); V.set([...p, ...N], i); if (c) { V[i + 6] *= c[0]; V[i + 7] *= c[1]; V[i + 8] *= c[2]; } }
+      for (let i = 0; i < g.i.length; i++) ix[k + i] = g.i[i] + b; n += g.v.length; k += g.i.length;
+    }
+    return { v: V, i: ix, stride: 15 };
+  }
+
   // ---------- the fluffies ----------
   // Round balls of long fur with big googly eyes. Each keeps its name from the app and has its own colour and hair-do.
   // eye: size, gap: how far apart, eyes: [left, right] size, top: what grows on its head, hair: how long the fur is.
@@ -211,9 +238,175 @@ void main(){if(uShadow>.5){float d=length(vP);float a=uAlpha*pow(max(0.,1.-d),1.
     pumpum: { name: 'Pumpum', kind: 'coral', a: '#ff6a4d', b: '#ffa07f', t: '#b3122f', iris: '#3b1d10', iris2: '#94532a', eye: .210, eyes: [1, 1], top: 'mohawk', hair: .95, size: 1, teeth: 0 },
     puffy: { name: 'Puffy', kind: 'white', a: '#e9ecf4', b: '#ffffff', t: '#c9d3ea', iris: '#23262f', iris2: '#5a6172', eye: .185, eyes: [1, 1], top: 'cloud', hair: 1.2, size: .92, teeth: 0 },
   };
+  Object.keys(PETS).forEach((id) => { PETS[id].id = id; });
   const HEAD = [.60, .565, .55];
 
-  function buildAnimal(ch, style, q) {
+  // ---------- things to wear ----------
+  // Our own designs. They are built on the head's own skin, so each fits all nine pets; under them the fur lies flat.
+  // slot: one thing on the head, one on the face, one round the neck and one round the waist can be worn together.
+  // flat(d): how flat (0..1) the fur lies in direction d.  make(x): what is drawn; x knows this pet's shape and colours.
+  // The colours that suit each pet: its bow, its cap.
+  const SUIT = { koko: ['#2f6fe0', '#fff3d6'], zozo: ['#ffc23d', '#fff6dc'], mintu: ['#ff5f8f', '#fff0f4'], sunny: ['#e2483d', '#fff3d6'], rosy: ['#6a4be0', '#f3edff'], lavi: ['#ff7fae', '#fff2f6'], bubu: ['#ff8a2a', '#fff1dc'], pumpum: ['#1f9e94', '#e9fffb'], puffy: ['#e2483d', '#fff3ec'] };
+  // The cloths are the Zomi's own, stripe by stripe in their true order: [how wide, colour, what is woven into it]. The thinnest
+  // threads are a little wider here than on the loom, or a small pet would not show them.
+  const YARN = { red: '#ad1424', dark: '#5e0a12', green: '#0c6a35', gold: '#e3b83a', olive: '#b9a838', black: '#15110f', white: '#fbf6ea', pink: '#f0389c', blue: '#3b45c4', wine: '#7c1a2c', lime: '#8fc25a' };
+  const both = (half, mid) => [...half, ...mid, ...half.slice().reverse()];
+  const PUANLAISAN = both([[.05, 'white'], [.024, 'gold'], [.024, 'black'], [.030, 'white', 'dots'], [.135, 'green'], [.024, 'gold'], [.195, 'red'], [.022, 'gold']], [[.064, 'white', 'boxes']]);
+  const LAISAN_END = both([[.15, 'green'], [.03, 'gold'], [.24, 'red'], [.024, 'gold']], [[.075, 'white']]);
+  const TRIO = [[.072, 'green'], [.115, 'red'], [.072, 'green']], PAIR = [[.042, 'olive'], [.078, 'black'], [.044, 'white'], [.078, 'black'], [.046, 'olive']];
+  const PUANDUM = [...PAIR, ...TRIO, [.19, 'black'], ...TRIO, ...PAIR, ...TRIO];
+  const WINE = [[.060, 'wine'], [.036, 'black']], ZIG = [.085, 'white', 'zigzag'];
+  const PUAN = [[.13, 'black'], ZIG, ...WINE, ...WINE, WINE[0], ZIG, WINE[0], [.022, 'lime'], WINE[1], [.022, 'lime'], WINE[0], ZIG, ...WINE, ...WINE, WINE[0], ZIG, [.13, 'black']];
+  /** A cloth ready to lay on a surface: m squares across, every stripe begins and ends on the edge of one. at(v): how far across the edge v is; col(u, v, i): the colour there, i: which square along it is. */
+  function weave(list, cells) {
+    const all = list.reduce((n, q) => n + q[0], 0), edge = [0], of = []; let p = 0;
+    for (const [w, c, how] of list) { const n = max(how === 'zigzag' ? 3 : 1, Math.round(w / all * cells)); for (let k = 1; k <= n; k++) { edge.push((p + w * k / n) / all); of.push([lin(YARN[c]), how, k - 1]); } p += w; }
+    const m = of.length, dark = lin(YARN.dark), zig = ['blue', 'pink', 'green'].map((c) => lin(YARN[c]));
+    return { m, at: (v) => { const j = clamp(v, 0, 1) * m, k = min(m - 1, Math.floor(j)); return edge[k] + (edge[k + 1] - edge[k]) * (j - k); },
+      col: (u, v, i = 0) => {
+        const [c, how, row] = of[min(m - 1, Math.floor(v * m))]; let q = c;
+        if (how === 'dots' && i % 2) q = dark;
+        if (how === 'zigzag') { const part = Math.floor(i / 12) % 4; if (part < 3 && row === [0, 1, 2, 1][i % 4]) q = zig[part]; }
+        const k = .91 + .18 * noise(u * 120, v * 34, 3); return [q[0] * k, q[1] * k, q[2] * k];
+      }, mid: (() => { let a = 0; for (const [w, , how] of list) { if (how === 'boxes') return [a / all, (a + w) / all]; a += w; } return [0, 0]; })() };
+  }
+  /** What is woven into the white thread in the middle of a Puanlaisan: three small boxes, then a zigzag from pink to green. Row 0..2, square i along it; nothing where the white shows. */
+  const BOXES = { g: lin('#0f6b38'), k: lin(YARN.black), p: lin(YARN.pink), d: lin('#b01676'), v: lin('#4a2a86') };
+  const boxes = (row, i) => { const k = i % 64; if (k < 18) { const pink = k > 5 && k < 12, x = (k + row) % 2; return k % 6 === 5 ? 0 : pink ? (x ? BOXES.p : BOXES.d) : x ? BOXES.g : BOXES.k; } if (k < 24 || k > 55 || row !== [0, 1, 2, 1][k % 4]) return 0; return k < 35 ? BOXES.p : k < 46 ? BOXES.v : BOXES.g; };
+  /** The outside of a band from one edge over the top to the other, evenly by its length: t → [across, outwards]. thick: how thick it is for its width. */
+  const over = (thick) => { const P = []; let len = 0; for (let i = 0; i <= 160; i++) { const a = -.5 + (PI + 1) * i / 160, c = Math.sign(cos(a)) * pow(abs(cos(a)), .55), q = Math.sign(sin(a)) * pow(abs(sin(a)), .8); if (i) len += Math.hypot(c - P[i - 1][0], (q - P[i - 1][1]) * thick); P.push([c, q, len]); } return memo((t) => { const l = clamp(t, 0, 1) * len; let i = 1; while (i < 160 && P[i][2] < l) i++; const a = P[i - 1], b = P[i], k = (l - a[2]) / (b[2] - a[2] || 1); return [mix(a[0], b[0], k), mix(a[1], b[1], k)]; }); };
+  const angle = (d, c) => Math.acos(clamp(dot(d, c), -1, 1)), near = (d, c, r, soft = .10) => smooth(r + soft, r, angle(d, c));
+  /** A line round the head: the cone about an axis. t: 0 in front, .25 at the pet's left, .5 behind. */
+  const ring = (axis, cut) => { const a = norm(axis), f = norm([-a[0] * a[2], -a[1] * a[2], 1 - a[2] * a[2]]), r = cross(a, f), s = sqrt(1 - cut * cut); return { d: (t) => { const c = cos(t * 2 * PI) * s, k = sin(t * 2 * PI) * s; return [0, 1, 2].map((i) => a[i] * cut + f[i] * c + r[i] * k); }, off: (d) => abs(angle(d, a) - Math.acos(cut)), side: (d) => Math.acos(cut) - angle(d, a) }; };
+  const NECK = ring([0, .89, .456], -.2163), BACK = ring([0, .746, .666], .037), WAIST = ring([0, .9822, .1878], -.2850), BROW = ring([0, .935, -.354], .4675), TOP = norm([0, .975, .22]), SIDE = norm([.46, .74, .49]), CHEST = NECK.d(0);
+  const BEADS = [ring([0, 0.9307, 0.3659], -0.0698), ring([0, 0.9116, 0.4110], -0.1700), ring([0, 0.8863, 0.4630], -0.2764)], BEAD = [ball(3, .027), ball(3, .025, .028, .025), ball(3, .028, .024, .028)];
+  /** Under a ring: how the direction goes down from it (v 0) to the height low (v 1), at the angle az from the front. */
+  const below = (axis, cut, low) => { const a = norm(axis); return (az, v) => { const k = cos(az) * a[2], e = Math.atan2(a[1], k) - Math.acos(clamp(cut / Math.hypot(a[1], k), -1, 1)), y = mix(sin(e), low, v), r = sqrt(max(.03, 1 - y * y)); return norm([sin(az) * r, y, cos(az) * r]); }; };
+  const gold = lin('#f0b52e');
+  /** Two loops, a knot and (tails) two ends, about .4 wide, looking to +z. */
+  function ribbonBow(a, b, tails) {
+    const loop = (s) => skin(16, (d) => { const t = (d[0] * s + 1) / 2, w = .030 + .092 * smooth(0, .8, t); return [s * (.012 + .185 * t), d[1] * w * (1 + .10 * sin(t * 5)) + .030 * t, d[2] * (.020 + .042 * smooth(0, .6, t)) + .030 * sin(t * PI) + .010 * sin(d[1] * 8 + 1) * (1 - t)]; }, { color: (d) => mixc(a, mixc(a, lin('#1a1016'), .5), smooth(.35, -.9, d[0] * s) * .55 + .25 * smooth(.5, 0, abs(d[1])) * smooth(.2, -.6, d[0] * s)) });
+    const end = (s) => band(8, 14, (u) => ({ p: [s * (.018 + .085 * u), -.02 - .15 * u, .012 + .018 * sin(u * 5)], x: norm([1, .38 * s, 0]), y: [0, 0, 1], w: .028 + .026 * u, h: .009 }), () => a);
+    return join([...[1, -1].map((s) => [loop(s)]), ...(tails ? [1, -1].map((s) => [end(s)]) : []), [skin(10, (d) => [d[0] * .036, d[1] * .044, d[2] * .034 + .036]), I(), b]]);
+  }
+  /** Five petals and a heart, about 2r wide, looking to +z. */
+  function blossom(r, petal, tip, heart, n = 5) {
+    const one = skin(9, (d) => { const t = (d[1] + 1) / 2, w = pow(smooth(-.12, .62, t), .8) * (1 - .22 * smooth(.72, 1, t) * smooth(.45, 0, abs(d[0]))); return [d[0] * r * .50 * w, r * (.06 + .96 * t - .10 * smooth(.8, 1, t) * smooth(.35, 0, abs(d[0]))), d[2] * r * .05 + r * (.06 + .34 * pow(t, 1.6)) - r * .16 * d[0] * d[0] + r * .05 * smooth(.3, 0, abs(d[0])) * -1]; }, { color: (d) => mixc(mixc(tip, petal, smooth(-.75, .15, d[1])), tip, .35 * smooth(.16, .02, abs(d[0])) * smooth(.75, 0, d[1])) });
+    return join([...Array.from({ length: n }, (_, i) => [one, RZ(i / n * 2 * PI)]), [skin(8, (d) => [d[0] * r * .19, d[1] * r * .19, d[2] * r * .16 + r * .16]), I(), heart], ...Array.from({ length: 6 }, (_, i) => [ball(4, r * .055), chain(RZ(i / 6 * 2 * PI), T(0, r * .20, r * .27)), mixc(heart, lin('#ffffff'), .45)])]);
+  }
+  const leaf = (l, c) => skin(6, (d) => { const t = (d[1] + 1) / 2; return [d[0] * l * .24 * sin(PI * pow(t, .8)) , l * t, d[2] * l * .03 + l * .16 * sin(t * PI) - abs(d[0]) * l * -.05]; }, { color: (d) => mixc(c, lin('#ffffff'), .16 * smooth(.25, 0, abs(d[0]))) });
+  const WEAR = {
+    scarf: { slot: 'neck', flat: (d) => .93 * smooth(.32, .18, NECK.off(d)), make: (x) => {
+      // A Puanlaisan wrapped round, with soft folds along it.
+      const L = x.line(NECK, x.out(.055), (t) => .118 + .010 * sin(t * 37.7), (t) => .052 + .006 * sin(t * 62.8 + 1)), W = weave(PUANLAISAN, 34), O = over(.46), n = 200;
+      const lay = (u, t, up = 0) => { const q = L(u), [c, s] = O(t), w = s > 0 ? .012 * sin(c * 5.2 + 1.6 * sin(u * 12.566) + .6) + .010 * (noise(4.2 * cos(u * 2 * PI) + 9, 4.2 * sin(u * 2 * PI) + 9, c * 3) - .5) : 0; return [0, 1, 2].map((k) => q.p[k] + q.x[k] * c * q.w + q.y[k] * (s * q.h + w + up)); }, inside = (u) => L(u).p;
+      const fold = sheet(n, W.m, (u, v) => lay(u, W.at(v)), (u, v) => W.col(u, v, Math.floor(u * n)), true, inside), sewn = sheet(640, 3, (u, v) => lay(u, mix(W.mid[0], W.mid[1], .06 + .88 * v), .0022), (u, v) => boxes(Math.floor(v * 3), Math.floor(u * 640)), true, inside);
+      const k = x.spot(norm([.33, -.60, .75]), x.out(.10)(0)), [white, red, green] = ['white', 'red', 'green'].map((c) => lin(YARN[c])), E = weave(LAISAN_END, 14), navy = lin('#1d2260'), pink = lin(YARN.pink), eo = over(.3), R = 46;
+      // The two ends: the stripes run down to the fringe, five zigzag threads cross them.
+      const end = (s, len, z) => {
+        const at = memo((u) => ({ p: [k.p[0] + s * (.015 + .070 * u), k.p[1] - .02 - len * u, k.p[2] + z + .014 * sin(u * 6 + s)], x: norm([1, .20 * s, .10 * s]), y: norm([-.10 * s, 0, 1]), w: .040 + .030 * smooth(0, .5, u), h: .017 }));
+        const face = (side) => sheet(R, E.m, (u, v) => { const q = at(u), [c, o] = eo(E.at(v)); return [0, 1, 2].map((i) => q.p[i] + q.x[i] * c * q.w + q.y[i] * o * q.h * side); }, (u, v) => { const i = Math.floor(u * R) - 27, j = Math.floor(v * E.m), row = i >> 1; return i >= 0 && row < 5 && (i & 1) === (j & 1) ? (row & 1 ? pink : navy) : E.col(u * .3, v, i); }, true, (u) => at(u).p);
+        return [[face(1)], [face(-1)], ...Array.from({ length: 13 }, (_, j) => { const i = j - 6, l = .024 + .005 * (j * 7 % 3); return [skin(3, (d) => [d[0] * .0046, Math.sign(d[1]) * pow(abs(d[1]), .6) * l, d[2] * .0046]), T(k.p[0] + s * .087 + i * .0102, k.p[1] - .014 - l - len - .20 * s * i * .0102, k.p[2] + z + .014 * sin(6 + s)), i ? (abs(i) > 4 ? green : abs(i) > 1 ? red : white) : white]; })];
+      };
+      return [{ g: fold, gloss: .03 }, { g: sewn, gloss: .03 }, { g: sheet(26, E.m, (u, v) => { const t = .004 + .992 * E.at(v), a = u * 2 * PI, r = pow(sin(t * PI), .62) * (1 + .07 * sin(t * 15 + a)); return [cos(t * PI) * .098, r * cos(a) * .080, r * sin(a) * .070]; }, (u, v) => E.col(u, v), true, () => [0, 0, 0]), m: chain(k.m, RZ(-.3)), gloss: .03 }, { g: join(end(1, x.out(.185, -.035)(0), .016)), gloss: .03, sway: [k.p, 1] }, { g: join(end(-1, x.out(.140, -.030)(0), .040)), gloss: .03, sway: [k.p, .7] }];
+    } },
+    bow: { slot: 'head', flat: (d) => .94 * near(d, SIDE, .30, .18), make: (x) => { const k = x.spot(SIDE, .115, 1.1); return [{ g: ribbonBow(x.suit[0], mixc(x.suit[0], x.suit[1], .25), true), m: chain(k.m, RZ(-.42), S(1.42 * x.sz)), gloss: .38 }]; } },
+    bowtie: { slot: 'neck', flat: (d) => .95 * near([d[0] * .72, d[1], d[2]], norm([0, -.66, .75]), .16, .16), make: (x) => { const k = x.spot(norm([0, -.64, .77]), x.out(.085)(0)); return [{ g: ribbonBow(x.suit[0], x.suit[1], false), m: chain(k.m, RX(-.22), S(1.16 * x.sz)), gloss: .30 }]; } },
+    flower: { slot: 'head', flat: (d) => .94 * near(d, SIDE, .28, .18), make: (x) => {
+      const k = x.spot(SIDE, .115, 1.2), white = x.ch.id === 'puffy', c = white ? ['#ff5f8f', '#ffd0e0', '#ffcf4a'] : ['#fffdf8', '#ff8fb0', '#ffc021'];
+      return [{ g: join([...[2.5, 3.9, .5].map((a) => [leaf(.24, lin(a > 1 && a < 3 ? '#2f9d5b' : '#48b06a')), chain(RZ(a), RX(.22), T(0, .07, -.012))]), [blossom(.165, lin(c[0]), lin(c[1]), lin(c[2])), T(0, 0, .012)]]), m: chain(k.m, RZ(.2), S(1.30 * x.sz)), gloss: .16 }];
+    } },
+    beanie: { slot: 'head', hat: .30, flat: (d) => .97 * near(d, TOP, .66, .12), make: (x) => {
+      const R = .64, r = ring(TOP, cos(R)), main = x.suit[0], light = x.suit[1], f = r.d(0), up = TOP, e1 = norm(sub(f, up.map((v) => v * dot(f, up)))), e2 = cross(up, e1);
+      const dir = (th, a) => { const c = cos(a) * sin(th), s = sin(a) * sin(th); return [0, 1, 2].map((i) => up[i] * cos(th) + e1[i] * c + e2[i] * s); };
+      const dome = sheet(72, 16, (u, v) => { const th = R * v; return x.at(dir(th, u * 2 * PI), .085 + .085 * (1 - v * v) + .008 * abs(sin(u * 2 * PI * 14))); }, (u, v) => (v > .52 && v < .70 ? (Math.floor(u * 36) % 2 === (v > .61 ? 1 : 0) ? light : mixc(main, lin('#000000'), .15)) : main), true, () => [0, .2, 0]);
+      const L = x.line(r, .088, () => .066, (t) => .040 + .008 * abs(sin(t * 2 * PI * 18)));
+      return [{ g: dome, gloss: .03 }, { g: band(108, 12, L, () => light), gloss: .03 }, { fur: 'pom', len: .10, r: .1, at: x.at(up, .225), g: (q) => skin(q.limb, (d) => [d[0] * .092, d[1] * .092, d[2] * .092], { color: () => light, len: () => 1, comb: (d) => [d[0] * .2, .1, d[2] * .2], uv: .7 }) }];
+    } },
+    wreath: { slot: 'head', flat: (d) => .93 * smooth(.26, .14, BROW.off(d)), make: (x) => {
+      const list = [], n = 13, P = [['#fffdf8', '#ffb3c8', '#ffc021'], ['#ff7fa6', '#ffd9e5', '#ffd75e'], ['#ffd34d', '#fff0b8', '#e8791e'], ['#b48cf2', '#eadcff', '#ffd75e']].map((c) => blossom(1, ...c.map(lin))), green = ['#5cbf6a', '#2f9d5b'].map((c) => leaf(.135, lin(c)));
+      for (let i = 0; i < n; i++) { const t = i / n, d = BROW.d(t), k = x.spot(d, .055, .55 * max(0, d[2])), s = i % 3 === 1 ? .092 : .118; list.push([P[[0, 1, 2, 0, 3, 1, 0, 2, 3, 0, 1, 2, 3][i]], chain(k.m, RZ(i * 1.3), T(0, 0, .022), S(s))]); for (const g of [1, -1]) { const q = x.spot(BROW.d(t + g * .026), .04, .3 * max(0, d[2])); list.push([green[i % 2], chain(q.m, RZ(-g * (1.35 + .5 * (i % 2))), RX(.35))]); } }
+      return [{ g: join([[band(90, 8, x.line(BROW, .030, () => .013, () => .013), () => lin('#2c7a46'))], ...list]), gloss: .14 }];
+    } },
+    headband: { slot: 'head', flat: (d) => .95 * smooth(.20, .09, BROW.off(d)), make: (x) => {
+      // The woven band of the Zomi blouse: diamonds in black, green and red on white, a black zigzag above and below.
+      const n = 420, H = 26, L = x.line(BROW, .050, () => .066, () => .022), O = over(.33), [white, gold, black, green, red] = ['white', 'gold', 'black', 'green', 'red'].map((c) => lin(YARN[c])), five = [black, black, black, black, black, green, green, green, red, red];
+      const col = (i, r) => {
+        const e = min(r, H - 1 - r); if (e === 0) return black; if (e === 1 || e === 6) return gold; if (e < 6) return abs([0, 1, 2, 3, 2, 1][i % 6] - (e - 2)) < 1 ? black : white;
+        const q = abs((i % 7 + .5) / 7 - .5) * 2 + abs(r - 12.5) / 6; return q > .98 ? white : q > .74 ? black : q < .22 ? mixc(five[Math.floor(i / 7) % 10], white, .35) : five[Math.floor(i / 7) % 10];
+      };
+      return [{ g: sheet(n, H, (u, v) => { const q = L(u), [c, s] = O(v); return [0, 1, 2].map((k) => q.p[k] + q.x[k] * c * q.w + q.y[k] * s * q.h); }, (u, v) => { const k = .93 + .14 * noise(u * 150, v * 26, 3); return col(Math.floor(u * n), Math.floor(v * H)).map((q) => q * k); }, true, (u) => L(u).p), gloss: .05 }];
+    } },
+    hat: { slot: 'head', hat: .26, flat: (d) => .97 * near(d, TOP, .40, .12), make: (x) => {
+      // The men's white hat: tall and round, with a dark woven strip down the front.
+      const R = .235, h = .245, n = 132, rows = 24, white = lin('#f7f4ec'), ink = lin(YARN.black), m = chain(T(...x.at(TOP, -.03)), facing(x.outward(TOP)), RX(PI / 2), RZ(-.09), RX(.05), S(1.20 * x.sz));
+      const strip = (i, k) => { const j = i < n / 2 ? i : i - n; return j < -4 || j > 3 ? 0 : j === -4 || j === 3 ? 1 : [0, 1, 2, 3, 4, 5, 4, 3, 2, 1][k % 10] === j + 3 || [5, 4, 3, 2, 1, 0, 1, 2, 3, 4][k % 10] === j + 3 ? 0 : 1; };
+      const side = sheet(n, rows, (u, v) => { const a = u * 2 * PI, q = R * (1 + .025 * sin(v * PI)) + .003 * sin(a * 3 + v * 4); return [sin(a) * q, v * h, cos(a) * q]; }, (u, v) => { const c = strip(Math.floor(u * n), Math.floor(v * rows)) ? ink : white, k = .95 + .09 * noise(u * 90, v * 30, 1); return c.map((q) => q * k); }, true, () => [0, .1, 0]);
+      return [{ g: join([[side], [torus(R - .001, .009, 64, 8), chain(T(0, h, 0), RX(PI / 2)), white], [skin(12, (d) => [d[0] * R, h + .004 + max(0, d[1]) * .022, d[2] * R]), I(), white]]), m, gloss: .04 }];
+    } },
+    crown: { slot: 'head', hat: .20, flat: (d) => .97 * near(d, TOP, .36, .12), make: (x) => {
+      const n = 7, R = .205, wave = (u) => pow(abs(((u * n) % 1 + 1) % 1 * 2 - 1), 1.25), top = (u) => .075 + .125 * wave(u), wall = (r, s) => sheet(112, 6, (u, v) => { const a = u * 2 * PI, y = v * top(u), q = r + .035 * v * v; return [sin(a) * q, y, cos(a) * q]; }, () => gold, false, (u, v) => [sin(u * 2 * PI) * (r + s), v * .1, cos(u * 2 * PI) * (r + s)]);
+      const hoop = (y, w) => [torus(R + .006, w, 56, 10), chain(T(0, y, 0), RX(PI / 2)), gold], gems = ['#e2384d', '#2f7be6', '#1fae6b'].map(lin);
+      const m = chain(T(...x.at(TOP, .015)), facing(x.outward(TOP)), RX(PI / 2), RZ(.10), RX(.06), S(1.18 * x.sz));
+      return [{ g: join([[wall(R, -.3)], [wall(R - .014, .3)], hoop(.004, .020), hoop(.058, .010), ...Array.from({ length: n }, (_, i) => { const a = i / n * 2 * PI, q = R + .040; return [ball(8, .024), T(sin(a) * q, .216, cos(a) * q), gold]; })]), m, gloss: .92, glow: .06 },
+        { g: join(Array.from({ length: n * 2 }, (_, i) => { const a = i / n * PI, q = R + .012; return [ball(7, i % 2 ? .014 : .023, i % 2 ? .014 : .023, .014), chain(RY(a), T(0, .031, q)), i % 2 ? lin('#fff6e0') : gems[i / 2 % 3]]; })), m, gloss: 1, glow: .10 },
+        { g: skin(12, (d) => [d[0] * (R - .02), max(0, d[1]) * .12 + .02, d[2] * (R - .02)]), m, tint: lin('#a81f35'), gloss: .05 }];
+    } },
+    grad: { slot: 'head', hat: .14, flat: (d) => .97 * near(d, TOP, .38, .12), make: (x) => {
+      const ink = lin('#2a2540'), m = chain(T(...x.at(TOP, .0)), facing(x.outward(TOP)), RX(PI / 2), RZ(.12), RX(.16), S(1.22 * x.sz));
+      const p = at(chain(m, T(.235, .165, .235)), [0, 0, 0]);
+      return [{ g: join([[sheet(48, 5, (u, v) => { const a = u * 2 * PI, q = .205 - .012 * v; return [sin(a) * q, v * .14, cos(a) * q]; }, (u, v) => (v < .16 ? gold : ink), true, () => [0, .07, 0])], [box(8, .275, .013, .275, .010), chain(T(0, .150, 0), RY(PI / 4)), ink]]), m, gloss: .16 },
+        { g: join([[ball(8, .026, .014, .026), T(0, .168, 0), gold], [band(16, 8, (u) => ({ p: [.235 * u, .170 + .004 * sin(u * 9), .235 * u], x: norm([1, 0, -1]), y: [0, 1, 0], w: .009, h: .006 }), () => gold)]]), m, gloss: .3 },
+        { g: join([[band(10, 8, (u) => ({ p: [0, -.10 * u, 0], x: [1, 0, 0], y: [0, 0, 1], w: .009, h: .009 }), () => gold)], [ball(8, .020, .022, .020), T(0, -.105, 0), gold], [skin(10, (d) => { const t = (1 - d[1]) / 2; return [d[0] * (.016 + .018 * t) * (1 + .1 * sin(Math.atan2(d[0], d[2]) * 8)), -.125 - .085 * t, d[2] * (.016 + .018 * t)]; }), I(), gold]]), m: T(...p), gloss: .22, sway: [p, 1.6] }];
+    } },
+    phones: { slot: 'head', hat: .06, flat: (d) => .96 * max(smooth(.17, .09, abs(d[2] - .04)) * smooth(-.05, .25, d[1]), near([abs(d[0]), d[1], d[2]], norm([1, .06, .16]), .34, .14)), make: (x) => {
+      const dark = lin('#2b2738'), c = x.suit[0], arc = (t) => { const a = (t - .5) * PI * .97; return [sin(a), cos(a) + .06, .04 + .12 * abs(sin(a))]; };
+      const L = (t) => { const d = norm(arc(t)), a = x.at(norm(arc(t - .004)), .125), b = x.at(norm(arc(t + .004)), .125), n = x.outward(d), t1 = norm(sub(b, a)); return { p: x.at(d, .125), x: norm(cross(t1, n)), y: n, w: .046, h: .024 }; };
+      const cup = (s) => { const k = x.spot(norm([s, .06, .16]), .085); return [[skin(14, (d) => [d[0] * .165, d[1] * .190, d[2] * .060]), k.m, dark], [skin(14, (d) => [d[0] * .135, d[1] * .158, d[2] * .075 + .040]), k.m, c], [torus(.078, .011, 32, 8), chain(k.m, T(0, 0, .112)), x.suit[1]]]; };
+      return [{ g: join([[band(40, 12, L, (u) => (u > .22 && u < .78 ? c : dark), true)], ...cup(1), ...cup(-1)]), gloss: .5 }];
+    } },
+    shades: { slot: 'head', prop: 'shades', flat: (d) => .93 * smooth(.24, .10, BROW.off(d)) * smooth(.35, .6, d[2]) },
+    specs: { slot: 'face', prop: 'specs' },
+    pendant: { slot: 'neck', flat: (d) => max(.92 * smooth(.15, .06, NECK.off(d)), .95 * near(d, norm([0, -.70, .71]), .20, .14)), make: (x) => {
+      const k = x.spot(norm([0, -.70, .71]), x.out(.075, .09)(0)), cord = lin('#6b3f22');
+      return [{ g: band(110, 8, x.line(NECK, x.out(.055), () => .016, () => .016), (u) => (Math.floor(u * 110) % 2 ? cord : mixc(cord, lin('#ffffff'), .12)), true), gloss: .15 },
+        { g: join([[box(6, .022, .105, .017, .012), T(0, -.02, 0), gold], [box(6, .066, .022, .017, .012), T(0, .018, 0), gold], [torus(.018, .006, 20, 8), T(0, .098, 0), gold]]), m: chain(k.m, RX(-.32), S(1.34 * x.sz)), gloss: .92, glow: .05, sway: [x.at(CHEST, .06), .8] }];
+    } },
+    beads: { slot: 'neck', flat: (d) => .93 * max(...BEADS.map((r) => smooth(.16, .07, r.off(d)))), make: (x) => {
+      // Three strings of red beads, a few of another colour between them.
+      const c = ['#d8301a', '#ea5423', '#c4230f'].map(lin), other = ['#1b7a70', '#f0b52e', '#27408f', '#fbf6ea'].map(lin), list = [];
+      BEADS.forEach((r, k) => { const n = 64 + k * 5; for (let i = 0; i < n; i++) { const p = x.at(r.d((i + .5) / n), x.out(.055 + .008 * k, [.035, .055, .075][k])((i + .5) / n)), q = (i * 7 + k * 3) % 13; list.push([BEAD[(i + k) % 3], T(...p), q ? c[(i * 5 + k) % 3] : other[(i + k) % 4]]); } });
+      return [{ g: join(list), gloss: .62 }];
+    } },
+    horn: { slot: 'neck', flat: (d) => max(.92 * smooth(.15, .06, NECK.off(d)), .95 * near([d[0] * .45, d[1], d[2]], norm([0, -.63, .78]), .20, .14)), make: (x) => {
+      // A horn on a cord: grey at the mouth, rings of black and red towards the tip.
+      const k = x.spot(norm([0, -.63, .78]), x.out(.115)(0)), cord = lin('#5a3a26'), red = lin('#c22418'), ink = lin(YARN.black), grey = lin('#8a8674');
+      const mid = (t) => { const X = -.235 + .47 * t; return [X, .020 - .19 * t * (1 - t) + .17 * pow(t, 2.6), -.85 * X * X]; }, r = (t) => mix(.088, .010, pow(t, .85)) * (1 + .10 * smooth(.10, 0, t));
+      const rings = [[.05, red], [.33, grey], [.39, red], [.60, ink], [.645, red], [.70, ink], [.75, red], [.79, ink], [.84, red], [.88, ink], [.93, red], [2, ink]];
+      const body = sheet(66, 18, (u, v) => { const p = mid(u), t = norm(sub(mid(u + .01), mid(u - .01))), n1 = norm(cross([0, 0, 1], t)), n2 = cross(t, n1), a = v * 2 * PI; return [0, 1, 2].map((i) => p[i] + (n1[i] * cos(a) + n2[i] * sin(a)) * r(u)); }, (u) => rings.find((q) => u < q[0])[1], true, (u) => mid(u));
+      const t0 = norm(sub(mid(.01), mid(-.01))), loop = (t) => [torus(r(t) + .004, .007, 24, 6), chain(T(...mid(t)), facing(norm(sub(mid(t + .01), mid(t - .01))))), lin('#efe6d2')];
+      return [{ g: band(110, 8, x.line(NECK, x.out(.055), () => .015, () => .015), (u) => (Math.floor(u * 110) % 2 ? cord : mixc(cord, lin('#ffffff'), .14)), true), gloss: .12 },
+        { g: join([[body], [skin(10, (d) => [d[0] * .080, d[1] * .080, d[2] * .012]), chain(T(...mid(.004)), facing(t0)), lin('#2a211b')], loop(.36), loop(.665)]), m: chain(k.m, RX(-.20), RZ(-.05), S(1.26 * x.sz)), gloss: .5, sway: [x.at(CHEST, .06), .7] }];
+    } },
+    wrap: { slot: 'waist', flat: (d) => .96 * smooth(.13, -.03, WAIST.side(d)), make: (x) => {
+      // A puan wound round the waist, its edge a little to the side in front.
+      const W = weave(PUAN, 40), fall = below([0, .9822, .1878], -.2850, -.93), n = 200, turn = 2 * PI + .75;
+      return [{ g: sheet(n, W.m, (u, w) => { const v = clamp(W.at(w) + .030 * (u - .5) * W.at(w), 0, 1.1), az = -.15 + u * (turn - .16 * v), d = fall(az, v), p = x.at(d, .050 + .024 * u * smooth(0, .25, v)), h = Math.hypot(d[0], d[2]) || 1, f = .145 * pow(v, 1.15) + .014 * v * sin(az * 13); return [p[0] + d[0] / h * f, p[1], p[2] + d[2] / h * f]; }, (u, w) => W.col(u, w, Math.floor(u * n)), true, () => [0, -.25, 0]), gloss: .03 }];
+    } },
+    shawl: { slot: 'neck', flat: (d) => { const e = -BACK.side(d), az = abs(Math.atan2(d[0], d[2])); return .96 * smooth(-.26, -.12, e) * smooth(-.10, .08, az - .02 - .70 * pow(clamp(e / .75, 0, 1), .8)); }, make: (x) => {
+      // A Puandum laid round the shoulders, held together under the chin, open below.
+      const W = weave(PUANDUM, 62), C = weave(TRIO, 9), co = over(.88), black = lin(YARN.black), red = lin(YARN.red), A0 = .02, A1 = .62, hang = below([0, .746, .666], .037, -.80);
+      // u: from one front edge round the back to the other; v: from the shoulders down.
+      const dir = (u, v) => { const s = u < .5 ? -1 : 1, q = abs(u - .5) * 2, open = A0 + A1 * pow(v, .8); return hang(s * (PI - (PI - open) * q), v); };
+      const g = sheet(132, W.m, (u, w) => { const v = W.at(w), d = dir(u, v), p = x.at(d, .100), h = Math.hypot(d[0], d[2]) || 1, f = .27 * pow(clamp(v, 0, 1.1), 1.2) + (.004 + .030 * v) * sin(u * 82); return [p[0] + d[0] / h * f, p[1], p[2] + d[2] / h * f]; }, (u, w) => (abs(u - .5) > .493 ? black : W.col(u, w)), true, () => [0, -1.6, 0]);
+      const line = memo((t) => { const u = .5 + (t - .5) * .995, d = dir(u, 0), a = x.at(dir(u - .004, 0), .105), b = x.at(dir(u + .004, 0), .105), n = x.outward(d), t1 = norm(sub(b, a)); return { p: x.at(d, .105), x: norm(cross(t1, n)), y: n, w: .034, h: .030 }; });
+      const roll = sheet(110, C.m, (u, v) => { const q = line(u), [c, s] = co(C.at(v)); return [0, 1, 2].map((k) => q.p[k] + q.x[k] * c * q.w + q.y[k] * s * q.h); }, (u, v) => C.col(u, v), true, (u) => line(u).p);
+      const pin = x.spot(BACK.d(0), .145, .3);
+      return [{ g, gloss: .03 }, { g: roll, gloss: .04 }, { g: join([[ball(12, .060, .060, .024), I(), gold], [ball(8, .027, .027, .022), T(0, 0, .018), red]]), m: pin.m, gloss: .85 }];
+    } },
+  };
+
+  function buildAnimal(ch, style, q, wear = {}) {
     const A = lin(ch.a), B = lin(ch.b), Tt = lin(ch.t), dark = lin('#1a1016');
     const furLen = .235 * ch.hair, dens = 1.7; const sz = ch.size;
     const eyeR = [ch.eye * 1.12 * ch.eyes[0], ch.eye * 1.12 * ch.eyes[1]];
@@ -230,6 +423,7 @@ void main(){if(uShadow>.5){float d=length(vP);float a=uAlpha*pow(max(0.,1.-d),1.
     const UP = norm([0, 1, .10]);
     const crest = (d) => smooth(.30, .06, abs(d[0]) + .16 * (noise(d[0] * 9 + 3, d[1] * 9, d[2] * 9) - .5)) * smooth(.15, .5, d[1] + .25 * max(0, -d[2])) * smooth(-.75, -.4, d[2] + d[1] * .6 + .1);
     const mane = (d) => smooth(.30, .55, d[1]) * (1 - smooth(.75, .95, d[2]));
+    const things = Object.values(wear).map((id) => WEAR[id]).filter(Boolean), press = (d) => things.reduce((m, w) => (w.flat ? max(m, w.flat(d, ch)) : m), 0), hat = max(0, ...things.map((w) => w.hat || 0)), tuft = hat ? .2 : 1; // under a hat no hair-do stands up
     const headCol = (d) => {
       const n = noise(d[0] * 4 + 9, d[1] * 4, d[2] * 4) - .5; let c = mixc(A, B, clamp(.35 + .5 * d[1] + n * .9, 0, 1) * .75);
       c = mixc(c, Tt, smooth(-.35, -1, d[1]) * .45);
@@ -237,6 +431,7 @@ void main(){if(uShadow>.5){float d=length(vP);float a=uAlpha*pow(max(0.,1.-d),1.
       if (ch.top === 'mane') c = mixc(c, Tt, mane(d) * smooth(.45, .9, d[1] + n * .5));
       if (ch.top === 'sweep') c = mixc(c, Tt, smooth(.55, .9, dot(d, norm([.35, .85, .3]))) * .8);
       if (ch.top === 'cloud') c = mixc(c, Tt, max(0, -n) * .8);
+      if (things.length) c = mixc(c, mixc(Tt, dark, .45), .40 * press(d)); // a little shade under what it wears
       return mixc(c, mixc(Tt, dark, .3), smooth(.16, -.04, eyeDist(d)) * .75);
     };
     const headLen = (d) => {
@@ -245,11 +440,11 @@ void main(){if(uShadow>.5){float d=length(vP);float a=uAlpha*pow(max(0.,1.-d),1.
       l *= mix(.22, 1, smooth(.14, .58, ang([d[0] * .72, d[1], d[2]], mouthC)));
       l *= 1 + .25 * smooth(.2, -.4, d[1]) * smooth(.95, .5, d[2]);
       l *= mix(1, .22, smooth(-.45, -.85, d[1])); // it stands on the floor, the hair does not go through it
-      if (ch.top === 'mohawk') l *= 1 + 1.15 * crest(d);
-      if (ch.top === 'mane') l *= 1 + .8 * mane(d);
-      if (ch.top === 'sweep') l *= 1 + .75 * smooth(.6, .95, dot(d, norm([.2, .95, .15])));
+      if (ch.top === 'mohawk') l *= 1 + 1.15 * tuft * crest(d);
+      if (ch.top === 'mane') l *= 1 + .8 * tuft * mane(d);
+      if (ch.top === 'sweep') l *= 1 + .75 * tuft * smooth(.6, .95, dot(d, norm([.2, .95, .15])));
       if (ch.top === 'ears' || ch.top === 'antennae') l *= 1 + .7 * smooth(.95, .995, dot(d, UP));
-      return l;
+      return things.length ? l * (1 - press(d)) : l;
     };
     const headComb = (d) => {
       const a = noise(d[0] * 6 + 2, d[1] * 6, d[2] * 6) - .5, b = noise(d[0] * 6, d[1] * 6 + 7, d[2] * 6) - .5; // tufts that lean this way and that
@@ -308,7 +503,19 @@ void main(){if(uShadow>.5){float d=length(vP);float a=uAlpha*pow(max(0.,1.-d),1.
       for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const p = j * (n + 1) + i; ix.push(p, p + 1, p + n + 2, p, p + n + 2, p + n + 1); }
       return { v: new Float32Array(V), i: new Uint16Array(ix), stride: 15 };
     })();
-    return { parts, eyes, patch, solids, teeth: ch.teeth, sz };
+    const worn = [];
+    if (things.length) {
+      const outward = (d) => norm([d[0] / HEAD[0], d[1] / HEAD[1], d[2] / HEAD[2]]), on2 = (d, o) => { const p = headShape(d), n = outward(d); return [p[0] + n[0] * o, p[1] + n[1] * o, p[2] + n[2] * o]; };
+      const x = { ch, sz, suit: SUIT[ch.id].map(lin), at: on2, outward,
+        /** A place on the skin: its point, and a matrix with y up and z outwards (turned to the front by turn). */
+        spot: (d, o = 0, turn = 0) => { const p = on2(d, o), n = outward(d); return { p, m: chain(T(...p), facing([n[0], n[1], n[2] + turn])) }; },
+        /** How far out something at the neck lies at t: over a cloth round the waist it needs more room in front. */
+        out: (o, more = .075) => (t) => o + (wear.waist ? more * smooth(.29, .07, min(t, 1 - t)) : 0),
+        /** A band along a ring (for band()). */
+        line: (r, off, w, h) => memo((t) => { const o = typeof off === 'function' ? off(t) : off, d = r.d(t), a = on2(r.d(t - .002), o), b = on2(r.d(t + .002), o), n = outward(d), t1 = norm(sub(b, a)); return { p: on2(d, o), x: norm(cross(t1, n)), y: n, w: w(t), h: h(t) }; }) };
+      for (const w of things) for (const o of w.make ? w.make(x) : []) { if (o.fur) add(o.fur, o.g(q), { len: o.len, r: o.r, pos: o.at }); else worn.push({ tint: [1, 1, 1], gloss: .3, m: I(), ...o }); }
+    }
+    return { parts, eyes, patch, solids, worn, hat, teeth: ch.teeth, sz };
   }
 
   // ---------- props the pet holds ----------
@@ -441,6 +648,9 @@ void main(){if(uShadow>.5){float d=length(vP);float a=uAlpha*pow(max(0.,1.-d),1.
     return d;
   }
 
+  /** Only things there are, one for each place: { head, face, neck, waist }. */
+  function clothes(w) { const o = {}; for (const k in w || {}) { const x = WEAR[w[k]]; if (x) o[x.slot] = w[k]; } return o; }
+
   function mount(el, opts = {}) {
     const canvas = document.createElement('canvas'); canvas.style.cssText = 'display:block;width:100%;height:100%;touch-action:pan-y'; canvas.setAttribute('aria-hidden', 'true');
     const att = { alpha: true, antialias: true, premultipliedAlpha: true, powerPreference: 'low-power' };
@@ -451,7 +661,7 @@ void main(){if(uShadow>.5){float d=length(vP);float a=uAlpha*pow(max(0.,1.-d),1.
     el.prepend(canvas);
     const mem = navigator.deviceMemory || 4, cores = navigator.hardwareConcurrency || 4;
     let quality = Q[opts.quality] ? opts.quality : (mem <= 3 || cores <= 4) ? 'low' : 'mid';
-    let char = PETS[opts.char] ? opts.char : 'koko', style = opts.style === 'plush' ? 'plush' : 'real';
+    let char = PETS[opts.char] ? opts.char : 'koko', style = opts.style === 'plush' ? 'plush' : 'real', wear = clothes(opts.wear);
 
     function program(vs, fs) {
       const p = gl.createProgram();
@@ -474,16 +684,17 @@ void main(){if(uShadow>.5){float d=length(vP);float a=uAlpha*pow(max(0.,1.-d),1.
     const tFx = tex(() => { gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, fxCanvas()); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); }, false);
     const gEye = up1(ball(20, 1)); let props = null, an = null;
     function load() {
-      if (an) { Object.values(an.parts).forEach((p) => free(p.b)); an.solids.forEach((p) => free(p.b)); free(an.patchB); }
-      an = buildAnimal(PETS[char], style, Q[quality]);
-      Object.values(an.parts).forEach((p) => { p.b = up1(p.g); p.g = null; }); an.solids.forEach((p) => { p.b = up1(p.g); p.g = null; if (typeof p.tint === 'string') p.tint = lin(p.tint); }); an.patchB = up1(an.patch);
+      if (an) { Object.values(an.parts).forEach((p) => free(p.b)); an.solids.forEach((p) => free(p.b)); an.worn.forEach((p) => free(p.b)); free(an.patchB); }
+      an = buildAnimal(PETS[char], style, Q[quality], wear);
+      Object.values(an.parts).forEach((p) => { p.b = up1(p.g); p.g = null; }); an.solids.forEach((p) => { p.b = up1(p.g); p.g = null; if (typeof p.tint === 'string') p.tint = lin(p.tint); }); an.worn.forEach((p) => { p.b = up1(p.g); p.g = null; }); an.patchB = up1(an.patch);
     }
     load();
 
     // --- state ---
     const cur = { ...REST }; const spring = { ear: 0, earV: 0, tail: 0, tailV: 0, wx: 0, wy: 0 };
     let action = 'hello', t0 = 0, until = 3, work = false, queue = [], time = 0, last = 0, raf = 0, running = true, visible = true, level = 0, dead = false;
-    let gaze = [0, -.2], pointer = null, pointerAt = -9, blinkAt = 2, nextBlink = 2, sq = 0, sqV = 0, micro = null, microAt = 5, propW = {}, prevYaw = 0, lastYaw = 0, fxW = {}, slow = 0, slowed = false, frames = 0;
+    let gaze = [0, -.2], pointer = null, pointerAt = -9, blinkAt = 2, nextBlink = 2, sq = 0, sqV = 0, micro = null, microAt = 5, propW = {}, prevYaw = 0, lastYaw = 0, fxW = {}, slow = 0, slowed = false, frames = 0, shade = 0;
+    const wears = (id) => Object.values(wear).includes(id);
     const say = (a) => { try { opts.onAction && opts.onAction(a); } catch { /* the page's own callback */ } };
     function start(a, secs) { if (!ACT[a]) a = 'think'; action = a; t0 = time; until = secs === 0 ? Infinity : time + (secs || SECS[a] || (LOOPS.includes(a) ? 8 : 4.5)); micro = null; microAt = time + 5; lastYaw = 0; say(a); }
     function next() { const q = queue.shift(); if (q) start(q.act, q.secs); else { work = false; start('idle', 0); } }
@@ -502,7 +713,8 @@ void main(){if(uShadow>.5){float d=length(vP);float a=uAlpha*pow(max(0.,1.-d),1.
       for (const n in REST) { const r = n === 'eo' || n === 'el' || n === 'mo' ? 17 : n[0] === 'a' || n === 'y' || n === 'x' || n[0] === 'l' ? 13 : n === 'lie' || n === 'sit' || n === 'zoom' ? 6 : 9; if (n === 'yaw' && g.snap) cur.yaw = g.yaw; else cur[n] += (g[n] - cur[n]) * k(r); }
       if (!g.snap && abs(cur.yaw) > PI) cur.yaw -= Math.round(cur.yaw / (2 * PI)) * 2 * PI;
       cur.snap = g.snap; cur.fx = g.fx; cur.name = name;
-      const hold = g.late ? [] : HOLD[name] || []; for (const p in props || {}) propW[p] = (propW[p] || 0) + ((hold.includes(p) ? 1 : 0) - (propW[p] || 0)) * k(11);
+      const hold = (g.late ? [] : HOLD[name] || []).filter((p) => !(p === 'specs' && wears('shades')) && !(p === 'shades' && wears('specs'))).concat(Object.values(wear).map((id) => WEAR[id].prop || [])).filter((p) => !(p === 'specs' && name === 'cool' && wears('shades'))); for (const p in props || {}) propW[p] = (propW[p] || 0) + ((hold.includes(p) ? 1 : 0) - (propW[p] || 0)) * k(11);
+      shade += ((name === 'cool' ? 1 : 0) - shade) * k(7);
       for (const f in FX) fxW[f] = (fxW[f] || 0) + ((g.fx === f ? 1 : 0) - (fxW[f] || 0)) * k(5);
       // blink
       if (time > nextBlink) { blinkAt = time; nextBlink = time + (Math.random() < .2 ? .32 : 2 + Math.random() * 3.4); }
@@ -543,10 +755,11 @@ void main(){if(uShadow>.5){float d=length(vP);float a=uAlpha*pow(max(0.,1.-d),1.
       const leg = (s, f) => chain(rootM, T((.235 + .05 * c.sit) * s * sz, .085 + .10 * max(0, f), (.17 + .22 * c.sit + .10 * c.lie) * sz), RY(.28 * s), RX(-.9 * f - .75 * c.sit), S(sz));
       const M = { head: headM, armL: arm(1, c.aLf, c.aLo), armR: arm(-1, c.aRf, c.aRo), legL: leg(1, c.lL), legR: leg(-1, c.lR) };
       for (const k of ['earL', 'earR']) { const p = an.parts[k]; if (!p) continue; const s = p.side, flick = k === 'earL' && (time % 7.3) < .22 ? .35 * sin((time % 7.3) / .22 * PI) : 0, e = c.ear, b = p.bend || 0; M[k] = chain(headM, T(...p.pos), RZ(p.rot[2] + s * (.36 * min(0, e) * (1 + b) + .12 * max(0, e)) + spring.ear * (.4 + .5 * b) - s * flick * .6 - s * .35 * b * c.lie), RY(p.rot[1]), RX(p.rot[0] - .10 * max(0, e) + spring.ear * .25 * b)); }
+      if (an.parts.pom) M.pom = chain(headM, T(...an.parts.pom.pos), RZ(spring.ear * .5), S(sz));
       const top = (o) => chain(headM, T(...o.pos), RZ(o.rot[2] + spring.ear * (o.spring ? 1.1 : 0) + (o.spring ? .06 * sin(time * 2.6 + o.side) + o.side * .25 * min(0, c.ear) : 0)), RX(o.rot[0] + (o.spring ? spring.ear * .5 + .05 * sin(time * 2.1) : 0)));
       // camera: a close-up window looks at the face; props and big moves make it step back
       const holding = max(0, ...['laptop', 'book', 'easel', 'paper', 'globe'].map((p) => propW[p] || 0)); const asp = W / H;
-      const tall = { long: 1, antennae: .7, mohawk: .45, mane: .4, buns: .3 }[PETS[char].top] || .15; const td = close ? 3.35 + .55 * tall + .9 * c.zoom + .45 * holding : 4.15 + .75 * tall + .7 * c.zoom + .3 * holding; const high = (1.36 + .50 * (tall > .5 ? tall * (1 - .5 * c.lie) : 0)) * sz + max(0, c.y); const ty = close ? high / 2 - .04 : .77 + .17 * tall - .05 * c.lie - .10 * holding + c.y * .5;
+      const tall = { long: 1, antennae: .7, mohawk: .45, mane: .4, buns: .3 }[PETS[char].top] || .15; const td = close ? 3.35 + .55 * tall + .9 * c.zoom + .45 * holding : 4.15 + .75 * tall + .7 * c.zoom + .3 * holding; const high = max(1.36 + .50 * (tall > .5 ? tall * (1 - .5 * c.lie) : 0), an.hat ? 1.30 + an.hat : 0) * sz + max(0, c.y); const ty = close ? high / 2 - .04 : .77 + .17 * tall - .05 * c.lie - .10 * holding + c.y * .5;
       cam.d = cam.d ? cam.d + (td - cam.d) * .12 : td; cam.y = cam.y ? cam.y + (ty - cam.y) * .12 : ty;
       // the whole pet, long fur and all, always fits its window, across and (close up) from ears to toes
       const wide = (HEAD[0] + .30 * PETS[char].hair) * sz + .05 + .16 * max(0, c.aS - 1) + .10 * abs(c.hz) + abs(c.x) + .12 * holding + .30 * max(0, c.y) + (PETS[char].top === 'long' ? .22 * max(0, -c.ear) + .10 * c.lie : 0); cam.w = cam.w ? cam.w + (wide - cam.w) * .12 : wide; cam.h = cam.h ? cam.h + (high - cam.h) * .12 : high;
@@ -561,11 +774,13 @@ void main(){if(uShadow>.5){float d=length(vP);float a=uAlpha*pow(max(0.,1.-d),1.
       const occN = ['head', 'armL', 'armR', 'legL', 'legR']; const O = {}; const cen = { head: [0, 0, 0], armL: [0, -.16, 0], armR: [0, -.16, 0], legL: [0, 0, .05], legR: [0, 0, .05] };
       for (const n of occN) O[n] = [...at(M[n], cen[n]), an.parts[n].r * .92];
       const pull = max(propW.book || 0, propW.laptop || 0, propW.paper || 0); const extra = [0, .25, .80, .20 * pull];
-      const occFor = (self) => { const a = new Float32Array(32); occN.forEach((n, i) => { if (n !== self && !(self && self.startsWith('ear') && n === 'head')) a.set(O[n], i * 4); }); a.set(extra, 24); return a; };
+      const occFor = (self) => { const a = new Float32Array(32); occN.forEach((n, i) => { if (n !== self && !(self && (self.startsWith('ear') || self === 'pom') && n === 'head')) a.set(O[n], i * 4); }); a.set(extra, 24); return a; };
 
       // solids: horns and props
       gl.useProgram(pSolid.p); gl.uniformMatrix4fv(pSolid.u.uVP, false, VP); gl.uniform3fv(pSolid.u.uEye, eye); gl.uniform4fv(pSolid.u.uOcc, occFor('head'));
       for (const o of an.solids) solid(o.b, top(o), o.tint, o.gloss, o.glow || 0, 1);
+      // what it wears; loose ends swing a little
+      for (const o of an.worn) { const w = o.sway; solid(o.b, chain(headM, w ? chain(T(...w[0]), RZ(w[1] * (spring.ear * .6 + .05 * sin(time * 1.9 + w[1] * 5))), RX(w[1] * (spring.ear * .3 + .03 * sin(time * 2.3))), T(-w[0][0], -w[0][1], -w[0][2])) : I(), o.m), o.tint, o.gloss, o.glow || 0, 1); }
       if (props) {
         gl.uniform4fv(pSolid.u.uOcc, occFor(''));
         const hand = (k, d = .27) => { const q = at(M[k], [0, -d, 0]); return T(q[0], q[1], q[2]); };
@@ -573,7 +788,7 @@ void main(){if(uShadow>.5){float d=length(vP);float a=uAlpha*pow(max(0.,1.-d),1.
         const where = {
           laptop: () => chain(rootM, T(0, .07, .86 * sz), S(.88)), book: () => chain(B(0, -.35, .74), RX(-.30), S(.88)), cross: () => chain(B(0, -.35, .74), RX(-.30), S(.88)), lens: () => chain(B(-.215, .15, .86), RX(.06), RZ(-.20), S(1.35)), mic: () => chain(B(-.13, -.43, .74), RX(-.5), RZ(-.34), S(1.05)),
           paper: () => chain(B(.07, -.36, .76), RX(-.50), S(.90)), pencil: () => chain(hand('armR'), RX(.25), RZ(.75), T(.07, .10, .10), S(1.25)), easel: () => chain(T(c.x - .98, .70, .30), RY(.46), S(1.15)), brush: () => chain(hand('armR', .25), RZ(-2.35), RX(.15), T(0, -.12, .06), S(1.25)),
-          globe: () => chain(B(0, -.40, .80), S(.98), RY(time * 1.3)), cookie: () => chain(B(0, -.34, .76), RX(-.1), S(1.15)), heart: () => chain(B(0, -.36 + .02 * bob, .76), S(1.05 + .05 * bob)), ball: () => T(c.x, .55 + .62 * up(time - t0, 1.1), .78), specs: () => chain(B(0, .165, .665), S(PETS[char].eye / .2)), shades: () => chain(B(0, .165, .70), S(PETS[char].eye / .2)), camera: () => chain(B(-.02, -.02, .92), S(1.1)), mug: () => chain(B(-.02, -.38, .80), RX(-.06), S(1.05)),
+          globe: () => chain(B(0, -.40, .80), S(.98), RY(time * 1.3)), cookie: () => chain(B(0, -.34, .76), RX(-.1), S(1.15)), heart: () => chain(B(0, -.36 + .02 * bob, .76), S(1.05 + .05 * bob)), ball: () => T(c.x, .55 + .62 * up(time - t0, 1.1), .78), specs: () => chain(B(0, .165, .665), S(PETS[char].eye / .2)), shades: () => { const u = wears('shades') ? 1 - shade : 0; return chain(B(0, .165 + .315 * u, .70 - .235 * u), RX(-.76 * u), S(PETS[char].eye / .2)); }, camera: () => chain(B(-.02, -.02, .92), S(1.1)), mug: () => chain(B(-.02, -.38, .80), RX(-.06), S(1.05)),
         };
         for (const k in props) { const pwv = propW[k]; if (pwv < .02) continue; const m = mul(where[k](), S(max(.001, pwv))); for (const p of props[k]) { if (p.alpha < 1) gl.depthMask(false); solid(p.b, mul(m, p.m), p.tint, p.gloss, p.glow, p.alpha); gl.depthMask(true); } }
       }
@@ -627,7 +842,7 @@ void main(){if(uShadow>.5){float d=length(vP);float a=uAlpha*pow(max(0.,1.-d),1.
     const io = typeof IntersectionObserver !== 'undefined' ? new IntersectionObserver((e) => { visible = e[e.length - 1].isIntersecting; }) : null; io?.observe(el);
     const onMove = (e) => { const r = canvas.getBoundingClientRect(); if (!r.width) return; pointer = [clamp((e.clientX - r.left - r.width / 2) / r.width * 1.6, -1, 1), clamp(-(e.clientY - r.top - r.height * .4) / r.height * 1.6, -1, 1)]; pointerAt = time; };
     root.addEventListener('pointermove', onMove, { passive: true });
-    canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); dead = true; try { opts.onLost && opts.onLost(); } catch { /* page */ } });
+    canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); if (dead) return; dead = true; try { opts.onLost && opts.onLost(); } catch { /* page */ } });
     start('hello', 3.2); raf = requestAnimationFrame(tick);
 
     const api = {
@@ -643,15 +858,61 @@ void main(){if(uShadow>.5){float d=length(vP);float a=uAlpha*pow(max(0.,1.-d),1.
       poke(x = 0, y = 0) { sqV += 2.2; if (work) return 'poke'; const a = y > .18 ? 'pat' : abs(x) > .34 ? 'highfive' : 'tickle'; queue = []; start(a, 2.6); return a; },
       setFrame(f) { opts.frame = f; },
       setGaze(x, y) { gaze = [clamp(x, -1, 1), clamp(y, -1, 1)]; }, setLevel(v) { level = clamp(+v || 0, 0, 1); },
-      setChar(id) { if (PETS[id]) { char = id; load(); sqV += 1.6; } }, setStyle(s) { style = s === 'plush' ? 'plush' : 'real'; load(); sqV += 1.6; },
+      /** Another pet, with what it wears (nothing said: it keeps on what the one before wore). */
+      setChar(id, w) { if (PETS[id]) { char = id; if (w) wear = clothes(w); load(); sqV += 1.6; } },
+      /** Puts things on: { head, face, neck, waist }. Nothing for a place takes off what was there. */
+      setWear(w) { const n = clothes(w); if (JSON.stringify(n) === JSON.stringify(wear)) return; wear = n; load(); sqV += 1.6; }, setStyle(s) { style = s === 'plush' ? 'plush' : 'real'; load(); sqV += 1.6; },
       get action() { return action; }, get working() { return work; }, get char() { return char; }, get quality() { return quality; }, get shells() { return shells; },
       pause() { running = false; }, resume() { running = true; last = 0; }, canvas,
-      /** Tests and still pictures: jump to a moment and draw it. */
-      still(a, secs = 1.2) { running = false; if (!props) { props = buildProps(); for (const k in props) props[k].forEach((p) => { p.b = up1(p.g); p.g = null; }); } queue = []; start(a, 0); microAt = Infinity; nextBlink = Infinity; blinkAt = -9; const n = Math.ceil((secs + 1.5) * 40); t0 = time + 1.5 - 0; t0 = time; for (let i = 0; i < n; i++) { time += .025; pose(.025); } cam.d = cam.y = 0; draw(); },
-      destroy() { cancelAnimationFrame(raf); io?.disconnect(); root.removeEventListener('pointermove', onMove); bufs.forEach((o) => { gl.deleteBuffer(o.vb); gl.deleteBuffer(o.ib); }); gl.getExtension('WEBGL_lose_context')?.loseContext(); canvas.remove(); },
+      /** Tests and still pictures: jump to a moment and draw it. o: a few values of the pose changed, like where it looks. */
+      still(a, secs = 1.2, o) { running = false; if (!props) { props = buildProps(); for (const k in props) props[k].forEach((p) => { p.b = up1(p.g); p.g = null; }); } queue = []; start(a, 0); microAt = Infinity; nextBlink = Infinity; blinkAt = -9; const n = Math.ceil((secs + 1.5) * 40); t0 = time + 1.5 - 0; t0 = time; for (let i = 0; i < n; i++) { time += .025; pose(.025); } cam.d = cam.y = 0; const keep = { ...cur }; Object.assign(cur, o); draw(); Object.assign(cur, keep); },
+      destroy() { dead = true; cancelAnimationFrame(raf); io?.disconnect(); root.removeEventListener('pointermove', onMove); bufs.forEach((o) => { gl.deleteBuffer(o.vb); gl.deleteBuffer(o.ib); }); gl.getExtension('WEBGL_lose_context')?.loseContext(); canvas.remove(); },
     };
     return api;
   }
 
-  root.ZolaiPet3 = { mount, pets: Object.keys(PETS).map((id) => ({ id, name: PETS[id].name, kind: PETS[id].kind })), actions: Object.keys(ACT), loops: LOOPS, version: 3, _fx: fxCanvas };
+  // ---------- pictures of a dressed pet ----------
+  // For the places where the 3D pet cannot be: the moment before it shows, notifications, the phone's home screen.
+  // Each name is a pose, its moment, and what is different in it: where it looks, how far the mouth is open.
+  const LOOKS = {
+    idle: ['idle', 1.2], idle_1: ['idle', 1.2, { gx: -.62, gy: .12 }], idle_2: ['idle', 1.2, { gx: .6, gy: .34 }], wake: ['wake', 3.6], wake_1: ['wake', 3.6, { gx: -.5, gy: .12 }],
+    bible: ['bible', 1], bible_1: ['bible', 1, { gx: 0, gy: .1 }], listen: ['listen', 1.2], listen_1: ['listen', 1.2, { gx: .4, gy: .2 }], happy: ['happy', 1.05], happy_1: ['happy', 1.05, { eo: 1, gy: .1 }],
+    love: ['love', 1.2], love_1: ['love', 2], sleep: ['sleep', 1.6], sleep_1: ['sleep', 2.9], code: ['code', 1.1], code_1: ['code', 1.1, { gx: -.35 }], read: ['read', 1], read_1: ['read', 1, { gx: .3 }],
+    write: ['write', 1.1], write_1: ['write', 1.1, { gx: 0, gy: .1 }], draw: ['draw', 1.1], draw_1: ['draw', 1.1, { gx: 0, gy: .1 }], think: ['think', 1.2], sleepy: ['yawn', 1.2], sad: ['cry', 1.2], talk0: ['talk', 1.2, { mo: 0 }], talk1: ['talk', 1.2, { mo: .8 }],
+    complete: ['complete', 1.4], sing: ['sing', 1.2], jump: ['jump', .42], dance: ['dance', .9],
+  };
+  let easel = false;
+  /**
+   * Draws them one after another with a rest between, so nothing on the page stops: each(name, canvas), at the end end(how many).
+   * o: { char, wear, names, square }. Framed like the app's own still pictures (480 x 576), or square for the home screen
+   * (400 x 400): a step back, so nothing is cut, then all pictures of one pose get the same square, as wide as the pet, feet at the bottom.
+   */
+  function looks(o, each, end) {
+    if (easel) return false; easel = true;
+    const W = o.square ? 900 : 800, H = o.square ? 900 : 960, left = o.names.filter((x) => LOOKS[x]), box = document.createElement('div');
+    box.style.cssText = `position:fixed;left:-3000px;top:0;width:${W}px;height:${H}px;opacity:0;pointer-events:none`; document.body.append(box);
+    let z = null, n = 0, set = [];
+    const paper = (w, h, read) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d', { willReadFrequently: read }); g.imageSmoothingQuality = 'high'; return [c, g]; };
+    const stop = () => { easel = false; try { z && z.destroy(); } catch { /* gone */ } box.remove(); end && end(n); };
+    const cut = () => {
+      let l = W, t = H, r = 0, b = 0;
+      for (const [, , g] of set) { const d = g.getImageData(0, 0, W, H).data; for (let y = 0; y < H; y += 2) for (let x = 0; x < W; x += 2) if (d[(y * W + x) * 4 + 3] > 14) { if (x < l) l = x; if (x > r) r = x; if (y < t) t = y; if (y > b) b = y; } }
+      const side = max(r - l, b - t) + 14, x0 = (l + r - side) / 2, y0 = b + 7 - side;
+      for (const [name, c] of set) { const [k, g] = paper(400, 400); g.drawImage(c, x0, y0, side, side, 0, 0, 400, 400); each(name, k); n++; }
+      set = [];
+    };
+    const one = () => {
+      const name = left.shift(); if (!name || !z) { stop(); return; }
+      try {
+        z.still(...LOOKS[name]);
+        if (o.square) { const [c, g] = paper(W, H, true); g.drawImage(z.canvas, 0, 0, W, H); set.push([name, c, g]); if (!left[0] || left[0].split('_')[0] !== name.split('_')[0]) cut(); }
+        else { const [c, g] = paper(480, 576); g.drawImage(z.canvas, 0, 0, 480, 576); each(name, c); n++; }
+      } catch { stop(); return; }
+      setTimeout(one, 260);
+    };
+    try { z = mount(box, { char: o.char, wear: o.wear, frame: 'close', bare: true, back: o.square ? 1.6 : 0, dpr: 1, quality: 'mid', onLost() { z = null; } }); z.pause(); } catch { stop(); return false; }
+    setTimeout(one, 60); return true;
+  }
+
+  root.ZolaiPet3 = { mount, looks, poses: Object.keys(LOOKS), pets: Object.keys(PETS).map((id) => ({ id, name: PETS[id].name, kind: PETS[id].kind })), actions: Object.keys(ACT), loops: LOOPS, wear: Object.keys(WEAR).map((id) => ({ id, slot: WEAR[id].slot })), version: 3, _fx: fxCanvas };
 })(typeof window !== 'undefined' ? window : globalThis);
