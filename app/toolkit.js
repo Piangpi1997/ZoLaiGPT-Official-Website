@@ -12,8 +12,19 @@ function grow(ta) {
   if (ta.classList.contains('cv-doc') || !ta.offsetParent) return;
   ta.style.height = 'auto'; ta.style.height = Math.min(Math.max(ta.scrollHeight + 3, ta.dataset.min | 0), Math.round(innerHeight * .5)) + 'px';
 }
+/** A long introduction shows two lines; a tap opens the rest. */
+function lead(body) {
+  const p = body.querySelector(':scope > p.muted, .page > p.muted, .page > .page > p.muted');
+  if (!p || p.classList.contains('lead') || p.closest('.sheet') || p.textContent.length < 90 || p.matches('.shimmer')) return;
+  p.classList.add('lead'); p.setAttribute('role', 'button'); p.tabIndex = 0; p.setAttribute('aria-expanded', 'false');
+  const flip = () => p.setAttribute('aria-expanded', String(p.classList.toggle('open')));
+  p.addEventListener('click', flip); p.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flip(); } });
+}
+let watching = null;
 /** Called when a tool has drawn itself. */
 export function dress(body, tool) {
+  watching?.disconnect(); lead(body);
+  watching = new MutationObserver(() => lead(body)); watching.observe(body, { childList: true, subtree: true });
   const boxes = [...body.querySelectorAll('textarea')];
   boxes.forEach((ta, i) => {
     ta.dataset.min = ta.offsetHeight || 0;

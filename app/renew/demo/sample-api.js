@@ -21,13 +21,40 @@
   }
   const now = Date.now();
   const STORIES = ['နမူနာ သတင်းခေါင်းစဉ်: မိုးရာသီ လယ်ယာလုပ်ငန်း အခြေအနေ', 'နမူနာ သတင်းခေါင်းစဉ်: ဒေသတွင်း ကျောင်းများ ပြန်ဖွင့်', 'နမူနာ သတင်းခေါင်းစဉ်: လူငယ် ဂီတပွဲ', 'နမူနာ သတင်းခေါင်းစဉ်: ကျန်းမာရေး အသိပညာပေး']
-    .map((title, i) => ({ id: 's' + i, title, summary: 'ဒီဇိုင်းပြဖို့ နမူနာစာသားပါ။ သတင်းအစစ် မဟုတ်ပါ။', source: 'နမူနာ', url: 'https://example.com/' + i, published: new Date(now - i * 36e5).toISOString() }));
+    .map((title, i) => ({ id: 's' + i, title, summary: 'ဒီဇိုင်းပြဖို့ နမူနာစာသားပါ။ သတင်းအစစ် မဟုတ်ပါ။', source: 'နမူနာ', url: 'https://example.com/' + i, published: now - (i + 1) * 47e5 }));
   const BOOKS = [['GEN', 'Piancil', 50], ['PSA', 'Late', 150], ['MAT', 'Matthai', 28], ['JHN', 'Johan', 21]].map(([code, name, chapters]) => ({ code, name, chapters }));
   const R = [
     [/^\/app\/credits/, () => ({ enabled: true, plan: 'pro', left: 1240, total: 2000, unlimited: false, plans: [] })],
     [/^\/discover/, () => ({ stories: STORIES })],
     [/^\/bible\/books/, () => ({ books: BOOKS, versions: {} })],
     [/^\/bible\//, () => ({ verses: ['A kipat cil-in Pasian in vantung leh leitung a piangsak hi.', 'နမူနာ အခန်းငယ်။ ဒီ preview မှာ ကျမ်းစာအပြည့် မပါပါ။'], copyright: 'နမူနာ' })],
+    [/^\/plugins/, () => ({ plugins: [
+      ['weather', 'Weather', 'မိုးလေဝသ', 'Everyday', '#2b66cc', 'W', 'live', true], ['crypto', 'Crypto prices', 'Coin ဈေး', 'Money', '#d9971c', 'C', 'live', true], ['maps', 'Maps', 'နေရာ ရှာ', 'Everyday', '#1e7d52', 'M', 'live', true], ['wiki', 'Encyclopedia', 'အသိပညာ', 'Study', '#5a5466', 'E', 'live', false, true],
+      ['hotel', 'Hotels', 'ဟိုတယ် ရှာ', 'Travel', '#c4302b', 'H', 'link', false, true], ['share', 'Share', 'စာ ပို့', 'Everyday', '#1e7d52', 'S', 'link'], ['gmail_account', 'Mail', 'ဖတ်ရုံသာ', 'Accounts', '#c4302b', 'M', 'account'], ['github_account', 'Code account', 'ဖတ်ရုံသာ', 'Accounts', '#17121f', 'G', 'account'],
+    ].map(([id, name, blurb, category, color, mark, kind, popular, isNew]) => ({ id, name, blurb, category, color, mark, kind, popular, isNew, ready: true })) })],
+    [/^\/connect\/activity/, () => ({ items: [] })],
+    [/^\/connect/, () => ({ providers: [{ id: 'google', connected: true, account: 'demo', plugins: ['gmail_account'], lastUsed: now - 36e5 }, { id: 'github', connected: false, plugins: ['github_account'] }] })],
+    [/^\/teams/, () => ({ teams: [{ id: 't1', name: 'နမူနာ အသင်းတော်', kind: 'church', role: 'owner', count: 12, members: ['a@x', 'k@x', 's@x', 'm@x'].map((email) => ({ email, role: 'member' })), knowledge: [], code: '123456' }, { id: 't2', name: 'နမူနာ စာသင်ခန်း', kind: 'school', role: 'member', count: 3, members: ['b@x', 'd@x', 'l@x'].map((email) => ({ email, role: 'member' })), knowledge: [] }] })],
+    [/^\/tasks/, () => ({ tasks: [{ id: 'k1', title: 'မနက် သတင်း', prompt: 'x', time: '07:00', days: [1, 2, 3, 4, 5], on: true, last: { text: '**နမူနာ ရလဒ်** ဒီနေ့ သတင်း ၃ ပုဒ် အကျဉ်းချုပ် ဒီမှာ ပေါ်ပါမယ်။', at: now - 5e6 } }] })],
+    [/^\/mcp/, () => ({ allowed: true, servers: [{ id: 'm1', name: 'နမူနာ server', url: 'https://example.com/mcp', on: true, tools: [1, 2, 3, 4] }] })],
+    [/^\/telegram\/viber/, () => ({ ready: true, enabled: true, bot: 'demo' })],
+    [/^\/telegram/, () => ({ ready: true, enabled: true, bot: 'demo' })],
+    [/^\/voiceline/, () => ({ ready: true, number: '+00 000 000', max: 5, phones: [{ label: 'အဘွား', phone: '+00 111 222' }] })],
+    [/^\/knowledge/, () => ({ docs: [{ id: 'd1', name: 'နမူနာ စာအုပ်.pdf', chars: 182000, passages: 94 }, { id: 'd2', name: 'မှတ်စု.txt', chars: 8200, passages: 6 }] })],
+    [/^\/store/, () => ({ categories: ['Church', 'Study', 'Work'], gems: [['နမူနာ ဆရာ', 'သင်ခန်းစာ ရှင်းပြ', '#2b66cc'], ['နမူနာ စာရေးသူ', 'စာ ကူရေး', '#c4302b'], ['နမူနာ ခရီးဖော်', 'ခရီး စီစဉ်', '#1e7d52']].map(([name, tagline, color], i) => ({ id: 'g' + i, name, tagline, color, category: 'Study', by: 'နမူနာ', uses: 40 - i * 9, likes: 12 - i * 3, instructions: 'နမူနာ' })) })],
+    [/^\/class\/courses/, () => ({ courses: [{ id: 'c1', title: 'နမူနာ course: ယောဟန်', note: 'သင်ခန်းစာ ၈ ခု' }, { id: 'c2', title: 'နမူနာ course: ဆာလံ', note: 'သင်ခန်းစာ ၆ ခု' }] })],
+    [/^\/class\/[^/]+$/, () => ({ code: 'ABC234', name: 'နမူနာ လူငယ်အတန်း', teacher: true, count: 3, current: 1, course: { title: 'နမူနာ course: ယောဟန်', lessons: ['၁', '၂', '၃'].map((n) => ({ title: 'သင်ခန်းစာ ' + n, passage: 'John ' + n })) }, members: [{ name: 'ဆရာ', teacher: true, you: true, scores: [100, null, null] }, { name: 'ကျောင်းသား', scores: [80, 60, null] }] })],
+    [/^\/class/, () => ({ classes: [{ code: 'ABC234', name: 'နမူနာ လူငယ်အတန်း', course: 'နမူနာ course: ယောဟန်', count: 3, teacher: true }] })],
+    [/^\/sermon\/[^/]+$/, () => ({ code: 'DEMO12', title: 'နမူနာ ဝတ်ပြုပွဲ', church: '', source: 'Zomi (Tedim)', langs: ['Burmese', 'English'], live: true, lines: [{ src: 'Na dam uh hia?', tr: { Burmese: 'နေကောင်းကြလား။' } }] })],
+    [/^\/sermon/, () => ({ rooms: [{ code: 'DEMO12', title: 'နမူနာ ဝတ်ပြုပွဲ', created: now - 864e5, live: true }] })],
+    [/^\/khang/, () => ({ people: [{ id: 'a', name: 'အဘိုး', born: '1930', died: '2001', village: 'ရွာ', parents: [], spouses: ['b'] }, { id: 'b', name: 'အဘွား', born: '1934', parents: [], spouses: ['a'] }, { id: 'c', name: 'အဖေ', born: '1958', parents: ['a', 'b'], spouses: ['d'] }, { id: 'd', name: 'အမေ', born: '1960', parents: [], spouses: ['c'] }, { id: 'e', name: 'ကိုယ်', born: '1990', parents: ['c', 'd'], spouses: [] }] })],
+    [/^\/dict/, () => ({ approveAt: 3, words: [{ id: 'w1', word: 'Lungdam', en: 'thanks, joy', my: 'ကျေးဇူး၊ ဝမ်းမြောက်', approved: true, score: 5, up: 5, down: 0, myVote: 1 }, { id: 'w2', word: 'Pasian', en: 'God', my: 'ဘုရားသခင်', approved: true, score: 4, up: 4, down: 0 }] })],
+    [/^\/dataset\/prompt/, () => ({ ready: true, total: 1200, prompt: { id: 'p1', text: 'A kipat cil-in Pasian in vantung leh leitung a piangsak hi.', topic: 'Piancil 1:1' } })],
+    [/^\/review/, () => ({ reviewer: false })],
+    [/^\/alerts/, () => ({ topics: [], hits: [] })],
+    [/^\/family/, () => ({ members: [], owner: true })],
+    [/^\/share/, () => ({ shares: [], links: [] })],
+    [/^\/app\/offline-model/, () => ({ url: '', name: '', sizeMb: 0 })],
     [/^\/me\/sync/, () => ({ chats: [], items: [] })],
   ];
   window.fetch = async (input, init = {}) => {
