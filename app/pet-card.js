@@ -174,14 +174,16 @@
     }
 
     var last = null, turn = 0, painted = false;
+    /** The words are on the screen before the work on the first pet starts: on a slow phone that holds everything up for seconds. */
+    function seen() { return new Promise(function (ok) { var t = setTimeout(ok, 250); requestAnimationFrame(function () { setTimeout(function () { clearTimeout(t); ok(); }, 30); }); }); }
     return {
       /** Draws the card: the first time the words at once and the pet as soon as it is ready. The promise is true when all of it shows. */
       draw: function (d) {
         last = d; var me = ++turn, f = document.fonts, want = (d.text || '') + (d.name || '') + (d.ref || '') + 'Zolai';
         var fonts = f ? Promise.all([540, 680].map(function (w) { return f.load(w + ' 40px GSF', want); }).concat(MYANMAR.test(want) ? f.load('540 40px MM', want) : [])).catch(function () { }) : Promise.resolve();
         return fonts.then(function () {
-          if (me !== turn) return false; var b = cuts[d.pet + d.act], done = b || d.act === 'none'; if (done || !painted) paint(d, b); painted = true;
-          return done ? true : cut(d.pet, d.act).then(function (c) { if (me !== turn) return false; paint(d, c); return true; }, function () { if (me !== turn) return false; paint(d, null); return true; });
+          if (me !== turn) return false; var b = cuts[d.pet + d.act], done = b || d.act === 'none', first = !painted; if (done || first) paint(d, b); painted = true;
+          return done ? true : (first ? seen() : Promise.resolve()).then(function () { return me === turn ? cut(d.pet, d.act) : null; }).then(function (c) { if (me !== turn) return false; paint(d, c); return true; }, function () { if (me !== turn) return false; paint(d, null); return true; });
         });
       },
       /** The finished picture. */
