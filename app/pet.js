@@ -178,7 +178,7 @@ function drop() {
 export function openPetRoom() {
   const w = document.createElement('div'); w.className = 'room'; const cur = get();
   const pick = (id) => { set(id); dispatchEvent(new Event('zg-pet')); w.querySelectorAll('.room-who button').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.k === id))); w.querySelector('.room-name b').textContent = petName(id); };
-  w.innerHTML = `<h3>${esc(L3('Your pet', 'သင့် Pet', 'Na pet'))}</h3>
+  w.innerHTML = `<div class="room-top"><h3>${esc(L3('Your pet', 'သင့် Pet', 'Na pet'))}</h3><button type="button" class="icon-btn" data-m="close" aria-label="${esc(L3('Close', 'ပိတ်', 'Close'))}">${svg('<path d="M6 6l12 12M18 6L6 18"/>')}</button></div>
     <div class="room-who" role="radiogroup">${PETS.map(([id, , n]) => `<button type="button" role="radio" aria-checked="${id === cur}" data-k="${id}"><img src="${petPicture(id, 'face')}" alt="" width="84" height="84"><b>${n}</b><small>${esc(L3(KIND[id][0], KIND[id][1], KIND[id][0]))}</small></button>`).join('')}</div>
     <button type="button" class="room-name">${ICON.name}<span><small>${esc(L3('Name', 'နာမည်', 'Min'))}</small><b>${esc(petName(cur))}</b></span></button>
     <p class="room-tip">${esc(L3('Tell it what to do in the message box too, like "jump 3 times then sleep".', 'စာရေးတဲ့ box မှာလည်း ခိုင်းလို့ရတယ်။ ဥပမာ "၃ ခါ ခုန်ပြီး အိပ်"', '"laam in", "diang in", "la sa in"'))}</p>
@@ -192,6 +192,7 @@ export function openPetRoom() {
       const v = prompt(L3("Your pet's name", 'Pet နာမည်', 'Na pet min'), petName(get())); if (v === null) return;
       put('zgapp-pet-name', v.trim().slice(0, 24)); b.querySelector('b').textContent = petName(get()); tag(); return;
     }
+    if (b.dataset.m === 'close') return H.closeSheet?.();
     if (b.dataset.m === 'bond') { H.closeSheet?.(); setTimeout(() => openBond({ id: get(), name: petName(get()) }), 280); }
     if (b.dataset.m === 'voice') { let v = 'Aoede'; try { v = JSON.parse(localStorage.getItem('zgapp-voice') || '"Aoede"'); } catch { /* default */ } rowSheet(L3('Change voice', 'အသံ ပြောင်း', 'Aw khel'), VOICES.map((x) => ({ label: (x === v ? '✓  ' : '     ') + x, run: () => put('zgapp-voice', x) }))); }
     if (b.dataset.m === 'hide') { H.closeSheet?.(); set(get() === 'off' ? 'koko' : 'off'); dispatchEvent(new Event('zg-pet')); }

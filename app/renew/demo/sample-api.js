@@ -1,6 +1,12 @@
 // Preview only: answers /api/* with samples so no server is asked and no credits are used.
 (() => {
   if (!localStorage.getItem('zgapp-lang')) localStorage.setItem('zgapp-lang', '"my"');
+  // ?tool=canvas opens that tool, ?theme=dark or light sets the theme: handy for looking at one screen.
+  const q = new URLSearchParams(location.search);
+  if (q.get('theme')) localStorage.setItem('zgapp-theme', JSON.stringify(q.get('theme')));
+  if (q.get('lang')) localStorage.setItem('zgapp-lang', JSON.stringify(q.get('lang')));
+  if (q.get('tool')) { const go = (sel, then) => { const t = setInterval(() => { const n = document.querySelector(sel); if (n) { clearInterval(t); n.click(); then?.(); } }, 60); };
+    addEventListener('load', () => setTimeout(() => go('#main:not([hidden]) .tabbar button:last-child', () => { if (q.get('tool') !== 'all') go(`[data-tool="${q.get('tool')}"]`); }), 500)); }
   const real = window.fetch.bind(window), wait = (ms) => new Promise((r) => setTimeout(r, ms));
   const J = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { 'content-type': 'application/json' } });
   try { Object.defineProperty(navigator, 'serviceWorker', { value: { controller: null, addEventListener() {}, register: () => new Promise(() => {}), ready: new Promise(() => {}) } }); } catch { /* keep */ }

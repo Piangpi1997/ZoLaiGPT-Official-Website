@@ -122,7 +122,7 @@ body:not(.has-pet) .empty{margin-block:auto}
 .room-open #main{z-index:31;pointer-events:none}.room-open #main>:not(#stage){visibility:hidden}.room-open #stage{pointer-events:auto}.room-open .pet-tag{visibility:hidden}
 .room-open .sheet-shade{background:none}.room-open .sheet.room-sheet{z-index:40;max-height:calc(56dvh + 26px);height:calc(56dvh + 26px)}
 .room-acts .on{background:var(--accent)!important;color:var(--onaccent)}
-.room h3{margin:4px 0 10px}.room h4{font-size:15px;font-weight:600;color:var(--muted);margin:18px 0 8px}
+.room-top{display:flex;align-items:center;justify-content:space-between;margin:-4px -10px 6px 0}.room h3{margin:0}.room h4{font-size:15px;font-weight:600;color:var(--muted);margin:18px 0 8px}
 .room-who{display:flex;gap:10px;overflow-x:auto;margin:0 -20px;padding:3px 20px 6px;scrollbar-width:none}.room-who::-webkit-scrollbar{display:none}
 .room-who button{flex:0 0 96px;display:grid;justify-items:center;border-radius:24px;background:var(--high);padding:6px 4px 9px;border:3px solid transparent;line-height:1.4}
 .room-who img{width:84px;height:84px;object-fit:contain}.room-who b{font-size:15px;font-weight:650}.room-who small{font-size:13px;color:var(--muted)}
