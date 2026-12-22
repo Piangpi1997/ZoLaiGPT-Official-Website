@@ -95,7 +95,7 @@ class Live {
     const g = cv.getContext('2d'); const W = cv.width, c = W / 2;
     const MOOD = { start: '#F6C443', listening: '#6FC7F5', hearing: '#6FC7F5', thinking: '#C6A6EE', speaking: '#F6C443', paused: '#63C48C', idle: '#6FC7F5', sad: '#5FA8E0' };
     const t0 = performance.now();
-    let choice = 'zozo'; try { choice = JSON.parse(localStorage.getItem('zgapp-character')) || 'zozo'; } catch {}
+    let choice = 'koko'; try { choice = JSON.parse(localStorage.getItem('zgapp-character')) || 'koko'; } catch {}
     const character = characterById(choice);
     let photo = null;
     if (choice === 'photo') { try { const src = JSON.parse(localStorage.getItem('zgapp-char-photo')); if (src) { photo = new Image(); photo.src = src; } } catch {} }

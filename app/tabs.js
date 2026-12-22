@@ -3,6 +3,7 @@
 // feature/more/MoreScreen.kt, feature/avatar/CharactersScreen.kt).
 import { CHARACTERS, byId, mountCharacter } from './characters.js?v=122';
 import { rowSheet } from './more.js?v=122';
+import { petPicture, petChoice, petKind, openPetRoom } from './pet.js?v=122';
 
 let H = null; // helpers from app.js
 const get = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } };
@@ -60,7 +61,7 @@ const HOME_ICON = svg('<path d="M4 10.5L12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-6h-5v6
 const MORE_ICON = svg('<rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/>');
 const PIN = svg('<path d="M9 4h6l-1 6 3 3H7l3-3zM12 13v7" fill="currentColor"/>');
 
-export const characterId = () => get('zgapp-character', 'zozo');
+export const characterId = () => { const id = get('zgapp-character', 'koko'); return id === 'photo' || id === 'orb' ? id : petKind(id); };
 export const currentCharacter = () => byId(characterId()) || CHARACTERS[0];
 const pins = () => get('zgapp-pins', []).filter((id) => HUB.some((h) => h.id === id)).slice(-2);
 
@@ -80,7 +81,7 @@ export function renderTabbar(host, selected) {
   add('home', L('Home', 'ပင်မ', 'Inn'), HOME_ICON);
   // Characters open from the drawer and from the pet at the top of the chat (no tab).
   for (const id of pins()) { const h = HUB.find((x) => x.id === id); add(id, hubLabel(h), h.icon); }
-  add('more', L('More', 'နောက်ထပ်', 'A dang te'), MORE_ICON);
+  add('more', L('Tools', 'Tool များ', 'Tool te'), MORE_ICON);
 }
 
 function closePages() { document.querySelectorAll('.tabpage').forEach((p) => p.remove()); }
@@ -118,21 +119,12 @@ function page(selected, build) {
   return { p, scroll, bar };
 }
 
-/** Each place's two-tone icon colours and the More groups — the same as Android (MoreScreen.kt). */
-const HUB_COLORS = {
-  projects: ['#5B8DEF', '#3A5CCC'], coding: ['#26A69A', '#00695C'], library: ['#FF8A65', '#E0457B'], discover: ['#26C6DA', '#1E88E5'], interpreter: ['#4DB6AC', '#00897B'], rumor: ['#81C995', '#188038'], analyze: ['#9FA8DA', '#3949AB'], document: ['#90CAF9', '#1565C0'], khang: ['#A1887F', '#5D4037'], notebook: ['#FFD54F', '#F57F17'], dict: ['#9CCC65', '#33691E'], memory: ['#BA68C8', '#4527A0'], bibleclass: ['#FFB74D', '#8D5B1E'], offline: ['#B0BEC5', '#455A64'], village: ['#81C784', '#00838F'],
-  podcast: ['#BA68C8', '#7B1FA2'], canvas: ['#FFB74D', '#F57C00'], video: ['#EF5350', '#C2185B'], agent: ['#7E57C2', '#4527A0'],
-  knowledge: ['#66BB6A', '#2E7D32'], music: ['#F06292', '#8E24AA'], plugins: ['#29B6F6', '#5E35B1'], research: ['#42A5F5', '#283593'],
-  scheduled: ['#FFCA28', '#EF6C00'], store: ['#EC407A', '#AD1457'], teams: ['#26A69A', '#00695C'], computer: ['#78909C', '#37474F'],
-  telegram: ['#29B6F6', '#7E57C2'], elder: ['#FFB74D', '#D84315'], mcp: ['#9575CD', '#3949AB'], gems: ['#4FC3F7', '#8E24AA'], bible: ['#D4A24C', '#8D5B1E'],
-  plans: ['#FFD54F', '#E0A100'], teach: ['#81C784', '#00897B'], customize: ['#90A4AE', '#5C6BC0'], help: ['#64B5F6', '#1976D2'],
-  admin: ['#90A4AE', '#263238'], pdf: ['#EF5350', '#B71C1C'],
-};
+/** The four families of tools, each with one colour (app.css: --w-red, --w-blue, --w-green, --w-gold). Same as Android. */
 const HUB_GROUPS = [
-  [['Create', 'ဖန်တီး', 'Bawl'], ['library', 'video', 'music', 'canvas', 'podcast', 'projects']],
-  [['Ask & research', 'မေး / သုတေသန', 'Dotna'], ['research', 'memory', 'agent', 'discover', 'analyze', 'rumor', 'document', 'knowledge', 'interpreter', 'computer', 'pdf']],
-  [['Connect', 'ချိတ်ဆက်', 'Zopna'], ['plugins', 'mcp', 'telegram', 'elder', 'teams', 'scheduled', 'offline', 'village']],
-  [['Yours', 'ကိုယ်ပိုင်', 'Na mah'], ['gems', 'store', 'notebook', 'bible', 'bibleclass', 'sermon', 'khang', 'coding', 'dict', 'teach', 'plans', 'customize', 'help', 'admin']],
+  [['Create', 'ဖန်တီး', 'Bawl'], ['library', 'video', 'music', 'canvas', 'podcast', 'projects'], 'red', 'library'],
+  [['Ask & research', 'မေး / သုတေသန', 'Dotna'], ['research', 'memory', 'agent', 'discover', 'analyze', 'rumor', 'document', 'knowledge', 'interpreter', 'computer', 'pdf'], 'blue', 'research'],
+  [['Connect', 'ချိတ်ဆက်', 'Zopna'], ['plugins', 'mcp', 'telegram', 'elder', 'teams', 'scheduled', 'offline', 'village'], 'green', 'plugins'],
+  [['Yours', 'ကိုယ်ပိုင်', 'Na mah'], ['gems', 'store', 'notebook', 'bible', 'bibleclass', 'sermon', 'khang', 'coding', 'dict', 'teach', 'plans', 'customize', 'help', 'admin'], 'gold', 'bible'],
 ];
 const FACE = svg('<circle cx="12" cy="12" r="9"/><path d="M9 10h.01M15 10h.01M8.5 14.5a4.5 4.5 0 0 0 7 0"/>');
 const CHEV = svg('<path d="M9 6l6 6-6 6"/>');
@@ -145,48 +137,67 @@ export const meHandle = () => {
 };
 export const meAvatarOn = () => get('zgapp-me-use', true);
 
+let family = -1; // the family shown, or -1 for all
 export function openMore() {
   H.closeDrawer();
   const draw = () => page('more', (s) => {
-    s.innerHTML = `<h1>${H.esc(L('More', 'နောက်ထပ်', 'A dang te'))}</h1><p class="hub-sub">${H.esc(L('Every tool in Zolai GPT', 'Zolai GPT ရဲ့ tool အားလုံး', 'Zolai GPT tool khempeuh'))}</p>`;
-    // Your avatar card.
-    const me = meAvatar();
-    const hero = document.createElement('button'); hero.type = 'button'; hero.className = 'me-hero';
-    hero.innerHTML = `<span class="me-ph">${me ? `<img src="${me}" alt="">` : FACE}</span><span class="me-tx"><b>${H.esc(L('Your avatar', 'သင့် Avatar', 'Na avatar'))}</b><small>${H.esc(me ? '@' + meHandle() + ' · ' + L('put yourself in pictures', 'ပုံထဲ ကိုယ်တိုင် ပါအောင်', 'lim sungah na kihel thei') : L('Take a selfie and put yourself in pictures', 'Selfie ရိုက်ပြီး ပုံထဲ ကိုယ်တိုင် ပါအောင်', 'Selfie la in lim sungah kihel in'))}</small></span><span class="me-go">${CHEV}</span>`;
-    hero.onclick = openAvatar;
-    s.append(hero);
-    const pinned = pins();
-    for (const [title, ids] of HUB_GROUPS) {
-      const list = ids.map((id) => HUB.find((h) => h.id === id)).filter((h) => h && (h.id !== 'admin' || owner));
-      if (!list.length) continue;
-      s.append(Object.assign(document.createElement('div'), { className: 'hub-group', textContent: L(...title) }));
-      const grid = document.createElement('div'); grid.className = 'hub';
-      for (const h of list) {
-        const [c1, c2] = HUB_COLORS[h.id] || ['#8E7CFF', '#5B3FD9'];
-        const b = document.createElement('button'); b.type = 'button';
-        b.style.setProperty('--c1', c1); b.style.setProperty('--c2', c2);
-        b.innerHTML = `<span class="hi">${h.icon}</span>${pinned.includes(h.id) ? `<span class="pin">${PIN}</span>` : ''}<b>${H.esc(hubLabel(h))}</b><small>${H.esc(L(...h.note))}</small>`;
-        let timer = null, held = false;
-        const hold = () => {
-          held = true;
-          const list2 = pins(); const on = !list2.includes(h.id);
-          put('zgapp-pins', on ? [...list2, h.id].slice(-2) : list2.filter((x) => x !== h.id));
-          if (navigator.vibrate) navigator.vibrate(20);
-          H.toast(on ? L('Pinned to the tab bar', 'Tab bar မှာ pin လုပ်ပြီးပါပြီ', 'Tab bar ah pin zo hi') : L('Removed from the tab bar', 'Tab bar ကနေ ဖယ်ပြီးပါပြီ', 'Tab bar pan phiat zo hi'));
-          draw();
-        };
-        b.addEventListener('touchstart', () => { held = false; timer = setTimeout(hold, 550); }, { passive: true });
-        b.addEventListener('touchend', (e) => { clearTimeout(timer); if (held) e.preventDefault(); });
-        b.addEventListener('touchmove', () => clearTimeout(timer), { passive: true });
-        b.oncontextmenu = (e) => { e.preventDefault(); clearTimeout(timer); if (!held) hold(); };
-        b.onclick = () => { if (!held) openHub(h.id); held = false; };
-        grid.append(b);
+    s.classList.add('tools');
+    const face = document.body.classList.contains('has-pet') ? `<button type="button" class="tools-pet" aria-label="${H.esc(L('Pet room', 'Pet အခန်း', 'Pet'))}"><img src="${petPicture(petChoice(), 'face')}" alt=""></button>` : '';
+    s.innerHTML = `<header class="tools-top"><h1>${H.esc(L('Tools', 'Tool များ', 'Tool te'))}</h1>${face}</header>
+      <label class="tools-find">${svg('<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/>')}<input type="search" autocomplete="off" placeholder="${H.esc(L('Find a tool', 'Tool ရှာရန်', 'Tool zong'))}"></label>
+      <div class="tools-fams"></div><div class="tools-list"></div>`;
+    const fams = s.querySelector('.tools-fams'), list = s.querySelector('.tools-list'), find = s.querySelector('input');
+    s.querySelector('.tools-pet')?.addEventListener('click', () => { closePages(); H.refreshTabbar(); openPetRoom(); });
+    const fill = () => {
+      const q = find.value.trim().toLowerCase(), pinned = pins();
+      fams.innerHTML = '';
+      [[L('All', 'အားလုံး', 'Khempeuh'), -1], ...HUB_GROUPS.map((g, i) => [L(...g[0]), i])].forEach(([t, i]) => {
+        const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.setAttribute('aria-pressed', String(family === i));
+        b.onclick = () => { family = i; fill(); }; fams.append(b);
+      });
+      list.innerHTML = '';
+      HUB_GROUPS.forEach(([title, ids, colour, star], gi) => {
+        if (!q && family >= 0 && family !== gi) return;
+        const items = [star, ...ids.filter((id) => id !== star)].map((id) => HUB.find((h) => h.id === id))
+          .filter((h) => h && (h.id !== 'admin' || owner) && (!q || [...h.label, ...h.note, h.id].join(' ').toLowerCase().includes(q)));
+        if (!items.length) return;
+        const sec = document.createElement('section'); sec.className = 'fam'; sec.style.setProperty('--c', `var(--w-${colour})`);
+        sec.innerHTML = `<h2>${H.esc(L(...title))}</h2>`;
+        const grid = document.createElement('div'); grid.className = 'fam-grid';
+        for (const h of items) grid.append(tile(h, h.id === star && !q, pinned.includes(h.id), fill));
+        sec.append(grid); list.append(sec);
+      });
+      if (!list.children.length) list.innerHTML = `<p class="tools-none">${H.esc(L('Nothing found. Try another word.', 'မတွေ့ပါ။ တခြားစကားလုံးနဲ့ ရှာကြည့်ပါ။', 'Mu lo hi.'))}</p>`;
+      else if (!q && family < 0) {
+        const me = meAvatar(), hero = document.createElement('button'); hero.type = 'button'; hero.className = 'me-hero';
+        hero.innerHTML = `<span class="me-ph">${me ? `<img src="${me}" alt="">` : FACE}</span><span class="me-tx"><b>${H.esc(L('Your avatar', 'သင့် Avatar', 'Na avatar'))}</b><small>${H.esc(me ? '@' + meHandle() + ' · ' + L('put yourself in pictures', 'ပုံထဲ ကိုယ်တိုင် ပါအောင်', 'lim sungah na kihel thei') : L('Take a selfie and put yourself in pictures', 'Selfie ရိုက်ပြီး ပုံထဲ ကိုယ်တိုင် ပါအောင်', 'Selfie la in lim sungah kihel in'))}</small></span><span class="me-go">${CHEV}</span>`;
+        hero.onclick = openAvatar; list.children[0].append(hero);
+        list.append(Object.assign(document.createElement('p'), { className: 'hub-hint', textContent: L('Tap and hold an item to pin it to the tab bar', 'Tab bar မှာ pin လုပ်ရန် item ကို ဖိထားပါ', 'Tab bar ah pin nading in a nuai den in') }));
       }
-      s.append(grid);
-    }
-    s.append(Object.assign(document.createElement('p'), { className: 'hub-hint', textContent: L('Tap and hold an item to pin it to the tab bar', 'Tab bar မှာ pin လုပ်ရန် item ကို ဖိထားပါ', 'Tab bar ah pin nading in a nuai den in') }));
+    };
+    find.oninput = fill; fill();
   });
   draw();
+}
+/** One tool: tap to open, hold to pin it to the tab bar. */
+function tile(h, big, pinned, redraw) {
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'tile' + (big ? ' big' : ''); b.dataset.tool = h.id;
+  b.innerHTML = `<span class="ti">${h.icon}</span>${pinned ? `<span class="pin">${PIN}</span>` : ''}<b>${H.esc(hubLabel(h))}</b><small>${H.esc(L(...h.note))}</small>`;
+  let timer = null, held = false;
+  const hold = () => {
+    held = true;
+    const now = pins(), on = !now.includes(h.id);
+    put('zgapp-pins', on ? [...now, h.id].slice(-2) : now.filter((x) => x !== h.id));
+    if (navigator.vibrate) navigator.vibrate(20);
+    H.toast(on ? L('Pinned to the tab bar', 'Tab bar မှာ pin လုပ်ပြီးပါပြီ', 'Tab bar ah pin zo hi') : L('Removed from the tab bar', 'Tab bar ကနေ ဖယ်ပြီးပါပြီ', 'Tab bar pan phiat zo hi'));
+    redraw(); const bar = document.querySelector('.tabpage .tp-foot nav'); if (bar) renderTabbar(bar, 'more');
+  };
+  b.addEventListener('touchstart', () => { held = false; timer = setTimeout(hold, 550); }, { passive: true });
+  b.addEventListener('touchend', (e) => { clearTimeout(timer); if (held) e.preventDefault(); });
+  b.addEventListener('touchmove', () => clearTimeout(timer), { passive: true });
+  b.oncontextmenu = (e) => { e.preventDefault(); clearTimeout(timer); if (!held) hold(); };
+  b.onclick = () => { if (!held) openHub(h.id); held = false; };
+  return b;
 }
 
 /** Your avatar page (as on Android): selfie, @handle, who can use it, share, delete, Use avatar. */

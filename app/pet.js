@@ -187,7 +187,7 @@ export function openPetRoom() {
   w.onclick = (e) => {
     const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.k) return pick(b.dataset.k);
-    if (b.dataset.a) { H.closeSheet?.(); setTimeout(() => order([{ act: b.dataset.a }]), 260); return; }
+    if (b.dataset.a) { try { navigator.vibrate?.(8); } catch { /* no */ } w.querySelectorAll('.room-acts .on').forEach((x) => x.classList.remove('on')); b.classList.add('on'); order([{ act: b.dataset.a }]); return; }
     if (b.classList.contains('room-name')) {
       const v = prompt(L3("Your pet's name", 'Pet နာမည်', 'Na pet min'), petName(get())); if (v === null) return;
       put('zgapp-pet-name', v.trim().slice(0, 24)); b.querySelector('b').textContent = petName(get()); tag(); return;
@@ -197,6 +197,12 @@ export function openPetRoom() {
     if (b.dataset.m === 'hide') { H.closeSheet?.(); set(get() === 'off' ? 'koko' : 'off'); dispatchEvent(new Event('zg-pet')); }
   };
   H.openSheet?.(w, 'room-sheet');
+  // While the room is open the pet stands on the big stage above it, so you see it do what you tap.
+  const sheet = document.getElementById('sheet'); if (!sheet) return;
+  document.body.classList.add('room-open');
+  const ob = new MutationObserver(() => { if (sheet.classList.contains('open') && sheet.contains(w)) return; if (sheet.contains(w) && !shown) return; document.body.classList.remove('room-open'); ob.disconnect(); });
+  let shown = false; setTimeout(() => { shown = true; }, 400);
+  ob.observe(sheet, { attributes: true, attributeFilter: ['class'], childList: true, subtree: true });
 }
 function order(steps) { busyOrder = true; job = ''; P().sequence(steps); }
 /** "Jump and dance": when the text is only an order for the pet, it does it and the AI is not asked. */
