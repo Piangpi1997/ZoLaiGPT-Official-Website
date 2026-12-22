@@ -444,7 +444,8 @@ void main(){if(uShadow>.5){float d=length(vP);float a=uAlpha*pow(max(0.,1.-d),1.
   function mount(el, opts = {}) {
     const canvas = document.createElement('canvas'); canvas.style.cssText = 'display:block;width:100%;height:100%;touch-action:pan-y'; canvas.setAttribute('aria-hidden', 'true');
     const att = { alpha: true, antialias: true, premultipliedAlpha: true, powerPreference: 'low-power' };
-    const gl = canvas.getContext('webgl2', att) || canvas.getContext('webgl', att); if (!gl) throw new Error('no webgl');
+    let why = ''; canvas.addEventListener('webglcontextcreationerror', (e) => { why = ' ' + (e.statusMessage || ''); });
+    const gl = canvas.getContext('webgl2', att) || canvas.getContext('webgl', att); if (!gl) throw new Error('no webgl' + why);
     const v2 = typeof WebGL2RenderingContext !== 'undefined' && gl instanceof WebGL2RenderingContext;
     const inst = v2 ? null : gl.getExtension('ANGLE_instanced_arrays'); const canInst = v2 || !!inst;
     el.prepend(canvas);
