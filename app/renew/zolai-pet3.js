@@ -52,11 +52,11 @@
   // ---------- shaders (GLSL ES 1.00: runs on WebGL 1 and 2) ----------
   const LIGHT = `
 const vec3 KEY=vec3(-.42,.62,.66); const vec3 KEYC=vec3(1.32,1.2,1.06);
-vec3 sky(vec3 n){return mix(vec3(.40,.33,.36),vec3(.62,.68,.80),n.y*.5+.5);}
+vec3 sky(vec3 n){return mix(vec3(.58,.50,.50),vec3(.64,.69,.79),n.y*.5+.5);}
 vec3 film(vec3 c){c*=1.04;c=c*(1.+c*.16)/(1.+c*.42);return pow(clamp(c,0.,1.),vec3(1./2.2));}`;
   const OCC = `
 uniform vec4 uOcc[8];
-float occ(vec3 w,vec3 n){float a=1.;for(int i=0;i<8;i++){vec3 d=uOcc[i].xyz-w;float l=dot(d,d)+.0001;float f=clamp(dot(n,d)/sqrt(l)*.6+.4,0.,1.);a*=1.-.78*f*min(1.,uOcc[i].w*uOcc[i].w/l);}
+float occ(vec3 w,vec3 n){float a=1.;for(int i=0;i<8;i++){vec3 d=uOcc[i].xyz-w;float l=dot(d,d)+.0001;float f=clamp(dot(n,d)/sqrt(l)*.6+.4,0.,1.);a*=1.-.66*f*min(1.,uOcc[i].w*uOcc[i].w/l);}
  a*=1.-.38*clamp(-n.y*.7+.35,0.,1.)*exp(-max(w.y,0.)*3.2);return a;}`;
   const FUR_V = `precision highp float;
 attribute vec3 aPos,aNor,aCol,aComb;attribute vec2 aUv;attribute float aLen,aH;
@@ -70,17 +70,17 @@ void main(){mat3 R=mat3(uM);vec3 N=normalize(R*aNor);vec3 P=(uM*vec4(aPos,1.)).x
   const FUR_F = `precision highp float;
 uniform sampler2D uTex;uniform vec3 uEye;uniform float uSss,uBlush;
 varying vec3 vN,vC,vW,vT;varying vec2 vUv;varying float vH,vL,vA;${LIGHT}
-void main(){vec4 s=texture2D(uTex,vUv);vec4 c=texture2D(uTex,vUv*.13+.37);
- float len=mix(.5,1.,s.g)*mix(.72,1.08,c.g);float a=1.;
+void main(){vec4 s=texture2D(uTex,vUv);vec4 c=texture2D(uTex,vUv*.17+.37);
+ float len=mix(.42,1.,s.g)*mix(.60,1.12,c.r*.6+c.g*.5);float a=1.;
  if(vH>0.){if(vL<.03)discard;float t=vH/len;a=smoothstep(0.,.3,s.r-t*t*.78-.03);a*=1.-smoothstep(.75,1.05,t);if(a<.02)discard;}
  vec3 N=normalize(vN),V=normalize(uEye-vW),L=normalize(KEY),TT=normalize(vT);
  float h=mix(1.,vH,smoothstep(.02,.25,vL));
- vec3 base=vC*(.84+.32*s.b)*mix(vec3(.9,.86,.86),vec3(1.05),h);
+ vec3 base=vC*(.72+.46*s.b)*(.90+.2*c.b)*mix(vec3(.9,.86,.86),vec3(1.05),h);
  float nl=dot(N,L);float w=clamp((nl+.42)/1.42,0.,1.);w*=w;
  vec3 H=normalize(L+V);float th=dot(TT,H);float sp=pow(max(0.,1.-th*th),26.)*clamp(nl+.35,0.,1.);
- float root=mix(.40,1.,pow(h,.75));
+ float root=mix(.30,1.06,pow(h,.62));
  float nv=max(dot(N,V),0.);float rim=pow(1.-nv,2.6);
- vec3 col=base*(sky(N)*vA+KEYC*w*mix(.55,1.,vA))*root;
+ vec3 col=base*(sky(N)*vA+KEYC*w*mix(.5,1.,vA))*root;
  col+=(base*.5+.10)*KEYC*sp*.34*h*vA;
  col+=mix(vec3(1.),base,.45)*rim*(.10+.42*h)*clamp(N.y*.6+.62,0.,1.)*vec3(.95,.97,1.1)*mix(.5,1.,vA);
  col+=uSss*vec3(.55,.13,.09)*(.35+.65*clamp(-dot(N,L)*.5+.5,0.,1.))*(1.-vL*.7);
@@ -108,7 +108,7 @@ void main(){vec3 p=normalize(vL),N=normalize(vN),V=normalize(uEye-vW);float x=p.
  float lid=max(y-yu,yl-y);
  vec3 g=normalize(uGaze);float d=acos(clamp(dot(p,g),-1.,1.));
  vec3 ex=normalize(cross(vec3(0.,1.,0.),g)),ey=cross(g,ex);float an=atan(dot(p,ey),dot(p,ex));
- float R=.92;float q=d/R;
+ float R=1.13;float q=d/R;
  float fib=.5+.5*sin(an*38.+sin(an*13.)*2.)*(.5+.5*sin(an*71.));
  vec3 iris=mix(uIris2,uIris,smoothstep(.35,.95,q))*(.72+.5*fib*smoothstep(.3,.7,q));
  iris*=.62+.95*smoothstep(.35,-.75,dot(p,ey)/R);
@@ -123,7 +123,9 @@ void main(){vec3 p=normalize(vL),N=normalize(vN),V=normalize(uEye-vW);float x=p.
  col+=s1*1.35+s2*.55+pow(1.-max(dot(N,V),0.),4.)*.22*sky(r)+smoothstep(.2,1.,r.y)*.035;
  float nl=clamp((dot(N,normalize(KEY))+.42)/1.42,0.,1.);
  vec3 lc=uLid*(sky(N)*.8+KEYC*nl*nl*.8);
- lc=mix(vec3(.012,.008,.010),lc,smoothstep(.03,.12,lid));
+ vec2 fq=floor(vec2((x+y*.12)*46.,y*13.));lc*=.80+.42*fract(sin(dot(fq,vec2(12.98,78.23)))*43758.54);
+ lc*=.78+.30*smoothstep(.0,.55,lid);
+ lc=mix(vec3(.012,.008,.010),lc,smoothstep(.035,.13,lid));
  col=mix(col,lc,smoothstep(-.015,.02,lid));
  gl_FragColor=vec4(film(col),1.);}`;
   // The mouth is drawn on a small patch of the muzzle, so it can smile, talk, yawn or pout.
@@ -203,15 +205,15 @@ void main(){if(uShadow>.5){float d=length(vP);float a=uAlpha*pow(max(0.,1.-d),1.
     bubu: { name: 'Bubu', kind: 'bear', a: '#8a5835', b: '#5b3620', w: '#e2bd92', iris: '#2c160c', iris2: '#74421f', nose: '#241a1a', marks: 'bear', muzzle: .19, eye: .128, ears: 'round', tail: 'pom', whiskers: 0 },
     puffy: { name: 'Puffy', kind: 'puppy', a: '#f1dcbd', b: '#b8753c', w: '#fffaf2', iris: '#3a1e0f', iris2: '#8d5428', nose: '#2a1f20', marks: 'puppy', muzzle: .21, eye: .142, ears: 'flop', tail: 'dog', whiskers: 0 },
   };
-  const HEAD = [.62, .545, .53];
+  const HEAD = [.585, .55, .535];
 
   function buildAnimal(ch, style, q) {
     const plush = style === 'plush';
     const A = lin(ch.a), B = lin(ch.b), W = lin(ch.w), dark = lin('#1c1214');
-    const furLen = (plush ? .145 : .098) * (ch.kind === 'cat' ? .92 : 1), dens = plush ? 3.4 : 5.2;
-    const eyeR = ch.eye * (plush ? 1.14 : 1.0);
-    const eyeD = [1, -1].map((s) => norm([.43 * s, plush ? .02 : .06, .9]));
-    const muzC = norm([0, -.36, .93]);
+    const furLen = plush ? .215 : .165, dens = plush ? 2.5 : 3.3;
+    const eyeR = ch.eye * (plush ? 1.2 : 1.07);
+    const eyeD = [1, -1].map((s) => norm([.405 * s, plush ? -.03 : .015, .9]));
+    const muzC = norm([0, -.40, .92]);
     const headShape = (d) => {
       let r = 1 + ch.muzzle * lobe(d, muzC, 11) + (plush ? .09 : .06) * (lobe(d, norm([.8, -.42, .45]), 7) + lobe(d, norm([-.8, -.42, .45]), 7));
       r += .055 * (lobe(d, norm([.17, -.42, .9]), 42) + lobe(d, norm([-.17, -.42, .9]), 42));
@@ -231,7 +233,7 @@ void main(){if(uShadow>.5){float d=length(vP);float a=uAlpha*pow(max(0.,1.-d),1.
         const side = smooth(.55, .8, x) * smooth(-.65, -.3, d[1]) * smooth(.45, .1, d[1]); c = mixc(c, B, side * smooth(.2, .8, sin(d[1] * 21 + x * 6 + n * 4)) * .7);
         c = mixc(c, mixc(A, B, .35), smooth(.2, -.7, d[2]) * .6);
         c = mixc(c, W, smooth(.42, .62, muz));
-        c = mixc(c, W, .7 * smooth(.30, .22, Math.acos(clamp(dot(d, norm([.36 * Math.sign(d[0] || 1), .42, .84])), -1, 1))) * smooth(.12, .2, x));
+        c = mixc(c, W, .42 * smooth(.30, .16, Math.acos(clamp(dot(d, norm([.36 * Math.sign(d[0] || 1), .42, .84])), -1, 1))) * smooth(.12, .2, x));
       } else if (ch.marks === 'redpanda') {
         c = mixc(A, lin('#e07a3c'), smooth(.2, .8, d[1]) * .45);
         const brow = smooth(.34, .20, Math.acos(clamp(dot(d, norm([.46 * Math.sign(d[0] || 1), .40, .80])), -1, 1)) + n * .12);
@@ -248,19 +250,19 @@ void main(){if(uShadow>.5){float d=length(vP);float a=uAlpha*pow(max(0.,1.-d),1.
         c = mixc(A, W, smooth(.3, .6, muz)); const patch = smooth(.52, .40, Math.acos(clamp(dot(d, norm([.60, .22, .78])), -1, 1)) + n * .16); c = mixc(c, B, patch * .92);
         c = mixc(c, B, smooth(.62, .8, x) * smooth(-.1, .2, d[1]) * .5);
       }
-      const e = eyeDist(d); c = mixc(c, dark, smooth(eyeAng + .10, eyeAng - .02, e) * (ch.kind === 'bunny' ? .72 : .9));
+      const e = eyeDist(d); c = mixc(c, dark, smooth(eyeAng + .035, eyeAng - .045, e) * .85);
       return c;
     };
     const nearNose = (d) => Math.acos(clamp(dot(d, muzC), -1, 1));
     const headLen = (d) => {
       const e = eyeDist(d); let l = 1;
-      l *= mix(.10, 1, smooth(eyeAng - .02, eyeAng + .42, e)); if (e < eyeAng) l = 0;
-      l *= mix(.06, 1, smooth(.10, .78, nearNose(d)));
-      l *= 1 + .55 * smooth(.45, .9, abs(d[0])) * smooth(.35, -.2, d[1]); // cheek ruff
-      l *= mix(1, .62, smooth(.3, .9, d[2]) * smooth(-.2, .5, d[1]));
+      l *= mix(.09, 1, smooth(eyeAng - .02, eyeAng + .40, e)); if (e < eyeAng) l = 0;
+      l *= mix(.045, 1, smooth(.16, .80, nearNose(d)));
+      l *= 1 + .75 * smooth(.40, .85, abs(d[0])) * smooth(.30, -.25, d[1]) * smooth(-.7, 0, d[2]); // cheek ruff
+      l *= mix(1, .60, smooth(.3, .9, d[2]) * smooth(-.2, .5, d[1]));
       return l;
     };
-    const headComb = (d) => { const o = sub(d, muzC); const k = .85; return [o[0] * k, o[1] * k * .9 - .10, o[2] * k - .1]; };
+    const headComb = (d) => { const o = sub(d, muzC); const k = .62; return [o[0] * k, o[1] * k * .8 - .12, o[2] * k - .1]; };
     const parts = {};
     const nH = q.head, nB = q.body, nL = q.limb;
     const add = (name, g, extra = {}) => { parts[name] = { g, len: furLen, sss: 0, ...extra }; };
@@ -273,9 +275,9 @@ void main(){if(uShadow>.5){float d=length(vP);float a=uAlpha*pow(max(0.,1.-d),1.
       color: (d) => {
         const n = noise(d[0] * 5, d[1] * 5 + 3, d[2] * 5) - .5; let c = mixc(A, B, smooth(.1, -.9, d[2]) * .4);
         if (ch.marks === 'tabby') c = mixc(c, B, smooth(.1, .7, sin(d[1] * 14 + n * 4)) * smooth(.35, .7, abs(d[0])) * .75);
-        const bel = smooth(.52, .78, lobe([d[0], d[1] * .55, d[2]].map((v) => v), [0, 0, 1], 2.4) + n * .16 + .14 * d[1]);
+        const bel = smooth(dkBelly ? .20 : .52, dkBelly ? .42 : .78, lobe([d[0], d[1] * .55, d[2]].map((v) => v), [0, 0, 1], 2.4) + n * .16 + .14 * d[1]);
         return mixc(c, dkBelly ? B : (ch.kind === 'bear' ? mixc(A, W, .55) : W), bel * (ch.kind === 'bear' ? .8 : 1));
-      }, len: (d) => 1.05 + .5 * lobe(d, norm([0, .5, .86]), 6) * (ch.kind === 'bear' ? .4 : 1), comb: (d) => [d[0] * .2, -.8, .1], uv: dens * .8,
+      }, len: (d) => .80 + .42 * lobe(d, norm([0, .5, .86]), 6) * (ch.kind === 'bear' ? .4 : 1), comb: (d) => [d[0] * .2, -.8, .1], uv: dens * .8,
     }), { r: .40 });
 
     // --- arms and legs, with paws (and pink toe beans under the feet) ---
@@ -300,9 +302,9 @@ void main(){if(uShadow>.5){float d=length(vP);float a=uAlpha*pow(max(0.,1.-d),1.
       const k = 'ear' + (s > 0 ? 'L' : 'R'); let g, pos, rot = [0, 0, 0], sss = .35, r = .14;
       if (ch.ears === 'cat' || ch.ears === 'tuft') {
         const wide = ch.ears === 'cat' ? .185 : .20, tall = ch.ears === 'cat' ? .20 : .165;
-        const shape = (d) => { const t = (d[1] + 1) / 2, w = pow(max(0, 1 - pow(t, ch.ears === 'cat' ? 1.7 : 3)), .75) + .09; return [d[0] * wide * w * 1.12, .10 + d[1] * tall, d[2] * .062 * (.45 + w) - .045 * max(0, d[2]) * (1 - d[0] * d[0])]; };
+        const shape = (d) => { const t = (d[1] + 1) / 2, w = pow(max(0, 1 - pow(t, ch.ears === 'cat' ? 1.9 : 3)), .7) + .16; return [d[0] * wide * w * 1.12, .10 + d[1] * tall, d[2] * .062 * (.45 + w) - .045 * max(0, d[2]) * (1 - d[0] * d[0])]; };
         const c = ch.ears === 'cat' ? A : W;
-        g = skin(nL, shape, { color: (d, p, n) => ch.ears === 'cat' ? earInner(mixc(A, B, smooth(.5, 1, d[1]) * .5))(d, p, n) : mixc(c, mixc(A, B, .75), smooth(.55, .2, abs(d[0])) * smooth(.2, .7, n[2]) * smooth(.8, .4, d[1])), len: (d, p, n) => mix(.62, .26, smooth(.2, .7, n[2]) * smooth(.9, .5, abs(d[0]))), comb: () => [0, 1, 0], uv: dens * .4 });
+        g = skin(nL, shape, { color: (d, p, n) => ch.ears === 'cat' ? earInner(A)(d, p, n) : mixc(c, mixc(A, B, .75), smooth(.55, .2, abs(d[0])) * smooth(.2, .7, n[2]) * smooth(.8, .4, d[1])), len: (d, p, n) => mix(.55, .22, smooth(.2, .7, n[2]) * smooth(.9, .5, abs(d[0]))) * mix(1, .25, smooth(.72, .95, d[1])), comb: () => [0, .6, 0], uv: dens * .4 });
         pos = [.375 * s, .40, -.02]; rot = [-.08, .25 * s, -.38 * s];
       } else if (ch.ears === 'bunny') {
         g = skin(nL, (d) => { const y = d[1]; const w = 1 - .22 * y * y + .1 * y; return [d[0] * .108 * w, .36 + y * .40, d[2] * .055 * w - .035 * max(0, d[2]) * (1 - d[0] * d[0]) - .05 * y * y]; }, { color: earInner(mixc(A, B, .25)), len: (d, p, n) => mix(.5, .16, smooth(.2, .7, n[2]) * smooth(.95, .5, abs(d[0]))), comb: () => [0, 1, 0], uv: dens * .5 });
@@ -311,8 +313,8 @@ void main(){if(uShadow>.5){float d=length(vP);float a=uAlpha*pow(max(0.,1.-d),1.
         g = skin(nL, (d) => [d[0] * .165, .06 + d[1] * .16, d[2] * .075 - .045 * max(0, d[2]) * (1 - d[0] * d[0])], { color: (d, p, n) => mixc(A, mixc(W, B, .35), smooth(.3, .7, n[2]) * smooth(.85, .5, abs(d[0]))), len: (d, p, n) => mix(.9, .4, smooth(.2, .7, n[2])), comb: (d) => [d[0] * .6, .5, 0], uv: dens * .4 });
         pos = [.42 * s, .37, -.02]; rot = [0, .3 * s, -.5 * s]; sss = .1;
       } else {
-        g = skin(nL, (d) => { const y = d[1]; const w = .8 + .30 * smooth(.4, -.6, y); return [d[0] * .145 * w, -.20 + y * .265, d[2] * .062 * w]; }, { color: (d) => mixc(B, mixc(B, dark, .3), smooth(.2, -1, d[1]) * .5), len: (d) => .9, comb: () => [0, -1, 0], uv: dens * .45 });
-        pos = [.505 * s, .30, .04]; rot = [.05, .55 * s, .30 * s]; sss = 0; r = .16;
+        g = skin(nL, (d) => { const y = d[1]; const w = .8 + .30 * smooth(.4, -.6, y); return [d[0] * .165 * w, -.24 + y * .315, d[2] * .062 * w]; }, { color: (d) => mixc(B, mixc(B, dark, .3), smooth(.2, -1, d[1]) * .5), len: (d) => .9, comb: () => [0, -1, 0], uv: dens * .45 });
+        pos = [.500 * s, .36, .13]; rot = [-.06, .42 * s, .26 * s]; sss = 0; r = .16;
       }
       add(k, g, { pos, rot, sss, r, side: s });
     }
@@ -327,7 +329,7 @@ void main(){if(uShadow>.5){float d=length(vP);float a=uAlpha*pow(max(0.,1.-d),1.
     }
 
     // --- eyes, nose, mouth patch, whiskers ---
-    const eyes = eyeD.map((d, i) => { const p = headShape(d), n = norm([d[0] * .55, d[1] * .3, d[2]]); return { side: i ? -1 : 1, m: chain(T(p[0] - n[0] * eyeR * .52, p[1] - n[1] * eyeR * .52, p[2] - n[2] * eyeR * .52), facing(n), S(eyeR, eyeR * 1.04, eyeR)), lid: headCol(norm([d[0], d[1] + .30, d[2]])) }; });
+    const eyes = eyeD.map((d, i) => { const p = headShape(d), n = norm([d[0] * .55, d[1] * .3, d[2]]); return { side: i ? -1 : 1, m: chain(T(p[0] - n[0] * eyeR * .52, p[1] - n[1] * eyeR * .52, p[2] - n[2] * eyeR * .52), facing(n), S(eyeR, eyeR * 1.04, eyeR)), lid: headCol(norm([d[0] * 1.02, d[1] + (plush ? .46 : .36), d[2]])) }; });
     const noseD = norm([0, -.235, .97]), nP = headShape(noseD);
     const noseC = lin(ch.nose), nk = ch.kind === 'cat' || ch.kind === 'bunny' ? .82 : ch.kind === 'redpanda' ? 1.05 : 1.3;
     const nose = { g: skin(12, (d) => { const w = 1 + .32 * d[1]; return [d[0] * .068 * w * nk, d[1] * .046 * nk, d[2] * .042 * nk]; }, { color: (d) => mixc(noseC, dark, smooth(.17, .06, Math.hypot(abs(d[0]) - .45, d[1] + .18)) * smooth(.2, .6, d[2]) * .75) }), m: chain(T(nP[0], nP[1], nP[2] + .006), RX(-.18)) };
@@ -369,24 +371,24 @@ void main(){if(uShadow>.5){float d=length(vP);float a=uAlpha*pow(max(0.,1.-d),1.
   const HOLD = { code: ['laptop', 'specs'], read: ['book'], bible: ['book'], search: ['lens'], sing: ['mic'], write: ['paper', 'pencil'], draw: ['easel', 'brush'], translate: ['globe'], eat: ['cookie'], love: ['heart'], play: ['ball'] };
 
   // ---------- every behaviour, as a pose that changes with time ----------
-  const REST = { x: 0, y: 0, yaw: 0, roll: 0, sq: 0, sit: 0, lie: 0, sp: 0, sr: 0, sw: 0, hx: 0, hy: 0, hz: 0, aLf: .12, aLo: .22, aRf: .12, aRo: .22, lL: 0, lR: 0, wag: .25, wf: 2.4, tu: 0, ear: 0, eo: 1, el: 1, ec: 0, es: 0, gx: 0, gy: 0, pu: .60, sm: .45, mo: 0, mw: 1, tg: 1, zoom: 0 };
+  const REST = { x: 0, y: 0, yaw: 0, roll: 0, sq: 0, sit: 0, lie: 0, sp: 0, sr: 0, sw: 0, hx: 0, hy: 0, hz: 0, aS: 1, aLf: .12, aLo: .22, aRf: .12, aRo: .22, lL: 0, lR: 0, wag: .25, wf: 2.4, tu: 0, ear: 0, eo: .93, el: .96, ec: 0, es: 0, gx: 0, gy: 0, pu: .62, sm: .45, mo: 0, mw: 1, tg: 1, zoom: 0 };
   const beat = (t, hz) => sin(t * hz * 2 * PI);
   const up = (t, hz) => abs(sin(t * hz * PI));
   const ACT = {
     idle: (t) => ({ hz: .035 * beat(t, .11), hy: .07 * beat(t, .07), sm: .5 }),
-    hello: (t) => ({ aRo: 2.55 + .30 * beat(t, 2.1), aRf: .15, hz: -.14, sr: -.05, sm: 1, mo: .32, wag: .9, wf: 5, ear: .3 }),
+    hello: (t) => ({ aS: 1.32, aRo: 1.98 + .32 * beat(t, 2.1), aRf: .42, hz: -.14, sr: -.05, sm: 1, mo: .32, wag: .9, wf: 5, ear: .3 }),
     nod: (t) => ({ hx: .10 + .22 * beat(t, 1.5), sm: .9, eo: .85 }),
     no: (t) => ({ hy: .42 * beat(t, 1.4), sm: -.25, ear: -.3, eo: .85 }),
-    jump: (t) => { const p = (t * 1.45) % 1, h = max(0, sin((p - .16) / .84 * PI)); const c = p < .16 ? sin(p / .16 * PI) : 0; return { y: h * .52, sq: c * .16 - h * .07, aLo: 1.2 + h * 1.2, aRo: 1.2 + h * 1.2, lL: -.25 * h, lR: .25 * h, sm: 1, mo: .55 * h + .2, ear: .5 - h, eo: 1.05, wag: 1, wf: 6, zoom: .5, fx: 'spark' }; },
+    jump: (t) => { const p = (t * 1.45) % 1, h = max(0, sin((p - .16) / .84 * PI)); const c = p < .16 ? sin(p / .16 * PI) : 0; return { y: h * .52, sq: c * .16 - h * .07, aLo: 1.1 + h * .95, aRo: 1.1 + h * .95, lL: -.25 * h, lR: .25 * h, sm: 1, mo: .55 * h + .2, ear: .5 - h, eo: 1.05, wag: 1, wf: 6, zoom: .5, fx: 'spark' }; },
     dance: (t) => { const b = beat(t, 1.05), u = up(t, 2.1); return { x: .13 * b, y: .055 * u, roll: -.07 * b, sr: .16 * b, sw: .28 * b, hz: -.20 * b, hy: .16 * beat(t, .52), aLo: .9 + .75 * b, aRo: .9 - .75 * b, aLf: .55, aRf: .55, lL: .20 * max(0, b), lR: .20 * max(0, -b), sm: 1, mo: .28 * u, ec: 1, eo: beat(t, .26) > .2 ? .06 : 1, el: 1, wag: 1.1, wf: 6.6, zoom: .35, fx: 'note' }; },
     spin: (t) => ({ yaw: -(t * 5.2), y: .05 * up(t, 2), aLo: 1.35, aRo: 1.35, sm: 1, mo: .35, wag: .8, zoom: .35, fx: 'spark', snap: 1 }),
     run: (t) => { const b = beat(t, 2.6); return { y: .06 * up(t, 5.2), yaw: .75, sp: .22, hx: -.14, aLf: .5 + .9 * b, aRf: .5 - .9 * b, aLo: .1, aRo: .1, lL: .75 * b, lR: -.75 * b, sm: .9, mo: .35, tg: 1, ear: -.7, wag: .5, wf: 9, zoom: .3, fx: 'dust' }; },
     clap: (t) => { const c = .5 + .5 * beat(t, 2.3); return { aLf: 1.42, aRf: 1.42, aLo: -.52 + .52 * c, aRo: -.52 + .52 * c, y: .02 * up(t, 2.3), sm: 1, mo: .4, ec: 1, wag: .9, wf: 5, fx: 'spark' }; },
-    highfive: (t) => ({ aRo: .1, aRf: 1.95 + .12 * beat(t, 1.6), hz: .10, sm: 1, mo: .35, gx: -.2, gy: .2, ear: .4, wag: .9, wf: 5 }),
+    highfive: (t) => ({ aS: 1.35, aRo: .12, aRf: 1.90 + .12 * beat(t, 1.6), hz: .10, sm: 1, mo: .35, gx: -.2, gy: .2, ear: .4, wag: .9, wf: 5 }),
     bow: (t) => { const b = smooth(0, .5, t) * (1 - smooth(1.5, 2.1, t % 3)); return { sp: .50 * b, hx: .28 * b, aLf: 1.25, aRf: 1.25, aLo: -.50, aRo: -.50, eo: mix(1, .05, b), ec: -.6, sm: .5, wag: .1 }; },
     pray: (t) => ({ sit: 1, aLf: 1.62, aRf: 1.62, aLo: -.53, aRo: -.53, hx: .30, eo: .03, ec: -.8, sm: .35, wag: .08, wf: 1.2, sp: .05 + .015 * beat(t, .2), fx: 'glow' }),
     sit: (t) => ({ sit: 1, aLf: .5, aRf: .5, aLo: -.05, aRo: -.05, sm: .6, hz: .05 * beat(t, .15), wag: .45 }),
-    stretch: (t) => { const s = smooth(0, .8, t % 3.6) * (1 - smooth(2.4, 3.2, t % 3.6)); return { aLo: .3 + 2.45 * s, aRo: .3 + 2.45 * s, sq: -.10 * s, hx: -.25 * s, eo: 1 - .97 * s, ec: -.3, mo: .7 * s, sm: .2, ear: -.4 * s, tu: .5 * s }; },
+    stretch: (t) => { const s = smooth(0, .8, t % 3.6) * (1 - smooth(2.4, 3.2, t % 3.6)); return { aLo: .3 + 1.85 * s, aRo: .3 + 1.85 * s, aLf: .3 * s, aRf: .3 * s, sq: -.10 * s, hx: -.25 * s, eo: 1 - .97 * s, ec: -.3, mo: .7 * s, sm: .2, ear: -.4 * s, tu: .5 * s }; },
     yawn: (t) => { const s = smooth(.1, .8, t % 3.2) * (1 - smooth(1.7, 2.3, t % 3.2)); return { sit: 1, mo: .95 * s, mw: .82, eo: .62 - .6 * s, ec: -.6, sm: 0, hx: -.20 * s, aRf: .4 + 1.35 * s, aRo: -.1 - .3 * s, ear: -.5 * s, wag: .1 }; },
     sleep: (t) => ({ lie: 1, eo: .02, ec: -1, el: 1, sm: .3, mo: .05 + .05 * beat(t, .24), sq: .022 * beat(t, .24), ear: -.35, wag: .06, wf: .6, hz: .12, zoom: .15, fx: 'zzz' }),
     think: (t) => ({ aRf: 1.72, aRo: -.36, hz: .17, hx: -.07, gx: .55, gy: .5, sm: .1, mw: .75, ear: .2 + .3 * beat(t, .4), wag: .35, wf: 1.6, fx: 'dots' }),
@@ -407,11 +409,11 @@ void main(){if(uShadow>.5){float d=length(vP);float a=uAlpha*pow(max(0.,1.-d),1.
     pat: (t) => ({ hx: .10, hz: .10 * beat(t, .8), eo: .03, ec: 1, sm: 1, ear: -.75, wag: .9, wf: 3.4, sq: .02, fx: 'heart' }),
     tickle: (t) => ({ sr: .13 * beat(t, 3.1), hz: -.14 * beat(t, 3.1), aLf: 1.1, aRf: 1.1, aLo: -.40, aRo: -.40, eo: .03, ec: 1, mo: .6, sm: 1, wag: 1, wf: 7 }),
     proud: (t) => ({ aLf: .1, aRf: .1, aLo: .85, aRo: .85, hx: -.17, sp: -.10, sm: .9, eo: .55, ec: 1, el: .75, wag: .8, tu: .5, fx: 'spark' }),
-    shy: (t) => ({ aLf: 2.12, aRf: 2.12, aLo: -.30, aRo: -.30 + .20 * smooth(.6, .9, beat(t, .22)), hx: .20, hz: .09, eo: .5, sm: .3, ear: -.8, wag: .5, sw: .1 * beat(t, .5) }),
-    peek: (t) => { const o = smooth(-.2, .2, beat(t, .45)); return { aLf: 2.12, aRf: 2.12, aLo: -.30 + .75 * o, aRo: -.30 + .75 * o, hx: .06, eo: mix(.03, 1.08, o), ec: 1, mo: .55 * o, sm: 1, ear: .6 * o, wag: .9 }; },
+    shy: (t) => ({ aS: 1.72, aLf: 2.10, aRf: 2.10, aLo: -.13, aRo: -.13 + .20 * smooth(.6, .9, beat(t, .22)), hx: .20, hz: .09, eo: .5, sm: .3, ear: -.8, wag: .5, sw: .1 * beat(t, .5) }),
+    peek: (t) => { const o = smooth(-.2, .2, beat(t, .45)); return { aS: 1.72, aLf: 2.10, aRf: 2.10, aLo: -.13 + .85 * o, aRo: -.13 + .85 * o, hx: .06, eo: mix(.03, 1.08, o), ec: 1, mo: .55 * o, sm: 1, ear: .6 * o, wag: .9 }; },
     surprised: (t) => ({ y: .22 * max(0, 1 - t * 3.2) * sin(min(1, t * 3.2) * PI) * 2, eo: 1.12, pu: .44, mo: .55, mw: .5, sm: 0, ear: 1, aLo: .95, aRo: .95, aLf: .8, aRf: .8, tu: .8, wag: .05, fx: 'bang' }),
-    angry: (t) => ({ hx: .13, es: -.8, eo: .72, sm: -.75, ear: -1, aLf: .1, aRf: .1, aLo: .72, aRo: .72, sr: .02 * beat(t, 5), lL: .22 * max(0, beat(t, 2)), wag: .9, wf: 2.2, fx: 'puff' }),
-    cry: (t) => ({ sit: 1, hx: .24, hz: .06 * beat(t, .7), es: .85, eo: .55, sm: -.95, mo: .10 + .10 * up(t, 2.2), mw: .8, ear: -.95, aRf: 1.9, aRo: -.22, sq: .014 * beat(t, 2.2), wag: .03, fx: 'tear' }),
+    angry: (t) => ({ hx: .13, es: .8, eo: .74, sm: -.75, ear: -1, aLf: .1, aRf: .1, aLo: .72, aRo: .72, sr: .02 * beat(t, 5), lL: .22 * max(0, beat(t, 2)), wag: .9, wf: 2.2, fx: 'puff' }),
+    cry: (t) => ({ sit: 1, hx: .24, hz: .06 * beat(t, .7), es: -.85, eo: .66, sm: -.95, mo: .10 + .10 * up(t, 2.2), mw: .8, ear: -.95, aRf: 1.9, aRo: -.22, sq: .014 * beat(t, 2.2), wag: .03, fx: 'tear' }),
     groom: (t) => ({ sit: 1, aRf: 1.92 + .12 * beat(t, 1.7), aRo: -.36, hx: .16 + .07 * beat(t, 1.7), hz: -.12, eo: .06, ec: 1, mo: .12, sm: .4, wag: .4 }),
     sniff: (t) => ({ sp: .20, hx: -.10 + .03 * beat(t, 5), hy: .26 * beat(t, .4), sm: .3, ear: .5, eo: 1.05, gx: .3 * beat(t, .4) }),
   };
@@ -553,7 +555,7 @@ void main(){if(uShadow>.5){float d=length(vP);float a=uAlpha*pow(max(0.,1.-d),1.
       const spine = chain(rootM, T(0, hipY, -.30 * c.lie), RX(c.sp + 1.12 * c.lie), RZ(-c.sr), RY(c.sw));
       const bodyM = chain(spine, T(0, .36, 0), S(1 + br, 1 + br * .4, 1 + br * 1.4));
       const headM = chain(spine, T(0, .80, .03), RY(c.hy), RX(c.hx - 1.10 * c.lie), RZ(-c.hz), T(0, .33 - .10 * c.lie, .02 + .10 * c.lie), S(plushScale()));
-      const arm = (s, f, o) => chain(spine, T(.325 * s, .62, .07), RX(-f - .55 * c.lie), RZ(o * s));
+      const arm = (s, f, o) => chain(spine, T(.325 * s, .62, .07), RX(-f - .55 * c.lie), RZ(o * s), S(1, c.aS, 1));
       const leg = (s, f) => chain(rootM, T((.185 + .06 * c.sit) * s, mix(mix(.31, .165, c.sit), .16, c.lie), .04 + .10 * c.sit - .32 * c.lie), RY(.30 * s * c.sit), RX(-f - 1.38 * c.sit));
       const M = { head: headM, body: bodyM, armL: arm(1, c.aLf, c.aLo), armR: arm(-1, c.aRf, c.aRo), legL: leg(1, c.lL), legR: leg(-1, c.lR) };
       for (const k of ['earL', 'earR']) { const p = an.parts[k], s = p.side, flick = k === 'earL' && (time % 7.3) < .22 ? .35 * sin((time % 7.3) / .22 * PI) : 0; const flop = PETS[char].ears === 'flop'; const e = c.ear; M[k] = chain(headM, T(...p.pos), RZ(p.rot[2] + s * (flop ? .35 * max(0, e) + .25 * min(0, e) : (.38 * min(0, e) * -1) * -1) + spring.ear * .5 * (flop ? 1.6 : 1) + s * flick * -.6), RY(p.rot[1] + (flop ? 0 : s * .5 * min(0, e))), RX(p.rot[0] + (flop ? -.25 * max(0, e) : .45 * min(0, e) - .08 * max(0, e)) + (PETS[char].ears === 'bunny' ? spring.ear * .3 : 0))); }
@@ -564,7 +566,7 @@ void main(){if(uShadow>.5){float d=length(vP);float a=uAlpha*pow(max(0.,1.-d),1.
       }
       // camera: a close-up window looks at the face; props and big moves make it step back
       const holding = max(0, ...['laptop', 'book', 'easel', 'paper', 'globe'].map((p) => propW[p] || 0)); const asp = W / H;
-      const td = close ? 4.35 + 1.5 * c.zoom + .95 * holding : 6.5 + .8 * c.zoom; const ty = close ? mix(1.22, 1.08, max(holding, c.zoom)) - .13 * c.sit - .42 * c.lie : .98 - .06 * c.sit - .20 * c.lie;
+      const tall = PETS[char].ears === 'bunny' ? 1 : 0; const td = close ? 4.35 + .35 * tall + 1.5 * c.zoom + .95 * holding : 5.6 + (style === 'plush' ? 1.15 : .75) * tall + .8 * c.zoom; const ty = close ? mix(1.22, 1.08, max(holding, c.zoom)) - .13 * c.sit - .42 * c.lie : 1.02 + .15 * tall - .06 * c.sit - .20 * c.lie + c.y * .5;
       cam.d = cam.d ? cam.d + (td - cam.d) * .12 : td; cam.y = cam.y ? cam.y + (ty - cam.y) * .12 : ty;
       const fov = .46 / (asp < .92 ? max(.62, asp / .92) : 1); eye = [0, cam.y + .22, cam.d]; VP = mul(perspective(fov, asp, .5, 30), lookAt(eye, [0, cam.y, 0]));
 
@@ -587,7 +589,7 @@ void main(){if(uShadow>.5){float d=length(vP);float a=uAlpha*pow(max(0.,1.-d),1.
         gl.uniform4fv(pSolid.u.uOcc, occFor(''));
         const paw = (k, y = -.40) => chain(M[k], T(0, y, .05));
         const where = {
-          laptop: () => chain(rootM, T(0, .30, .72), RY(.0)), book: () => chain(spine, T(0, .45, .66), RX(-.16), RY(PI)), lens: () => chain(paw('armR'), RX(1.62), T(.02, .30, .02), S(1.12)), mic: () => chain(paw('armR'), RX(1.25), T(.02, .10, .06), RX(-.35)), paper: () => chain(spine, T(.03, .40, .62), RX(-.42)), pencil: () => chain(paw('armR'), RX(1.0), T(0, .02, .02), RZ(-.45)),
+          laptop: () => chain(rootM, T(0, .30, .72), RY(.0)), book: () => chain(spine, T(0, .40, .66), RX(-.22)), lens: () => chain(headM, T(-.245, -.015, .70), RX(.10), RZ(-.22), S(1.22)), mic: () => chain(headM, T(-.13, -.50, .70), RX(-.42), RZ(-.30), S(1.15)), paper: () => chain(spine, T(.03, .40, .62), RX(-.42)), pencil: () => chain(paw('armR'), RX(1.0), T(0, .02, .02), RZ(-.45)),
           easel: () => chain(T(-.64, .84, .42), RY(.42)), brush: () => chain(paw('armR'), RX(-1.35), RZ(.3), T(0, -.12, 0)), globe: () => chain(spine, T(0, .52, .62), S(1.05), RY(time * 1.3)), cookie: () => chain(spine, T(0, .66 , .64), RX(-.1)), heart: () => chain(spine, T(0, .42 + .02 * sin(time * 6), .56), S(1 + .05 * sin(time * 6))), ball: () => T(c.x, .92 + .62 * up(time - t0, 1.1), .62), specs: () => chain(headM, T(0, .035, .565), RX(-.02)),
         };
         for (const k in props) { const pwv = propW[k]; if (pwv < .02) continue; const m = mul(where[k](), S(max(.001, pwv))); for (const p of props[k]) { if (p.alpha < 1) gl.depthMask(false); solid(p.b, mul(m, p.m), p.tint, p.gloss, p.glow, p.alpha); gl.depthMask(true); } }
@@ -596,8 +598,8 @@ void main(){if(uShadow>.5){float d=length(vP);float a=uAlpha*pow(max(0.,1.-d),1.
       gl.useProgram(pEye.p); gl.uniformMatrix4fv(pEye.u.uVP, false, VP); gl.uniform3fv(pEye.u.uEye, eye); const ch = PETS[char]; gl.uniform3fv(pEye.u.uIris, lin(ch.iris)); gl.uniform3fv(pEye.u.uIris2, lin(ch.iris2));
       let gx = c.gx, gy = c.gy; if (c.name === 'idle' || c.name === 'listen' || c.name === 'sit') { gx += gaze[0] * .5; gy += gaze[1] * .4; } if (pointer && time - pointerAt < 2.5) { gx = mix(gx, pointer[0], .8); gy = mix(gy, pointer[1], .8); }
       gx -= c.hy * .5; const op = clamp(c.eo * c.blink, 0, 1.12);
-      gl.uniform1f(pEye.u.uUp, op); gl.uniform1f(pEye.u.uLow, clamp(min(c.el, .35 + op * .8), 0, 1)); gl.uniform1f(pEye.u.uCurve, c.ec); gl.uniform1f(pEye.u.uSlant, c.es); gl.uniform1f(pEye.u.uPupil, c.pu + .03 * sin(time * .9));
-      for (const e of an.eyes) { const big = e.side < 0 ? 1 + .22 * (propW.lens || 0) : 1; gl.uniform1f(pEye.u.uSide, e.side); gl.uniform3fv(pEye.u.uGaze, norm([gx * .34 - e.side * .16, gy * .28, 1])); gl.uniform3fv(pEye.u.uLid, e.lid); gl.uniformMatrix4fv(pEye.u.uM, false, chain(headM, e.m, S(big * (1 + .05 * max(0, c.eo - 1) * 8)))); bind(gEye, 1); gl.drawElements(gl.TRIANGLES, gEye.n, gl.UNSIGNED_SHORT, 0); }
+      gl.uniform1f(pEye.u.uUp, op); gl.uniform1f(pEye.u.uLow, clamp(min(c.el, op * 1.7), 0, 1)); gl.uniform1f(pEye.u.uCurve, c.ec); gl.uniform1f(pEye.u.uSlant, c.es); gl.uniform1f(pEye.u.uPupil, c.pu + .03 * sin(time * .9));
+      for (const e of an.eyes) { const big = e.side < 0 ? 1 + .22 * (propW.lens || 0) : 1; gl.uniform1f(pEye.u.uSide, e.side); gl.uniform3fv(pEye.u.uGaze, norm([gx * .34 + e.side * -.07, gy * .28, 1])); gl.uniform3fv(pEye.u.uLid, e.lid); gl.uniformMatrix4fv(pEye.u.uM, false, chain(headM, e.m, S(big * (1 + .05 * max(0, c.eo - 1) * 8)))); bind(gEye, 1); gl.drawElements(gl.TRIANGLES, gEye.n, gl.UNSIGNED_SHORT, 0); }
       // fur: skins first (solid), then the hair layers from the back part to the front part
       gl.useProgram(pFur.p); const f = pFur.u; gl.uniformMatrix4fv(f.uVP, false, VP); gl.uniform3fv(f.uEye, eye); gl.uniform3f(f.uWind, spring.wx + .03 * sin(time * 1.7), -c.y * 0 - clamp((cur.y - (spring.wy || 0)) * 3, -.5, .5), 0); spring.wy = cur.y; gl.uniform1i(f.uTex, 0); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tFur);
       const list = Object.keys(an.parts).map((n) => { const p = at(M[n], cen[n] || [0, 0, 0]); return { n, p: an.parts[n], m: M[n], z: Math.hypot(p[0] - eye[0], p[1] - eye[1], p[2] - eye[2]) - (n === 'head' ? .22 : 0), occ: occFor(n) }; }).sort((a, b) => b.z - a.z);
@@ -655,6 +657,7 @@ void main(){if(uShadow>.5){float d=length(vP);float a=uAlpha*pow(max(0.,1.-d),1.
       stop() { queue = []; work = false; start('idle', 0); },
       /** Tap: the head → a pat, the tummy → a tickle, a paw → high five. x, y: -1..1 from the centre. */
       poke(x = 0, y = 0) { sqV += 2.2; if (work) return 'poke'; const a = y > .18 ? 'pat' : abs(x) > .34 ? 'highfive' : 'tickle'; queue = []; start(a, 2.6); return a; },
+      setFrame(f) { opts.frame = f; },
       setGaze(x, y) { gaze = [clamp(x, -1, 1), clamp(y, -1, 1)]; }, setLevel(v) { level = clamp(+v || 0, 0, 1); },
       setChar(id) { if (PETS[id]) { char = id; load(); sqV += 1.6; } }, setStyle(s) { style = s === 'plush' ? 'plush' : 'real'; load(); sqV += 1.6; },
       get action() { return action; }, get working() { return work; }, get char() { return char; }, get quality() { return quality; }, get shells() { return shells; },
@@ -666,5 +669,5 @@ void main(){if(uShadow>.5){float d=length(vP);float a=uAlpha*pow(max(0.,1.-d),1.
     return api;
   }
 
-  root.ZolaiPet3 = { mount, pets: Object.keys(PETS).map((id) => ({ id, name: PETS[id].name, kind: PETS[id].kind })), actions: Object.keys(ACT), loops: LOOPS, version: 3 };
+  root.ZolaiPet3 = { mount, pets: Object.keys(PETS).map((id) => ({ id, name: PETS[id].name, kind: PETS[id].kind })), actions: Object.keys(ACT), loops: LOOPS, version: 3, _fx: fxCanvas };
 })(typeof window !== 'undefined' ? window : globalThis);
