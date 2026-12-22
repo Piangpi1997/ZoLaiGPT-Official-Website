@@ -1,0 +1,2 @@
+const q=new URLSearchParams(location.search),w=+q.get('w')||412,h=+q.get('h')||900,s=+q.get('s')||.9,x=q.get('x')||'';
+for(const t of (q.get('t')||'all').split(',')){const d=document.createElement('div');d.style.cssText=`width:${w*s}px;height:${h*s}px`;const f=document.createElement('iframe');f.setAttribute('aria-hidden','true');f.src=`app?tool=${t}${x}`;f.style.cssText=`width:${w}px;height:${h}px;transform:scale(${s})`;d.append(f);document.body?document.body.append(d):addEventListener('DOMContentLoaded',()=>document.body.append(d))}

@@ -113,7 +113,7 @@ body:not(.has-pet) .empty{margin-block:auto}
 .sheet.plans-sheet::before{display:none}
 .grab{margin-top:12px}.sheet h3{font-weight:650;font-size:21px;margin-left:0}
 .pop,.model-menu{border-radius:24px}.pop button,.srow,.set-row{min-height:48px}
-.drawer-head{font-size:22px}.drawer-head b{font-weight:700;letter-spacing:-.02em}
+#dChar img{width:32px;height:32px;margin:0 -4px;border-radius:50%;background:linear-gradient(#a9d8f0,#fdf0dc 66%,#8cc474 66%);object-fit:cover;object-position:50% 20%}.drawer-head{font-size:22px}.drawer-head b{font-weight:700;letter-spacing:-.02em}
 .drawer .drawer-scroll .row-btn span{font-size:17px;font-weight:550}.chat-item.active{background:var(--soft);color:var(--onsoft)}
 .toast{background:var(--text);color:var(--bg);border-radius:18px;font-size:15px}
 

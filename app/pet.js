@@ -54,7 +54,7 @@ const ROOM = [
   [['Feelings', 'ခံစားချက်', 'Feelings'], [['love', 'Love', 'ချစ်ပြ', 'Kong it'], ['happy', 'Happy', 'ပျော်', 'Lungdam'], ['laugh', 'Laugh', 'ရယ်', 'Nui'], ['shy', 'Shy', 'ရှက်'], ['peek', 'Peekaboo', 'ပုန်းတမ်း'], ['proud', 'Proud', 'ဂုဏ်ယူ'], ['surprised', 'Surprised', 'အံ့ဩ'], ['cry', 'Cry', 'ငို', 'Kap'], ['angry', 'Angry', 'စိတ်ဆိုး', 'Heh']]],
   [['Every day', 'နေ့စဉ်', 'Every day'], [['eat', 'Eat', 'မုန့်စား', 'An ne'], ['sit', 'Sit', 'ထိုင်'], ['sleep', 'Sleep', 'အိပ်', 'Ihmu'], ['yawn', 'Yawn', 'သမ်း'], ['groom', 'Wash', 'သန့်ရှင်းရေး'], ['pray', 'Pray', 'ဆုတောင်း', 'Thungen'], ['bow', 'Bow', 'ဦးညွှတ်'], ['sing', 'Sing', 'သီချင်းဆို', 'La sa']]],
 ];
-const petName = (id) => { try { const n = JSON.parse(localStorage.getItem('zgapp-pet-name') || '""'); if (n) return n; } catch { /* none */ } return (PETS.find((p) => p[0] === id) || [, , 'Pet'])[2]; };
+export const petName = (id) => { try { const n = JSON.parse(localStorage.getItem('zgapp-pet-name') || '""'); if (n) return n; } catch { /* none */ } return (PETS.find((p) => p[0] === id) || [, , 'Pet'])[2]; };
 const names = () => [petName(get()), get()];
 const say3 = (t) => (t ? L3(t[0], t[1], t[2] || '') : '');
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

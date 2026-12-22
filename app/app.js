@@ -27,7 +27,7 @@ import { initTabs, renderTabbar, openMore, openCharacters, closeTabPages, curren
 import { mountCharacter } from './characters.js?v=122';
 import { track } from './toolkit.js?v=122';
 import { initGlass } from './glass.js?v=122';
-import { initPet, petAsk, petDone, petSpeak, petOrder, petChoice, PAW } from './pet.js?v=122';
+import { initPet, petAsk, petDone, petSpeak, petOrder, petChoice, petName, petPicture, PAW } from './pet.js?v=122';
 import { initBond, record as bondRecord } from './bond.js?v=122';
 import { tngButton } from './tng.js?v=122';
 import { initStudio, openInterpreter, openPodcast, openCanvas, openVideo, openMusic, openRumorCheck, openDocHelper, openFactCheck, openFamilyTree, openBibleClass, openDictionary, openAnalyze, openSermon, openElderLine } from './studio.js?v=122';
@@ -437,8 +437,9 @@ async function openPlansSheet() {
 function openSheet(content, cls = '') { $('#sheet').className = 'sheet ' + cls; $('#sheetBody').innerHTML = ''; $('#sheetBody').append(content); $('#sheetShade').hidden = false; requestAnimationFrame(() => $('#sheet').classList.add('open')); $('#sheet').scrollTop = 0; }
 function closeSheet() { $('#sheet').classList.remove('open'); $('#sheetShade').hidden = true; }
 $('#sheetShade').onclick = closeSheet;
+function drawerPet() { $('#dCharName').textContent = characterId() === 'photo' ? L3('My photo', 'ကိုယ့်ပုံ', 'Ka lim') : petName(petChoice()); $('#dChar img').src = petPicture(petChoice(), 'face'); }
 function openDrawer() {
-  { const ch = currentCharacter(); $('#dCharName').textContent = characterId() === 'photo' ? L3('My photo', 'ကိုယ့်ပုံ', 'Ka lim') : ch.name; mountCharacter($('#dChar canvas'), ch, { animate: false }); }
+  drawerPet();
   renderChatList(); input.blur(); $('#drawer').classList.add('open'); document.body.classList.add('menu-open'); }
 function closeDrawer() { $('#drawer').classList.remove('open'); document.body.classList.remove('menu-open'); }
 
@@ -1642,6 +1643,7 @@ function saveLive(turns, secs) {
   snack(L3(`Live call saved as a chat (${mins} min)`, `Live ပြောခဲ့တာကို chat အဖြစ် သိမ်းပြီ (${mins} မိနစ်)`, `Live houlimna chat in koih zo (${mins} min)`), L3('Open', 'ဖွင့်', 'Hong'), () => openChat(c.id));
 }
 $('#dHome').onclick = () => { closeDrawer(); closeTabPages(); closeView(); refreshTabbar(); };
+addEventListener('zg-pet', () => drawerPet()); drawerPet();
 $('#dChar').onclick = () => { closeDrawer(); closeView(); openCharacters(); };
 $('#dMore').onclick = () => { closeDrawer(); closeView(); openMore(); };
 $('#viewBack').onclick = closeView;
