@@ -3,12 +3,12 @@
 // ("ခုန်ပြီး ကပြ", "jump 3 times", "laam in": pet-brain.js, on this device, no AI credits),
 // acts out what you ask the AI, listens while you type and celebrates when the answer is done.
 // Tap it to play; tap its name for the pet room (choose, name, actions, bond, voice, hide).
-import { rowSheet, VOICES } from './more.js?v=123';
-import { bond, levelOf, xpFor, streakNow, openBond } from './bond.js?v=123';
+import { rowSheet, VOICES } from './more.js?v=124';
+import { bond, levelOf, xpFor, streakNow, openBond } from './bond.js?v=124';
 // The mood layer: the same file as Android's assets/pet/pet-mood.js (sets window.ZolaiPetMood).
-import './pet-mood.js?v=123';
+import './pet-mood.js?v=124';
 // What the words mean for the pet: the same file as Android's (sets window.ZolaiPetBrain).
-import './pet-brain.js?v=123';
+import './pet-brain.js?v=124';
 
 const KEY = 'zgapp-pet';
 const PETS = [['koko', '🧡', 'Koko'], ['zozo', '💜', 'Zozo'], ['mintu', '💚', 'Mintu'], ['sunny', '💛', 'Sunny'], ['rosy', '🩷', 'Rosy'], ['lavi', '🐰', 'Lavi'], ['bubu', '💙', 'Bubu'], ['pumpum', '❤️', 'Pumpum'], ['puffy', '🤍', 'Puffy']];
@@ -81,7 +81,7 @@ function glOk() { try { const c = document.createElement('canvas'); return !!(c.
 /** Loads the 3D engine once (also used by characters.js for Live). */
 export function petEngine() {
   if (window.ZolaiPet3) return Promise.resolve(window.ZolaiPet3);
-  if (!loading) loading = new Promise((ok, no) => { const s = document.createElement('script'); s.src = '/app/zolai-pet3.js?v=123'; s.onload = () => (window.ZolaiPet3 ? ok(window.ZolaiPet3) : no()); s.onerror = no; document.head.append(s); });
+  if (!loading) loading = new Promise((ok, no) => { const s = document.createElement('script'); s.src = '/app/zolai-pet3.js?v=124'; s.onload = () => (window.ZolaiPet3 ? ok(window.ZolaiPet3) : no()); s.onerror = no; document.head.append(s); });
   return loading;
 }
 // Pictures for phones without WebGL (and with less motion): the closest still for each action.
