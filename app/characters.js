@@ -1,6 +1,6 @@
 // Zolai GPT's companions: the same real little animals as the chat pet and Android.
 // Live, the drawer and the Characters page draw them through mountCharacter.
-import { petEngine, petKind, petPicture } from './pet.js?v=122';
+import { petEngine, petKind, petPicture } from './pet.js?v=123';
 export const CHARACTERS = [
   { id: 'koko', name: 'Koko', tag: 'Clever and cosy' },
   { id: 'pumpum', name: 'Pumpum', tag: 'Warm and cheerful' },
