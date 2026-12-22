@@ -29,8 +29,8 @@
     [/^\/bible\/books/, () => ({ books: BOOKS, versions: {} })],
     [/^\/bible\//, () => ({ verses: ['A kipat cil-in Pasian in vantung leh leitung a piangsak hi.', 'နမူနာ အခန်းငယ်။ ဒီ preview မှာ ကျမ်းစာအပြည့် မပါပါ။'], copyright: 'နမူနာ' })],
     [/^\/plugins/, () => ({ plugins: [
-      ['weather', 'Weather', 'မိုးလေဝသ', 'Everyday', '#2b66cc', 'W', 'live', true], ['crypto', 'Crypto prices', 'Coin ဈေး', 'Money', '#d9971c', 'C', 'live', true], ['maps', 'Maps', 'နေရာ ရှာ', 'Everyday', '#1e7d52', 'M', 'live', true], ['wiki', 'Encyclopedia', 'အသိပညာ', 'Study', '#5a5466', 'E', 'live', false, true],
-      ['hotel', 'Hotels', 'ဟိုတယ် ရှာ', 'Travel', '#c4302b', 'H', 'link', false, true], ['share', 'Share', 'စာ ပို့', 'Everyday', '#1e7d52', 'S', 'link'], ['gmail_account', 'Mail', 'ဖတ်ရုံသာ', 'Accounts', '#c4302b', 'M', 'account'], ['github_account', 'Code account', 'ဖတ်ရုံသာ', 'Accounts', '#17121f', 'G', 'account'],
+      ['weather', 'Weather', 'မိုးလေဝသ', 'Everyday', '#2b66cc', 'W', 'data', true], ['crypto', 'Crypto prices', 'Coin ဈေး', 'Money', '#d9971c', 'C', 'data', true], ['maps', 'Maps', 'နေရာ ရှာ', 'Everyday', '#1e7d52', 'M', 'data', true], ['wiki', 'Encyclopedia', 'အသိပညာ', 'Study', '#5a5466', 'E', 'data', false, true],
+      ['hotel', 'Hotels', 'ဟိုတယ် ရှာ', 'Travel', '#c4302b', 'H', 'app', false, true], ['share', 'Share', 'စာ ပို့', 'Everyday', '#1e7d52', 'S', 'app'], ['gmail_account', 'Mail', 'ဖတ်ရုံသာ', 'Accounts', '#c4302b', 'M', 'account'], ['github_account', 'Code account', 'ဖတ်ရုံသာ', 'Accounts', '#17121f', 'G', 'account'],
     ].map(([id, name, blurb, category, color, mark, kind, popular, isNew]) => ({ id, name, blurb, category, color, mark, kind, popular, isNew, ready: true })) })],
     [/^\/connect\/activity/, () => ({ items: [] })],
     [/^\/connect/, () => ({ providers: [{ id: 'google', connected: true, account: 'demo', plugins: ['gmail_account'], lastUsed: now - 36e5 }, { id: 'github', connected: false, plugins: ['github_account'] }] })],
