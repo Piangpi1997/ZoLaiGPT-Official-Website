@@ -353,7 +353,8 @@ void main(){if(uShadow>.5){float d=length(vP);float a=uAlpha*pow(max(0.,1.-d),1.
     const c = lin, P = {};
     const it = (g, m, tint, gloss = .3, glow = 0, alpha = 1) => ({ g, m, tint: Array.isArray(tint) ? tint : c(tint), gloss, glow, alpha });
     P.laptop = [it(box(8, .30, .013, .20, .012), T(0, 0, 0), '#c9ccd6', .6), it(box(8, .30, .195, .011, .011), chain(T(0, .185, .235), RX(.24)), '#d6d9e2', .65), it(ball(10, .035, .035, .006), chain(T(0, .195, .252), RX(.24)), '#8f7bff', .3, .8), it(box(6, .27, .165, .004, .004), chain(T(0, .188, .222), RX(.24)), '#a9c8ff', .1, .9)];
-    P.book = [it(box(8, .175, .225, .017, .014), chain(T(-.165, 0, 0), RY(.30)), '#7a2f3d', .35), it(box(8, .175, .225, .017, .014), chain(T(.165, 0, 0), RY(-.30)), '#7a2f3d', .35), it(box(8, .16, .208, .022, .01), chain(T(-.155, 0, -.028), RY(.30)), '#fff6e2', .05), it(box(8, .16, .208, .022, .01), chain(T(.155, 0, -.028), RY(-.30)), '#fff6e2', .05), it(box(4, .012, .085, .006, .005), chain(T(.165, .01, .021), RY(-.30)), '#f0c768', .9, .25), it(box(4, .048, .012, .006, .005), chain(T(.165, .04, .021), RY(-.30)), '#f0c768', .9, .25)];
+    P.book = [it(box(8, .175, .225, .017, .014), chain(T(-.165, 0, 0), RY(.30)), '#7a2f3d', .35), it(box(8, .175, .225, .017, .014), chain(T(.165, 0, 0), RY(-.30)), '#7a2f3d', .35), it(box(8, .16, .208, .022, .01), chain(T(-.155, 0, -.028), RY(.30)), '#fff6e2', .05), it(box(8, .16, .208, .022, .01), chain(T(.155, 0, -.028), RY(-.30)), '#fff6e2', .05)];
+    P.cross = [it(box(4, .012, .085, .006, .005), chain(T(.165, .01, .021), RY(-.30)), '#f0c768', .9, .25), it(box(4, .048, .012, .006, .005), chain(T(.165, .04, .021), RY(-.30)), '#f0c768', .9, .25)];
     P.lens = [it(torus(.135, .02), I(), '#e8b84a', .9), it(ball(12, .13, .13, .012), I(), '#dff1ff', 1, 0, .24), it(box(6, .021, .12, .021, .018), T(0, -.265, 0), '#6b3f2a', .5)];
     P.mic = [it(ball(12, .072), T(0, .15, 0), '#4b4f5c', .75), it(torus(.068, .012), chain(T(0, .105, 0), RX(PI / 2)), '#f0c768', .9), it(skin(10, (d) => [d[0] * .040 * (1 + .22 * d[1]), d[1] * .13, d[2] * .040 * (1 + .22 * d[1])]), T(0, -.02, 0), '#7c5cff', .6)];
     P.pencil = [it(skin(8, (d) => [d[0] * .019, clamp(d[1] * 1.4, -1, 1) * .15, d[2] * .019]), I(), '#ffc23d', .5), it(skin(8, (d) => [d[0] * .019 * max(.08, (d[1] + 1) / 2), d[1] * .035, d[2] * .019 * max(.08, (d[1] + 1) / 2)]), T(0, -.178, 0), '#f6dcb4', .1), it(ball(6, .019), T(0, .155, 0), '#f2828c', .2)];
@@ -368,7 +369,7 @@ void main(){if(uShadow>.5){float d=length(vP);float a=uAlpha*pow(max(0.,1.-d),1.
     return P;
   }
   // Which props go with which action, and where: 'hands' = in front of the chest, 'R' = in the right paw, 'face', 'side'.
-  const HOLD = { code: ['laptop', 'specs'], read: ['book'], bible: ['book'], search: ['lens'], sing: ['mic'], write: ['paper', 'pencil'], draw: ['easel', 'brush'], translate: ['globe'], eat: ['cookie'], love: ['heart'], play: ['ball'] };
+  const HOLD = { code: ['laptop', 'specs'], read: ['book'], bible: ['book', 'cross'], search: ['lens'], sing: ['mic'], write: ['paper', 'pencil'], draw: ['easel', 'brush'], translate: ['globe'], eat: ['cookie'], love: ['heart'], play: ['ball'] };
 
   // ---------- every behaviour, as a pose that changes with time ----------
   const REST = { x: 0, y: 0, yaw: 0, roll: 0, sq: 0, sit: 0, lie: 0, sp: 0, sr: 0, sw: 0, hx: 0, hy: 0, hz: 0, aS: 1, aLf: .12, aLo: .22, aRf: .12, aRo: .22, lL: 0, lR: 0, wag: .25, wf: 2.4, tu: 0, ear: 0, eo: .93, el: .96, ec: 0, es: 0, gx: 0, gy: 0, pu: .62, sm: .45, mo: 0, mw: 1, tg: 1, zoom: 0 };
@@ -589,7 +590,7 @@ void main(){if(uShadow>.5){float d=length(vP);float a=uAlpha*pow(max(0.,1.-d),1.
         gl.uniform4fv(pSolid.u.uOcc, occFor(''));
         const paw = (k, y = -.40) => chain(M[k], T(0, y, .05));
         const where = {
-          laptop: () => chain(rootM, T(0, .30, .72), RY(.0)), book: () => chain(spine, T(0, .40, .66), RX(-.22)), lens: () => chain(headM, T(-.245, -.015, .70), RX(.10), RZ(-.22), S(1.22)), mic: () => chain(headM, T(-.13, -.50, .70), RX(-.42), RZ(-.30), S(1.15)), paper: () => chain(spine, T(.03, .40, .62), RX(-.42)), pencil: () => chain(paw('armR'), RX(1.0), T(0, .02, .02), RZ(-.45)),
+          laptop: () => chain(rootM, T(0, .30, .72), RY(.0)), book: () => chain(spine, T(0, .40, .66), RX(-.22)), cross: () => chain(spine, T(0, .40, .66), RX(-.22)), lens: () => chain(headM, T(-.245, -.015, .70), RX(.10), RZ(-.22), S(1.22)), mic: () => chain(headM, T(-.13, -.50, .70), RX(-.42), RZ(-.30), S(1.15)), paper: () => chain(spine, T(.03, .40, .62), RX(-.42)), pencil: () => chain(paw('armR'), RX(1.0), T(0, .02, .02), RZ(-.45)),
           easel: () => chain(T(-.64, .84, .42), RY(.42)), brush: () => chain(paw('armR'), RX(-1.35), RZ(.3), T(0, -.12, 0)), globe: () => chain(spine, T(0, .52, .62), S(1.05), RY(time * 1.3)), cookie: () => chain(spine, T(0, .66 , .64), RX(-.1)), heart: () => chain(spine, T(0, .42 + .02 * sin(time * 6), .56), S(1 + .05 * sin(time * 6))), ball: () => T(c.x, .92 + .62 * up(time - t0, 1.1), .62), specs: () => chain(headM, T(0, .035, .565), RX(-.02)),
         };
         for (const k in props) { const pwv = propW[k]; if (pwv < .02) continue; const m = mul(where[k](), S(max(.001, pwv))); for (const p of props[k]) { if (p.alpha < 1) gl.depthMask(false); solid(p.b, mul(m, p.m), p.tint, p.gloss, p.glow, p.alpha); gl.depthMask(true); } }

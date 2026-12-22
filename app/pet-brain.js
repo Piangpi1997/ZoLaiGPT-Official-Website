@@ -1,4 +1,5 @@
 // The pet's ears: turns what you type (English, Burmese, Zomi) into things the pet does.
+// sure: true when the text is nothing but an order, so it does not need the AI at all.
 // Runs on the device only: no server, no AI credits. The SAME file is meant for web and Android.
 //
 //   ZolaiPetBrain.read('ခုန်ပြီး ၅ စက္ကန့် အိပ်') → { command: true, steps: [{ act: 'jump' }, { act: 'sleep', secs: 5 }] }
@@ -11,10 +12,10 @@
     ['stop', /\bstop( it)?\b|\benough\b|ရပ်(လိုက်|တော့|ပါ)?|တော်ပြီ|တော်တော့|\bkhawl in\b/],
     ['highfive', /high ?five|give me five|လက်ဝါး(ချင်း)?\s*ရိုက်|ဟိုင်း?ဖိုက်/],
     ['clap', /\bclap(ping)?\b|applau\w*|လက်ခုပ်(\s*တီး)?|khut beng/],
-    ['dance', /\bdanc\w+|ကခုန်|ကပြ|အက\s*ပြ|က\s*လိုက်|ကကွက်|\blaam( in)?\b/],
+    ['dance', /\bdanc\w+|ကခုန်|ကပြ(?!ီ)|အက\s*ပြ|က\s*လိုက်|ကကွက်|\blaam( in)?\b/],
     ['play', /play (with )?(a )?ball|\bplay with me\b|let'?s play|ကစား|ဘောလုံး|\bkimawl\b/],
-    ['jump', /\bjump\w*|\bhop\b|\bleap\b|ခုန်(ပြ|လိုက်|ပါ)?|\bdiang in\b/],
-    ['spin', /\bspin\w*|turn around|\btwirl\b|ချာချာ\s*လည်|လှည့်(ပြ|လိုက်|ပါ)?|ပတ်ချာ/],
+    ['jump', /\bjump\w*|\bhop\b|\bleap\b|ခုန်(ပြ(?!ီ)|လိုက်|ပါ)?|\bdiang in\b/],
+    ['spin', /\bspin\w*|turn around|\btwirl\b|ချာချာ\s*လည်|လှည့်(ပြ(?!ီ)|လိုက်|ပါ)?|ပတ်ချာ/],
     ['run', /\brun\b(?! (the|this|code|a |my))|\brunning\b|ပြေး|\btai in\b/],
     ['pray', /\bpray\w*|\bamen\b|ဆုတောင်း|အာမင်|\bthu ?ngen\b|\bthuum in\b/],
     ['bow', /\bbow\b|take a bow|ဦးညွှတ်|ဦးညွတ်|ဦးချ|အရိုအသေ/],
@@ -86,11 +87,24 @@
     return /(don'?t|do not|never|stop|no more)\s*(be |get )?$/.test(before) || /မ\s*$/.test(before) && /(နဲ့|နဲ|နှင့်|ပါနဲ့|တော့)/.test(after) || /^\s*(မ(နေ|လုပ်)(ပါ)?နဲ့)/.test(after) || /^\s*(နေ\s*)?kei in/.test(after);
   }
 
+  // What may stand around an order without making it a message for the AI ("ခုန်ပြီး ကပြပါဦး", "please jump 3 times now").
+  var FILL = /\d+|seconds?|secs?|minutes?|mins?|times?|twice|စက္ကန့်|မိနစ်|ခေါက်|ကြိမ်|ခါ|ပြီးတော့|ပြီးရင်|ပြီး|နောက်|တစ်|နှစ်|သုံး|လေး|ငါး|ခြောက်|ဆယ်|လုပ်|ပေး|ပြ(?!ီ)|လိုက်|ပါဦး|ပါ|ဦး|တော့|စမ်း|နော်|ကွာ|နေ|မ|နဲ့|နဲ|ရအောင်|ကြ|မယ်|ကို|အတူ|\b(kei in|in|leh|le|vei|a|an|the|to|for|me|us|my|your|please|now|then|and|again|more|just|can|you|could|don'?t|do|not|never|no|keep|forever|fast|slowly|pet|okay|ok|like|go|some|with|it|up|around|there|here|one|two|three|four|five|ten)\b/g;
+  /** True when the text is only an order ("jump", "Koko, dance"), so it need not go to the AI. */
+  function onlyOrder(t, hits, names) {
+    var out = '', at = 0;
+    hits.forEach(function (h) { out += t.slice(at, h.a) + ' '; at = h.b; });
+    out += t.slice(at);
+    (names || []).forEach(function (n) { if (n) out = out.split(String(n).toLowerCase()).join(' '); });
+    return !out.replace(FILL, ' ').replace(/[\s၊။,.!~…'"-]+/g, '');
+  }
+
   /** What the text means for the pet. names: what the pet is called ("Koko, dance"). */
   function read(text, names) {
     var t = plain(text), out = { command: false, work: false, stop: false, steps: [] };
     if (!t.trim()) return out;
     var called = (names || []).some(function (n) { return n && t.indexOf(String(n).toLowerCase()) >= 0; }) || /\bpet\b/.test(t);
+    // "Koko, hi" is read as "hi".
+    if (called) { (names || []).forEach(function (n) { if (n) t = t.split(String(n).toLowerCase()).join(' '); }); t = t.replace(/^[\s,၊]+/, ''); }
     var hits = find(DO, t), jobs = find(JOB, t).sort(function (x, y) { return rank(x.act) - rank(y.act); }), short = t.trim().length <= 60;
     var asks = ASK.test(t);
     // A question or a longer job goes to the AI; a short order, or one with the pet's name, is for the pet.
@@ -113,6 +127,9 @@
         if (prev && prev.act === step.act) { if (step.secs !== undefined) prev.secs = step.secs; if (step.times) prev.times = step.times; } else out.steps.push(step);
       });
       if (out.steps.length) out.stop = false; else if (!out.stop) out.command = false;
+      // Greetings and "good night" are for the AI too, unless the pet is called by name or asked to show it.
+      var social = hits.every(function (h) { return h.act === 'hello' || h.act === 'sleep'; }) && /^\s*(hi|hey|hello|good ?night|မင်္ဂလာ|ဟယ်လို|na ?dam)/.test(t);
+      out.sure = out.command && (called || !social) && onlyOrder(t, hits, names);
       return out;
     }
     if (jobs.length) { out.work = true; out.steps = [{ act: jobs[0].act }]; return out; }

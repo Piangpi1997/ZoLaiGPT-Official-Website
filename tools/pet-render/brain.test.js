@@ -1,4 +1,4 @@
-const test=require('node:test'),assert=require('assert');const B=require('../../app/renew/pet-brain.js');
+const test=require('node:test'),assert=require('assert');const B=require('../../app/pet-brain.js');
 const acts=(t,n)=>B.read(t,n).steps.map(s=>s.act).join(',');
 const C=[['ခုန်ပြ','jump'],['ကခုန်ပြပါ','dance'],['ခုန်ပြီး အိပ်','jump,sleep'],['jump then dance and sleep','jump,dance,sleep'],['ကခုန်ပြီးရင် လက်ခုပ်တီး၊ နောက် အိပ်','dance,clap,sleep'],['laam in','dance'],['diang in','jump'],['la sa in','sing'],['ihmu in','sleep'],['သီချင်းဆိုပြ','sing'],['လှည့်ပြ','spin'],['ကစားရအောင်','play'],['ဆုတောင်းပေးပါ','pray'],['high five','highfive'],['မုန့်စားမယ်','eat'],['လက်ပြပါ','hello'],['ငိုပြ','cry'],['ရယ်ပြ','laugh'],['ရှက်တယ်','shy'],['စိတ်ဆိုးပြ','angry'],['peekaboo','peek'],['Koko, run fast','run'],['i love you','love'],['mingalar','think'],['မင်္ဂလာပါ','hello']];
 for(const[t,e]of C)test('do: '+t,()=>assert.equal(acts(t,['Koko']),e));
@@ -7,3 +7,6 @@ test('not',()=>{for(const t of ['မခုန်နဲ့','don\'t jump','ရပ
 const J=[['write a Python calculator','code'],['How do I jump higher in basketball?','think'],['ယောဟန် ၃း၁၆ ရှင်းပြပါ','bible'],['ကြောင်ပုံလေး ဆွဲပေးပါ','draw'],['နေ့လယ်စာ ဘာစားရမလဲ?','think'],['ဒီစာကို မြန်မာလို ဘာသာပြန်ပေး','translate'],['ဒီနေ့ သတင်း ရှာပေး','search'],['write a letter to my boss saying I am happy to join','write'],['Bible lai siangtho sim in','bible'],['အိပ်မပျော်ရင် ဘယ်လို လုပ်ရမလဲ','think'],['Explain how rockets jump orbits','think']];
 for(const[t,e]of J)test('job: '+t,()=>{const r=B.read(t);assert.equal(r.command,false);assert.equal(r.work,true);assert.equal(r.steps[0].act,e);});
 test('fast',()=>{const n=Date.now();for(let i=0;i<2000;i++)B.read('ကခုန်ပြီးရင် လက်ခုပ်တီး၊ နောက် အိပ် '.repeat(10));assert(Date.now()-n<8000);});
+
+test('only an order (stays on the phone)',()=>{for(const t of ['ခုန်ပြ','ခုန်ပြီး ကပြ','၃ ခါ လှည့်','၅ စက္ကန့် အိပ်','သီချင်းဆိုပြ','laam in','jump 3 times then sleep','please dance','Koko, hi','stop','မခုန်နဲ့','ကစားရအောင်','diang kei in','လက်ပြပါ','high five'])assert.equal(B.read(t,['Koko']).sure,true,t);});
+test('goes to the AI as well',()=>{for(const t of ['ဒီနေ့ စိတ်ညစ်တယ်','အိပ်မပျော်ဘူး','ပျော်တယ်ကွာ ဒီနေ့ အလုပ်ရတယ်','hi','မင်္ဂလာပါ','good night','I am so sad today','ဗိုက်ဆာတယ် ဘာစားရမလဲ','ဆုတောင်းစာ ရေးပေး','I love my mother','write a song','အမေ ငိုနေတယ်'])assert.ok(!B.read(t,['Koko']).sure,t);});

@@ -2,6 +2,14 @@
 // News, Tasks), a Live orb, and the verse of the day (added by bibleday.js into the same grid).
 import { streak } from './bibleday.js?v=122';
 
+const ic = (d) => `<svg viewBox="0 0 24 24">${d}</svg>`;
+const IC = {
+  live: ic('<path d="M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4"/>'),
+  bible: ic('<path d="M3 5.5c3-1 6-1 9 1 3-2 6-2 9-1v13c-3-1-6-1-9 1-3-2-6-2-9-1z"/><path d="M12 6.5v13"/>'),
+  news: ic('<path d="M4 5h13v14H6a2 2 0 0 1-2-2z"/><path d="M17 9h3v8a2 2 0 0 1-2 2h-1M7.5 9h6M7.5 12.5h6M7.5 16h4"/>'),
+  tasks: ic('<circle cx="12" cy="13" r="7.5"/><path d="M12 9v4l2.5 2M9 3h6"/>'),
+};
+
 const GREET = [
   [5, ['Good night', 'ညချမ်းသာပါစေ', 'Zanin nuam ta'], '🌙'],
   [12, ['Good morning', 'မင်္ဂလာနံနက်ခင်းပါ', 'Zingsang nuam ta'], '☀️'],
@@ -28,10 +36,10 @@ export function homeWidgets(A, host, go) {
       <div class="hw-top"><b></b><small></small></div>
       <div class="hw-meta">${n > 0 ? `<span>🔥 ${n} ${A.esc(L('day streak', 'ရက် ဆက်တိုက်', 'ni zom'))}</span>` : ''}${left != null ? `<span>✦ ${left} credits</span>` : ''}</div>
       <div class="hw-acts">
-        <button type="button" data-go="live"><i>🎙</i><span>Live</span></button>
-        <button type="button" data-go="bible"><i>📖</i><span>${A.esc(L('Bible', 'သမ္မာကျမ်း', 'Lai Siangtho'))}</span></button>
-        <button type="button" data-go="news"><i>📰</i><span>${A.esc(L('News', 'သတင်း', 'Thuthak'))}</span></button>
-        <button type="button" data-go="tasks"><i>⏰</i><span>${A.esc(L('Tasks', 'Task များ', 'Nasep'))}</span></button>
+        <button type="button" data-go="live"><i>${IC.live}</i><span>Live</span></button>
+        <button type="button" data-go="bible"><i>${IC.bible}</i><span>${A.esc(L('Bible', 'သမ္မာကျမ်း', 'Lai Siangtho'))}</span></button>
+        <button type="button" data-go="news"><i>${IC.news}</i><span>${A.esc(L('News', 'သတင်း', 'Thuthak'))}</span></button>
+        <button type="button" data-go="tasks"><i>${IC.tasks}</i><span>${A.esc(L('Tasks', 'Task များ', 'Nasep'))}</span></button>
       </div>
     </section>
     <button type="button" class="hw-orb" data-go="live" aria-label="${A.esc(L('Start Live', 'Live စမယ်', 'Live kipan'))}"><i><b></b></i><span>Live</span></button>`;

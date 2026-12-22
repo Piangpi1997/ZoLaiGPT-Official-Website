@@ -26,7 +26,7 @@ import { openImageViewer } from './imgedit.js?v=122';
 import { initTabs, renderTabbar, openMore, openCharacters, closeTabPages, currentCharacter, characterId, setOwner, meAvatar, meHandle, meAvatarOn, HUB, openHub } from './tabs.js?v=122';
 import { mountCharacter } from './characters.js?v=122';
 import { initGlass } from './glass.js?v=122';
-import { initPet, petAsk, petDone, petSpeak } from './pet.js?v=122';
+import { initPet, petAsk, petDone, petSpeak, petOrder, petChoice, PAW } from './pet.js?v=122';
 import { initBond, record as bondRecord } from './bond.js?v=122';
 import { tngButton } from './tng.js?v=122';
 import { initStudio, openInterpreter, openPodcast, openCanvas, openVideo, openMusic, openRumorCheck, openDocHelper, openFactCheck, openFamilyTree, openBibleClass, openDictionary, openAnalyze, openSermon, openElderLine } from './studio.js?v=122';
@@ -146,7 +146,7 @@ function applyLang() {
   $('#input').placeholder = t('Ask Zolai GPT');
   $('#chatSearch').placeholder = t('Search for chats');
   document.querySelectorAll('[data-lang-row]').forEach(drawLangRow);
-  greet(); renderSuggest();
+  greet(); renderSuggest(); dispatchEvent(new Event('zg-pet-lang'));
 }
 function drawLangRow(row) {
   row.innerHTML = '';
@@ -753,9 +753,16 @@ const SUGGEST = [
   [I.boost, { en: 'Boost my day', my: 'ဒီနေ့ကို အားတက်စေ', zom: 'Tuni ka ni hoihsak in' }, { en: 'Give me a few ideas to boost my day today.', my: 'ဒီနေ့ကို ပိုကောင်းစေမယ့် အကြံလေးတွေ ပေးပါ။', zom: 'Tuni ka ni a hoih nadingin ngaihsutna tawmkha hong pia in.' }],
   [I.trip, { en: 'Plan a trip', my: 'ခရီးစဉ် စီစဉ်', zom: 'Khualzinna ngaihsun' }, { en: 'Help me plan a trip to ', my: 'ခရီးစဉ် စီစဉ်ပေးပါ: ', zom: 'Khualzin ding hong ngaihsun sak in: ' }],
 ];
+// Things to tell the pet (shown while it is on): done on this device, no credits.
+const PET_SUGGEST = [
+  [PAW, { en: 'Jump and dance', my: 'ခုန်ပြီး ကပြ', zom: 'Laam in' }],
+  [PAW, { en: 'High five', my: 'လက်ဝါးရိုက်', zom: 'Diang in' }],
+];
+addEventListener('zg-pet', () => setTimeout(renderSuggest));
 function renderSuggest() {
   const s = $('#suggest'); s.innerHTML = '';
-  for (const [icon, label, prompt] of SUGGEST) {
+  const pets = petChoice() === 'off' ? [] : PET_SUGGEST.map(([i, l]) => [i, l, l]);
+  for (const [icon, label, prompt] of [pets[0], ...SUGGEST, pets[1]].filter(Boolean)) {
     const b = el('button', null, `${icon}<span>${esc(label[lang] || label.en)}</span>`); b.type = 'button';
     b.onclick = () => {
       if (!prompt) { startImage(); return; }
@@ -1335,7 +1342,7 @@ $('#micBtn').onclick = async () => {
 const ctxOff = (k) => !!current?.opts?.off?.includes(k);
 function drawCtx() {
   let bar = document.getElementById('ctxbar');
-  if (!bar) { bar = el('div', 'ctxbar'); bar.id = 'ctxbar'; (document.querySelector('.pet-slot') || $('#scroll')).before(bar); }
+  if (!bar) { bar = el('div', 'ctxbar'); bar.id = 'ctxbar'; document.querySelector('.composer-wrap').prepend(bar); }
   if (!current?.messages.length) { bar.hidden = true; return; }
   const o = current.opts || {};
   const chips = [];
@@ -1422,6 +1429,8 @@ function buzz(pattern) { try { if (store.get('zgapp-haptics', true)) navigator.v
 function send(text) {
   text = String(text || '').trim();
   if ((!text && !pending.length && !docs.length) || controller) return;
+  // "Jump and dance": an order for the pet. It does it at once, on this device; the AI is not asked.
+  if (!pending.length && !docs.length && !imageMode && !researchMode && !agentMode && petOrder(text)) { if (input.value.trim() === text) { input.value = ''; input.style.height = 'auto'; updateSend(); } return; }
   // "@handle on a beach": your avatar photo goes with the prompt (as on Android).
   const myPic = meAvatar();
   const avatarRe = new RegExp(`(^|\\s)@(${meHandle().replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}|me)\\b`, 'i');
@@ -1653,7 +1662,7 @@ const helpers = {
   startGem: (g) => { closeView(); openChat(null, { name: g.name, tagline: g.tagline, instructions: g.instructions, color: g.color, emoji: g.emoji, voice: g.voice }); },
   setLang: (k) => { lang = k; store.set('zgapp-lang', k); applyLang(); }, applyLook, memoryChanged, memorySwitches, signOut: async () => { closeView(); await signOut(auth); },
 };
-initScreens(helpers); initMore(helpers); initGlass(); initPet({ L3 }); initBond({ ...helpers, L3, lang: () => lang, openDictionary: () => { closeTabPages(); openDictionary(); } });
+initScreens(helpers); initMore(helpers); initGlass(); initPet({ L3, openSheet, closeSheet }); initBond({ ...helpers, L3, lang: () => lang, openDictionary: () => { closeTabPages(); openDictionary(); } });
 initCode(helpers, { send: (q) => send(q) });
 initLiveCards({ ...helpers, lang: () => lang });
 initLearn({ ...helpers, lang: () => lang, closeSheet }, { private: () => !!activeTeam() || !!current?.project, language: () => AI_LANG[lang] });
