@@ -1,8 +1,0 @@
-<!doctype html><meta charset=utf-8><meta name=robots content=noindex><meta name=viewport content="width=device-width"><title>Pet lab</title>
-<style>body{margin:0;background:#efeaf6;font:12px system-ui;display:grid;gap:4px}.c{position:relative;background:linear-gradient(#f7f3fd,#e6dff3);border-radius:12px;overflow:hidden}.c b{position:absolute;left:8px;top:6px}#e{color:#b00;white-space:pre-wrap}</style><div id=e></div>
-<script src="/app/zolai-pet3.js?v=3"></script><script>
-const q=new URLSearchParams(location.search),list=(q.get('l')||'koko:real:idle,pumpum:real:idle,lavi:real:idle,bubu:real:idle,puffy:real:idle').split(','),n=+q.get('n')||3,h=+q.get('h')||400;
-document.body.style.gridTemplateColumns=`repeat(${n},1fr)`;document.getElementById('e').style.gridColumn='1/-1';
-if(q.get('fx')){const c=ZolaiPet3._fx();c.style.gridColumn='1/-1';document.body.append(c)}else for(const s of list){const[c,st,a,t]=s.split(':');const d=document.createElement('div');d.className='c';d.style.height=h+'px';d.innerHTML=`<b>${s}</b>`;document.body.append(d);
-try{const p=ZolaiPet3.mount(d,{char:c,style:st,quality:q.get('q')||'high',frame:q.get('f')||'full'});p.still(a,+t||1.2);}catch(x){document.getElementById('e').textContent+=s+' '+x.message+'\n'}}
-</script>
