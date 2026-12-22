@@ -444,6 +444,8 @@ export async function readSSE(res, on) {
 // BIBLE — Tedim (TB77, TDB), Myanmar Judson (BJB), KJV, plus downloadable open texts
 // =====================================================================
 const VERSIONS = ['TB77', 'TDB', 'BJB', 'KJV'];
+// The names the Judson Bible itself uses, for a share card with its text (the same list as Android's getMyanmarBookName).
+export const BJB_BOOKS = Object.fromEntries('GEN ကမ္ဘာဦး|EXO ထွက်မြောက်ရာ|LEV ဝတ်ပြုရာ|NUM တောလည်ရာ|DEU တရားဟောရာ|JOS ယောရှု|JDG တရားသူကြီး|RUT ရုသ|1SA ၁ ဓမ္မရာဇဝင်|2SA ၂ ဓမ္မရာဇဝင်|1KI ၃ ဓမ္မရာဇဝင်|2KI ၄ ဓမ္မရာဇဝင်|1CH ၁ ရာဇဝင်ချုပ်|2CH ၂ ရာဇဝင်ချုပ်|EZR ဧဇရ|NEH နေဟမိ|EST ဧသတာ|JOB ယောဘ|PSA ဆာလံ|PRO သုတ္တံ|ECC ဒေသနာ|SNG ရှောလမုန်သီချင်း|ISA ဟေရှာယ|JER ယေရမိ|LAM ယေရမိမြည်တမ်းစကား|EZK ယေဇကျေလ|DAN ဒံယေလ|HOS ဟောရှေ|JOL ယောလ|AMO အာမုတ်|OBA ဩဗဒိ|JON ယောန|MIC မိက္ခာ|NAM နာဟုံ|HAB ဟဗက္ကုတ်|ZEP ဇေဖနိ|HAG ဟဂ္ဂဲ|ZEC ဇာခရိ|MAL မာလခိ|MAT ရှင်မဿဲ|MRK ရှင်မာကု|LUK ရှင်လုကာ|JHN ရှင်ယောဟန်|ACT တမန်တော်|ROM ရောမ|1CO ၁ ကောရိန္သု|2CO ၂ ကောရိန္သု|GAL ဂလာတိ|EPH ဧဖက်|PHP ဖိလိပ္ပိ|COL ကောလောသဲ|1TH ၁ သက်သာလောနိတ်|2TH ၂ သက်သာလောနိတ်|1TI ၁ တိမောသေ|2TI ၂ တိမောသေ|TIT တိတု|PHM ဖိလေမုန်|HEB ဟေဗြဲ|JAS ရှင်ယာကုပ်|1PE ၁ ရှင်ပေတရု|2PE ၂ ရှင်ပေတရု|1JN ၁ ရှင်ယောဟန်|2JN ၂ ရှင်ယောဟန်|3JN ၃ ရှင်ယောဟန်|JUD ရှင်ယုဒ|REV ဗျာဒိတ်'.split('|').map((x) => [x.slice(0, 3), x.slice(4)]));
 let bookList = null, versionInfo = {};
 const bibleCache = new Map();
 const store = {
@@ -572,6 +574,8 @@ export function openBible() {
     $('.markv', body).textContent = L('Save', 'မှတ်မယ်', 'Khol');
     const name = (code) => { const b = bookList?.find((x) => x.code === code); return b ? (pos.v === 'TB77' || pos.v === 'TDB' ? b.zo : b.en) : code; };
     const ref = (i) => `${name(pos.b)} ${pos.c}:${i + 1}`;
+    // A card is read by others: its reference is in the language of the verse, with Burmese numbers in Burmese.
+    const cardRef = (i) => (pos.v === 'BJB' && BJB_BOOKS[pos.b] ? `${BJB_BOOKS[pos.b]} ${pos.c}:${i + 1}`.replace(/\d/g, (d) => String.fromCharCode(0x1040 + +d)) : ref(i));
     const vtext = (i) => verses.querySelector(`[data-n="${i}"] .vt`)?.textContent || '';
     $('.askv', body).onclick = () => { const t = vtext(picked); A.closeView(); A.ask(L(`Explain ${ref(picked)}: "${t}"`, `${ref(picked)} ကို ရှင်းပြပါ: "${t}"`, `${ref(picked)} hilhcian in: "${t}"`)); };
     $('.studyv', body).onclick = () => A.study?.(dlById(pos.v) ? 'KJV' : pos.v, pos.b, pos.c, picked + 1, `${ref(picked)} (${pos.v})`);
@@ -618,7 +622,7 @@ export function openBible() {
         if (k === 'save') { save(); A.toast(L('Saved', 'မှတ်ပြီးပါပြီ', 'Kikhol zo')); }
         if (k === 'note') { const n = prompt(L('Note for ', 'မှတ်စု: ', 'Note: ') + r); if (n) { save(n); A.toast(L('Note saved', 'မှတ်စု သိမ်းပြီးပါပြီ', 'Note kikhol zo')); } }
         if (k === 'copy') { try { await navigator.clipboard.writeText(`${t} — ${r} (${ver})`); A.toast(L('Copied', 'Copy ပြီးပါပြီ', 'Copy zo hi')); } catch {} }
-        if (k === 'card') setTimeout(() => openCard({ text: t, ref: r, ver }), 280);
+        if (k === 'card') setTimeout(() => openCard({ text: t, ref: cardRef(i), ver }), 280);
         if (k === 'share') { const text = `${t} — ${r} (${ver})`; try { if (navigator.share) await navigator.share({ text }); else { await navigator.clipboard.writeText(text); A.toast(L('Copied', 'Copy ပြီးပါပြီ', 'Copy zo hi')); } } catch {} }
         if (k === 'compare') { A.closeView(); A.ask(L(`Compare ${r} in different Bible versions: "${t}"`, `${r} ကို ကျမ်းစာ ဗားရှင်းအမျိုးမျိုးနဲ့ နှိုင်းယှဉ်ပြပါ: "${t}"`, `${r} Lai Siangtho version tuamtuam tawh teh in: "${t}"`)); }
         if (k === 'study') A.study?.(dlById(pos.v) ? 'KJV' : pos.v, pos.b, pos.c, i + 1, `${r} (${pos.v})`);
