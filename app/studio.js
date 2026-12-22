@@ -284,10 +284,10 @@ export function openCanvas(text = '', onSave = null) {
   openView('Canvas', (body) => {
     body.innerHTML = `<div class="page canvas ${kind}">
       <div class="cv-tools"><button data-a="undo" disabled>↶ ${A.esc(L('Undo', 'နောက်ပြန်', 'Kik'))}</button><button data-a="copy">${A.esc(L('Copy', 'ကူး', 'Copy'))}</button><button data-a="dl">${A.esc(L('Download', 'ဒေါင်းလုဒ်', 'Download'))}</button>${onSave ? `<button data-a="save">${A.esc(L('Save to chat', 'Chat ထဲ သိမ်း', 'Chat ah koih'))}</button>` : ''}
-        <select class="cv-kind"><option value="text">${A.esc(L('Document', 'စာရွက်', 'Laigelh'))}</option><option value="code">Code</option></select></div>
+        <select class="cv-kind"><option value="text">${A.esc(L('Document', 'စာရွက်', 'Laigelh'))}</option><option value="code">Code</option></select><button data-a="view" class="cv-view" aria-pressed="false">${A.esc(L('Preview', 'ပုံစံကြည့်', 'Preview'))}</button><span class="cv-count"></span></div>
       <div class="cv-quick">${(kind === 'code' ? [L('Add comments', 'Comment ထည့်', 'Comment behlap'), L('Find bugs and fix them', 'Bug ရှာပြင်', 'Bug zong in bawl'), L('Make it faster', 'ပိုမြန်အောင်', 'Manlang zaw in')] : [L('Make it shorter', 'ပိုတိုအောင်', 'Tomzaw in'), L('Make it more formal', 'ပိုတရားဝင်အောင်', 'Formal zaw in'), L('Fix grammar and spelling', 'သဒ္ဒါ ပြင်', 'Grammar bawl'), L('Translate to Burmese', 'မြန်မာလို ပြန်', 'Kawl in let')]).map((q) => `<button>${A.esc(q)}</button>`).join('')}</div>
-      <textarea class="cv-doc" spellcheck="${kind === 'text'}"></textarea>
-      <form class="cv-ask"><span class="cv-sel"></span><input placeholder="${A.esc(L('Ask for a change (select text to change only that part)', 'ပြင်ချင်တာ ပြောပါ (စာကို ရွေးရင် အဲ့အပိုင်းပဲ ပြင်မယ်)', 'Khel ding gen in (laigelh teel leh tua bek khel ding)'))}"><button aria-label="Send">➜</button></form></div>`;
+      <textarea class="cv-doc" spellcheck="${kind === 'text'}"></textarea><div class="cv-page md" hidden></div>
+      <form class="cv-ask"><span class="cv-sel"></span><input placeholder="${A.esc(L('Ask for a change (select text to change only that part)', 'ပြင်ချင်တာ ပြောပါ (စာကို ရွေးရင် အဲ့အပိုင်းပဲ ပြင်မယ်)', 'Khel ding gen in (laigelh teel leh tua bek khel ding)'))}"><button aria-label="Send"><svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></form></div>`;
     const w = $('.canvas', body), ta = $('.cv-doc', w), selInfo = $('.cv-sel', w);
     ta.value = doc; $('.cv-kind', w).value = kind;
     const history = [];
@@ -299,11 +299,22 @@ export function openCanvas(text = '', onSave = null) {
       selInfo.textContent = sel ? L(`${e - s} chars selected`, `စာလုံး ${e - s} ရွေးထား`, `${e - s} teel`) : '';
     };
     ['select', 'keyup', 'mouseup'].forEach((ev) => ta.addEventListener(ev, trackSel));
-    $('.cv-kind', w).onchange = (e) => { kind = e.target.value; w.className = "page canvas " + kind; ta.spellcheck = kind === 'text'; };
+    $('.cv-kind', w).onchange = (e) => { kind = e.target.value; w.className = "page canvas " + kind; ta.spellcheck = kind === 'text'; if (seen) preview(true); };
+    // The page as it will look: formatted text, or a web page that runs in a closed box.
+    const pageEl = $('.cv-page', w), count = $('.cv-count', w); let seen = false;
+    const tally = () => { const n = [...ta.value].length; count.textContent = n ? L(`${n.toLocaleString()} letters`, `စာလုံး ${n.toLocaleString()}`, `${n.toLocaleString()}`) : ''; };
+    const changed = () => { ta.dispatchEvent(new Event('input', { bubbles: true })); if (seen) preview(true); };
+    function preview(on) {
+      seen = on; $('.cv-view', w).setAttribute('aria-pressed', String(on)); pageEl.hidden = !on; ta.hidden = on; if (!on) return;
+      if (kind === 'code' && /<(!doctype|html|body|div|svg|script|style|h1|p)\b/i.test(ta.value)) { pageEl.innerHTML = '<iframe sandbox="allow-scripts" title="Preview"></iframe>'; pageEl.firstChild.srcdoc = ta.value; }
+      else pageEl.innerHTML = A.md(kind === 'code' ? '```\n' + ta.value + '\n```' : ta.value);
+    }
+    ta.addEventListener('input', tally); tally();
     const full = () => (kind === 'code' ? '```' + fence + '\n' + ta.value + '\n```' : ta.value);
     w.querySelector('.cv-tools').onclick = async (e) => {
       const a = e.target.closest('button')?.dataset.a; if (!a) return;
-      if (a === 'undo' && history.length) { ta.value = history.pop(); $('[data-a=undo]', w).disabled = !history.length; }
+      if (a === 'undo' && history.length) { ta.value = history.pop(); $('[data-a=undo]', w).disabled = !history.length; changed(); }
+      if (a === 'view') preview(!seen);
       if (a === 'copy') { await navigator.clipboard.writeText(ta.value).catch(() => {}); A.toast(L('Copied', 'ကူးပြီး', 'Copy zo')); }
       if (a === 'dl') download(new Blob([ta.value], { type: 'text/plain' }), kind === 'code' ? `canvas.${fence || 'txt'}` : 'canvas.md');
       if (a === 'save') { onSave(full()); A.toast(L('Saved to the chat', 'Chat ထဲ သိမ်းပြီး', 'Chat ah koih zo')); }
@@ -319,7 +330,7 @@ export function openCanvas(text = '', onSave = null) {
         remember();
         if (sel) { ta.value = ta.value.slice(0, sel.s) + out + ta.value.slice(sel.e); ta.setSelectionRange(sel.s, sel.s + out.length); }
         else ta.value = out;
-        trackSel();
+        trackSel(); changed();
       } catch { A.toast(L('No connection.', 'အင်တာနက် မရပါ။', 'Internet om lo hi.')); }
       finally { w.classList.remove('busy'); }
     }
@@ -335,26 +346,31 @@ export function openCanvas(text = '', onSave = null) {
 export function openVideo() {
   openView(L('Video', 'ဗီဒီယို', 'Video'), (body) => {
     body.innerHTML = `<div class="page studio vid">
-      <p class="muted">${A.esc(L('Describe a video, from 8 seconds up to 1 minute. Add a photo to bring it to life. Ultra plan.', 'စက္ကန့် ၈ ကနေ ၁ မိနစ်အထိ ဗီဒီယို ဖော်ပြပါ။ ပုံထည့်ရင် လှုပ်ရှားအောင် လုပ်ပေးမယ်။ Ultra plan လိုပါတယ်။', 'Second 8 pan minute 1 dong video gen in. Photo koih leh a kilawng ding hi. Ultra plan kisam hi.'))}</p>
-      <textarea class="vid-prompt" rows="4" placeholder="${A.esc(L('A drone flies over misty Chin hills at sunrise…', 'နေထွက်ချိန် မြူဆိုင်းနေတဲ့ ချင်းတောင်တန်းပေါ် drone ပျံ…', 'Ni suah hun in Chin mual tung ah drone leng…'))}"></textarea>
-      <div class="pod-row"><select class="vid-ratio"><option value="16:9">16:9</option><option value="9:16">9:16</option></select>
-        <select class="vid-len"><option value="8">8 s</option><option value="15">15 s</option><option value="30">30 s</option><option value="60">1 min</option></select>
-        <label class="btn vid-photo">${A.esc(L('Photo', 'ပုံ', 'Photo'))}<input type="file" accept="image/*" hidden></label><span class="vid-pname muted"></span>
-        <button class="btn dark vid-go">${A.esc(L('Make video', 'ဗီဒီယို ထုတ်', 'Video bawl'))}</button></div>
+      <div class="vf"><div class="vf-screen" data-r="16:9"><img alt="" hidden><svg viewBox="0 0 24 24"><path d="M9 6.5v11l9-5.5z"/></svg><span class="vf-t">0:08</span></div></div>
+      <textarea class="vid-prompt" rows="3" placeholder="${A.esc(L('A drone flies over misty Chin hills at sunrise…', 'နေထွက်ချိန် မြူဆိုင်းနေတဲ့ ချင်းတောင်တန်းပေါ် drone ပျံ…', 'Ni suah hun in Chin mual tung ah drone leng…'))}"></textarea>
+      <div class="t-opts">
+        <div class="t-opt"><span>${A.esc(L('Shape', 'ပုံစံ', 'Shape'))}</span><div class="t-seg vid-ratio" role="radiogroup"><button type="button" data-v="16:9" class="on" aria-label="16:9"><i style="width:26px;height:15px"></i>16:9</button><button type="button" data-v="9:16" aria-label="9:16"><i style="width:13px;height:22px"></i>9:16</button></div></div>
+        <div class="t-opt"><span>${A.esc(L('Length', 'အရှည်', 'A sawtna'))}</span><div class="t-seg vid-len" role="radiogroup"><button type="button" data-v="8" class="on">8 s</button><button type="button" data-v="15">15 s</button><button type="button" data-v="30">30 s</button><button type="button" data-v="60">1 min</button></div></div>
+        <label class="t-opt vid-photo"><span>${A.esc(L('First picture', 'ပထမဆုံး ပုံ', 'Photo'))}</span><b class="vid-pname">${A.esc(L('Add a photo', 'ပုံ ထည့်', 'Photo koih'))}</b><input type="file" accept="image/*" hidden></label>
+      </div>
+      <button class="btn dark wide vid-go">${A.esc(L('Make video', 'ဗီဒီယို ထုတ်', 'Video bawl'))}</button>
       <p class="muted vid-cost"></p><div class="vid-out"></div></div>`;
-    const w = $('.vid', body);
+    const w = $('.vid', body), screen = $('.vf-screen', w);
+    const val = (q) => $(q + ' .on', w).dataset.v;
+    // The screen on top takes the shape, the length and the first picture you choose.
+    segs(w, (seg) => { if (seg.classList.contains('vid-ratio')) screen.dataset.r = val('.vid-ratio'); else { $('.vf-t', w).textContent = mmss(val('.vid-len')); showCost(); } });
     // Credits for each length come from the server (8 s ≈ 2,667; 1 min ≈ 19,000).
     const showCost = () => {
-      const sec = $('.vid-len', w).value, cr = A.credits?.()?.videoCredits?.[sec];
+      const sec = val('.vid-len'), cr = A.credits?.()?.videoCredits?.[sec];
       const time = { 8: '1–3', 15: '3–6', 30: '6–12', 60: '12–25' }[sec];
-      $('.vid-cost', w).textContent = (cr ? L(`About ${Number(cr).toLocaleString()} credits`, `credits ${Number(cr).toLocaleString()} ခန့်`, `credits ${Number(cr).toLocaleString()} val`) + ' · ' : '') + L(`takes ${time} minutes`, `${time} မိနစ် ကြာမယ်`, `minute ${time} sawt ding`);
+      $('.vid-cost', w).textContent = 'Ultra plan · ' + (cr ? L(`About ${Number(cr).toLocaleString()} credits`, `credits ${Number(cr).toLocaleString()} ခန့်`, `credits ${Number(cr).toLocaleString()} val`) + ' · ' : '') + L(`takes ${time} minutes`, `${time} မိနစ် ကြာမယ်`, `minute ${time} sawt ding`);
     };
-    $('.vid-len', w).onchange = showCost; showCost();
+    showCost();
     let photo = null, ctrl = null, tick = null;
     $('.vid-photo input', w).onchange = async (e) => {
       const f = e.target.files[0]; if (!f) return;
       const data = await new Promise((ok) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.readAsDataURL(f); });
-      photo = { mimeType: f.type || 'image/jpeg', data }; $('.vid-pname', w).textContent = f.name;
+      photo = { mimeType: f.type || 'image/jpeg', data }; $('.vid-pname', w).textContent = f.name; const im = $('.vf-screen img', w); im.src = `data:${photo.mimeType};base64,${data}`; im.hidden = false;
     };
     $('.vid-go', w).onclick = async () => {
       const prompt = $('.vid-prompt', w).value.trim();
@@ -365,7 +381,7 @@ export function openVideo() {
       tick = setInterval(() => { const s = Math.round((Date.now() - t0) / 1000); const t = $('.vid-time', out); if (t) t.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; }, 1000);
       ctrl = new AbortController();
       try {
-        const r = await A.api('/studio/video', { ...json({ prompt, image: photo, aspectRatio: $('.vid-ratio', w).value, seconds: Number($('.vid-len', w).value) }), signal: ctrl.signal });
+        const r = await A.api('/studio/video', { ...json({ prompt, image: photo, aspectRatio: val('.vid-ratio'), seconds: Number(val('.vid-len')) }), signal: ctrl.signal });
         if (!r.ok) { const m = await problem(r); out.innerHTML = m ? `<p class="err">${A.esc(m)}</p>` : ''; return; }
         await readSSE(r, (ev, d) => {
           if (ev === 'video') {
@@ -388,21 +404,24 @@ export function openVideo() {
 // =====================================================================
 const MUS_LENS = [[30, '30 s'], [60, '1 min'], [120, '2 min'], [180, '3 min'], [300, '5 min']];
 const MUS_WAIT = { 30: '1', 60: '1–2', 120: '1–3', 180: '2–4', 300: '2–5' };
+/** Segmented choices (.t-seg): one is always on. */
+function segs(w, on) {
+  w.querySelectorAll('.t-seg:not(.mus-lens)').forEach((seg) => { seg.onclick = (e) => { const b = e.target.closest('button'); if (!b) return; seg.querySelectorAll('button').forEach((x) => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', String(x === b)); }); try { navigator.vibrate?.(6); } catch { /* no */ } on(seg); }; });
+}
 const mmss = (s) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}`;
 
 export function openMusic() {
   openView(L('Music', 'သီချင်း', 'La'), (body) => {
     body.innerHTML = `<div class="page studio mus">
-      <p class="muted">${A.esc(L('Describe the music, or tap ✨ Plan for a full song plan (title, tempo, key, instruments, timed parts and lyrics) and new ideas. 30 seconds on paid plans; 1 to 5 minutes on Pro and Ultra.', 'သီချင်းကို ဖော်ပြပါ၊ ဒါမှမဟုတ် ✨ Plan ကိုနှိပ်ပြီး သီချင်း plan (ခေါင်းစဉ်၊ tempo၊ key၊ တူရိယာ၊ အချိန်နဲ့ အပိုင်းတွေ၊ စာသား) နဲ့ idea အသစ်တွေ ယူပါ။ စက္ကန့် ၃၀ က ငွေပေး plan၊ ၁ မိနစ်ကနေ ၅ မိနစ်ထိ Pro / Ultra။', 'La gen in, ahih kei leh ✨ Plan ah nek in: la plan (min, tempo, key, tumging, hun tawh a tawmte, kammal) le ngaihsutna thak. Second 30 pen plan ah; minute 1 panin 5 dong Pro / Ultra.'))}</p>
+      <div class="mw" aria-hidden="true">${Array.from({ length: 48 }, (_, i) => `<i style="--h:${(28 + 62 * Math.abs(Math.sin(i * .55) * Math.cos(i * .21 + .6))).toFixed(0)}%;--d:${(i % 7) * -.17}s"></i>`).join('')}<b class="mw-t">0:30</b></div>
       <textarea class="mus-prompt" rows="3" placeholder="${A.esc(L('A warm acoustic worship song about the Chin hills at sunrise…', 'နေထွက်ချိန် ချင်းတောင်တန်းအကြောင်း နွေးထွေးတဲ့ acoustic သီချင်း…', 'Ni suah hun Chin mual tung tawh kisai la nuam…'))}"></textarea>
-      <textarea class="mus-lyrics" rows="3" placeholder="${A.esc(L('Your own lyrics (optional)', 'ကိုယ်ပိုင် သီချင်းစာသား (မထည့်လည်း ရ)', 'Na la kammal (deih leh)'))}"></textarea>
-      <div class="mus-lens" role="radiogroup">${MUS_LENS.map(([n, t]) => `<button class="chip-btn${n === 30 ? ' on' : ''}" data-s="${n}" role="radio" aria-checked="${n === 30}">${t}</button>`).join('')}</div>
-      <div class="pod-row">
-        <label class="mus-inst"><input type="checkbox"> ${A.esc(L('Instrumental', 'တူရိယာသက်သက်', 'Tumging bek'))}</label>
-        <span class="mus-cost muted"></span></div>
-      <div class="pod-row">
-        <button class="btn mus-plan">✨ ${A.esc(L('Plan', 'Plan ဆွဲ', 'Plan'))}</button>
-        <button class="btn dark mus-go">${A.esc(L('Make music', 'သီချင်း ဖန်တီး', 'La bawl'))}</button></div>
+      <div class="t-opts">
+        <div class="t-opt"><span>${A.esc(L('Length', 'အရှည်', 'A sawtna'))}</span><div class="t-seg mus-lens" role="radiogroup">${MUS_LENS.map(([n, t]) => `<button type="button" class="${n === 30 ? 'on' : ''}" data-s="${n}" role="radio" aria-checked="${n === 30}">${t}</button>`).join('')}</div></div>
+        <label class="t-opt mus-inst"><span>${A.esc(L('Instrumental', 'တူရိယာသက်သက်', 'Tumging bek'))}</span><input type="checkbox" class="t-sw"></label>
+      </div>
+      <textarea class="mus-lyrics" rows="2" placeholder="${A.esc(L('Your own lyrics (optional)', 'ကိုယ်ပိုင် သီချင်းစာသား (မထည့်လည်း ရ)', 'Na la kammal (deih leh)'))}"></textarea>
+      <div class="t-go"><button class="btn glass mus-plan">${A.esc(L('Plan', 'Plan ဆွဲ', 'Plan'))}</button><button class="btn dark mus-go">${A.esc(L('Make music', 'သီချင်း ဖန်တီး', 'La bawl'))}</button></div>
+      <p class="muted mus-cost"></p>
       <div class="mus-spec"></div>
       <div class="mus-out"></div></div>`;
     const w = $('.mus', body);
@@ -414,7 +433,8 @@ export function openMusic() {
     w.querySelectorAll('.mus-lens button').forEach((b) => b.onclick = () => {
       seconds = Number(b.dataset.s);
       w.querySelectorAll('.mus-lens button').forEach((x) => { x.classList.toggle('on', x === b); x.setAttribute('aria-checked', String(x === b)); });
-      if (spec) { spec = null; $('.mus-spec', w).innerHTML = `<p class="muted">${A.esc(L('Length changed: tap ✨ Plan again for a new plan.', 'အရှည် ပြောင်းသွားလို့ ✨ Plan ကို ပြန်နှိပ်ပါ။', 'A sauh a kikhel: ✨ Plan nek kik in.'))}</p>`; }
+      $('.mw-t', w).textContent = mmss(seconds);
+      if (spec) { spec = null; $('.mus-spec', w).innerHTML = `<p class="muted">${A.esc(L('Length changed: tap Plan again for a new plan.', 'အရှည် ပြောင်းသွားလို့ Plan ကို ပြန်နှိပ်ပါ။', 'A sauh a kikhel: Plan nek kik in.'))}</p>`; }
       cost();
     });
     cost();

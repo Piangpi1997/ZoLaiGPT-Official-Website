@@ -10,6 +10,7 @@ import { openPeople } from './people.js?v=122';
 import { recordRead, streak, chaptersRead, openReadingPlans } from './bibleday.js?v=122';
 import { byId as characterById, mountCharacter } from './characters.js?v=122';
 import { petPicture, petChoice } from './pet.js?v=122';
+import { dress } from './toolkit.js?v=122';
 export function initFeatures(helpers) { A = helpers; }
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -25,7 +26,7 @@ export function openView(title, render, cls = '') {
   closeView();
   const v = $('#view');
   v.className = 'view ' + cls; openView.tool = tool;
-  if (tool) { v.dataset.tool = tool.id; v.dataset.fam = tool.colour; v.style.setProperty('--c', `var(--w-${tool.colour})`); } else { delete v.dataset.tool; delete v.dataset.fam; v.style.removeProperty('--c'); }
+  if (tool) { v.dataset.tool = tool.id; v.dataset.act = tool.act; v.dataset.fam = tool.colour; v.style.setProperty('--c', `var(--w-${tool.colour})`); } else { delete v.dataset.tool; delete v.dataset.act; delete v.dataset.fam; v.style.removeProperty('--c'); }
   const mark = $('#viewMark'); if (mark) mark.innerHTML = tool ? tool.icon : '';
   const pet = $('#viewPet'); if (pet) { pet.hidden = !document.body.classList.contains('has-pet'); pet.querySelector('img').src = petPicture(petChoice(), (tool && tool.act) || 'face'); pet.classList.toggle('full', !!tool); }
   $('#viewTitle').textContent = title;
@@ -33,6 +34,7 @@ export function openView(title, render, cls = '') {
   const extra = $('#viewHeadExtra'); if (extra) extra.replaceChildren();
   v.hidden = false;
   onClose = render(body) || null;
+  dress(body, tool);
 }
 export function closeView() {
   if (onClose) { try { onClose(); } catch {} onClose = null; }

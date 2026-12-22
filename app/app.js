@@ -25,6 +25,7 @@ import { initMore, openProfile, openGems, openAttach, popMenu, rowSheet, gemAvat
 import { openImageViewer } from './imgedit.js?v=122';
 import { initTabs, renderTabbar, openMore, openCharacters, closeTabPages, currentCharacter, characterId, setOwner, meAvatar, meHandle, meAvatarOn, HUB, openHub } from './tabs.js?v=122';
 import { mountCharacter } from './characters.js?v=122';
+import { track } from './toolkit.js?v=122';
 import { initGlass } from './glass.js?v=122';
 import { initPet, petAsk, petDone, petSpeak, petOrder, petChoice, PAW } from './pet.js?v=122';
 import { initBond, record as bondRecord } from './bond.js?v=122';
@@ -311,7 +312,8 @@ const ENGINES = [
 ];
 const engine = () => { const e = store.get('zgapp-engine', ''); return ENGINES.some((x) => x.id === e) ? e : ''; };
 function setModelLabel() { $('#modelName').textContent = MODELS.find((m) => m.id === mode)?.name || 'Auto'; }
-async function api(path, opts = {}) {
+async function api(path, opts = {}) { return track(path, opts.method, request(path, opts)); }
+async function request(path, opts = {}) {
   const go = async (force) => fetch('/api' + path, { ...opts, headers: { ...(opts.headers || {}), authorization: 'Bearer ' + (await token(force)) } });
   let res = await go(false);
   if (res.status === 401) res = await go(true);
