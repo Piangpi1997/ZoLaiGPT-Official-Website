@@ -9,6 +9,7 @@ import { openHarmony } from './harmony.js?v=122';
 import { openPeople } from './people.js?v=122';
 import { recordRead, streak, chaptersRead, openReadingPlans } from './bibleday.js?v=122';
 import { byId as characterById, mountCharacter } from './characters.js?v=122';
+import { petPicture, petChoice } from './pet.js?v=122';
 export function initFeatures(helpers) { A = helpers; }
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -16,11 +17,17 @@ const LANG_CODE = { en: 'en', my: 'my', zom: 'ctd' };
 const L = (en, my, zom) => ({ en, my, zom })[A.lang()] || en;
 
 // ---------- Full-screen view ----------
-let onClose = null;
+let onClose = null, nextTool = null;
+/** The tool about to open (from the Tools page): its icon, family colour and what the pet does there. */
+export function setNextTool(t) { nextTool = t; }
 export function openView(title, render, cls = '') {
+  const tool = nextTool || (document.getElementById('view').hidden ? null : openView.tool); nextTool = null;
   closeView();
   const v = $('#view');
-  v.className = 'view ' + cls;
+  v.className = 'view ' + cls; openView.tool = tool;
+  if (tool) { v.dataset.tool = tool.id; v.dataset.fam = tool.colour; v.style.setProperty('--c', `var(--w-${tool.colour})`); } else { delete v.dataset.tool; delete v.dataset.fam; v.style.removeProperty('--c'); }
+  const mark = $('#viewMark'); if (mark) mark.innerHTML = tool ? tool.icon : '';
+  const pet = $('#viewPet'); if (pet) { pet.hidden = !document.body.classList.contains('has-pet'); pet.querySelector('img').src = petPicture(petChoice(), (tool && tool.act) || 'face'); pet.classList.toggle('full', !!tool); }
   $('#viewTitle').textContent = title;
   const body = $('#viewBody'); body.innerHTML = ''; body.onclick = null; body.scrollTop = 0;
   const extra = $('#viewHeadExtra'); if (extra) extra.replaceChildren();

@@ -104,8 +104,13 @@ export function openHub(id) {
     interpreter: () => H.openInterpreter(), rumor: () => H.openRumorCheck(), analyze: () => H.openAnalyze(), document: () => H.openDocHelper(), khang: () => H.openFamilyTree(), notebook: () => H.openNotebook(), dict: () => H.openDictionary(), memory: () => H.openAskChats(), bibleclass: () => H.openBibleClass(), sermon: () => H.openSermon(), podcast: () => H.openPodcast(), canvas: () => H.openCanvas(), video: () => H.openVideo(), plugins: () => H.openPlugins(), agent: () => H.startAgent(), knowledge: () => H.openKnowledge(), music: () => H.openMusic(),
     store: () => H.openGemStore(), teams: () => H.openTeams(), computer: () => H.openComputer(), telegram: () => H.openTelegram(), elder: () => H.openElderLine(), mcp: () => H.openMcp(), admin: () => H.openAdmin(),
   }[id];
+  const h = HUB.find((x) => x.id === id), g = HUB_GROUPS.find((x) => x[1].includes(id));
+  H.setNextTool?.(h && g ? { id, icon: h.icon, colour: g[2], act: PET_ACT[id] || 'idle' } : null);
   if (run) run();
+  H.setNextTool?.(null);
 }
+/** What the pet does at the top of each tool. */
+const PET_ACT = { library: 'love', video: 'dance', music: 'sing', canvas: 'read', podcast: 'sing', projects: 'read', research: 'read', memory: 'read', agent: 'code', discover: 'read', analyze: 'read', rumor: 'read', document: 'read', knowledge: 'read', interpreter: 'sing', computer: 'code', pdf: 'read', plugins: 'code', mcp: 'code', telegram: 'sing', elder: 'love', teams: 'dance', offline: 'sleep', village: 'dance', gems: 'jump', store: 'jump', notebook: 'read', bible: 'bible', bibleclass: 'bible', sermon: 'sing', khang: 'love', coding: 'code', dict: 'read', teach: 'jump', plans: 'jump' };
 
 function page(selected, build) {
   closePages();

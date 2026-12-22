@@ -7,7 +7,7 @@ import {
   getAuth, onAuthStateChanged, signInWithEmailAndPassword, signInWithPopup,
   GoogleAuthProvider, signOut, sendEmailVerification, reload,
 } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
-import { initFeatures, openLive, openBible, openPdf, closeView, openView, readSSE } from './features.js?v=122';
+import { initFeatures, openLive, openBible, openPdf, closeView, openView, readSSE, setNextTool } from './features.js?v=122';
 import { initScreens, openDiscover, openPlansScreen, prefetchNews } from './screens.js?v=122';
 import { protectMath, restoreMath, renderMath } from './math.js?v=122';
 import { initCode, codeCards } from './code.js?v=122';
@@ -1724,7 +1724,7 @@ initLibrary({
   openChat: (id) => { closeTabPages(); openChat(id); }, startImage: () => { closeTabPages(); openChat(null); startImage(); },
   startProject: (gem) => { closeTabPages(); closeView(); openChat(null, gem); input.focus(); },
 });
-initTabs({
+initTabs({ setNextTool,
   lang: () => lang, esc, toast, user: () => user,
   useAvatar: (draft) => { closeTabPages(); closeView(); openChat(null); startImage(); input.value = draft; input.dispatchEvent(new Event('input')); input.focus(); }, closeDrawer, refreshTabbar, openTasks: () => { closeTabPages(); openTasks(); }, startResearch,
   openInterpreter: () => { closeTabPages(); openInterpreter(); }, openRumorCheck: () => { closeTabPages(); openRumorCheck(); }, openAnalyze: () => { closeTabPages(); openAnalyze(); }, openDocHelper: () => { closeTabPages(); openDocHelper(); }, openFamilyTree: () => { closeTabPages(); openFamilyTree(); }, openBibleClass: () => { closeTabPages(); openBibleClass(); }, openSermon: () => { closeTabPages(); openSermon(); }, openElderLine: () => { closeTabPages(); openElderLine(); }, openOffline: () => { closeTabPages(); openOffline(); }, openVillage: () => { closeTabPages(); openVillage(); }, openNotebook: () => { closeTabPages(); openNotebook(); }, openDictionary: () => { closeTabPages(); openDictionary(); }, openAskChats: () => { closeTabPages(); openAskChats(); }, openPodcast: () => { closeTabPages(); openPodcast(); }, openCanvas: () => { closeTabPages(); openCanvas(''); }, openVideo: () => { closeTabPages(); openVideo(); }, openPlugins: () => { closeTabPages(); openPlugins(); }, startAgent, openKnowledge: () => { closeTabPages(); openKnowledge(readDoc); }, openMusic: () => { closeTabPages(); openMusic(); },
