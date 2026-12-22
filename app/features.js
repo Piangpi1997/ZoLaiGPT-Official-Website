@@ -118,7 +118,7 @@ class Live {
       if (this.ticks) this.ticks.forEach((t, i) => { const v = this.paused ? 0 : this.state === 'speaking' ? talk : this.level; t.style.height = (5 + 15 * v * Math.abs(Math.sin(clock * 7 + i * 0.9))) + 'px'; });
       // Your companion from the character tab: a Zolai GPT character or your photo (else the classic orb).
       if (character || photo) {
-        const expr = { start: 'happy', listening: 'listen', hearing: 'listen', thinking: 'think', speaking: 'talk', paused: 'sleepy', sad: 'sad', curious: 'listen' }[mood] || 'idle';
+        const expr = { start: 'idle', listening: 'listen', hearing: 'listen', thinking: 'think', speaking: 'talk', paused: 'sleepy', sad: 'sad', curious: 'listen' }[mood] || 'idle';
         if (character) {
           // The live 3D pet: listens, thinks and moves its mouth with the voice.
           if (!this.pet3d) this.pet3d = mountCharacter(cv, character, { animate: true, expr: 'happy' });
@@ -163,7 +163,7 @@ class Live {
   setState(s) {
     if (s !== 'paused') this.state = s;
     const label = {
-      start: L('Tap the circle to start talking', 'စကားပြောရန် စက်ဝိုင်းကို နှိပ်ပါ', 'Houlim ding in a kual nuai in'),
+      start: L('Tap your friend to start talking', 'စကားပြောဖို့ Pet ကို နှိပ်ပါ', 'Houlim ding in nuai in'),
       listening: L('Listening…', 'နားထောင်နေတယ်…', 'Ngai lai…'), hearing: L('Listening…', 'နားထောင်နေတယ်…', 'Ngai lai…'),
       thinking: L('Thinking…', 'စဉ်းစားနေတယ်…', 'Ngaihsun lai…'), speaking: L('Speaking — just talk to interrupt', 'ပြောနေတယ် — ကြားဖြတ်ပြောလို့ရ', 'Gen lai — gen in a tawp ding'),
       paused: L('Paused', 'ခဏရပ်ထား', 'Tawp kawm'), idle: '',
