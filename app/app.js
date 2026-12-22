@@ -29,6 +29,7 @@ import { track } from './toolkit.js?v=126';
 import { initGlass } from './glass.js?v=126';
 import { initPet, petAsk, petDone, petSpeak, petOrder, petChoice, petName, petPicture, PAW } from './pet.js?v=126';
 import { initBond, record as bondRecord } from './bond.js?v=126';
+import { initCard } from './card.js?v=126';
 import { tngButton } from './tng.js?v=126';
 import { initStudio, openInterpreter, openPodcast, openCanvas, openVideo, openMusic, openRumorCheck, openDocHelper, openFactCheck, openFamilyTree, openBibleClass, openDictionary, openAnalyze, openSermon, openElderLine } from './studio.js?v=126';
 import { initPlugins, openPlugins, enabledPlugins, afterConnect } from './plugins.js?v=126';
@@ -1666,7 +1667,7 @@ const helpers = {
   startGem: (g) => { closeView(); openChat(null, { name: g.name, tagline: g.tagline, instructions: g.instructions, color: g.color, emoji: g.emoji, voice: g.voice }); },
   setLang: (k) => { lang = k; store.set('zgapp-lang', k); applyLang(); }, applyLook, memoryChanged, memorySwitches, signOut: async () => { closeView(); await signOut(auth); },
 };
-initScreens(helpers); initMore(helpers); initGlass(); initPet({ L3, openSheet, closeSheet }); initBond({ ...helpers, L3, lang: () => lang, openDictionary: () => { closeTabPages(); openDictionary(); } });
+initScreens(helpers); initMore(helpers); initGlass(); initPet({ L3, openSheet, closeSheet }); initCard({ L3, openSheet, closeSheet, toast }); initBond({ ...helpers, L3, lang: () => lang, openDictionary: () => { closeTabPages(); openDictionary(); } });
 initCode(helpers, { send: (q) => send(q) });
 initLiveCards({ ...helpers, lang: () => lang });
 initLearn({ ...helpers, lang: () => lang, closeSheet }, { private: () => !!activeTeam() || !!current?.project, language: () => AI_LANG[lang] });

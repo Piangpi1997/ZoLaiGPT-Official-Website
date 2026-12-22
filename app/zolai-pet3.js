@@ -550,7 +550,7 @@ void main(){if(uShadow>.5){float d=length(vP);float a=uAlpha*pow(max(0.,1.-d),1.
       cam.d = cam.d ? cam.d + (td - cam.d) * .12 : td; cam.y = cam.y ? cam.y + (ty - cam.y) * .12 : ty;
       // the whole pet, long fur and all, always fits its window, across and (close up) from ears to toes
       const wide = (HEAD[0] + .30 * PETS[char].hair) * sz + .05 + .16 * max(0, c.aS - 1) + .10 * abs(c.hz) + abs(c.x) + .12 * holding + .30 * max(0, c.y) + (PETS[char].top === 'long' ? .22 * max(0, -c.ear) + .10 * c.lie : 0); cam.w = cam.w ? cam.w + (wide - cam.w) * .12 : wide; cam.h = cam.h ? cam.h + (high - cam.h) * .12 : high;
-      const fov = max(close ? .3 : .46, close ? 2 * Math.atan((cam.h * .5 + .13) / cam.d) : 0, 2 * Math.atan(cam.w / (cam.d * asp))); eye = [0, cam.y + .22, cam.d]; VP = mul(perspective(fov, asp, .5, 30), lookAt(eye, [0, cam.y - .02, 0]));
+      const near = max(close ? .3 : .46, close ? 2 * Math.atan((cam.h * .5 + .13) / cam.d) : 0, 2 * Math.atan(cam.w / (cam.d * asp))), fov = opts.back ? 2 * Math.atan(opts.back * Math.tan(near / 2)) : near; eye = [0, cam.y + .22, cam.d]; VP = mul(perspective(fov, asp, .5, 30), lookAt(eye, [0, cam.y - .02, 0]));
 
       gl.viewport(0, 0, W, H); gl.clearColor(0, 0, 0, 0); gl.clearDepth(1); gl.depthMask(true); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.disable(gl.CULL_FACE);

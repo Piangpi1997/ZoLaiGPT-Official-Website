@@ -120,6 +120,22 @@ body:not(.has-pet) .empty{margin-block:auto}
 .room-more{margin-top:18px;border-top:1px solid var(--line);padding-top:8px}
 .bond-head img{width:76px;height:76px;padding:0}
 
+/* the share card: the picture itself, then its paper, its pose and what to do with it */
+.btn.soft{background:var(--soft);color:var(--onsoft)}
+.sheet.card-sheet{max-height:97dvh}.petcard .room-top{margin-bottom:10px}
+.pc-view{position:relative;width:fit-content;margin:0 auto}.pc-view canvas{display:block;aspect-ratio:4/5;height:min(54dvh,calc((100vw - 40px)*1.25),max(180px,calc(100dvh - var(--rest,372px))));width:auto}.pc-view::after{content:"";position:absolute;inset:0;border-radius:20px;pointer-events:none;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--muted) 28%,transparent),0 0 0 9px var(--surface)} /* a ring in the sheet's colour makes the corners round: a round canvas in a sheet that scrolls turns the sheet's own corners black */
+.pc-view.wait canvas{animation:pc-wait 1.1s ease-in-out infinite alternate}@keyframes pc-wait{to{opacity:.62}}
+.of-verse{--rest:312px}.pc-side{display:grid;gap:12px;margin-top:16px}
+.pc-say{width:100%;min-height:48px;border:1.5px solid transparent;border-radius:24px;background:var(--high);color:var(--text);font:inherit;padding:8px 18px;outline:0}.pc-say:focus{background:var(--surface);border-color:var(--accent)}
+.pc-looks{display:flex;justify-content:center;gap:4px}.pc-looks button{width:44px;height:44px;display:grid;place-items:center;border-radius:50%}
+.pc-looks button::before{content:"";width:28px;height:28px;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--muted) 45%,transparent)}
+.pc-looks [aria-checked=true]::before{outline:2.5px solid var(--accent);outline-offset:3px}
+.pc-poses{display:flex;gap:8px;overflow-x:auto;margin:0 -20px;padding:2px 20px;scrollbar-width:none}.pc-poses::-webkit-scrollbar{display:none}
+.pc-poses button{flex:none;min-height:44px;padding:6px 16px;border-radius:99px;background:var(--high);font-weight:550;font-size:15px;white-space:nowrap}.pc-poses [aria-checked=true]{background:var(--soft);color:var(--onsoft)}
+.pc-go{display:flex;gap:10px}.pc-go .btn{flex:1;min-height:50px;font-weight:600}
+@media (min-width:760px) and (min-height:520px){.sheet.card-sheet{max-width:780px}.petcard{display:grid;grid-template-columns:auto 1fr;column-gap:28px}.petcard .room-top{grid-column:1/-1}.pc-view canvas{height:min(62dvh,540px)}.pc-side{align-content:center;gap:20px;margin:0;min-width:0}.pc-looks{justify-content:flex-start;margin-left:-8px}.pc-poses{flex-wrap:wrap;margin:0;padding:0}.pc-go{flex-wrap:wrap}}
+@media (max-height:519px) and (min-width:560px){.petcard{display:grid;grid-template-columns:auto 1fr;column-gap:20px}.petcard .room-top{grid-column:1/-1;margin-bottom:4px}.pc-view canvas{height:calc(97dvh - 96px)}.pc-side{align-content:center;margin:0;min-width:0}.pc-looks{justify-content:flex-start;margin-left:-8px}.pc-poses{margin:0;padding:0}}
+
 /* ---------- Tools ---------- */
 .tabpage{background:var(--bg);z-index:10}.tabpage .tp-scroll{padding:4px 16px 24px;scrollbar-width:none}.tabpage .tp-foot{background:var(--bg)}
 .tp-scroll>*{max-width:1080px;margin-inline:auto}

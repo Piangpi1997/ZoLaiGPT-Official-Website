@@ -10,7 +10,7 @@ const IC = {
   tasks: ic('<circle cx="12" cy="13" r="7.5"/><path d="M12 9v4l2.5 2M9 3h6"/>'),
 };
 
-const GREET = [
+export const GREET = [
   [5, ['Good night', 'ညချမ်းသာပါစေ', 'Zanin nuam ta'], '🌙'],
   [12, ['Good morning', 'မင်္ဂလာနံနက်ခင်းပါ', 'Zingsang nuam ta'], '☀️'],
   [17, ['Good afternoon', 'မင်္ဂလာ နေ့လယ်ခင်းပါ', 'Sun nuam ta'], '🌤'],

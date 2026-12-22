@@ -1,6 +1,7 @@
 // Memory, chat sync, Deep Research and scheduled tasks for the web app — the
 // same features and server routes as the Android app (/api/me, /api/research, /api/tasks).
 import { openView, readSSE } from './features.js?v=126';
+import { petChoice, petPicture } from './pet.js?v=126';
 
 let A = null; // helpers from app.js
 const get = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } };
@@ -415,8 +416,10 @@ const IDEAS = () => [
 async function loadTasks() { const r = await A.api('/tasks'); if (!r.ok) throw new Error((await r.json().catch(() => ({}))).message || 'tasks'); return (await r.json()).tasks || []; }
 async function saveTasks(list) { const r = await A.api('/tasks', json('PUT', { tasks: list })); if (!r.ok) throw new Error('save'); return (await r.json()).tasks; }
 
+/** Your pet brings the finished task (the app's own picture when the pet is put away). */
 function notify(title, text) {
-  try { if ('Notification' in window && Notification.permission === 'granted') new Notification(title, { body: text.replace(/[#*_`>\[\]]/g, '').slice(0, 180), icon: '/app/icons/icon-192.png' }); } catch {}
+  const icon = petChoice() === 'off' ? '/app/icons/icon-192.png' : petPicture(petChoice(), 'complete');
+  try { if ('Notification' in window && Notification.permission === 'granted') new Notification(title, { body: text.replace(/[#*_`>\[\]]/g, '').slice(0, 180), icon }); } catch {}
 }
 
 /** When the app opens: run the tasks that are due and show their results. */

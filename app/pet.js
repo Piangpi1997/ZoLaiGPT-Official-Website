@@ -5,6 +5,7 @@
 // Tap it to play; tap its name for the pet room (choose, name, actions, bond, voice, hide).
 import { rowSheet, VOICES } from './more.js?v=126';
 import { bond, levelOf, xpFor, streakNow, openBond } from './bond.js?v=126';
+import { openCard } from './card.js?v=126';
 // The mood layer: the same file as Android's assets/pet/pet-mood.js (sets window.ZolaiPetMood).
 import './pet-mood.js?v=126';
 // What the words mean for the pet: the same file as Android's (sets window.ZolaiPetBrain).
@@ -63,7 +64,7 @@ const say3 = (t) => (t ? L3(t[0], t[1], t[2] || '') : '');
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const svg = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
 const ICON = {
-  name: svg('<path d="M4 20h4L19 9l-4-4L4 16z"/>'), voice: svg('<path d="M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4"/>'),
+  name: svg('<path d="M4 20h4L19 9l-4-4L4 16z"/>'), card: svg('<rect x="4.5" y="3.5" width="15" height="17" rx="3"/><path d="M8.5 8h7M8.5 11.5h4"/><circle cx="14.5" cy="15.5" r="2"/>'), voice: svg('<path d="M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4"/>'),
   heart: svg('<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>'),
   hide: svg('<path d="M3 3l18 18M10.6 6.1A9.6 9.6 0 0 1 12 6c5 0 8.5 4.5 9 6-.3.9-1.2 2.4-2.6 3.7M6.3 7.6C4.4 8.9 3.3 10.8 3 12c.5 1.5 4 6 9 6 1.5 0 2.9-.4 4.1-1"/>'),
   paw: svg('<ellipse cx="12" cy="15.5" rx="4.6" ry="3.8"/><ellipse cx="5.6" cy="10.6" rx="1.7" ry="2.2"/><ellipse cx="18.4" cy="10.6" rx="1.7" ry="2.2"/><ellipse cx="9.4" cy="6.8" rx="1.7" ry="2.3"/><ellipse cx="14.6" cy="6.8" rx="1.7" ry="2.3"/>'),
@@ -181,7 +182,7 @@ export function openPetRoom() {
     <button type="button" class="room-name">${ICON.name}<span><small>${esc(L3('Name', 'နာမည်', 'Min'))}</small><b>${esc(petName(cur))}</b></span></button>
     <p class="room-tip">${esc(L3('Tell it what to do in the message box too, like "jump 3 times then sleep".', 'စာရေးတဲ့ box မှာလည်း ခိုင်းလို့ရတယ်။ ဥပမာ "၃ ခါ ခုန်ပြီး အိပ်"', '"laam in", "diang in", "la sa in"'))}</p>
     ${ROOM.map(([t, l]) => `<h4>${esc(L3(...t))}</h4><div class="room-acts">${l.map(([a, en, my, zom]) => `<button type="button" data-a="${a}">${esc(L3(en, my, zom || en))}</button>`).join('')}</div>`).join('')}
-    <div class="room-more"><button type="button" class="set-row" data-m="bond">${ICON.heart}<span>${esc(L3('Bond & streak', 'ရင်းနှီးမှု နဲ့ Streak', 'Bond & streak'))}</span></button><button type="button" class="set-row" data-m="voice">${ICON.voice}<span>${esc(L3('Change voice', 'အသံ ပြောင်း', 'Aw khel'))}</span></button><button type="button" class="set-row" data-m="hide">${ICON.hide}<span>${esc(cur === 'off' ? L3('Show pet', 'Pet ပြန်ပြ', 'Pet lak') : L3('Hide pet', 'Pet ဖျောက်ထား', 'Pet sel'))}</span></button></div>`;
+    <div class="room-more"><button type="button" class="set-row" data-m="card">${ICON.card}<span>${esc(L3('Share card', 'Pet ပုံကတ် မျှဝေမယ်', 'Share card'))}</span></button><button type="button" class="set-row" data-m="bond">${ICON.heart}<span>${esc(L3('Bond & streak', 'ရင်းနှီးမှု နဲ့ Streak', 'Bond & streak'))}</span></button><button type="button" class="set-row" data-m="voice">${ICON.voice}<span>${esc(L3('Change voice', 'အသံ ပြောင်း', 'Aw khel'))}</span></button><button type="button" class="set-row" data-m="hide">${ICON.hide}<span>${esc(cur === 'off' ? L3('Show pet', 'Pet ပြန်ပြ', 'Pet lak') : L3('Hide pet', 'Pet ဖျောက်ထား', 'Pet sel'))}</span></button></div>`;
   w.onclick = (e) => {
     const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.k) return pick(b.dataset.k);
@@ -191,6 +192,7 @@ export function openPetRoom() {
       put('zgapp-pet-name', v.trim().slice(0, 24)); b.querySelector('b').textContent = petName(get()); tag(); return;
     }
     if (b.dataset.m === 'close') return H.closeSheet?.();
+    if (b.dataset.m === 'card') { H.closeSheet?.(); setTimeout(() => openCard(), 280); }
     if (b.dataset.m === 'bond') { H.closeSheet?.(); setTimeout(() => openBond({ id: get(), name: petName(get()) }), 280); }
     if (b.dataset.m === 'voice') { let v = 'Aoede'; try { v = JSON.parse(localStorage.getItem('zgapp-voice') || '"Aoede"'); } catch { /* default */ } rowSheet(L3('Change voice', 'အသံ ပြောင်း', 'Aw khel'), VOICES.map((x) => ({ label: (x === v ? '✓  ' : '     ') + x, run: () => put('zgapp-voice', x) }))); }
     if (b.dataset.m === 'hide') { H.closeSheet?.(); set(get() === 'off' ? 'koko' : 'off'); dispatchEvent(new Event('zg-pet')); }
@@ -244,4 +246,8 @@ export function initPet(helpers = {}) {
 }
 export const PET_CHOICES = PETS;
 export const petChoice = get;
+/** The pet you have, or the last one you had when it is put away. */
+export const petLast = () => { if (get() !== 'off') return get(); try { return petKind(JSON.parse(localStorage.getItem('zgapp-character'))); } catch { return 'koko'; } };
+/** The name of an action, as on the pet room's buttons. */
+export const petAct = (a) => { for (const [, l] of ROOM) for (const [k, en, my, zom] of l) if (k === a) return L3(en, my, zom || en); return a; };
 export function setPetChoice(v) { set(v); dispatchEvent(new Event('zg-pet')); }

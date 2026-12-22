@@ -11,6 +11,7 @@ import { recordRead, streak, chaptersRead, openReadingPlans } from './bibleday.j
 import { byId as characterById, mountCharacter } from './characters.js?v=126';
 import { petName, petPicture, petChoice } from './pet.js?v=126';
 import { dress } from './toolkit.js?v=126';
+import { openCard } from './card.js?v=126';
 export function initFeatures(helpers) { A = helpers; }
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -591,6 +592,7 @@ export function openBible() {
         ['save', '<path d="M7 4h10v16l-5-3.5L7 20z"/>', L('Save', 'မှတ်မယ်', 'Khol')],
         ['note', '<path d="M4 7h12M4 12h12M4 17h7M15 17l5-5-2-2-5 5v2z"/>', L('Note', 'မှတ်စု', 'Note')],
         ['copy', '<rect x="8" y="8" width="11" height="12" rx="2"/><path d="M5 16V5a1 1 0 0 1 1-1h9"/>', L('Copy', 'Copy', 'Copy')],
+        ['card', '<rect x="4.5" y="3.5" width="15" height="17" rx="3"/><path d="M8.5 8h7M8.5 11.5h4"/><circle cx="14.5" cy="15.5" r="2"/>', L('Card', 'ပုံကတ်', 'Lim')],
         ['share', '<circle cx="6" cy="12" r="2.5"/><circle cx="17" cy="6" r="2.5"/><circle cx="17" cy="18" r="2.5"/><path d="M8.3 10.8l6.4-3.6M8.3 13.2l6.4 3.6"/>', L('Share', 'မျှဝေမယ်', 'Share')],
         ['compare', '<path d="M7 4v16M7 4l-3 3M7 4l3 3M17 20V4M17 20l-3-3M17 20l3-3"/>', L('Compare', 'နှိုင်းယှဉ်', 'Teh')],
         ['study', '<path d="M3 9l9-5 9 5-9 5z"/><path d="M7 11.5V16c2.5 2 7.5 2 10 0v-4.5"/>', L('Study', 'လေ့လာ', 'Sin')],
@@ -616,6 +618,7 @@ export function openBible() {
         if (k === 'save') { save(); A.toast(L('Saved', 'မှတ်ပြီးပါပြီ', 'Kikhol zo')); }
         if (k === 'note') { const n = prompt(L('Note for ', 'မှတ်စု: ', 'Note: ') + r); if (n) { save(n); A.toast(L('Note saved', 'မှတ်စု သိမ်းပြီးပါပြီ', 'Note kikhol zo')); } }
         if (k === 'copy') { try { await navigator.clipboard.writeText(`${t} — ${r} (${ver})`); A.toast(L('Copied', 'Copy ပြီးပါပြီ', 'Copy zo hi')); } catch {} }
+        if (k === 'card') setTimeout(() => openCard({ text: t, ref: r, ver }), 280);
         if (k === 'share') { const text = `${t} — ${r} (${ver})`; try { if (navigator.share) await navigator.share({ text }); else { await navigator.clipboard.writeText(text); A.toast(L('Copied', 'Copy ပြီးပါပြီ', 'Copy zo hi')); } } catch {} }
         if (k === 'compare') { A.closeView(); A.ask(L(`Compare ${r} in different Bible versions: "${t}"`, `${r} ကို ကျမ်းစာ ဗားရှင်းအမျိုးမျိုးနဲ့ နှိုင်းယှဉ်ပြပါ: "${t}"`, `${r} Lai Siangtho version tuamtuam tawh teh in: "${t}"`)); }
         if (k === 'study') A.study?.(dlById(pos.v) ? 'KJV' : pos.v, pos.b, pos.c, i + 1, `${r} (${pos.v})`);
