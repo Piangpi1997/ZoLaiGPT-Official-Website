@@ -1,13 +1,13 @@
 // Zolai GPT web app — Profile (settings), Gems, the "+" attach sheet and the
 // chat menus, as in the Android app.
-import { improveOn, openMyData } from './learn.js?v=126';
-import { PET_CHOICES, petChoice, setPetChoice } from './pet.js?v=126';
-import { openView, closeView } from './features.js?v=126';
-import { openGemStore, shareGem } from './platform.js?v=126';
+import { improveOn, openMyData } from './learn.js?v=127';
+import { PET_CHOICES, petChoice, setPetChoice } from './pet.js?v=127';
+import { openView, closeView } from './features.js?v=127';
+import { openGemStore, shareGem } from './platform.js?v=127';
 let A;
 export function initMore(helpers) { A = helpers; }
 // Shown in Profile (keep in step with sw.js VERSION and the Android versionName).
-const WEB_VERSION = 'v126', ANDROID_VERSION = '4.9.1';
+const WEB_VERSION = 'v127', ANDROID_VERSION = '4.9.2';
 const $ = (s, r = document) => r.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const L = (en, my, zom) => ({ en, my, zom })[A.lang()] || en;
@@ -288,7 +288,7 @@ export function openProfile() {
       else if (r === 'export') exportData();
       else if (r === 'improve') openMyData(draw);
       else if (r === 'news') whatsNew();
-      else if (r === 'teach') { closeView(); import('./library.js?v=126').then((m) => m.openTeach()); }
+      else if (r === 'teach') { closeView(); import('./library.js?v=127').then((m) => m.openTeach()); }
       else if (r === 'family') openFamily(draw);
       else if (r === 'pers') pick(L('AI personality', 'AI ပုံစံ', 'AI ziadan'), PERS.map((k) => [k, persLabel(k)]), v('zgapp-personality', 'Default'), (k) => store.set('zgapp-personality', k));
       else if (r === 'lens') { store.set('zgapp-lens', !v('zgapp-lens', true)); draw(); }
@@ -336,6 +336,7 @@ function meCard(c) {
 function whatsNew() {
   const w = document.createElement('div');
   const items = [
+    ['v127', L('Picture cards: turn a Bible verse or your pet into a picture for Facebook or Messenger. Tap a verse and choose Card, or open the pet room and choose Share card. Pick the paper, the pose and the words, then share or save it. It is made on your device and uses no credits. When an Agent task is done, your pet brings the notification. In the Android app your pet can also live on the home screen of the phone.', 'ပုံကတ်: ကျမ်းပိုဒ် ဒါမှမဟုတ် သင့် Pet ကို Facebook၊ Messenger မှာ တင်လို့ရတဲ့ ပုံလေး လုပ်ပေးပါတယ်။ ကျမ်းပိုဒ်ကို နှိပ်ပြီး "ပုံကတ်" ကို ရွေးပါ၊ ဒါမှမဟုတ် Pet အခန်းထဲက "Pet ပုံကတ် မျှဝေမယ်" ကို ရွေးပါ။ နောက်ခံအရောင်၊ ပုံစံ၊ စာတွေ ရွေးပြီး မျှဝေ ဒါမှမဟုတ် သိမ်းနိုင်ပါတယ်။ သင့်စက်ထဲမှာပဲ လုပ်တာမို့ credit မကုန်ပါဘူး။ Agent အလုပ် ပြီးရင် Pet က notification နဲ့ လာပြောပေးပါတယ်။ Android app မှာဆိုရင် Pet ကို ဖုန်းရဲ့ Home screen ပေါ်မှာလည်း ထားလို့ ရပါတယ်။')],
     ['v126', L('A new look for the whole app: your pet is in the middle of a clean page, with a small card that shows its name and what it is doing. Each family of tools has its own colour. The pets are now nine round balls of long fur with big googly eyes, each in its own colour: Koko, Zozo, Mintu, Sunny, Rosy, Lavi, Bubu, Pumpum and Puffy. They code on a laptop, write, paint, read, think, sleep, wake up and cheer when the work is done. Tell your pet what to do in the message box, like "jump 3 times then sleep"; it does it at once and uses no credits.', 'App တစ်ခုလုံး ဒီဇိုင်းအသစ်: သန့်သန့်ရှင်းရှင်း စာမျက်နှာအလယ်မှာ Pet ရှိပြီး သူ့နာမည်နဲ့ ဘာလုပ်နေတယ်ဆိုတာကို card လေးနဲ့ ပြပါတယ်။ Tool အုပ်စု တစ်ခုစီမှာ ကိုယ်ပိုင်အရောင် ရှိပါတယ်။ Pet တွေက အမွေးရှည် မျက်လုံးကြီး အလုံးလေး ၉ ကောင် ဖြစ်သွားပြီး အရောင် မတူကြပါဘူး: Koko၊ Zozo၊ Mintu၊ Sunny၊ Rosy၊ Lavi၊ Bubu၊ Pumpum၊ Puffy။ Laptop နဲ့ code ရေး၊ စာရေး၊ ပုံဆွဲ၊ စာဖတ်၊ စဉ်းစား၊ အိပ်၊ နိုးပြီး အလုပ်ပြီးရင် ပျော်ပြပါတယ်။ စာရေးကွက်မှာ "၃ ခါ ခုန်ပြီး အိပ်" လို့ ခိုင်းလိုက်ရင် ချက်ချင်း လုပ်ပေးပြီး credit မကုန်ပါဘူး။')],
     ['v122', L('A new card for your pet: a gold ring shows your progress to the next level, and a small icon shows what it is doing. Tap the pet to play; long-press it to change or hide it. When you scroll up through a chat, the pet moves to the corner so it does not cover your messages.', 'Pet card ပုံစံသစ်: Level တက်ဖို့ ဘယ်လောက် ကျန်လဲကို ရွှေရောင် ကွင်းနဲ့ ပြပြီး Pet ဘာလုပ်နေလဲကို icon လေးနဲ့ ပြပါတယ်။ Pet ကို နှိပ်ရင် ကစားပြီး ဖိထားရင် ပြောင်း/ဖျောက်လို့ ရပါတယ်။ Chat ကို အပေါ်ဘက် scroll လုပ်ရင် Pet က ထောင့်ကို ရွှေ့သွားလို့ စာတွေကို မဖုံးတော့ပါ။', 'Na pet in card thak a nei hi.')],
     ['v121', L('Your pet now has feelings: it listens while you type, thinks, talks as the answer comes in, is happy when it is done, proud when you level up, sleepy when you are away and sad if something fails. It remembers what you ask about most and does it as a hobby when things are quiet (this stays on your device). With Reduce motion on, it shows a still picture.', 'သင့် Pet မှာ စိတ်ခံစားမှုတွေ ရှိလာပါပြီ။ စာရိုက်နေရင် နားထောင်၊ စဉ်းစား၊ အဖြေထွက်လာရင် ပြော၊ ပြီးရင် ပျော်၊ Level တက်ရင် ဂုဏ်ယူ၊ မသုံးတာကြာရင် အိပ်ငိုက်၊ မအောင်မြင်ရင် ဝမ်းနည်းပါတယ်။ သင် အများဆုံး မေးတာကို မှတ်ထားပြီး အားတဲ့အခါ ဝါသနာအဖြစ် လုပ်ပါတယ် (သင့် device ပေါ်မှာပဲ သိမ်းပါတယ်)။ Reduce motion ဖွင့်ထားရင် ပုံသေ ပြပါတယ်။', 'Na pet in lungsim nei hi: a ngai, a ngaihsun, a dawng, a lungdam hi.')],

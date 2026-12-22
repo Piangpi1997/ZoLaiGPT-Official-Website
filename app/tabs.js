@@ -1,9 +1,9 @@
 // The tab bar (Home, your character, pinned places, More), the More grid and the
 // Characters page — the same as the Android app (feature/shell/Tabs.kt,
 // feature/more/MoreScreen.kt, feature/avatar/CharactersScreen.kt).
-import { CHARACTERS, byId, mountCharacter } from './characters.js?v=126';
-import { rowSheet } from './more.js?v=126';
-import { petPicture, petChoice, petKind, openPetRoom, setPetChoice } from './pet.js?v=126';
+import { CHARACTERS, byId, mountCharacter } from './characters.js?v=127';
+import { rowSheet } from './more.js?v=127';
+import { petPicture, petChoice, petKind, openPetRoom, setPetChoice } from './pet.js?v=127';
 
 let H = null; // helpers from app.js
 const get = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } };
