@@ -115,7 +115,7 @@ body:not(.has-pet) .empty{margin-block:auto}
 .pop,.model-menu{border-radius:24px}.pop button,.srow,.set-row{min-height:48px}
 #dChar img{width:32px;height:32px;margin:0 -4px;border-radius:50%;background:linear-gradient(#a9d8f0,#fdf0dc 66%,#8cc474 66%);object-fit:cover;object-position:50% 20%}.drawer-head{font-size:22px}.drawer-head b{font-weight:700;letter-spacing:-.02em}
 .drawer .drawer-scroll .row-btn span{font-size:17px;font-weight:550}.chat-item.active{background:var(--soft);color:var(--onsoft)}
-.toast{background:var(--text);color:var(--bg);border-radius:18px;font-size:15px}
+.toast{width:max-content;max-width:min(88vw,460px);background:var(--text);color:var(--bg);border-radius:18px;font-size:15px}
 
 /* the pet room: the pet stands on the big stage above the sheet */
 .room-open #stage,.room-open.in-chat #stage{--st:44dvh;z-index:32;margin-bottom:0;position:absolute;left:0;right:0;top:0}.room-open .pet-box,.room-open.in-chat .pet-box{left:50%;right:auto;top:calc(20px + var(--safe-t));bottom:40px;width:min(100%,560px);transform:translateX(-50%)}
@@ -164,7 +164,7 @@ body:not(.has-pet) .empty{margin-block:auto}
 .view-title{font-size:21px;line-height:1.7;font-weight:700;letter-spacing:-.015em;padding-left:2px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .view-mark:empty{display:none}.view-mark{display:grid;place-items:center;width:42px;height:42px;flex:none;border-radius:14px;background:color-mix(in srgb,var(--c) 15%,var(--surface));color:var(--c)}.view-mark svg{width:24px;height:24px}
 .view-pet{width:52px;height:52px;border-radius:50%;overflow:hidden;flex:none;background:linear-gradient(#a9d8f0,#fdf0dc 66%,#8cc474 66%)}.view-pet img{display:block;width:100%;height:100%;object-fit:contain}.view-pet.full img{transform:scale(1.06) translateY(1px)}
-.view.plus-view .view-pet,.view.plus-view .view-mark{display:none}
+
 .view-body{scrollbar-width:thin}.view textarea{resize:none}@media (hover:none){.view-body{scrollbar-width:none}}
 .page{max-width:760px;padding:6px 16px calc(34px + var(--safe-b))}
 .view :is(.pg-sec,.pd-sec,.pj-lbl,.hint){font-size:15px;font-weight:600;color:var(--muted)}
@@ -266,6 +266,21 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
 .view .bc-code-box{border:0;border-radius:24px;background:var(--surface);padding:14px 18px}.view .bc-code-box b{color:var(--c);font-size:26px;letter-spacing:.12em}
 .view .vrow.on{outline:3px solid var(--c)}
 .off-me{background:var(--soft);color:var(--onsoft)}.view .el-num{border:0;border-radius:24px;background:var(--soft)}
+/* plans: the same page as every tool, in the gold of "Yours" */
+.view.plus-view{--c:var(--w-gold);--accent:#8a5a00;--onaccent:#fff;--soft:color-mix(in srgb,var(--w-gold) 18%,var(--surface));--onsoft:#5a3b00;background:var(--bg)}
+.view.plus-view .view-top{position:sticky;top:0;color:var(--text);background:var(--bg)}.view.plus-view .view-title{color:var(--text);text-align:left;padding-right:0;font-size:21px}
+.plusx{color:var(--text);min-height:0;padding-bottom:104px}.plus-in{padding:4px 16px 0;max-width:680px}
+.pcard{min-height:176px;padding:20px 22px;border:0;border-radius:var(--r);background:var(--w-gold);color:#241a08;backdrop-filter:none;-webkit-backdrop-filter:none}.pcard .pn{font-size:54px;font-weight:700}.pcard .pl{font-size:17px;margin-top:4px}.ppill{border:0;background:rgba(255,255,255,.5);color:#241a08;font-size:15px;font-weight:600;margin-top:12px}
+.plusx .sky{left:16px;right:16px;top:4px;height:176px;max-width:648px;margin:0 auto;border-radius:var(--r);background:linear-gradient(#152347,#2f4a6d 70%,#1e7d52 71%)}.plusx .hill{display:none}.xmas .pcard{background:none;color:#fff}.xmas .ppill{background:rgba(255,255,255,.2);color:#fff}
+.sale{border:0;border-radius:var(--r);background:var(--w-red);color:#fff;margin-top:12px;padding:20px 22px 24px}.sale::after{content:"";position:absolute;left:22px;right:22px;bottom:0;height:7px;border-radius:4px 4px 0 0;background:linear-gradient(90deg,#fff 0 20%,transparent 20% 26%,#fff 26% 34%,transparent 34% 40%,#fff 40% 100%);opacity:.5}.sale-t{font-size:25px;line-height:1.4;font-weight:700}.sale .pct{background:#fff;color:#7d1a12;font-size:24px;line-height:40px;font-weight:700}.sale-d{font-size:16px;line-height:1.6}.count span{border:0;background:rgba(0,0,0,.22);font-size:20px;font-weight:650;font-variant-numeric:tabular-nums}
+.ph{font-size:20px;line-height:1.5;font-weight:680;margin:26px 4px 10px}.pfree{font-size:15px;line-height:1.7;margin:-4px 4px 12px}
+.plusx .glass-tabs.dark{background:color-mix(in srgb,var(--text) 7%,transparent);border:0}.plusx .glass-tabs.dark button{color:var(--muted);font-weight:600}.plusx .glass-tabs.dark button.on{color:var(--text);background:var(--surface)}
+.plan-card,.topup,.steps2,.fxbox,.monthly,.receipts{border:0;border-radius:var(--r);background:var(--surface);color:var(--text)}.plan-card{padding:22px}.plan-card:empty,.plusx .ptabs:empty,.plusx .getbtn:empty{display:none}.pc-top>b{font-size:24px;font-weight:680}.pc-top .pr b{font-size:32px;font-weight:720}.pc-top .pr :is(s,small),.topup .pr s,.topup small{color:var(--muted)}.pc-cr{font-size:17px;font-weight:620;color:var(--accent)}.pc-li{color:var(--text);font-size:15.5px;line-height:1.7}.plusx .popbadge{background:var(--w-red);font-size:13px}
+.topup{border-radius:24px;padding:16px 18px;margin-top:8px;border:3px solid transparent}.topup.on{border-color:var(--w-gold)}.topup b{font-size:17px;font-weight:650}.topup .pr b{font-size:22px;font-weight:700}
+.steps2{padding:10px 18px}.steps2 li{font-size:15.5px;line-height:1.7}.steps2 i{width:32px;height:32px;background:var(--soft);color:var(--onsoft);font-weight:700}.plusx .qr-img{display:block;margin:0 auto;border-radius:24px;background:#fff}
+.wa{background:var(--w-green);font-weight:650}.costs span{background:var(--surface);min-height:36px;line-height:24px}.receipts{padding:4px 18px}.receipts .rc{border-color:var(--line)}.subcard{border:0;border-radius:24px;background:var(--soft)}.monthly small,.subcard small{font-size:14px;line-height:1.6;opacity:1;color:var(--muted)}.why{font-size:16px;line-height:1.7}
+.fx-body *{color:inherit}.wbox input{min-height:50px;border-radius:20px!important;background:var(--surface)!important}
+.plus-bar{background:linear-gradient(0deg,var(--bg) 66%,transparent)}.getbtn{height:56px;background:var(--text);color:var(--bg);font-size:17px;font-weight:680}.refresh{width:56px;height:56px;border:0;background:var(--surface);color:var(--text)}
 /* lists of facts, words and lessons */
 .view .switch-row,.view .sw-row{min-height:60px}
 .view :is(small,.muted.small){font-size:max(13.5px,1em)}

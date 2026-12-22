@@ -24,7 +24,7 @@
     .map((title, i) => ({ id: 's' + i, title, summary: 'ဒီဇိုင်းပြဖို့ နမူနာစာသားပါ။ သတင်းအစစ် မဟုတ်ပါ။', source: 'နမူနာ', url: 'https://example.com/' + i, published: now - (i + 1) * 47e5 }));
   const BOOKS = [['GEN', 'Piancil', 50], ['PSA', 'Late', 150], ['MAT', 'Matthai', 28], ['JHN', 'Johan', 21]].map(([code, name, chapters]) => ({ code, name, chapters }));
   const R = [
-    [/^\/app\/credits/, () => ({ enabled: true, plan: 'pro', left: 1240, total: 2000, unlimited: false, plans: [] })],
+    [/^\/app\/credits/, () => ({ enabled: true, plan: 'pro', left: 1240, total: 2000, unlimited: false, plans: [{ id: 'free', name: 'Free', price: 0, credits: 100 }, ...[['plus', 'Plus', 1, 500], ['pro', 'Pro', 2, 2000], ['max', 'Max', 3, 5000]].map(([id, name, price, credits]) => ({ id, name, price, credits, days: 30 }))], packs: [{ id: 'p1', name: 'နမူနာ Top-up', price: 1, credits: 300 }], payment: { currency: 'USD' }, costs: { free: 1, fast: 2, thinking: 5, pro: 9, live: 3, voice: 1, image: 10, app: 20 } })],
     [/^\/discover/, () => ({ stories: STORIES })],
     [/^\/bible\/books/, () => ({ books: BOOKS, versions: {} })],
     [/^\/bible\//, () => ({ verses: ['A kipat cil-in Pasian in vantung leh leitung a piangsak hi.', 'နမူနာ အခန်းငယ်။ ဒီ preview မှာ ကျမ်းစာအပြည့် မပါပါ။'], copyright: 'နမူနာ' })],
