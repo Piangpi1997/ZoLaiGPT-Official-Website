@@ -1,14 +1,14 @@
 // The pet at the top of the chat (engine 3: /app/zolai-pet3.js, round balls of fur with googly eyes).
-// It lives on a small stage whose sky follows what it does. It does what you tell it
+// It stands in the middle of the plain page, with a card for its name and what it does. It does what you tell it
 // ("ခုန်ပြီး ကပြ", "jump 3 times", "laam in": pet-brain.js, on this device, no AI credits),
 // acts out what you ask the AI, listens while you type and celebrates when the answer is done.
 // Tap it to play; tap its name for the pet room (choose, name, actions, bond, voice, hide).
-import { rowSheet, VOICES } from './more.js?v=124';
-import { bond, levelOf, xpFor, streakNow, openBond } from './bond.js?v=124';
+import { rowSheet, VOICES } from './more.js?v=125';
+import { bond, levelOf, xpFor, streakNow, openBond } from './bond.js?v=125';
 // The mood layer: the same file as Android's assets/pet/pet-mood.js (sets window.ZolaiPetMood).
-import './pet-mood.js?v=124';
+import './pet-mood.js?v=125';
 // What the words mean for the pet: the same file as Android's (sets window.ZolaiPetBrain).
-import './pet-brain.js?v=124';
+import './pet-brain.js?v=125';
 
 const KEY = 'zgapp-pet';
 const PETS = [['koko', '🧡', 'Koko'], ['zozo', '💜', 'Zozo'], ['mintu', '💚', 'Mintu'], ['sunny', '💛', 'Sunny'], ['rosy', '🩷', 'Rosy'], ['lavi', '🐰', 'Lavi'], ['bubu', '💙', 'Bubu'], ['pumpum', '❤️', 'Pumpum'], ['puffy', '🤍', 'Puffy']];
@@ -69,33 +69,25 @@ const ICON = {
   paw: svg('<ellipse cx="12" cy="15.5" rx="4.6" ry="3.8"/><ellipse cx="5.6" cy="10.6" rx="1.7" ry="2.2"/><ellipse cx="18.4" cy="10.6" rx="1.7" ry="2.2"/><ellipse cx="9.4" cy="6.8" rx="1.7" ry="2.3"/><ellipse cx="14.6" cy="6.8" rx="1.7" ry="2.3"/>'),
 };
 export const PAW = ICON.paw;
-// The hills. One drawing; app.css colours it for each sky (body[data-scene]).
-const LAND = `<svg class="land" viewBox="0 0 800 520" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><circle class="l-sun" cx="610" cy="140" r="52"/>
-<g class="l-stars"><circle cx="90" cy="60" r="2.2"/><circle cx="180" cy="120" r="1.6"/><circle cx="260" cy="50" r="2"/><circle cx="340" cy="96" r="1.5"/><circle cx="430" cy="40" r="2.4"/><circle cx="500" cy="110" r="1.6"/><circle cx="700" cy="60" r="2"/><circle cx="745" cy="150" r="1.6"/><circle cx="60" cy="170" r="1.6"/><circle cx="395" cy="160" r="1.8"/></g>
-<g class="l-cloud"><path d="M120 150c4-22 34-28 46-10 16-14 44-4 42 16 18 0 22 24 4 26H112c-22-2-18-32 8-32z"/><path d="M640 236c3-15 24-20 33-7 11-10 31-3 30 11 13 0 15 17 3 18h-71c-16-1-13-22 5-22z"/></g>
-<path class="l-h1" d="M0 300c60-40 96-92 150-96 44-2 66 46 108 40 52-8 84-96 142-98 60-2 84 78 134 88 44 8 70-40 112-38 62 4 98 72 154 96v228H0z"/><path class="l-h2" d="M0 356c70-20 110-70 176-68 60 2 92 54 150 50 66-4 104-62 172-58 64 4 98 58 154 62 56 4 98-26 148-30v208H0z"/><path class="l-h3" d="M0 408c90-34 150-40 230-22 84 18 120 30 200 22 96-10 160-44 236-34 58 8 92 26 134 30v116H0z"/><path class="l-gr" d="M0 450c130-30 270-34 400-34s270 4 400 34v70H0z"/>
-<g class="l-rays"><path d="M610 140L470 520h70zM610 140l-20 380h70zM610 140l90 380h74z"/></g><g class="l-grid"><path d="M0 470h800M0 492h800M80 420L20 520M220 420l-40 100M360 420l-14 100M440 420l14 100M580 420l40 100M720 420l60 100"/></g>
-<g class="l-rain"><path d="M80 60l-10 34M170 130l-10 34M260 40l-10 34M340 150l-10 34M430 70l-10 34M520 160l-10 34M610 50l-10 34M700 130l-10 34M120 230l-10 34M300 250l-10 34M480 240l-10 34M660 250l-10 34"/></g></svg>`;
+// A small picture in front of the words on the pet's card.
+const EMO = { hello: '👋', listen: '👂', talk: '💬', think: '💭', code: '💻', bible: '📖', read: '📖', draw: '🎨', write: '✏️', search: '🔍', translate: '🌐', sing: '🎵', dance: '🎵', sleep: '💤', yawn: '💤', wake: '☀️', happy: '😊', laugh: '😊', love: '💜', pat: '💜', complete: '✅', photo: '📷', eat: '🍪', play: '⚽', cry: '💧', pray: '🙏', party: '🎉' };
+const emo = (a) => (EMO[a] ? EMO[a] + ' ' : '');
 
 function glOk() { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch { return false; } }
 /** Loads the 3D engine once (also used by characters.js for Live). */
 export function petEngine() {
   if (window.ZolaiPet3) return Promise.resolve(window.ZolaiPet3);
-  if (!loading) loading = new Promise((ok, no) => { const s = document.createElement('script'); s.src = '/app/zolai-pet3.js?v=124'; s.onload = () => (window.ZolaiPet3 ? ok(window.ZolaiPet3) : no()); s.onerror = no; document.head.append(s); });
+  if (!loading) loading = new Promise((ok, no) => { const s = document.createElement('script'); s.src = '/app/zolai-pet3.js?v=125'; s.onload = () => (window.ZolaiPet3 ? ok(window.ZolaiPet3) : no()); s.onerror = no; document.head.append(s); });
   return loading;
 }
 // Pictures for phones without WebGL (and with less motion): the closest still for each action.
 const STILL = { bible: 'bible', read: 'read', code: 'code', write: 'write', draw: 'draw', think: 'think', search: 'think', complete: 'complete', sleep: 'sleep', yawn: 'sleep', love: 'love', pat: 'love', happy: 'happy', laugh: 'happy', sing: 'sing', talk: 'sing', jump: 'jump', proud: 'jump', run: 'jump', dance: 'dance', spin: 'dance', hello: 'dance', clap: 'dance', highfive: 'dance' };
 export const petPicture = (id, act = 'idle') => `/app/pets/real/${petKind(id)}-${act === 'face' ? 'face' : STILL[act] || 'idle'}.webp`;
 
-/** The hills, for a screen of its own (Live). */
-export const petLand = () => LAND;
-
-/** The engine told us what the pet is doing now: the words, the sky, the bubble. */
+/** The engine told us what the pet is doing now: the words and the bubble. */
 function onAct(a) {
   now = a; const x = A[a] || A.idle;
-  if (label) label.textContent = L3(x[0][0], x[0][1], x[0][2] || x[0][0]);
-  document.body.dataset.scene = x[2];
+  if (label) label.textContent = emo(a) + L3(x[0][0], x[0][1], x[0][2] || x[0][0]);
   stage?.classList.toggle('busy', a !== 'idle' && a !== 'sleep');
   if (busyOrder) say(say3(x[1]));
   if (a === 'idle' && busyOrder) { busyOrder = false; mood?.settle(50); }
@@ -133,9 +125,9 @@ async function sync() {
   if (stage && mounted === want) return;
   if (stage && pet) { mounted = want; pet.setChar(want); P().play('hello'); tag(); return; }
   drop(); mounted = want;
-  document.body.classList.add('has-pet'); document.body.dataset.scene = 'day';
+  document.body.classList.add('has-pet');
   stage = document.createElement('div'); stage.id = 'stage';
-  stage.innerHTML = `${LAND}<div class="pet-box" role="button" tabindex="0"><img alt="" src="${petPicture(want)}"></div><div class="pet-say" role="status"></div><button type="button" class="pet-tag"><b></b><i class="pet-lv"></i><span class="pet-line" aria-live="polite"></span></button>`;
+  stage.innerHTML = `<div class="pet-box" role="button" tabindex="0"><img alt="" src="${petPicture(want)}"></div><div class="pet-say" role="status"></div><button type="button" class="pet-tag"><b></b><i class="pet-lv"></i><span class="pet-line" aria-live="polite"></span></button>`;
   box = stage.querySelector('.pet-box'); label = stage.querySelector('.pet-line');
   document.getElementById('main').prepend(stage); tag(); onAct('hello'); room();
   const msgs = document.getElementById('msgs'); resizer = new MutationObserver(room); if (msgs) resizer.observe(msgs, { childList: true });
@@ -177,7 +169,7 @@ function tag() {
 function drop() {
   try { pet?.destroy(); } catch { /* gone */ }
   clearTimeout(typeT); clearTimeout(sayT); clearTimeout(pics.t); resizer?.disconnect(); stage?.remove();
-  pet = mood = stage = box = label = resizer = null; mounted = ''; document.body.classList.remove('has-pet', 'in-chat'); delete document.body.dataset.scene;
+  pet = mood = stage = box = label = resizer = null; mounted = ''; document.body.classList.remove('has-pet', 'in-chat');
 }
 
 /** The pet room: who, what it does, its name, bond, voice, hide. */

@@ -2,15 +2,15 @@
 // Everything goes through the same signed-in /api/* calls as the Android app.
 let A; // helpers from app.js: api, t, tx, lang(), toast, openPlans, el, esc, user(), ask(text)
 
-import { openCrossRefs } from './xrefs.js?v=124';
-import { openTimeline } from './timeline.js?v=124';
-import { openBibleMaps } from './biblemap.js?v=124';
-import { openHarmony } from './harmony.js?v=124';
-import { openPeople } from './people.js?v=124';
-import { recordRead, streak, chaptersRead, openReadingPlans } from './bibleday.js?v=124';
-import { byId as characterById, mountCharacter } from './characters.js?v=124';
-import { petLand, petPicture, petChoice } from './pet.js?v=124';
-import { dress } from './toolkit.js?v=124';
+import { openCrossRefs } from './xrefs.js?v=125';
+import { openTimeline } from './timeline.js?v=125';
+import { openBibleMaps } from './biblemap.js?v=125';
+import { openHarmony } from './harmony.js?v=125';
+import { openPeople } from './people.js?v=125';
+import { recordRead, streak, chaptersRead, openReadingPlans } from './bibleday.js?v=125';
+import { byId as characterById, mountCharacter } from './characters.js?v=125';
+import { petName, petPicture, petChoice } from './pet.js?v=125';
+import { dress } from './toolkit.js?v=125';
 export function initFeatures(helpers) { A = helpers; }
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -57,9 +57,9 @@ export function openLive() {
       <div class="live">
         <video class="live-cam" playsinline muted hidden></video>
         <div class="live-shade"></div>
-        ${petLand()}
-        <div class="live-top"><button class="lt-btn x" aria-label="End"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><span class="live-mid"><span class="live-state"></span><span class="live-time" hidden>0:00</span></span><button class="lt-btn cc on" aria-label="Captions"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5" fill="currentColor" stroke="none"/><path d="M10 10.2a2.3 2.3 0 1 0 0 3.6M16.5 10.2a2.3 2.3 0 1 0 0 3.6" stroke="#fff"/></svg></button></div>
+        <div class="live-top"><button class="lt-btn x" aria-label="End"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><span class="live-mid"><span class="live-time" hidden>0:00</span></span><button class="lt-btn cc on" aria-label="Captions"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5" fill="currentColor" stroke="none"/><path d="M10 10.2a2.3 2.3 0 1 0 0 3.6M16.5 10.2a2.3 2.3 0 1 0 0 3.6" stroke="#fff"/></svg></button></div>
         <div class="orb-wrap"><button class="orb" aria-label="Talk"><canvas width="560" height="560"></canvas></button></div>
+        <div class="live-card"><b></b><span class="live-state" aria-live="polite"></span></div>
         <div class="live-log"></div>
         <div class="live-bar">
           <button class="wavepill mic" aria-label="Mute"><span class="ticks">${'<i></i>'.repeat(15)}</span></button>
@@ -95,6 +95,8 @@ class Live {
     const scr = root.querySelector('.screen');
     if (scr) scr.onclick = () => { menu.hidden = true; this.toggleScreen(scr); };
     this.ui.flip.onclick = () => { this.facing = this.facing === 'user' ? 'environment' : 'user'; this.startCamera(); };
+    let who = ''; try { who = JSON.parse(localStorage.getItem('zgapp-character')) || ''; } catch { /* the pet */ }
+    root.querySelector('.live-card b').textContent = who === 'photo' || who === 'orb' ? 'Zolai GPT' : petName(who || (petChoice() === 'off' ? 'koko' : petChoice()));
     this.setState('start');
     this.level = 0; this.drawOrb();
   }
@@ -168,10 +170,8 @@ class Live {
       thinking: L('Thinking…', 'စဉ်းစားနေတယ်…', 'Ngaihsun lai…'), speaking: L('Speaking — just talk to interrupt', 'ပြောနေတယ် — ကြားဖြတ်ပြောလို့ရ', 'Gen lai — gen in a tawp ding'),
       paused: L('Paused', 'ခဏရပ်ထား', 'Tawp kawm'), idle: '',
     }[s] ?? '';
-    this.ui.state.textContent = label;
+    this.ui.state.textContent = label && `${{ listening: '👂', hearing: '👂', thinking: '💭', speaking: '💬', paused: '⏸️', start: '👋' }[s] || ''} ${label}`;
     this.ui.orb.dataset.state = s;
-    // The sky follows the talk: day while it listens, dawn while it thinks, rose while it speaks, night while paused.
-    const sky = this.root.querySelector('.live'); if (sky) sky.dataset.scene = { thinking: 'dawn', speaking: 'rose', paused: 'night' }[s] || 'day';
   }
   line(who, text) {
     const d = document.createElement('div'); d.className = 'll ' + who; d.textContent = text;

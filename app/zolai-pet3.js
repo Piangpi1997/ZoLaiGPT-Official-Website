@@ -105,7 +105,7 @@ varying vec3 vL,vN,vW;${LIGHT}
 void main(){vec3 p=normalize(vL),N=normalize(vN),V=normalize(uEye-vW);float x=p.x,y=p.y;
  float mid=-.10+uCurve*(.26-1.0*x*x);
  float yu=mix(mid,1.08-.10*x*x,uUp)+uSlant*x*uSide*.55*min(1.,uUp*1.5);float yl=mix(mid,-1.08+.06*x*x,uLow);
- float lid=max(y-yu,yl-y);
+ float lid=mix(abs(y-(yu+yl)*.5)+.02,max(y-yu,yl-y),smoothstep(.06,.14,yu-yl));
  vec3 g=normalize(uGaze);float d=acos(clamp(dot(p,g),-1.,1.));
  vec3 ex=normalize(cross(vec3(0.,1.,0.),g)),ey=cross(g,ex);float an=atan(dot(p,ey),dot(p,ex));
  float R=.68;float q=d/R;
@@ -123,9 +123,9 @@ void main(){vec3 p=normalize(vL),N=normalize(vN),V=normalize(uEye-vW);float x=p.
  col+=s1*1.35+s2*.55+pow(1.-max(dot(N,V),0.),4.)*.22*sky(r)+smoothstep(.2,1.,r.y)*.035;
  float nl=clamp((dot(N,normalize(KEY))+.42)/1.42,0.,1.);
  vec3 lc=uLid*(sky(N)*.8+KEYC*nl*nl*.8);
- vec2 fq=floor(vec2((x+y*.12)*46.,y*13.));lc*=.80+.42*fract(sin(dot(fq,vec2(12.98,78.23)))*43758.54);
+ vec2 fq=floor(vec2((x+y*.12)*120.,y*30.));lc*=.93+.13*fract(sin(dot(fq,vec2(12.98,78.23)))*43758.54);
  lc*=.80+.30*smoothstep(.0,.55,lid);
- lc=mix(vec3(.012,.008,.010),lc,smoothstep(.035,.13,lid));
+ lc=mix(vec3(.012,.008,.010),lc,smoothstep(.03,.10,lid));
  col=mix(col,lc,smoothstep(-.015,.02,lid));
  gl_FragColor=vec4(film(col),1.);}`;
   // The mouth is drawn on a small patch of the muzzle, so it can smile, talk, yawn or pout.
@@ -483,7 +483,7 @@ void main(){if(uShadow>.5){float d=length(vP);float a=uAlpha*pow(max(0.,1.-d),1.
     // --- state ---
     const cur = { ...REST }; const spring = { ear: 0, earV: 0, tail: 0, tailV: 0, wx: 0, wy: 0 };
     let action = 'hello', t0 = 0, until = 3, work = false, queue = [], time = 0, last = 0, raf = 0, running = true, visible = true, level = 0, dead = false;
-    let gaze = [0, -.2], pointer = null, pointerAt = -9, blinkAt = 2, nextBlink = 2, sq = 0, sqV = 0, micro = null, microAt = 5, propW = {}, prevYaw = 0, lastYaw = 0, fxW = {}, slow = 0, frames = 0;
+    let gaze = [0, -.2], pointer = null, pointerAt = -9, blinkAt = 2, nextBlink = 2, sq = 0, sqV = 0, micro = null, microAt = 5, propW = {}, prevYaw = 0, lastYaw = 0, fxW = {}, slow = 0, slowed = false, frames = 0;
     const say = (a) => { try { opts.onAction && opts.onAction(a); } catch { /* the page's own callback */ } };
     function start(a, secs) { if (!ACT[a]) a = 'think'; action = a; t0 = time; until = secs === 0 ? Infinity : time + (secs || SECS[a] || (LOOPS.includes(a) ? 8 : 4.5)); micro = null; microAt = time + 5; lastYaw = 0; say(a); }
     function next() { const q = queue.shift(); if (q) start(q.act, q.secs); else { work = false; start('idle', 0); } }
@@ -515,7 +515,7 @@ void main(){if(uShadow>.5){float d=length(vP);float a=uAlpha*pow(max(0.,1.-d),1.
     }
 
     // --- drawing helpers ---
-    let W = 0, H = 0, VP = I(), eye = [0, 1, 6], cam = { d: 0, y: 0 };
+    let W = 0, H = 0, VP = I(), eye = [0, 1, 6], cam = { d: 0, y: 0, w: 0 };
     const F = 4;
     function bind(b, on) { gl.bindBuffer(gl.ARRAY_BUFFER, b.vb); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, b.ib); const s = 15 * F; const L = [[0, 3, 0], [1, 3, 3], [2, 3, 6], [3, 3, 9], [4, 2, 12], [5, 1, 14]]; for (const [i, n, o] of L) { if (on >> i & 1) { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, n, gl.FLOAT, false, s, o * F); } else gl.disableVertexAttribArray(i); } }
     const divisor = (n) => { if (v2) gl.vertexAttribDivisor(6, n); else if (inst) inst.vertexAttribDivisorANGLE(6, n); };
@@ -524,7 +524,7 @@ void main(){if(uShadow>.5){float d=length(vP);float a=uAlpha*pow(max(0.,1.-d),1.
     function draw() {
       const w = canvas.clientWidth, h = canvas.clientHeight; if (!w || !h) return;
       const dpr = min(opts.dpr || 2, root.devicePixelRatio || 1, quality === 'low' ? 1.6 : 2); const pw = Math.round(w * dpr), ph = Math.round(h * dpr);
-      if (pw !== W || ph !== H) { canvas.width = W = pw; canvas.height = H = ph; }
+      if (pw !== W || ph !== H) { canvas.width = W = pw; canvas.height = H = ph; if (quality !== 'low' && !slowed) setShells(clamp(Math.round(min(W, H) / 15), Q[quality].shells, 46)); } // a big picture shows the gaps between hair layers: more of them
       const c = cur, close = opts.frame === 'close';
       // skeleton
       const S1 = sq + c.sq, br = .012 * sin(time * 2.2) * (1 - .3 * c.lie);
@@ -548,7 +548,9 @@ void main(){if(uShadow>.5){float d=length(vP);float a=uAlpha*pow(max(0.,1.-d),1.
       const holding = max(0, ...['laptop', 'book', 'easel', 'paper', 'globe'].map((p) => propW[p] || 0)); const asp = W / H;
       const tall = { long: 1, antennae: .7, mohawk: .45, mane: .4, buns: .3 }[PETS[char].top] || .15; const td = close ? 3.35 + .55 * tall + .9 * c.zoom + .45 * holding : 4.15 + .75 * tall + .7 * c.zoom + .3 * holding; const ty = close ? .70 + .13 * tall - .10 * c.lie - .12 * holding : .77 + .17 * tall - .05 * c.lie - .10 * holding + c.y * .5;
       cam.d = cam.d ? cam.d + (td - cam.d) * .12 : td; cam.y = cam.y ? cam.y + (ty - cam.y) * .12 : ty;
-      const fov = .46 / (asp < .92 ? max(.62, asp / .92) : 1); eye = [0, cam.y + .22, cam.d]; VP = mul(perspective(fov, asp, .5, 30), lookAt(eye, [0, cam.y - .02, 0]));
+      // the whole pet, long fur and all, always fits the width of its window
+      const wide = (HEAD[0] + .30 * PETS[char].hair) * sz + .05 + .16 * max(0, c.aS - 1) + .10 * abs(c.hz) + abs(c.x) + .12 * holding + .30 * max(0, c.y) + (PETS[char].top === 'long' ? .22 * max(0, -c.ear) + .10 * c.lie : 0); cam.w = cam.w ? cam.w + (wide - cam.w) * .12 : wide;
+      const fov = max(.46, 2 * Math.atan(cam.w / (cam.d * asp))); eye = [0, cam.y + .22, cam.d]; VP = mul(perspective(fov, asp, .5, 30), lookAt(eye, [0, cam.y - .02, 0]));
 
       gl.viewport(0, 0, W, H); gl.clearColor(0, 0, 0, 0); gl.clearDepth(1); gl.depthMask(true); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.disable(gl.CULL_FACE);
@@ -578,7 +580,7 @@ void main(){if(uShadow>.5){float d=length(vP);float a=uAlpha*pow(max(0.,1.-d),1.
       // eyes
       gl.useProgram(pEye.p); gl.uniformMatrix4fv(pEye.u.uVP, false, VP); gl.uniform3fv(pEye.u.uEye, eye); const ch = PETS[char]; gl.uniform3fv(pEye.u.uIris, lin(ch.iris)); gl.uniform3fv(pEye.u.uIris2, lin(ch.iris2));
       let gx = c.gx, gy = c.gy; if (c.name === 'idle' || c.name === 'listen' || c.name === 'sit') { gx += gaze[0] * .5; gy += gaze[1] * .4; } if (pointer && time - pointerAt < 2.5) { gx = mix(gx, pointer[0], .8); gy = mix(gy, pointer[1], .8); }
-      gx -= c.hy * .5; let op = clamp(c.eo * c.blink, 0, 1.12); if (op < .10) op = 0;
+      gx -= c.hy * .5; let op = clamp(c.eo * c.blink, 0, 1.12); if (op < .14) op = 0;
       gl.uniform1f(pEye.u.uUp, op); gl.uniform1f(pEye.u.uLow, clamp(min(c.el, op * 1.7), 0, 1)); gl.uniform1f(pEye.u.uCurve, c.ec); gl.uniform1f(pEye.u.uSlant, c.es); gl.uniform1f(pEye.u.uPupil, c.pu + .03 * sin(time * .9));
       for (const e of an.eyes) { const big = e.side < 0 ? 1 + .22 * (propW.lens || 0) : 1; gl.uniform1f(pEye.u.uSide, e.side); gl.uniform3fv(pEye.u.uGaze, norm([gx * .52 + e.side * -.13, gy * .44 + .02, 1])); gl.uniform3fv(pEye.u.uLid, e.lid); gl.uniformMatrix4fv(pEye.u.uM, false, chain(headM, e.m, S(big * (1 + .05 * max(0, c.eo - 1) * 8)))); bind(gEye, 1); gl.drawElements(gl.TRIANGLES, gEye.n, gl.UNSIGNED_SHORT, 0); }
       // fur: skins first (solid), then the hair layers from the back part to the front part
@@ -620,7 +622,7 @@ void main(){if(uShadow>.5){float d=length(vP);float a=uAlpha*pow(max(0.,1.-d),1.
       if (!props && frames > 2) { props = buildProps(); for (const k in props) props[k].forEach((p) => { p.b = up1(p.g); p.g = null; }); }
       pose(dt); draw(); frames++;
       // slow phone: fewer hair layers, so it stays smooth
-      if (frames > 40 && !opts.quality) { slow += raw > .045 ? 1 : -1; slow = max(0, slow); if (slow > 40 && shells > 9) { setShells(max(9, Math.round(shells * .72))); slow = 0; } }
+      if (frames > 40 && !opts.quality) { slow += raw > .045 ? 1 : -1; slow = max(0, slow); if (slow > 40 && shells > 9) { setShells(max(9, Math.round(shells * .72))); slow = 0; slowed = true; } }
     }
     const io = typeof IntersectionObserver !== 'undefined' ? new IntersectionObserver((e) => { visible = e[e.length - 1].isIntersecting; }) : null; io?.observe(el);
     const onMove = (e) => { const r = canvas.getBoundingClientRect(); if (!r.width) return; pointer = [clamp((e.clientX - r.left - r.width / 2) / r.width * 1.6, -1, 1), clamp(-(e.clientY - r.top - r.height * .4) / r.height * 1.6, -1, 1)]; pointerAt = time; };
