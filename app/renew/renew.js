@@ -34,7 +34,7 @@
   }
 
   // --- home ---
-  const CH = ['ခုန်ပြီး ကပြ', '၃ ခါ လှည့်', 'သီချင်းဆိုပြ', 'Laam in', 'Python calculator ရေးပေး', 'ဒီနေ့ စိတ်ညစ်တယ်', 'ဆုတောင်းပေးပါ', '၅ စက္ကန့် အိပ်'];
+  const CH = ['ခုန်ပြီး ကပြ', '၃ ခါ လှည့်', 'သီချင်းဆိုပြ', 'Laam in', 'Python calculator ရေးပေး', 'ဒီနေ့ စိတ်ညစ်တယ်', '၅ စက္ကန့် အိပ်'];
   $('#chips').innerHTML = CH.map((c) => `<button type="button">${esc(c)}</button>`).join('');
   $('#chips').onclick = (e) => { const b = e.target.closest('button'); if (b) order(b.textContent); };
   function row(cls, html) { const d = document.createElement('div'); d.className = cls; d.innerHTML = html; $('#msgs').append(d); d.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); return d; }
@@ -64,7 +64,7 @@
   const seg = () => $$('#style button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.s === style));
   $('#acts').innerHTML = SETS.map(([t, l]) => `<h3>${t}</h3><div class="acts">${l.map((a) => `<button data-a="${a}">${NAMES[a]}</button>`).join('')}</div>`).join('');
   $('#acts').onclick = (e) => { const b = e.target.closest('button'); if (b) P().play(b.dataset.a); };
-  const names = () => { $('#petName').textContent = PETS[id]; $('#hint h1').textContent = `${PETS[id]} ကို ခိုင်းကြည့်ပါ`; };
+  const names = () => { $('#petName').textContent = PETS[id];  };
 
   // --- tools ---
   const COL = ['var(--red)', 'var(--blue)', 'var(--green)', 'var(--gold)'];
