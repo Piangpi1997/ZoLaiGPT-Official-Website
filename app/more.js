@@ -1,13 +1,13 @@
 // Zolai GPT web app — Profile (settings), Gems, the "+" attach sheet and the
 // chat menus, as in the Android app.
-import { improveOn, openMyData } from './learn.js?v=125';
-import { PET_CHOICES, petChoice, setPetChoice } from './pet.js?v=125';
-import { openView, closeView } from './features.js?v=125';
-import { openGemStore, shareGem } from './platform.js?v=125';
+import { improveOn, openMyData } from './learn.js?v=126';
+import { PET_CHOICES, petChoice, setPetChoice } from './pet.js?v=126';
+import { openView, closeView } from './features.js?v=126';
+import { openGemStore, shareGem } from './platform.js?v=126';
 let A;
 export function initMore(helpers) { A = helpers; }
 // Shown in Profile (keep in step with sw.js VERSION and the Android versionName).
-const WEB_VERSION = 'v125', ANDROID_VERSION = '4.9.1';
+const WEB_VERSION = 'v126', ANDROID_VERSION = '4.9.1';
 const $ = (s, r = document) => r.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const L = (en, my, zom) => ({ en, my, zom })[A.lang()] || en;
@@ -288,7 +288,7 @@ export function openProfile() {
       else if (r === 'export') exportData();
       else if (r === 'improve') openMyData(draw);
       else if (r === 'news') whatsNew();
-      else if (r === 'teach') { closeView(); import('./library.js?v=125').then((m) => m.openTeach()); }
+      else if (r === 'teach') { closeView(); import('./library.js?v=126').then((m) => m.openTeach()); }
       else if (r === 'family') openFamily(draw);
       else if (r === 'pers') pick(L('AI personality', 'AI ပုံစံ', 'AI ziadan'), PERS.map((k) => [k, persLabel(k)]), v('zgapp-personality', 'Default'), (k) => store.set('zgapp-personality', k));
       else if (r === 'lens') { store.set('zgapp-lens', !v('zgapp-lens', true)); draw(); }
@@ -336,7 +336,7 @@ function meCard(c) {
 function whatsNew() {
   const w = document.createElement('div');
   const items = [
-    ['v125', L('A new look for the whole app: your pet is in the middle of a clean page, with a small card that shows its name and what it is doing. Each family of tools has its own colour. The pets are now nine round balls of long fur with big googly eyes, each in its own colour: Koko, Zozo, Mintu, Sunny, Rosy, Lavi, Bubu, Pumpum and Puffy. They code on a laptop, write, paint, read, think, sleep, wake up and cheer when the work is done. Tell your pet what to do in the message box, like "jump 3 times then sleep"; it does it at once and uses no credits.', 'App တစ်ခုလုံး ဒီဇိုင်းအသစ်: သန့်သန့်ရှင်းရှင်း စာမျက်နှာအလယ်မှာ Pet ရှိပြီး သူ့နာမည်နဲ့ ဘာလုပ်နေတယ်ဆိုတာကို card လေးနဲ့ ပြပါတယ်။ Tool အုပ်စု တစ်ခုစီမှာ ကိုယ်ပိုင်အရောင် ရှိပါတယ်။ Pet တွေက အမွေးရှည် မျက်လုံးကြီး အလုံးလေး ၉ ကောင် ဖြစ်သွားပြီး အရောင် မတူကြပါဘူး: Koko၊ Zozo၊ Mintu၊ Sunny၊ Rosy၊ Lavi၊ Bubu၊ Pumpum၊ Puffy။ Laptop နဲ့ code ရေး၊ စာရေး၊ ပုံဆွဲ၊ စာဖတ်၊ စဉ်းစား၊ အိပ်၊ နိုးပြီး အလုပ်ပြီးရင် ပျော်ပြပါတယ်။ စာရေးကွက်မှာ "၃ ခါ ခုန်ပြီး အိပ်" လို့ ခိုင်းလိုက်ရင် ချက်ချင်း လုပ်ပေးပြီး credit မကုန်ပါဘူး။')],
+    ['v126', L('A new look for the whole app: your pet is in the middle of a clean page, with a small card that shows its name and what it is doing. Each family of tools has its own colour. The pets are now nine round balls of long fur with big googly eyes, each in its own colour: Koko, Zozo, Mintu, Sunny, Rosy, Lavi, Bubu, Pumpum and Puffy. They code on a laptop, write, paint, read, think, sleep, wake up and cheer when the work is done. Tell your pet what to do in the message box, like "jump 3 times then sleep"; it does it at once and uses no credits.', 'App တစ်ခုလုံး ဒီဇိုင်းအသစ်: သန့်သန့်ရှင်းရှင်း စာမျက်နှာအလယ်မှာ Pet ရှိပြီး သူ့နာမည်နဲ့ ဘာလုပ်နေတယ်ဆိုတာကို card လေးနဲ့ ပြပါတယ်။ Tool အုပ်စု တစ်ခုစီမှာ ကိုယ်ပိုင်အရောင် ရှိပါတယ်။ Pet တွေက အမွေးရှည် မျက်လုံးကြီး အလုံးလေး ၉ ကောင် ဖြစ်သွားပြီး အရောင် မတူကြပါဘူး: Koko၊ Zozo၊ Mintu၊ Sunny၊ Rosy၊ Lavi၊ Bubu၊ Pumpum၊ Puffy။ Laptop နဲ့ code ရေး၊ စာရေး၊ ပုံဆွဲ၊ စာဖတ်၊ စဉ်းစား၊ အိပ်၊ နိုးပြီး အလုပ်ပြီးရင် ပျော်ပြပါတယ်။ စာရေးကွက်မှာ "၃ ခါ ခုန်ပြီး အိပ်" လို့ ခိုင်းလိုက်ရင် ချက်ချင်း လုပ်ပေးပြီး credit မကုန်ပါဘူး။')],
     ['v122', L('A new card for your pet: a gold ring shows your progress to the next level, and a small icon shows what it is doing. Tap the pet to play; long-press it to change or hide it. When you scroll up through a chat, the pet moves to the corner so it does not cover your messages.', 'Pet card ပုံစံသစ်: Level တက်ဖို့ ဘယ်လောက် ကျန်လဲကို ရွှေရောင် ကွင်းနဲ့ ပြပြီး Pet ဘာလုပ်နေလဲကို icon လေးနဲ့ ပြပါတယ်။ Pet ကို နှိပ်ရင် ကစားပြီး ဖိထားရင် ပြောင်း/ဖျောက်လို့ ရပါတယ်။ Chat ကို အပေါ်ဘက် scroll လုပ်ရင် Pet က ထောင့်ကို ရွှေ့သွားလို့ စာတွေကို မဖုံးတော့ပါ။', 'Na pet in card thak a nei hi.')],
     ['v121', L('Your pet now has feelings: it listens while you type, thinks, talks as the answer comes in, is happy when it is done, proud when you level up, sleepy when you are away and sad if something fails. It remembers what you ask about most and does it as a hobby when things are quiet (this stays on your device). With Reduce motion on, it shows a still picture.', 'သင့် Pet မှာ စိတ်ခံစားမှုတွေ ရှိလာပါပြီ။ စာရိုက်နေရင် နားထောင်၊ စဉ်းစား၊ အဖြေထွက်လာရင် ပြော၊ ပြီးရင် ပျော်၊ Level တက်ရင် ဂုဏ်ယူ၊ မသုံးတာကြာရင် အိပ်ငိုက်၊ မအောင်မြင်ရင် ဝမ်းနည်းပါတယ်။ သင် အများဆုံး မေးတာကို မှတ်ထားပြီး အားတဲ့အခါ ဝါသနာအဖြစ် လုပ်ပါတယ် (သင့် device ပေါ်မှာပဲ သိမ်းပါတယ်)။ Reduce motion ဖွင့်ထားရင် ပုံသေ ပြပါတယ်။', 'Na pet in lungsim nei hi: a ngai, a ngaihsun, a dawng, a lungdam hi.')],
     ['v120', L('Home widgets: a hub with Live, Bible, News and Tasks, a glowing Live orb and a new Verse of the day card. Long-press the installed app icon for shortcuts. Turn widgets off in Settings.', 'ပင်မ Widget များ — Live၊ သမ္မာကျမ်း၊ သတင်း၊ Task ခလုတ်တွေပါတဲ့ hub၊ တောက်ပတဲ့ Live orb နဲ့ ယနေ့ ကျမ်းချက် ကတ်အသစ်။ Install လုပ်ထားတဲ့ app icon ကို ဖိထားရင် shortcut တွေ ပေါ်ပါတယ်။ Setting မှာ ပိတ်လို့ရပါတယ်။', 'Inn widget thak te: Live, Lai Siangtho, Thuthak, Nasep.')],
