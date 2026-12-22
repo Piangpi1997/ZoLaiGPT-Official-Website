@@ -1,14 +1,18 @@
-// Zolai GPT's companions: the same real little animals as the chat pet and Android.
+// Zolai GPT's companions: the same balls of fur as the chat pet and Android.
 // Live, the drawer and the Characters page draw them through mountCharacter.
 import { petEngine, petKind, petPicture } from './pet.js?v=123';
 export const CHARACTERS = [
   { id: 'koko', name: 'Koko', tag: 'Clever and cosy' },
-  { id: 'pumpum', name: 'Pumpum', tag: 'Warm and cheerful' },
+  { id: 'zozo', name: 'Zozo', tag: 'Curious and kind' },
+  { id: 'mintu', name: 'Mintu', tag: 'Calm and fresh' },
+  { id: 'sunny', name: 'Sunny', tag: 'Bright ideas' },
+  { id: 'rosy', name: 'Rosy', tag: 'Sweet and playful' },
   { id: 'lavi', name: 'Lavi', tag: 'Gentle listener' },
-  { id: 'bubu', name: 'Bubu', tag: 'Big friendly bear' },
-  { id: 'puffy', name: 'Puffy', tag: 'Loyal and playful' },
+  { id: 'bubu', name: 'Bubu', tag: 'Big and friendly' },
+  { id: 'pumpum', name: 'Pumpum', tag: 'Warm and cheerful' },
+  { id: 'puffy', name: 'Puffy', tag: 'Soft as a cloud' },
 ];
-/** The character for a saved id. The round pets from before became the closest animal. */
+/** The character for a saved id. Four pets from before became the closest one. */
 export const byId = (id) => (id === 'photo' || id === 'orb' || !id ? null : CHARACTERS.find((c) => c.id === petKind(id)) || null);
 
 const ACTION = { idle: 'idle', listen: 'listen', think: 'think', talk: 'talk', happy: 'happy', sleepy: 'sleep', sad: 'cry' };
@@ -22,7 +26,7 @@ function picture(canvas, src) {
   };
 }
 /**
- * Puts a character where [canvas] is. animate=false: its picture; animate=true: the live 3D animal
+ * Puts a character where [canvas] is. animate=false: its picture; animate=true: the live 3D pet
  * (a picture that follows its mood where there is no WebGL).
  * Returns { set(expr, level), stop() }. expr: idle|listen|think|talk|happy|sleepy|sad.
  */
@@ -35,7 +39,7 @@ export function mountCharacter(canvas, ch, { animate = true, expr = 'idle' } = {
   if (!glOk() || still) return { set(e) { if (e !== st.expr) { st.expr = e; picture(canvas, petPicture(ch.id, ACTION[e] || 'idle')); } }, stop() {} };
   petEngine().then((Z) => {
     if (!st.run || !canvas.isConnected) return;
-    // The live animal stands exactly where the canvas is; the canvas keeps the place in the layout.
+    // The live pet stands exactly where the canvas is; the canvas keeps the place in the layout.
     const host = canvas.parentElement; if (getComputedStyle(host).position === 'static') host.style.position = 'relative';
     st.box = document.createElement('div'); st.box.setAttribute('aria-hidden', 'true');
     st.box.style.cssText = `position:absolute;pointer-events:none;left:${canvas.offsetLeft}px;top:${canvas.offsetTop}px;width:${canvas.offsetWidth}px;height:${canvas.offsetHeight}px`;

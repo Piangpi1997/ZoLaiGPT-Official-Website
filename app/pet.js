@@ -1,4 +1,4 @@
-// The pet at the top of the chat (engine 3: /app/zolai-pet3.js, real little animals with fur).
+// The pet at the top of the chat (engine 3: /app/zolai-pet3.js, round balls of fur with googly eyes).
 // It lives on a small stage whose sky follows what it does. It does what you tell it
 // ("ခုန်ပြီး ကပြ", "jump 3 times", "laam in": pet-brain.js, on this device, no AI credits),
 // acts out what you ask the AI, listens while you type and celebrates when the answer is done.
@@ -11,10 +11,10 @@ import './pet-mood.js?v=123';
 import './pet-brain.js?v=123';
 
 const KEY = 'zgapp-pet';
-const PETS = [['koko', '🐱', 'Koko'], ['pumpum', '🧡', 'Pumpum'], ['lavi', '🐰', 'Lavi'], ['bubu', '🐻', 'Bubu'], ['puffy', '🐶', 'Puffy']];
-const KIND = { koko: ['Cat', 'ကြောင်'], pumpum: ['Red panda', 'ပန်ဒါနီ'], lavi: ['Rabbit', 'ယုန်'], bubu: ['Bear', 'ဝက်ဝံ'], puffy: ['Puppy', 'ခွေးကလေး'] };
-// The round pets from before each became the closest animal, so a saved choice still works.
-const OLD = { star: 'koko', cloud: 'puffy', bean: 'bubu', puff: 'lavi', zozo: 'pumpum', mintu: 'lavi', sunny: 'puffy', rosy: 'koko' };
+const PETS = [['koko', '🧡', 'Koko'], ['zozo', '💜', 'Zozo'], ['mintu', '💚', 'Mintu'], ['sunny', '💛', 'Sunny'], ['rosy', '🩷', 'Rosy'], ['lavi', '🐰', 'Lavi'], ['bubu', '💙', 'Bubu'], ['pumpum', '❤️', 'Pumpum'], ['puffy', '🤍', 'Puffy']];
+const KIND = { koko: ['Orange', 'လိမ္မော်ရောင်'], zozo: ['Purple', 'ခရမ်းရောင်'], mintu: ['Mint', 'စိမ်းပြာရောင်'], sunny: ['Yellow', 'အဝါရောင်'], rosy: ['Pink', 'ပန်းရောင်'], lavi: ['Lavender', 'ခရမ်းနုရောင်'], bubu: ['Blue', 'အပြာရောင်'], pumpum: ['Coral', 'သန္တာရောင်'], puffy: ['White', 'အဖြူရောင်'] };
+// Four pets from before became the closest one here, so a saved choice still works.
+const OLD = { star: 'sunny', cloud: 'puffy', bean: 'rosy', puff: 'lavi' };
 export const petKind = (id) => OLD[id] || (PETS.some((p) => p[0] === id) ? id : 'koko');
 const raw = () => { try { return JSON.parse(localStorage.getItem(KEY) || '"koko"'); } catch { return 'koko'; } };
 const get = () => (raw() === 'off' ? 'off' : petKind(raw()));
@@ -46,13 +46,16 @@ const A = {
   proud: [['is proud', 'ဂုဏ်ယူနေတယ်'], ['Look at me!', 'ကြည့်စမ်း!'], 'party'], shy: [['is shy', 'ရှက်နေတယ်'], ['Oh, stop it…', 'ရှက်တယ်ကွာ…'], 'rose'],
   peek: [['plays peekaboo', 'ပုန်းတမ်းကစားနေတယ်'], ['Peekaboo!', 'တူတူ… ဝါး!'], 'day'], surprised: [['is surprised', 'အံ့ဩနေတယ်'], ['Oh!', 'ဟင်!'], 'heat'],
   angry: [['is angry', 'စိတ်ဆိုးနေတယ်'], ['Hmph!', 'ဟွန်း!'], 'heat'], groom: [['is washing', 'သန့်ရှင်းရေးလုပ်နေတယ်'], 0, 'day'], sniff: [['is sniffing', 'အနံ့ခံနေတယ်'], 0, 'day'],
+  wake: [['is waking up', 'အိပ်ရာထနေတယ်'], ['Good morning!', 'နိုးပြီ!'], 'dawn'], complete: [['has finished', 'ပြီးသွားပြီ'], ['All done!', 'ပြီးပါပြီ!'], 'party'],
+  cool: [['looks cool', 'မိုက်နေတယ်'], ['Cool!', 'မိုက်တယ်နော်!'], 'heat'], photo: [['is taking a photo', 'ဓာတ်ပုံရိုက်နေတယ်'], ['Say cheese!', 'ပြုံးပေးပါ!'], 'day'],
   nod: [['says yes', 'ခေါင်းညိတ်နေတယ်'], ['Yes!', 'ဟုတ်ကဲ့!'], 'day'], no: [['says no', 'ခေါင်းခါနေတယ်'], ['No no', 'ဟင့်အင်း'], 'day'],
 };
 // The pet room's buttons. Zomi shows only where the word is known; the rest stay in English there.
 const ROOM = [
+  [['Work', 'အလုပ်', 'Nasep'], [['code', 'Code', 'Code ရေး'], ['write', 'Write', 'စာရေး', 'Gelh'], ['draw', 'Draw', 'ပုံဆွဲ', 'Lim suai'], ['read', 'Read', 'စာဖတ်', 'Sim'], ['think', 'Think', 'စဉ်းစား', 'Ngaihsun'], ['search', 'Search', 'ရှာဖွေ', 'Zong'], ['photo', 'Photo', 'ဓာတ်ပုံရိုက်'], ['complete', 'All done', 'ပြီးစီး']]],
   [['Moves', 'လှုပ်ရှား', 'Moves'], [['hello', 'Wave', 'လက်ပြ', 'Hopih'], ['jump', 'Jump', 'ခုန်', 'Diang'], ['dance', 'Dance', 'က', 'Laam'], ['highfive', 'High five', 'လက်ဝါးရိုက်'], ['clap', 'Clap', 'လက်ခုပ်တီး', 'Khut beng'], ['spin', 'Spin', 'လှည့်'], ['run', 'Run', 'ပြေး', 'Tai'], ['play', 'Play ball', 'ဘောလုံးကစား', 'Kimawl'], ['stretch', 'Stretch', 'အကြောဆန့်']]],
-  [['Feelings', 'ခံစားချက်', 'Feelings'], [['love', 'Love', 'ချစ်ပြ', 'Kong it'], ['happy', 'Happy', 'ပျော်', 'Lungdam'], ['laugh', 'Laugh', 'ရယ်', 'Nui'], ['shy', 'Shy', 'ရှက်'], ['peek', 'Peekaboo', 'ပုန်းတမ်း'], ['proud', 'Proud', 'ဂုဏ်ယူ'], ['surprised', 'Surprised', 'အံ့ဩ'], ['cry', 'Cry', 'ငို', 'Kap'], ['angry', 'Angry', 'စိတ်ဆိုး', 'Heh']]],
-  [['Every day', 'နေ့စဉ်', 'Every day'], [['eat', 'Eat', 'မုန့်စား', 'An ne'], ['sit', 'Sit', 'ထိုင်'], ['sleep', 'Sleep', 'အိပ်', 'Ihmu'], ['yawn', 'Yawn', 'သမ်း'], ['groom', 'Wash', 'သန့်ရှင်းရေး'], ['pray', 'Pray', 'ဆုတောင်း', 'Thungen'], ['bow', 'Bow', 'ဦးညွှတ်'], ['sing', 'Sing', 'သီချင်းဆို', 'La sa']]],
+  [['Feelings', 'ခံစားချက်', 'Feelings'], [['love', 'Love', 'ချစ်ပြ', 'Kong it'], ['happy', 'Happy', 'ပျော်', 'Lungdam'], ['laugh', 'Laugh', 'ရယ်', 'Nui'], ['shy', 'Shy', 'ရှက်'], ['peek', 'Peekaboo', 'ပုန်းတမ်း'], ['proud', 'Proud', 'ဂုဏ်ယူ'], ['cool', 'Cool', 'မိုက်'], ['surprised', 'Surprised', 'အံ့ဩ'], ['cry', 'Cry', 'ငို', 'Kap'], ['angry', 'Angry', 'စိတ်ဆိုး', 'Heh']]],
+  [['Every day', 'နေ့စဉ်', 'Every day'], [['eat', 'Eat', 'မုန့်စား', 'An ne'], ['sit', 'Sit', 'ထိုင်'], ['sleep', 'Sleep', 'အိပ်', 'Ihmu'], ['wake', 'Wake up', 'နိုး'], ['yawn', 'Yawn', 'သမ်း'], ['groom', 'Wash', 'သန့်ရှင်းရေး'], ['pray', 'Pray', 'ဆုတောင်း', 'Thungen'], ['bow', 'Bow', 'ဦးညွှတ်'], ['sing', 'Sing', 'သီချင်းဆို', 'La sa']]],
 ];
 export const petName = (id) => { try { const n = JSON.parse(localStorage.getItem('zgapp-pet-name') || '""'); if (n) return n; } catch { /* none */ } return (PETS.find((p) => p[0] === id) || [, , 'Pet'])[2]; };
 const names = () => [petName(get()), get()];
@@ -82,7 +85,7 @@ export function petEngine() {
   return loading;
 }
 // Pictures for phones without WebGL (and with less motion): the closest still for each action.
-const STILL = { bible: 'bible', read: 'read', code: 'code', write: 'read', sleep: 'sleep', yawn: 'sleep', love: 'love', pat: 'love', happy: 'love', laugh: 'sing', sing: 'sing', talk: 'sing', jump: 'jump', proud: 'jump', run: 'jump', dance: 'dance', spin: 'dance', hello: 'dance', clap: 'dance', highfive: 'dance' };
+const STILL = { bible: 'bible', read: 'read', code: 'code', write: 'write', draw: 'draw', think: 'think', search: 'think', complete: 'complete', sleep: 'sleep', yawn: 'sleep', love: 'love', pat: 'love', happy: 'happy', laugh: 'happy', sing: 'sing', talk: 'sing', jump: 'jump', proud: 'jump', run: 'jump', dance: 'dance', spin: 'dance', hello: 'dance', clap: 'dance', highfive: 'dance' };
 export const petPicture = (id, act = 'idle') => `/app/pets/real/${petKind(id)}-${act === 'face' ? 'face' : STILL[act] || 'idle'}.webp`;
 
 /** The hills, for a screen of its own (Live). */
@@ -107,13 +110,13 @@ function say(t) {
 const pics = { q: [], t: 0, on: false,
   next() { clearTimeout(this.t); const s = this.q.shift(); if (!s) { onAct('idle'); return; } onAct(s.act); if (s.secs !== 0) this.t = setTimeout(() => this.next(), (s.secs || 3.6) * 1000); },
   sequence(l) { this.q = l.slice(); this.on = false; this.next(); }, play(a, o = {}) { this.sequence([{ act: a, secs: a === 'idle' ? 0 : o.secs }]); },
-  work(a) { this.q = []; clearTimeout(this.t); this.on = true; onAct(a); }, finish(ok = true) { if (this.on) this.play(ok ? 'happy' : 'cry', { secs: 2.4 }); }, stop() { this.q = []; this.on = false; this.next(); },
+  work(a) { this.q = []; clearTimeout(this.t); this.on = true; onAct(a); }, finish(ok = true) { if (this.on) this.play(ok ? 'complete' : 'cry', { secs: 3.2 }); }, stop() { this.q = []; this.on = false; this.next(); },
   poke(x, y) { const a = y > .18 ? 'pat' : Math.abs(x) > .34 ? 'highfive' : 'tickle'; if (!this.on) this.play(a, { secs: 2.6 }); return a; }, setGaze() {}, setChar() {}, setFrame() {}, setLevel() {}, get working() { return this.on; } };
 const P = () => pet || pics;
 // The mood layer speaks the first engine's words; this passes them on.
-const NAME = { sleepy: 'sleep', done: 'happy', sad: 'cry' };
+const NAME = { sleepy: 'sleep', done: 'complete', sad: 'cry' };
 const forMood = {
-  play(a, o) { a = NAME[a] || a; if (busyOrder && (a === 'idle' || a === 'sleep')) return; if (o?.work) P().work(job || a); else P().play(a, a === 'idle' || a === 'sleep' ? { secs: 0 } : undefined); },
+  play(a, o) { a = NAME[a] || a; if (a === 'idle' && now === 'sleep') a = 'wake'; if (busyOrder && (a === 'idle' || a === 'sleep')) return; if (o?.work) P().work(job || a); else P().play(a, a === 'idle' || a === 'sleep' ? { secs: 0 } : undefined); },
   finish() { if (now === 'cry') P().stop(); else P().finish(true); }, poke(x, y) { P().poke(x, y); },
 };
 /** Home (a big stage) or a chat (a low one). */

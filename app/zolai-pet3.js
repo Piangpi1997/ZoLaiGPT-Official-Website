@@ -1,10 +1,10 @@
-// Zolai pet engine 3 — real little animals with fur, drawn with plain WebGL (no library, no build step).
+// Zolai pet engine 3 — round balls of fur with googly eyes, drawn with plain WebGL (no library, no build step).
 // The SAME file is meant for the web app and for Android (WebView). Everything is made in code:
 // no model files, no downloads, nothing is sent anywhere.
 //
-//   const pet = ZolaiPet3.mount(element, { char: 'koko', style: 'real' | 'plush', frame: 'full' | 'close' })
+//   const pet = ZolaiPet3.mount(element, { char: 'koko', frame: 'full' | 'close' })
 //   pet.play('dance', { secs: 6 }) · pet.work('code') · pet.finish() · pet.setLevel(0..1) · pet.poke(x, y)
-//   pet.setChar(id) · pet.setStyle(s) · pet.setGaze(x, y) · pet.pause() · pet.resume() · pet.destroy()
+//   pet.setChar(id) · pet.setGaze(x, y) · pet.pause() · pet.resume() · pet.destroy()
 (function (root) {
   'use strict';
 
@@ -63,7 +63,7 @@ attribute vec3 aPos,aNor,aCol,aComb;attribute vec2 aUv;attribute float aLen,aH;
 uniform mat4 uVP,uM;uniform float uLen;uniform vec3 uWind;
 varying vec3 vN,vC,vW,vT;varying vec2 vUv;varying float vH,vL,vA;${OCC}
 void main(){mat3 R=mat3(uM);vec3 N=normalize(R*aNor);vec3 P=(uM*vec4(aPos,1.)).xyz;
- vec3 lean=R*aComb*1.05+vec3(0.,-.2,0.)+uWind;float L=uLen*aLen;
+ vec3 lean=R*aComb*.74+vec3(0.,-.2,0.)+uWind;float L=uLen*aLen;
  vec3 W=P+(N*aH*(1.-.22*aH)+lean*aH*aH)*L;
  vN=N;vT=normalize(N*.75+lean*1.7*(aH+.15));vC=aCol;vW=W;vUv=aUv;vH=aH;vL=aLen;vA=occ(P,N);
  gl_Position=uVP*vec4(W,1.);}`;
@@ -104,19 +104,19 @@ void main(){vL=aPos;vec4 w=uM*vec4(aPos,1.);vW=w.xyz;vN=normalize(mat3(uM)*aPos)
 varying vec3 vL,vN,vW;${LIGHT}
 void main(){vec3 p=normalize(vL),N=normalize(vN),V=normalize(uEye-vW);float x=p.x,y=p.y;
  float mid=-.10+uCurve*(.26-1.0*x*x);
- float yu=mix(mid,1.02-.32*x*x,uUp)+uSlant*x*uSide*.55*min(1.,uUp*1.5);float yl=mix(mid,-1.05+.2*x*x,uLow);
+ float yu=mix(mid,1.08-.10*x*x,uUp)+uSlant*x*uSide*.55*min(1.,uUp*1.5);float yl=mix(mid,-1.08+.06*x*x,uLow);
  float lid=max(y-yu,yl-y);
  vec3 g=normalize(uGaze);float d=acos(clamp(dot(p,g),-1.,1.));
  vec3 ex=normalize(cross(vec3(0.,1.,0.),g)),ey=cross(g,ex);float an=atan(dot(p,ey),dot(p,ex));
- float R=1.13;float q=d/R;
+ float R=.68;float q=d/R;
  float fib=.5+.5*sin(an*38.+sin(an*13.)*2.)*(.5+.5*sin(an*71.));
  vec3 iris=mix(uIris2,uIris,smoothstep(.35,.95,q))*(.72+.5*fib*smoothstep(.3,.7,q));
  iris*=.62+.95*smoothstep(.35,-.75,dot(p,ey)/R);
- float pu=smoothstep(uPupil+.05,uPupil-.03,q);iris=mix(iris,vec3(.006,.005,.009),pu);
+ float pu=smoothstep(uPupil+.12,uPupil+.05,q);iris=mix(iris,vec3(.006,.005,.009),pu);
  iris*=1.-.88*smoothstep(.80,1.0,q);
- vec3 scl=vec3(.78,.74,.74)*(.5+.5*clamp(dot(N,normalize(KEY))*.7+.5,0.,1.));
+ float wl=clamp(dot(N,normalize(KEY))*.62+.52,0.,1.);vec3 scl=mix(vec3(.40,.42,.56),vec3(1.02,1.,.97),smoothstep(0.,.8,wl));
  vec3 col=mix(iris,scl,smoothstep(.98,1.06,q));
- col*=1.-.55*smoothstep(-.42,.0,y-yu);
+ col*=1.-.30*smoothstep(-.30,.0,y-yu);
  vec3 r=reflect(-V,N);
  vec3 k1=normalize(vec3(-.40,.62,.70)),k2=normalize(vec3(.42,-.30,.86));
  float s1=smoothstep(.952,.972,dot(r,k1)),s2=smoothstep(.984,.993,dot(r,k2));
@@ -124,14 +124,14 @@ void main(){vec3 p=normalize(vL),N=normalize(vN),V=normalize(uEye-vW);float x=p.
  float nl=clamp((dot(N,normalize(KEY))+.42)/1.42,0.,1.);
  vec3 lc=uLid*(sky(N)*.8+KEYC*nl*nl*.8);
  vec2 fq=floor(vec2((x+y*.12)*46.,y*13.));lc*=.80+.42*fract(sin(dot(fq,vec2(12.98,78.23)))*43758.54);
- lc*=.78+.30*smoothstep(.0,.55,lid);
+ lc*=.80+.30*smoothstep(.0,.55,lid);
  lc=mix(vec3(.012,.008,.010),lc,smoothstep(.035,.13,lid));
  col=mix(col,lc,smoothstep(-.015,.02,lid));
  gl_FragColor=vec4(film(col),1.);}`;
   // The mouth is drawn on a small patch of the muzzle, so it can smile, talk, yawn or pout.
   const MOUTH_V = `precision highp float;attribute vec3 aPos,aNor;attribute vec2 aUv;uniform mat4 uVP,uM;varying vec2 vQ;varying vec3 vN;
 void main(){vQ=aUv;vN=normalize(mat3(uM)*aNor);gl_Position=uVP*uM*vec4(aPos,1.);}`;
-  const MOUTH_F = `precision highp float;uniform float uSmile,uOpen,uWide,uTongue,uSplit;varying vec2 vQ;varying vec3 vN;${LIGHT}
+  const MOUTH_F = `precision highp float;uniform float uSmile,uOpen,uWide,uTongue,uSplit,uTeeth;varying vec2 vQ;varying vec3 vN;${LIGHT}
 float line(float v,float w){return 1.-smoothstep(w*.45,w,abs(v));}
 void main(){float x=vQ.x,y=vQ.y,ax=abs(x);float W=.62*uWide;float u=clamp(ax/W,0.,1.);
  float up=.34-uSplit*.16*sin(3.1416*min(u*1.02,1.))+uSmile*.34*u*u-(1.-uSplit)*uSmile*.10;
@@ -146,6 +146,8 @@ void main(){float x=vQ.x,y=vQ.y,ax=abs(x);float W=.62*uWide;float u=clamp(ax/W,0
  deep=mix(deep,tc,tg*uTongue);
  float edge=smoothstep(.07,.0,min(up-y,y-lo));deep=mix(deep,vec3(.05,.014,.02),edge*.8);
  col=mix(col,deep,in1);a=max(a,in1);
+ for(int i=0;i<2;i++){float sx=i==0?1.:-1.;if(i==1&&uTeeth<1.5)break;float cx=uTeeth<1.5?.16:.19*sx;float hh=.15+.05*uOpen;vec2 tq=vec2((x-cx)/.085,(y-(up-hh*.5+.02))/(hh*.5));
+  float tt=smoothstep(1.12,.92,pow(abs(tq.x),3.)+pow(abs(tq.y),3.))*step(.5,uTeeth);col=mix(col,vec3(.92,.90,.84)*(.82+.18*tq.y),tt);a=max(a,tt);}
  if(a<.03)discard;gl_FragColor=vec4(film(col)*a,a);}`;
   const FX_V = `precision highp float;attribute vec2 aPos;uniform mat4 uVP;uniform vec3 uPos,uR,uU;uniform vec4 uUvr;uniform vec2 uSize;uniform float uRot;varying vec2 vUv;varying vec2 vP;
 void main(){vec2 q=vec2(aPos.x*cos(uRot)-aPos.y*sin(uRot),aPos.x*sin(uRot)+aPos.y*cos(uRot))*uSize;vP=aPos;vUv=uUvr.xy+(aPos*.5+.5)*uUvr.zw;gl_Position=uVP*vec4(uPos+uR*q.x+uU*q.y,1.);}`;
@@ -195,157 +197,118 @@ void main(){if(uShadow>.5){float d=length(vP);float a=uAlpha*pow(max(0.,1.-d),1.
     return { v: new Float32Array(V), i: new Uint16Array(ix), stride: 15 };
   }
 
-  // ---------- the animals ----------
-  const WHITE = lin('#fffaf4'), PINK = lin('#f2a3a4');
-  // Names stay the same as in the app; each one becomes a real animal in its own colour.
+  // ---------- the fluffies ----------
+  // Round balls of long fur with big googly eyes. Each keeps its name from the app and has its own colour and hair-do.
+  // eye: size, gap: how far apart, eyes: [left, right] size, top: what grows on its head, hair: how long the fur is.
   const PETS = {
-    koko: { name: 'Koko', kind: 'cat', a: '#e58a3c', b: '#b45a1e', w: '#fff6ea', iris: '#5f8f2e', iris2: '#d8d765', nose: '#e58b8b', marks: 'tabby', muzzle: .12, eye: .158, ears: 'cat', tail: 'cat', whiskers: 1 },
-    pumpum: { name: 'Pumpum', kind: 'redpanda', a: '#c4532a', b: '#3a1c18', w: '#fff3e6', iris: '#3b1d10', iris2: '#8a4a22', nose: '#221a1c', marks: 'redpanda', muzzle: .15, eye: .142, ears: 'tuft', tail: 'ring', whiskers: 1 },
-    lavi: { name: 'Lavi', kind: 'bunny', a: '#d9cfc9', b: '#a8988f', w: '#fffdfb', iris: '#4a2a1c', iris2: '#9a6038', nose: '#eda0a4', marks: 'bunny', muzzle: .10, eye: .150, ears: 'bunny', tail: 'pom', whiskers: 1 },
-    bubu: { name: 'Bubu', kind: 'bear', a: '#8a5835', b: '#5b3620', w: '#e2bd92', iris: '#2c160c', iris2: '#74421f', nose: '#241a1a', marks: 'bear', muzzle: .19, eye: .128, ears: 'round', tail: 'pom', whiskers: 0 },
-    puffy: { name: 'Puffy', kind: 'puppy', a: '#f1dcbd', b: '#b8753c', w: '#fffaf2', iris: '#3a1e0f', iris2: '#8d5428', nose: '#2a1f20', marks: 'puppy', muzzle: .21, eye: .142, ears: 'flop', tail: 'dog', whiskers: 0 },
+    koko: { name: 'Koko', kind: 'orange', a: '#ff8a1f', b: '#ffb347', t: '#e8590c', iris: '#5a3fd6', iris2: '#9a86ff', eye: .205, eyes: [1, 1], top: 'ears', hair: 1, size: 1, teeth: 0 },
+    zozo: { name: 'Zozo', kind: 'purple', a: '#7a2fd0', b: '#a35cf0', t: '#4b1696', iris: '#0f8f86', iris2: '#5fe0cf', eye: .215, eyes: [1.06, .94], top: 'sweep', hair: 1.2, size: .97, teeth: 0 },
+    mintu: { name: 'Mintu', kind: 'mint', a: '#12b8ab', b: '#58dccb', t: '#0b8a86', iris: '#2f5fd0', iris2: '#7fb0ff', eye: .195, eyes: [1, 1], top: 'antennae', hair: .9, size: .98, teeth: 2 },
+    sunny: { name: 'Sunny', kind: 'yellow', a: '#ffc21a', b: '#ffdf6b', t: '#ff8f1f', iris: '#7a4212', iris2: '#c98a3a', eye: .205, eyes: [1, 1], top: 'mane', hair: 1, size: 1, teeth: 0 },
+    rosy: { name: 'Rosy', kind: 'pink', a: '#ff5f9e', b: '#ff9cc4', t: '#d92f7a', iris: '#1f7fd0', iris2: '#7cc8ff', eye: .200, eyes: [1, 1], top: 'buns', hair: 1.05, size: .97, teeth: 0 },
+    lavi: { name: 'Lavi', kind: 'lavender', a: '#a99bf2', b: '#d3caff', t: '#7f6fe0', iris: '#a0357f', iris2: '#f08fd0', eye: .195, eyes: [1, 1], top: 'long', hair: .95, size: .95, teeth: 1 },
+    bubu: { name: 'Bubu', kind: 'blue', a: '#1f86d8', b: '#59b8f5', t: '#0f569c', iris: '#a86a0a', iris2: '#ffd257', eye: .210, eyes: [.94, 1.06], top: 'horns', hair: 1.1, size: 1.05, teeth: 2 },
+    pumpum: { name: 'Pumpum', kind: 'coral', a: '#ff6a4d', b: '#ffa07f', t: '#b3122f', iris: '#3b1d10', iris2: '#94532a', eye: .210, eyes: [1, 1], top: 'mohawk', hair: .95, size: 1, teeth: 0 },
+    puffy: { name: 'Puffy', kind: 'white', a: '#e9ecf4', b: '#ffffff', t: '#c9d3ea', iris: '#23262f', iris2: '#5a6172', eye: .185, eyes: [1, 1], top: 'cloud', hair: 1.2, size: .92, teeth: 0 },
   };
-  const HEAD = [.585, .55, .535];
+  const HEAD = [.60, .565, .55];
 
   function buildAnimal(ch, style, q) {
-    const plush = style === 'plush';
-    const A = lin(ch.a), B = lin(ch.b), W = lin(ch.w), dark = lin('#1c1214');
-    const furLen = plush ? .215 : .165, dens = plush ? 2.5 : 3.3;
-    const eyeR = ch.eye * (plush ? 1.2 : 1.07);
-    const eyeD = [1, -1].map((s) => norm([.405 * s, plush ? -.03 : .015, .9]));
-    const muzC = norm([0, -.40, .92]);
+    const A = lin(ch.a), B = lin(ch.b), Tt = lin(ch.t), dark = lin('#1a1016');
+    const furLen = .235 * ch.hair, dens = 1.7; const sz = ch.size;
+    const eyeR = [ch.eye * 1.12 * ch.eyes[0], ch.eye * 1.12 * ch.eyes[1]];
+    // the eyes touch each other in the middle, a little above the centre
+    const eyeD = [1, -1].map((s, i) => norm([(eyeR[i] * .90) / HEAD[0] * s, .26, .90]));
     const headShape = (d) => {
-      let r = 1 + ch.muzzle * lobe(d, muzC, 11) + (plush ? .09 : .06) * (lobe(d, norm([.8, -.42, .45]), 7) + lobe(d, norm([-.8, -.42, .45]), 7));
-      r += .055 * (lobe(d, norm([.17, -.42, .9]), 42) + lobe(d, norm([-.17, -.42, .9]), 42));
-      r -= .05 * (lobe(d, eyeD[0], 22) + lobe(d, eyeD[1], 22));
-      return [d[0] * r * HEAD[0], d[1] * r * HEAD[1], d[2] * r * HEAD[2]];
+      const n = noise(d[0] * 2 + 5, d[1] * 2, d[2] * 2) - .5; let r = 1 + .05 * n;
+      r += .07 * smooth(.1, -.8, d[1]); // heavier below, like a beanbag
+      return [d[0] * r * HEAD[0] * sz, d[1] * r * HEAD[1] * sz, d[2] * r * HEAD[2] * sz];
     };
-    const eyeDist = (d) => min(Math.acos(clamp(dot(d, eyeD[0]), -1, 1)), Math.acos(clamp(dot(d, eyeD[1]), -1, 1)));
-    const eyeAng = eyeR / .56;
-    // --- coat markings ---
+    const ang = (d, c) => Math.acos(clamp(dot(d, c), -1, 1));
+    const eyeDist = (d) => min(ang(d, eyeD[0]) - eyeR[0] / .58, ang(d, eyeD[1]) - eyeR[1] / .58);
+    const mouthC = norm([0, -.16, .98]);
+    const UP = norm([0, 1, .10]);
+    const crest = (d) => smooth(.30, .06, abs(d[0]) + .16 * (noise(d[0] * 9 + 3, d[1] * 9, d[2] * 9) - .5)) * smooth(.15, .5, d[1] + .25 * max(0, -d[2])) * smooth(-.75, -.4, d[2] + d[1] * .6 + .1);
+    const mane = (d) => smooth(.30, .55, d[1]) * (1 - smooth(.75, .95, d[2]));
     const headCol = (d) => {
-      const n = (noise(d[0] * 5 + 9, d[1] * 5, d[2] * 5) - .5), x = abs(d[0]);
-      let c = A;
-      const muz = lobe(d, norm([0, -.55, .85]), 5.5) + n * .18;
-      if (ch.marks === 'tabby') {
-        const crown = smooth(.38, .62, d[1] + n * .2) * smooth(-.5, .1, d[2]);
-        const bars = smooth(.15, .75, cos(d[0] * 19 + n * 2)); c = mixc(c, B, crown * bars * .85 * smooth(.62, .3, x));
-        const side = smooth(.55, .8, x) * smooth(-.65, -.3, d[1]) * smooth(.45, .1, d[1]); c = mixc(c, B, side * smooth(.2, .8, sin(d[1] * 21 + x * 6 + n * 4)) * .7);
-        c = mixc(c, mixc(A, B, .35), smooth(.2, -.7, d[2]) * .6);
-        c = mixc(c, W, smooth(.42, .62, muz));
-        c = mixc(c, W, .42 * smooth(.30, .16, Math.acos(clamp(dot(d, norm([.36 * Math.sign(d[0] || 1), .42, .84])), -1, 1))) * smooth(.12, .2, x));
-      } else if (ch.marks === 'redpanda') {
-        c = mixc(A, lin('#e07a3c'), smooth(.2, .8, d[1]) * .45);
-        const brow = smooth(.34, .20, Math.acos(clamp(dot(d, norm([.46 * Math.sign(d[0] || 1), .40, .80])), -1, 1)) + n * .12);
-        const cheek = smooth(.44, .28, Math.acos(clamp(dot(d, norm([.80 * Math.sign(d[0] || 1), -.22, .55])), -1, 1)) + n * .12);
-        c = mixc(c, W, max(brow, cheek)); c = mixc(c, W, smooth(.44, .62, muz + .02));
-        const tear = smooth(.10, .04, abs(x - .40 - (-.1 - d[1]) * .32)) * smooth(.02, -.08, d[1]) * smooth(-.72, -.55, d[1]) * smooth(.2, .5, d[2]); c = mixc(c, lin('#7e2c17'), tear * .9);
-        c = mixc(c, B, smooth(-.72, -.9, d[1]));
-      } else if (ch.marks === 'bunny') {
-        c = mixc(A, B, smooth(.3, -.8, d[2]) * .35 + max(0, n) * .35); c = mixc(c, W, smooth(.30, .55, muz)); c = mixc(c, W, .75 * smooth(eyeAng + .22, eyeAng + .06, eyeDist(d)));
-        c = mixc(c, W, smooth(.13, .05, x) * smooth(.1, .4, d[2]) * smooth(-.3, .1, d[1]) * .8);
-      } else if (ch.marks === 'bear') {
-        c = mixc(A, B, smooth(.2, -.8, d[2]) * .5 + max(0, n) * .4); c = mixc(c, W, smooth(.52, .72, lobe(d, muzC, 7) + n * .1));
-      } else {
-        c = mixc(A, W, smooth(.3, .6, muz)); const patch = smooth(.52, .40, Math.acos(clamp(dot(d, norm([.60, .22, .78])), -1, 1)) + n * .16); c = mixc(c, B, patch * .92);
-        c = mixc(c, B, smooth(.62, .8, x) * smooth(-.1, .2, d[1]) * .5);
-      }
-      const e = eyeDist(d); c = mixc(c, dark, smooth(eyeAng + .035, eyeAng - .045, e) * .85);
-      return c;
+      const n = noise(d[0] * 4 + 9, d[1] * 4, d[2] * 4) - .5; let c = mixc(A, B, clamp(.35 + .5 * d[1] + n * .9, 0, 1) * .75);
+      c = mixc(c, Tt, smooth(-.35, -1, d[1]) * .45);
+      if (ch.top === 'mohawk') c = mixc(c, Tt, crest(d));
+      if (ch.top === 'mane') c = mixc(c, Tt, mane(d) * smooth(.45, .9, d[1] + n * .5));
+      if (ch.top === 'sweep') c = mixc(c, Tt, smooth(.55, .9, dot(d, norm([.35, .85, .3]))) * .8);
+      if (ch.top === 'cloud') c = mixc(c, Tt, max(0, -n) * .8);
+      return mixc(c, mixc(Tt, dark, .3), smooth(.16, -.04, eyeDist(d)) * .75);
     };
-    const nearNose = (d) => Math.acos(clamp(dot(d, muzC), -1, 1));
     const headLen = (d) => {
-      const e = eyeDist(d); let l = 1;
-      l *= mix(.09, 1, smooth(eyeAng - .02, eyeAng + .40, e)); if (e < eyeAng) l = 0;
-      l *= mix(.045, 1, smooth(.16, .80, nearNose(d)));
-      l *= 1 + .75 * smooth(.40, .85, abs(d[0])) * smooth(.30, -.25, d[1]) * smooth(-.7, 0, d[2]); // cheek ruff
-      l *= mix(1, .60, smooth(.3, .9, d[2]) * smooth(-.2, .5, d[1]));
+      const e = eyeDist(d); if (e < -.10) return 0; let l = .78 + .5 * noise(d[0] * 7, d[1] * 7 + 3, d[2] * 7);
+      l *= mix(.16, 1, smooth(-.08, .34, e));
+      l *= mix(.22, 1, smooth(.14, .58, ang([d[0] * .72, d[1], d[2]], mouthC)));
+      l *= 1 + .25 * smooth(.2, -.4, d[1]) * smooth(.95, .5, d[2]);
+      l *= mix(1, .22, smooth(-.45, -.85, d[1])); // it stands on the floor, the hair does not go through it
+      if (ch.top === 'mohawk') l *= 1 + 1.15 * crest(d);
+      if (ch.top === 'mane') l *= 1 + .8 * mane(d);
+      if (ch.top === 'sweep') l *= 1 + .75 * smooth(.6, .95, dot(d, norm([.2, .95, .15])));
+      if (ch.top === 'ears' || ch.top === 'antennae') l *= 1 + .7 * smooth(.95, .995, dot(d, UP));
       return l;
     };
-    const headComb = (d) => { const o = sub(d, muzC); const k = .62; return [o[0] * k, o[1] * k * .8 - .12, o[2] * k - .1]; };
-    const parts = {};
-    const nH = q.head, nB = q.body, nL = q.limb;
+    const headComb = (d) => {
+      const a = noise(d[0] * 6 + 2, d[1] * 6, d[2] * 6) - .5, b = noise(d[0] * 6, d[1] * 6 + 7, d[2] * 6) - .5; // tufts that lean this way and that
+      const o = sub(d, norm([0, .12, .99])); let c = [o[0] * .55 + a * 1.0, o[1] * .55 - .16 + b * .9, o[2] * .4];
+      if (ch.top === 'mohawk') { const k = crest(d); c = [c[0] * (1 - k), mix(c[1], .9, k), mix(c[2], -.25, k)]; }
+      if (ch.top === 'mane') { const k = mane(d); c = [mix(c[0], d[0] * 1.2 + a, k), mix(c[1], .8, k), c[2]]; }
+      if (ch.top === 'sweep') { const k = smooth(.5, .9, d[1]); c = [mix(c[0], -1.1, k), mix(c[1], .15, k), mix(c[2], .35, k)]; }
+      return c;
+    };
+    const parts = {}; const nH = q.head, nL = q.limb;
     const add = (name, g, extra = {}) => { parts[name] = { g, len: furLen, sss: 0, ...extra }; };
-    add('head', skin(nH, headShape, { color: headCol, len: headLen, comb: headComb, uv: dens }), { r: .56 });
+    add('head', skin(nH, headShape, { color: headCol, len: headLen, comb: headComb, uv: dens }), { r: .58 * sz });
 
-    // --- body: a small pear, belly in the light colour ---
-    const bodyShape = (d) => { const w = 1 - .20 * d[1] + .05 * cos(d[1] * 3); return [d[0] * .40 * w, d[1] * .47, d[2] * .345 * w + .03 * lobe(d, [0, -.35, .94], 4)]; };
-    const dkBelly = ch.kind === 'redpanda';
-    add('body', skin(nB, bodyShape, {
-      color: (d) => {
-        const n = noise(d[0] * 5, d[1] * 5 + 3, d[2] * 5) - .5; let c = mixc(A, B, smooth(.1, -.9, d[2]) * .4);
-        if (ch.marks === 'tabby') c = mixc(c, B, smooth(.1, .7, sin(d[1] * 14 + n * 4)) * smooth(.35, .7, abs(d[0])) * .75);
-        const bel = smooth(dkBelly ? .20 : .52, dkBelly ? .42 : .78, lobe([d[0], d[1] * .55, d[2]].map((v) => v), [0, 0, 1], 2.4) + n * .16 + .14 * d[1]);
-        return mixc(c, dkBelly ? B : (ch.kind === 'bear' ? mixc(A, W, .55) : W), bel * (ch.kind === 'bear' ? .8 : 1));
-      }, len: (d) => .80 + .42 * lobe(d, norm([0, .5, .86]), 6) * (ch.kind === 'bear' ? .4 : 1), comb: (d) => [d[0] * .2, -.8, .1], uv: dens * .8,
-    }), { r: .40 });
-
-    // --- arms and legs, with paws (and pink toe beans under the feet) ---
-    const sock = dkBelly ? B : (ch.kind === 'bear' ? B : W);
-    const limbCol = (from) => (d, p) => { const n = noise(d[0] * 6, d[1] * 6, d[2] * 6) - .5; let c = dkBelly ? B : A; if (ch.marks === 'tabby') c = mixc(c, B, smooth(.3, .8, sin(p[1] * 34 + n * 3)) * .7); return mixc(c, sock, smooth(from, from - .1, p[1] + n * .08)); };
-    const armShape = (d) => { const y = d[1], w = y < -.35 ? 1.14 : 1; return [d[0] * .118 * w, -.205 + y * .275, d[2] * .122 * w + (y < -.3 ? .028 * (-y) : 0)]; };
-    const beans = (p, cx, cy, cz, s) => { let m = smooth(.075 * s, .060 * s, Math.hypot(p[0] - cx, (p[1] - cy) * 1, (p[2] - cz) * 1.25)); for (const [a, b] of [[-.075, .085], [0, .112], [.075, .085]]) m = max(m, smooth(.036 * s, .026 * s, Math.hypot(p[0] - cx - a * s, p[1] - cy, p[2] - cz - b * s))); return m; };
+    // --- little mitts and feet, in the same fur ---
+    const pawC = mixc(A, B, .55), padC = mixc(B, lin('#fff2ec'), .5);
     for (const s of [1, -1]) {
       const k = s > 0 ? 'L' : 'R';
-      add('arm' + k, skin(nL, armShape, { color: limbCol(-.27), len: (d) => mix(.45, .8, smooth(-.7, .1, d[1])), comb: () => [0, -1, .1], uv: dens * .42 }), { r: .13 });
-      const legShape = (d) => { const f = smooth(.1, -.75, d[1]); return [d[0] * (.150 + .012 * f), -.11 + d[1] * .185, d[2] * (.150 + .062 * f) + .062 * f]; };
-      const padCol = dkBelly || ch.kind === 'bear' ? lin('#6d4a47') : PINK;
-      add('leg' + k, skin(nL, legShape, {
-        color: (d, p) => mixc(limbCol(-.10)(d, p), padCol, smooth(-.80, -.93, d[1]) * beans(p, 0, p[1], .035, 1)),
-        len: (d, p) => mix(.8, .45, smooth(0, -.7, d[1])) * (1 - .97 * smooth(-.80, -.93, d[1]) * beans(p, 0, p[1], .035, 1.12)), comb: () => [0, -.8, .35], uv: dens * .42,
-      }), { r: .15 });
+      // an arm points along -y: its root hides in the fur, the round hand comes out
+      add('arm' + k, skin(nL, (d) => { const y = d[1], w = .80 + .34 * smooth(.3, -.6, y); return [d[0] * .108 * w, -.10 + y * .185, d[2] * .108 * w]; }, { color: (d) => mixc(A, pawC, smooth(.2, -.6, d[1])), len: (d) => mix(.62, 1, smooth(-.9, .3, d[1])) * (.7 + .6 * noise(d[0] * 6, d[1] * 6, d[2] * 6)), comb: (d) => [d[0] * .3, -.7, d[2] * .3], uv: dens * .4 }), { r: .12, len: .15 });
+      add('leg' + k, skin(nL, (d) => [d[0] * .150, d[1] * .092, d[2] * .185 + .05], { color: (d) => mixc(mixc(A, Tt, .35), padC, smooth(.72, .9, d[2]) * .0), len: (d) => .85 * smooth(-1, -.4, d[1]) + .10, comb: (d) => [d[0] * .4, -.2, .6], uv: dens * .4 }), { r: .15, len: .14 });
     }
 
-    // --- ears ---
-    const earInner = (c) => (d, p, n) => mixc(c, mixc(PINK, W, .25), smooth(.35, .75, n[2]) * smooth(1.0, .55, abs(d[0]) * 1.2) * smooth(.95, .55, d[1]));
+    // --- what grows on top ---
+    const solids = [];
+    const on = (s, x, y, z) => { const d = norm([x * s, y, z]); return { d, p: headShape(d) }; };
     for (const s of [1, -1]) {
-      const k = 'ear' + (s > 0 ? 'L' : 'R'); let g, pos, rot = [0, 0, 0], sss = .35, r = .14;
-      if (ch.ears === 'cat' || ch.ears === 'tuft') {
-        const wide = ch.ears === 'cat' ? .185 : .20, tall = ch.ears === 'cat' ? .20 : .165;
-        const shape = (d) => { const t = (d[1] + 1) / 2, w = pow(max(0, 1 - pow(t, ch.ears === 'cat' ? 1.9 : 3)), .7) + .16; return [d[0] * wide * w * 1.12, .10 + d[1] * tall, d[2] * .062 * (.45 + w) - .045 * max(0, d[2]) * (1 - d[0] * d[0])]; };
-        const c = ch.ears === 'cat' ? A : W;
-        g = skin(nL, shape, { color: (d, p, n) => ch.ears === 'cat' ? earInner(A)(d, p, n) : mixc(c, mixc(A, B, .75), smooth(.55, .2, abs(d[0])) * smooth(.2, .7, n[2]) * smooth(.8, .4, d[1])), len: (d, p, n) => mix(.55, .22, smooth(.2, .7, n[2]) * smooth(.9, .5, abs(d[0]))) * mix(1, .25, smooth(.72, .95, d[1])), comb: () => [0, .6, 0], uv: dens * .4 });
-        pos = [.375 * s, .40, -.02]; rot = [-.08, .25 * s, -.38 * s];
-      } else if (ch.ears === 'bunny') {
-        g = skin(nL, (d) => { const y = d[1]; const w = 1 - .22 * y * y + .1 * y; return [d[0] * .108 * w, .36 + y * .40, d[2] * .055 * w - .035 * max(0, d[2]) * (1 - d[0] * d[0]) - .05 * y * y]; }, { color: earInner(mixc(A, B, .25)), len: (d, p, n) => mix(.5, .16, smooth(.2, .7, n[2]) * smooth(.95, .5, abs(d[0]))), comb: () => [0, 1, 0], uv: dens * .5 });
-        pos = [.20 * s, .42, -.06]; rot = [-.10, .18 * s, -.17 * s]; sss = .5; r = .18;
-      } else if (ch.ears === 'round') {
-        g = skin(nL, (d) => [d[0] * .165, .06 + d[1] * .16, d[2] * .075 - .045 * max(0, d[2]) * (1 - d[0] * d[0])], { color: (d, p, n) => mixc(A, mixc(W, B, .35), smooth(.3, .7, n[2]) * smooth(.85, .5, abs(d[0]))), len: (d, p, n) => mix(.9, .4, smooth(.2, .7, n[2])), comb: (d) => [d[0] * .6, .5, 0], uv: dens * .4 });
-        pos = [.42 * s, .37, -.02]; rot = [0, .3 * s, -.5 * s]; sss = .1;
-      } else {
-        g = skin(nL, (d) => { const y = d[1]; const w = .8 + .30 * smooth(.4, -.6, y); return [d[0] * .165 * w, -.24 + y * .315, d[2] * .062 * w]; }, { color: (d) => mixc(B, mixc(B, dark, .3), smooth(.2, -1, d[1]) * .5), len: (d) => .9, comb: () => [0, -1, 0], uv: dens * .45 });
-        pos = [.500 * s, .36, .13]; rot = [-.06, .42 * s, .26 * s]; sss = 0; r = .16;
+      const k = 'ear' + (s > 0 ? 'L' : 'R');
+      if (ch.top === 'ears') {
+        const { p } = on(s, .62, .76, -.02);
+        add(k, skin(nL, (d) => [d[0] * .135, .07 + d[1] * .13, d[2] * .080 - .05 * max(0, d[2]) * (1 - d[0] * d[0])], { color: (d, pp, n) => mixc(Tt, mixc(B, lin('#ffd9c2'), .5), smooth(.35, .75, n[2]) * smooth(.8, .45, abs(d[0]))), len: (d, pp, n) => mix(.8, .25, smooth(.2, .7, n[2])), comb: (d) => [d[0] * .5, .4, 0], uv: dens * .35 }), { pos: p, rot: [0, .2 * s, -.55 * s], r: .13, side: s, len: .10 });
+      } else if (ch.top === 'buns') {
+        const { p } = on(s, .66, .74, .02);
+        add(k, skin(nL, (d) => [d[0] * .135, .08 + d[1] * .135, d[2] * .135], { color: (d) => mixc(Tt, A, smooth(-.4, .8, d[1])), len: () => 1, comb: (d) => [d[0] * .5, .3, d[2] * .4], uv: dens * .4 }), { pos: p, rot: [0, 0, -.6 * s], r: .14, side: s, len: .17 });
+      } else if (ch.top === 'long') {
+        const { p } = on(s, .46, .88, -.05);
+        add(k, skin(nL, (d) => { const y = d[1], w = .78 + .30 * smooth(-.4, .7, y); return [d[0] * .105 * w, .27 + y * .33, d[2] * .062 * w]; }, { color: (d, pp, n) => mixc(mixc(A, Tt, smooth(.2, 1, d[1])), lin('#ffd3ea'), smooth(.45, .85, n[2]) * smooth(.7, .3, abs(d[0]))), len: (d, pp, n) => mix(.9, .35, smooth(.3, .8, n[2])), comb: () => [0, .7, 0], uv: dens * .4 }), { pos: p, rot: [-.05, .1 * s, -.42 * s], r: .15, side: s, len: .13, bend: 1 });
+      } else if (ch.top === 'horns') {
+        const { p } = on(s, .52, .84, .12); const c0 = lin('#fff3d6'), c1 = lin('#f2b54a');
+        solids.push({ side: s, pos: p, rot: [.12, 0, -.42 * s], tint: [1, 1, 1], gloss: .55, g: skin(12, (d) => { const t = (d[1] + 1) / 2, w = .078 * pow(1 - t * .93, .8) * (1 + .10 * sin(t * 26)); return [d[0] * w * 1.15 + s * -.05 * t * t, -.03 + t * .30, d[2] * w * 1.15]; }, { color: (d) => mixc(c1, c0, smooth(-.3, .7, d[1])) }) });
+      } else if (ch.top === 'antennae') {
+        const { p } = on(s, .34, .92, .12);
+        solids.push({ side: s, pos: p, rot: [.1, 0, -.30 * s], tint: ch.t, gloss: .4, spring: 1, g: skin(8, (d) => { const t = (d[1] + 1) / 2; return [d[0] * .021 + s * .05 * t * t, t * .36, d[2] * .021]; }) });
+        solids.push({ side: s, pos: p, rot: [.1, 0, -.30 * s], tint: '#ffd257', gloss: .75, glow: .18, spring: 1, g: skin(12, (d) => [d[0] * .066 + s * .05, .39 + d[1] * .066, d[2] * .066]) });
       }
-      add(k, g, { pos, rot, sss, r, side: s });
     }
 
-    // --- tail: a chain, so it can swing ---
-    const segs = ch.tail === 'pom' ? 1 : ch.tail === 'ring' ? 8 : ch.tail === 'dog' ? 6 : 8;
-    const tl = { cat: [.070, .098, .85], ring: [.115, .105, 1.35], dog: [.075, .088, 1.5], pom: [.145, 0, 1.2] }[ch.tail];
-    for (let i = 0; i < segs; i++) {
-      const t = i / max(1, segs - 1), r0 = tl[0] * (ch.tail === 'ring' ? 1 + .25 * sin(t * PI) : ch.tail === 'dog' ? 1 + .3 * sin(t * PI) - .2 * t : 1 - .12 * t);
-      const c = ch.tail === 'ring' ? (i % 2 ? mixc(A, B, .55) : mixc(A, W, .35)) : ch.tail === 'pom' ? (ch.kind === 'bear' ? A : W) : ch.tail === 'cat' ? (i >= segs - 1 ? W : i % 2 ? mixc(A, B, .7) : A) : mixc(A, W, t * .7);
-      add('tail' + i, skin(q.tail, (d) => [d[0] * r0, d[1] * r0 * 1.12, d[2] * r0], { color: () => c, len: () => tl[2], comb: () => ch.tail === 'pom' ? [0, 0, -.2] : [0, .9, 0], uv: dens * .3 }), { r: r0, tail: i });
-    }
-
-    // --- eyes, nose, mouth patch, whiskers ---
-    const eyes = eyeD.map((d, i) => { const p = headShape(d), n = norm([d[0] * .55, d[1] * .3, d[2]]); return { side: i ? -1 : 1, m: chain(T(p[0] - n[0] * eyeR * .52, p[1] - n[1] * eyeR * .52, p[2] - n[2] * eyeR * .52), facing(n), S(eyeR, eyeR * 1.04, eyeR)), lid: headCol(norm([d[0] * 1.02, d[1] + (plush ? .46 : .36), d[2]])) }; });
-    const noseD = norm([0, -.235, .97]), nP = headShape(noseD);
-    const noseC = lin(ch.nose), nk = ch.kind === 'cat' || ch.kind === 'bunny' ? .82 : ch.kind === 'redpanda' ? 1.05 : 1.3;
-    const nose = { g: skin(12, (d) => { const w = 1 + .32 * d[1]; return [d[0] * .068 * w * nk, d[1] * .046 * nk, d[2] * .042 * nk]; }, { color: (d) => mixc(noseC, dark, smooth(.17, .06, Math.hypot(abs(d[0]) - .45, d[1] + .18)) * smooth(.2, .6, d[2]) * .75) }), m: chain(T(nP[0], nP[1], nP[2] + .006), RX(-.18)) };
+    // --- eyes, mouth ---
+    const eyes = eyeD.map((d, i) => { const r = eyeR[i] * sz, p = headShape(d); const n = norm([d[0] * .22, d[1] * .22, 1]); return { side: i ? -1 : 1, m: chain(T(p[0], p[1], p[2] - r * .16), facing(n), S(r)), lid: mixc(A, B, .35) }; });
     const patch = (() => {
-      const V = [], ix = [], n = 18, c = norm([0, -.47, .88]);
+      const V = [], ix = [], n = 18, c = norm([0, -.235, .97]);
       for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) {
-        const x = i / n * 2 - 1, y = j / n * 2 - 1; const d = norm([c[0] + x * .37, c[1] + y * .30 * c[2], c[2] - y * .30 * c[1]]);
-        const p = headShape(d), nn = norm([d[0] / HEAD[0], d[1] / HEAD[1], d[2] / HEAD[2]]); const o = .017 + .012 * abs(x);
+        const x = i / n * 2 - 1, y = j / n * 2 - 1; const d = norm([c[0] + x * .40, c[1] + y * .33 * c[2], c[2] - y * .33 * c[1]]);
+        const p = headShape(d), nn = norm([d[0] / HEAD[0], d[1] / HEAD[1], d[2] / HEAD[2]]); const o = .052 * sz;
         V.push(p[0] + nn[0] * o, p[1] + nn[1] * o, p[2] + nn[2] * o, ...nn, 1, 1, 1, 0, 0, 0, x, y, 0);
       }
       for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const p = j * (n + 1) + i; ix.push(p, p + 1, p + n + 2, p, p + n + 2, p + n + 1); }
       return { v: new Float32Array(V), i: new Uint16Array(ix), stride: 15 };
     })();
-    const wh = [];
-    if (ch.whiskers) for (const s of [1, -1]) for (let i = 0; i < 3; i++) { const p = headShape(norm([.27 * s, -.40 - i * .055, .85])); wh.push(hair(p, [p[0] + .22 * s, p[1] + .05 - i * .035, p[2] + .06], [p[0] + .46 * s, p[1] + .03 - i * .085, p[2] - .06], .0042)); }
-    return { parts, eyes, nose, patch, whiskers: wh, segs, tailKind: ch.tail, split: ch.kind === 'bear' ? .8 : 1 };
+    return { parts, eyes, patch, solids, teeth: ch.teeth, sz };
   }
 
   // ---------- props the pet holds ----------
@@ -365,14 +328,17 @@ void main(){if(uShadow>.5){float d=length(vP);float a=uAlpha*pow(max(0.,1.-d),1.
     P.cookie = [it(ball(12, .10, .10, .03), I(), '#d99a52', .15), ...[[.03, .04], [-.045, .02], [.005, -.045], [.055, -.03], [-.03, .06]].map(([x, y]) => it(ball(6, .016), T(x, y, .024), '#4a2a1c', .4))];
     P.heart = [it(skin(16, (d) => { const x = d[0], y = d[1]; const r = 1 - .30 * exp(-26 * x * x) * max(0, y) + .13 * max(0, y) * abs(x) - .12 * abs(x) * max(0, -y); return [x * .195 * r * (1 - .32 * max(0, -y)), y * .185 * r, d[2] * .10]; }), I(), '#ff4f7b', .75)];
     P.ball = [it(skin(16, (d) => [d[0] * .155, d[1] * .155, d[2] * .155], { color: (d) => abs(d[1]) < .16 ? c('#ffffff') : d[1] > 0 ? c('#ff6b6b') : c('#4f8cff') }), I(), [1, 1, 1], .7)];
-    P.specs = [it(torus(.155, .013), T(.235, 0, 0), '#2a2330', .8), it(torus(.155, .013), T(-.235, 0, 0), '#2a2330', .8), it(box(4, .075, .010, .010, .008), T(0, .02, .01), '#2a2330', .8)];
+    P.specs = [it(torus(.222, .017), T(.213, 0, 0), '#2a2330', .8), it(torus(.222, .017), T(-.213, 0, 0), '#2a2330', .8)];
+    const glass = (s) => chain(T(.205 * s, 0, .03), RY(.12 * s)); P.shades = [...[1, -1].map((s) => it(skin(14, (d) => { const k = pow(pow(abs(d[0]), 3) + pow(abs(d[1]), 3) + .001, -1 / 3) * Math.hypot(d[0], d[1]); return [d[0] * .205 * k, d[1] * .150 * k - .02, d[2] * .035]; }), glass(s), '#15131c', 1)), it(box(4, .10, .016, .018, .012), T(0, .06, .05), '#15131c', .9), ...[1, -1].map((s) => it(ball(8, .050, .014, .006), chain(glass(s), T(-.07, .06, .036), RZ(.5)), '#c9d8ff', .2, .7, .55))];
+    P.camera = [it(box(8, .20, .125, .07, .025), I(), '#3a3547', .5), it(box(6, .20, .035, .071, .02), T(0, .085, .001), '#e9e4f4', .4), it(torus(.082, .016), T(0, -.01, .075), '#e9e4f4', .8), it(ball(12, .078, .078, .03), T(0, -.01, .07), '#1b2a55', 1), it(ball(6, .018), T(.14, .085, .075), '#ff5a4f', .5, .5), it(box(4, .05, .022, .04, .01), T(-.10, .14, 0), '#3a3547', .5)];
+    P.mug = [it(skin(14, (d) => { const m = max(abs(d[1]), Math.hypot(d[0], d[2])); return [d[0] / m * .115, d[1] / m * .12, d[2] / m * .115]; }), I(), '#ffffff', .6), it(ball(12, .098, .008, .098), T(0, .122, 0), '#5a3220', .5), it(torus(.062, .018), chain(T(.145, 0, 0)), '#ffffff', .6), it(ball(8, .045, .04, .01), T(0, 0, .112), '#7c5cff', .2)];
     return P;
   }
   // Which props go with which action, and where: 'hands' = in front of the chest, 'R' = in the right paw, 'face', 'side'.
-  const HOLD = { code: ['laptop', 'specs'], read: ['book'], bible: ['book', 'cross'], search: ['lens'], sing: ['mic'], write: ['paper', 'pencil'], draw: ['easel', 'brush'], translate: ['globe'], eat: ['cookie'], love: ['heart'], play: ['ball'] };
+  const HOLD = { code: ['laptop', 'specs'], read: ['book'], bible: ['book', 'cross'], search: ['lens'], sing: ['mic'], write: ['paper', 'pencil'], draw: ['easel', 'brush'], translate: ['globe'], eat: ['cookie'], love: ['heart'], play: ['ball'], cool: ['shades'], photo: ['camera'], wake: ['mug'] };
 
   // ---------- every behaviour, as a pose that changes with time ----------
-  const REST = { x: 0, y: 0, yaw: 0, roll: 0, sq: 0, sit: 0, lie: 0, sp: 0, sr: 0, sw: 0, hx: 0, hy: 0, hz: 0, aS: 1, aLf: .12, aLo: .22, aRf: .12, aRo: .22, lL: 0, lR: 0, wag: .25, wf: 2.4, tu: 0, ear: 0, eo: .93, el: .96, ec: 0, es: 0, gx: 0, gy: 0, pu: .62, sm: .45, mo: 0, mw: 1, tg: 1, zoom: 0 };
+  const REST = { x: 0, y: 0, yaw: 0, roll: 0, sq: 0, sit: 0, lie: 0, sp: 0, sr: 0, sw: 0, hx: 0, hy: 0, hz: 0, aS: 1, aLf: .12, aLo: .22, aRf: .12, aRo: .22, lL: 0, lR: 0, wag: .25, wf: 2.4, tu: 0, ear: 0, eo: 1, el: 1, ec: 0, es: 0, gx: 0, gy: 0, pu: .62, sm: .45, mo: 0, mw: 1, tg: 1, zoom: 0 };
   const beat = (t, hz) => sin(t * hz * 2 * PI);
   const up = (t, hz) => abs(sin(t * hz * PI));
   const ACT = {
@@ -396,7 +362,7 @@ void main(){if(uShadow>.5){float d=length(vP);float a=uAlpha*pow(max(0.,1.-d),1.
     code: (t) => ({ sit: 1, aLf: 1.12 + .11 * beat(t, 4.6), aRf: 1.12 - .11 * beat(t, 5.1), aLo: -.18, aRo: -.18, hx: .17, gy: -.45, gx: .35 * beat(t, .32), sm: .35, ear: .15 * beat(t, .5), wag: .4, wf: 2, zoom: .1, fx: 'code' }),
     read: (t) => ({ sit: 1, aLf: 1.28, aRf: 1.28 + .10 * max(0, beat(t, .25)), aLo: -.08, aRo: -.08, hx: .19, hy: .06 * beat(t, .25), gy: -.5, gx: .5 * beat(t, .25), sm: .5, wag: .25 }),
     write: (t) => ({ sit: 1, aLf: 1.10, aLo: -.16, aRf: 1.22 + .06 * beat(t, 3.1), aRo: -.30 + .13 * beat(t, 1.3), hx: .20, hz: .09, gy: -.55, gx: -.2, sm: .35, tg: 1, wag: .3 }),
-    draw: (t) => ({ aRf: 1.30 + .24 * beat(t, .9), aRo: .10 + .28 * beat(t, .63), yaw: -.30, hy: -.18, hz: .10 * beat(t, .3), gx: -.5, gy: .1, sm: .75, mo: .1, wag: .6, x: .22, zoom: .35, fx: 'paint' }),
+    draw: (t) => ({ aRf: 1.30 + .24 * beat(t, .9), aRo: .10 + .28 * beat(t, .63), yaw: -.30, hy: -.18, hz: .10 * beat(t, .3), gx: -.5, gy: .1, sm: .75, mo: .1, wag: .6, x: .40, zoom: .75, fx: 'paint' }),
     search: (t) => ({ aRf: 1.62, aRo: -.16, hy: .34 * beat(t, .33), sw: .16 * beat(t, .33), sp: .12, hx: .02, gx: .3 * beat(t, .33), sm: .4, ear: .5, eo: 1.06, wag: .5, wf: 3 }),
     translate: (t) => ({ sit: 1, aLf: 1.32, aRf: 1.32, aLo: -.06, aRo: -.06, hx: .08, hz: .10 * beat(t, .4), sm: .7, mo: .18 * up(t, 3), gy: -.3, wag: .5, fx: 'abc' }),
     sing: (t) => ({ aRf: 1.72, aRo: -.30, aLo: 1.0 + .35 * beat(t, .9), aLf: .5, hx: -.13, hz: .15 * beat(t, .9), sr: .09 * beat(t, .9), mo: .35 + .45 * up(t, 2.7), mw: .8, eo: beat(t, .45) > 0 ? .05 : .9, ec: 1, sm: .6, wag: .8, wf: 3.6, fx: 'note' }),
@@ -418,15 +384,21 @@ void main(){if(uShadow>.5){float d=length(vP);float a=uAlpha*pow(max(0.,1.-d),1.
     groom: (t) => ({ sit: 1, aRf: 1.92 + .12 * beat(t, 1.7), aRo: -.36, hx: .16 + .07 * beat(t, 1.7), hz: -.12, eo: .06, ec: 1, mo: .12, sm: .4, wag: .4 }),
     sniff: (t) => ({ sp: .20, hx: -.10 + .03 * beat(t, 5), hy: .26 * beat(t, .4), sm: .3, ear: .5, eo: 1.05, gx: .3 * beat(t, .4) }),
   };
+  /** Wakes up: one eye, then the other, a big stretch, then a cup of something warm. */
+  ACT.wake = (t) => { const o = smooth(.5, 1.0, t), st = smooth(.9, 1.4, t) * (1 - smooth(2.0, 2.5, t)), cup = smooth(2.3, 2.8, t); return { lie: 1 - smooth(.7, 1.3, t), eo: mix(.04, 1, o) * (1 - .97 * st) + .001, ec: mix(-1, .8, st), aLo: .22 + 1.85 * st, aRo: .22 + 1.85 * st - .1 * cup, aLf: 1.2 * cup, aRf: 1.2 * cup, aS: 1 + .3 * st, sq: -.10 * st, hx: -.22 * st, mo: .75 * st, sm: mix(.2, 1, o), y: 0, ear: st, fx: 'sun', late: t < 2.3 }; };
+  /** The work is done: a hop, both hands up, a green tick and paper snow. */
+  ACT.complete = (t) => { const p = (t * 1.25) % 1, h = t < 2.4 ? max(0, sin((p - .16) / .84 * PI)) : 0; return { y: h * .30, sq: (p < .16 && t < 2.4 ? sin(p / .16 * PI) * .12 : 0) - h * .05, aS: 1.3, aLo: 1.95 + .15 * beat(t, 2), aRo: 1.95 + .15 * beat(t, 2), lL: -.2 * h, lR: .2 * h, sm: 1, mo: .45, ec: 1, eo: beat(t, .5) > .3 ? .05 : 1, ear: .5, zoom: .6, wag: 1, fx: 'done' }; };
+  ACT.cool = (t) => ({ hz: .14 * beat(t, .5), hx: -.08, sm: .9, aRf: 1.5, aRo: .15, aLo: .55, sr: .05 * beat(t, 1), ear: .2, wag: .6, fx: 'spark' });
+  ACT.photo = (t) => ({ aS: 1.1, aLf: 1.62, aRf: 1.62, aLo: .02, aRo: .02, hx: .02, hz: .05 * beat(t, .4), sm: .9, eo: 1, fx: (t % 2) > 1.5 ? 'spark' : '' });
   ACT.bible = ACT.read;
   const LOOPS = ['idle', 'think', 'code', 'read', 'bible', 'write', 'draw', 'search', 'translate', 'talk', 'listen', 'sleep', 'sit'];
-  const SECS = { spin: 2.42, bow: 2.6, yawn: 2.6, stretch: 3.4, surprised: 2.2, highfive: 3, nod: 2, no: 2, hello: 3.2 };
+  const SECS = { spin: 2.42, bow: 2.6, yawn: 2.6, stretch: 3.4, surprised: 2.2, highfive: 3, nod: 2, no: 2, hello: 3.2, wake: 5, complete: 3.4, cool: 4, photo: 4 };
 
   // ---------- drawings for hearts, notes, stars ... ----------
-  const FXI = { heart: 0, star: 1, note: 2, note2: 3, z: 4, tear: 5, dot: 6, bang: 7, code: 8, code2: 9, my: 10, en: 11, zo: 12, puff: 13, blob: 14, crumb: 15 };
+  const FXI = { heart: 0, star: 1, note: 2, note2: 3, z: 4, tear: 5, dot: 6, bang: 7, code: 8, code2: 9, my: 10, en: 11, zo: 12, puff: 13, blob: 14, crumb: 15, check: 16, conf1: 17, conf2: 18, conf3: 19, conf4: 20, sun: 21 };
   function fxCanvas() {
-    const c = document.createElement('canvas'); c.width = c.height = 512; const g = c.getContext('2d'); const s = 128;
-    const cell = (i, f) => { g.save(); g.translate((i % 4) * s + s / 2, ((i / 4) | 0) * s + s / 2); f(); g.restore(); };
+    const c = document.createElement('canvas'); c.width = 1024; c.height = 512; const g = c.getContext('2d'); const s = 128;
+    const cell = (i, f) => { g.save(); g.translate((i % 8) * s + s / 2, ((i / 8) | 0) * s + s / 2); f(); g.restore(); };
     const txt = (t, col, px = 74, font = 'system-ui, "Noto Sans Myanmar", sans-serif') => { g.font = `800 ${px}px ${font}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = 12; g.lineJoin = 'round'; g.strokeStyle = 'rgba(255,255,255,.95)'; g.strokeText(t, 0, 4); g.fillStyle = col; g.fillText(t, 0, 4); };
     cell(0, () => { const a = g.createLinearGradient(0, -40, 0, 45); a.addColorStop(0, '#ff8fb0'); a.addColorStop(1, '#f2386b'); g.fillStyle = a; g.beginPath(); g.moveTo(0, 44); g.bezierCurveTo(-70, -4, -46, -56, 0, -24); g.bezierCurveTo(46, -56, 70, -4, 0, 44); g.fill(); g.fillStyle = 'rgba(255,255,255,.55)'; g.beginPath(); g.ellipse(-20, -18, 10, 6, -.7, 0, 7); g.fill(); });
     cell(1, () => { const a = g.createRadialGradient(0, 0, 2, 0, 0, 50); a.addColorStop(0, '#fff'); a.addColorStop(.4, '#ffe28a'); a.addColorStop(1, '#ffb52e'); g.fillStyle = a; g.beginPath(); for (let i = 0; i < 8; i++) { const r = i % 2 ? 13 : 50, q = i * PI / 4; g.lineTo(cos(q) * r, sin(q) * r); } g.fill(); });
@@ -436,6 +408,9 @@ void main(){if(uShadow>.5){float d=length(vP);float a=uAlpha*pow(max(0.,1.-d),1.
     cell(10, () => txt('က', '#e2710a', 72)); cell(11, () => txt('A', '#1a73e8', 80)); cell(12, () => txt('Z', '#0f9d58', 80));
     cell(13, () => { g.fillStyle = 'rgba(200,196,214,.95)'; for (const [x, y, r] of [[-22, 8, 22], [6, -8, 28], [28, 12, 18]]) { g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); } });
     cell(14, () => { g.fillStyle = '#fff'; g.beginPath(); g.arc(0, 0, 34, 0, 7); g.fill(); }); cell(15, () => { g.fillStyle = '#c98a46'; g.beginPath(); g.arc(0, 0, 22, 0, 7); g.fill(); });
+    cell(16, () => { g.fillStyle = '#fff'; g.beginPath(); g.arc(0, 0, 58, 0, 7); g.fill(); const a = g.createLinearGradient(0, -50, 0, 50); a.addColorStop(0, '#3ddc84'); a.addColorStop(1, '#12a05a'); g.fillStyle = a; g.beginPath(); g.arc(0, 0, 50, 0, 7); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 15; g.lineCap = g.lineJoin = 'round'; g.beginPath(); g.moveTo(-23, 2); g.lineTo(-6, 19); g.lineTo(25, -17); g.stroke(); });
+    ['#ff5a7a', '#ffc21a', '#3b8cff', '#2ec27e'].forEach((col, i) => cell(17 + i, () => { g.fillStyle = col; if (i % 2) { g.beginPath(); g.arc(0, 0, 26, 0, 7); g.fill(); } else g.fillRect(-18, -34, 36, 68); }));
+    cell(21, () => { g.fillStyle = '#ffb52e'; for (let i = 0; i < 12; i++) { g.save(); g.rotate(i * PI / 6); g.beginPath(); g.moveTo(-8, -40); g.lineTo(0, -60); g.lineTo(8, -40); g.fill(); g.restore(); } const a = g.createRadialGradient(-8, -10, 3, 0, 0, 38); a.addColorStop(0, '#fff3b8'); a.addColorStop(1, '#ffc83d'); g.fillStyle = a; g.beginPath(); g.arc(0, 0, 36, 0, 7); g.fill(); });
     return c;
   }
   // effect → what flies, how many, how it moves
@@ -449,11 +424,12 @@ void main(){if(uShadow>.5){float d=length(vP);float a=uAlpha*pow(max(0.,1.-d),1.
     code: { set: ['code', 'code2'], n: 3, from: [0, 1.62, .1], spread: .85, rise: .5, life: 2.3, size: .125, sway: .06 }, abc: { set: ['en', 'my', 'zo'], n: 3, from: [0, 1.5, .1], spread: .85, rise: .55, life: 2.2, size: .13, sway: .08 },
     puff: { set: ['puff'], n: 2, from: [0, 1.65, 0], spread: .5, rise: .45, life: .9, size: .12, sway: 0 }, dust: { set: ['puff'], n: 3, from: [-.45, .1, .1], spread: .15, rise: .12, life: .7, size: .10, sway: 0, dx: -.5 },
     crumb: { set: ['crumb'], n: 3, from: [0, 1.05, .72], spread: .13, rise: -.6, life: .7, size: .022, sway: 0 }, paint: { set: ['star', 'heart'], n: 2, from: [-.6, 1.0, .3], spread: .3, rise: .4, life: 1.6, size: .07, sway: .05 },
+    done: { set: ['conf1', 'conf2', 'conf3', 'conf4'], n: 14, from: [0, 2.35, .25], spread: 1.0, rise: -1.75, life: 2.1, size: .048, sway: .10, tick: 1 }, sun: { set: ['sun'], n: 1, badge: 1, size: .17 },
     glow: { set: ['star'], n: 3, from: [0, 1.6, 0], spread: .7, rise: .22, life: 2.6, size: .06, sway: .03 },
   };
 
   // ---------- the engine ----------
-  const Q = { low: { shells: 13, head: 26, body: 16, limb: 11, tail: 6 }, mid: { shells: 20, head: 32, body: 20, limb: 14, tail: 8 }, high: { shells: 30, head: 42, body: 26, limb: 18, tail: 10 } };
+  const Q = { low: { shells: 16, head: 26, body: 16, limb: 11, tail: 6 }, mid: { shells: 26, head: 32, body: 20, limb: 14, tail: 8 }, high: { shells: 44, head: 44, body: 26, limb: 18, tail: 10 } };
   function strandTexture(size = 256, cells = 52) {
     const d = new Uint8Array(size * size * 4), pts = []; let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
     for (let i = 0; i < cells * cells; i++) pts.push([rnd(), rnd(), rnd(), rnd()]);
@@ -490,16 +466,16 @@ void main(){if(uShadow>.5){float d=length(vP);float a=uAlpha*pow(max(0.,1.-d),1.
     const free = (o) => { if (!o) return; gl.deleteBuffer(o.vb); gl.deleteBuffer(o.ib); bufs.delete(o); };
     const quad = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, quad); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
     const hBuf = gl.createBuffer(); let shells = 0;
-    function setShells(n) { shells = n; const a = new Float32Array(n); for (let i = 0; i < n; i++) a[i] = (i + 1) / n; gl.bindBuffer(gl.ARRAY_BUFFER, hBuf); gl.bufferData(gl.ARRAY_BUFFER, a, gl.STATIC_DRAW); }
+    function setShells(n) { shells = n; const a = new Float32Array(n); for (let i = 0; i < n; i++) a[i] = pow((i + 1) / n, .74); gl.bindBuffer(gl.ARRAY_BUFFER, hBuf); gl.bufferData(gl.ARRAY_BUFFER, a, gl.STATIC_DRAW); }
     setShells(Q[quality].shells);
     const tex = (init, rep) => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); init(); gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); const w = rep ? gl.REPEAT : gl.CLAMP_TO_EDGE; gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, w); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, w); const an = gl.getExtension('EXT_texture_filter_anisotropic'); if (an && rep) gl.texParameterf(gl.TEXTURE_2D, an.TEXTURE_MAX_ANISOTROPY_EXT, 4); return t; };
     const tFur = tex(() => gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 256, 256, 0, gl.RGBA, gl.UNSIGNED_BYTE, strandTexture()), true);
     const tFx = tex(() => { gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, fxCanvas()); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); }, false);
     const gEye = up1(ball(20, 1)); let props = null, an = null;
     function load() {
-      if (an) { Object.values(an.parts).forEach((p) => free(p.b)); free(an.nose.b); free(an.patchB); an.whB.forEach(free); }
+      if (an) { Object.values(an.parts).forEach((p) => free(p.b)); an.solids.forEach((p) => free(p.b)); free(an.patchB); }
       an = buildAnimal(PETS[char], style, Q[quality]);
-      Object.values(an.parts).forEach((p) => { p.b = up1(p.g); p.g = null; }); an.nose.b = up1(an.nose.g); an.patchB = up1(an.patch); an.whB = an.whiskers.map(up1);
+      Object.values(an.parts).forEach((p) => { p.b = up1(p.g); p.g = null; }); an.solids.forEach((p) => { p.b = up1(p.g); p.g = null; if (typeof p.tint === 'string') p.tint = lin(p.tint); }); an.patchB = up1(an.patch);
     }
     load();
 
@@ -525,7 +501,7 @@ void main(){if(uShadow>.5){float d=length(vP);float a=uAlpha*pow(max(0.,1.-d),1.
       for (const n in REST) { const r = n === 'eo' || n === 'el' || n === 'mo' ? 17 : n[0] === 'a' || n === 'y' || n === 'x' || n[0] === 'l' ? 13 : n === 'lie' || n === 'sit' || n === 'zoom' ? 6 : 9; if (n === 'yaw' && g.snap) cur.yaw = g.yaw; else cur[n] += (g[n] - cur[n]) * k(r); }
       if (!g.snap && abs(cur.yaw) > PI) cur.yaw -= Math.round(cur.yaw / (2 * PI)) * 2 * PI;
       cur.snap = g.snap; cur.fx = g.fx; cur.name = name;
-      const hold = HOLD[name] || []; for (const p in props || {}) propW[p] = (propW[p] || 0) + ((hold.includes(p) ? 1 : 0) - (propW[p] || 0)) * k(11);
+      const hold = g.late ? [] : HOLD[name] || []; for (const p in props || {}) propW[p] = (propW[p] || 0) + ((hold.includes(p) ? 1 : 0) - (propW[p] || 0)) * k(11);
       for (const f in FX) fxW[f] = (fxW[f] || 0) + ((g.fx === f ? 1 : 0) - (fxW[f] || 0)) * k(5);
       // blink
       if (time > nextBlink) { blinkAt = time; nextBlink = time + (Math.random() < .2 ? .32 : 2 + Math.random() * 3.4); }
@@ -552,24 +528,26 @@ void main(){if(uShadow>.5){float d=length(vP);float a=uAlpha*pow(max(0.,1.-d),1.
       // skeleton
       const S1 = sq + c.sq, br = .012 * sin(time * 2.2) * (1 - .3 * c.lie);
       const rootM = chain(T(c.x, c.y - .02 * c.sit, 0), RY(c.yaw), RZ(c.roll), S(1 + S1 * .5, 1 - S1, 1 + S1 * .5));
-      const hipY = mix(mix(.33, .20, c.sit), .20, c.lie);
-      const spine = chain(rootM, T(0, hipY, -.30 * c.lie), RX(c.sp + 1.12 * c.lie), RZ(-c.sr), RY(c.sw));
-      const bodyM = chain(spine, T(0, .36, 0), S(1 + br, 1 + br * .4, 1 + br * 1.4));
-      const headM = chain(spine, T(0, .80, .03), RY(c.hy), RX(c.hx - 1.10 * c.lie), RZ(-c.hz), T(0, .33 - .10 * c.lie, .02 + .10 * c.lie), S(plushScale()));
-      const arm = (s, f, o) => chain(spine, T(.325 * s, .62, .07), RX(-f - .55 * c.lie), RZ(o * s), S(1, c.aS, 1));
-      const leg = (s, f) => chain(rootM, T((.185 + .06 * c.sit) * s, mix(mix(.31, .165, c.sit), .16, c.lie), .04 + .10 * c.sit - .32 * c.lie), RY(.30 * s * c.sit), RX(-f - 1.38 * c.sit));
-      const M = { head: headM, body: bodyM, armL: arm(1, c.aLf, c.aLo), armR: arm(-1, c.aRf, c.aRo), legL: leg(1, c.lL), legR: leg(-1, c.lR) };
-      for (const k of ['earL', 'earR']) { const p = an.parts[k], s = p.side, flick = k === 'earL' && (time % 7.3) < .22 ? .35 * sin((time % 7.3) / .22 * PI) : 0; const flop = PETS[char].ears === 'flop'; const e = c.ear; M[k] = chain(headM, T(...p.pos), RZ(p.rot[2] + s * (flop ? .35 * max(0, e) + .25 * min(0, e) : (.38 * min(0, e) * -1) * -1) + spring.ear * .5 * (flop ? 1.6 : 1) + s * flick * -.6), RY(p.rot[1] + (flop ? 0 : s * .5 * min(0, e))), RX(p.rot[0] + (flop ? -.25 * max(0, e) : .45 * min(0, e) - .08 * max(0, e)) + (PETS[char].ears === 'bunny' ? spring.ear * .3 : 0))); }
-      { // tail
-        const kind = an.tailKind; const seg = { cat: .098, ring: .105, dog: .088, pom: 0 }[kind]; const wag = c.wag * sin(time * c.wf);
-        let m = kind === 'pom' ? chain(spine, T(0, .16, -.36)) : chain(spine, T(0, .10, -.30), RX(kind === 'ring' ? -1.75 : kind === 'cat' ? -1.55 : -1.15), RZ(kind === 'cat' ? .55 : kind === 'ring' ? .62 : 0));
-        for (let i = 0; i < an.segs; i++) { M['tail' + i] = m; const a = i / an.segs; m = chain(m, RZ((kind === 'ring' ? .10 : kind === 'cat' ? .16 : .05) + wag * (kind === 'dog' ? .55 : .20) * (i ? 1 : 1.2) + .10 * sin(time * 1.3 - i * .6)), RX((kind === 'cat' ? .16 : kind === 'dog' ? .30 : .13) + .12 * c.tu + spring.ear * .1 * a), T(0, seg, 0)); }
-      }
+      const sz = an.sz, cy = (mix(.665, .60, c.sit) - .10 * c.lie) * sz;
+      // one round body: what an animal does with its back and neck, a fluffy does by leaning as a whole
+      const headM = chain(rootM, T(0, cy, 0), RY(.75 * c.hy + .5 * c.sw), RX(.62 * c.hx + .45 * c.sp), RZ(-.8 * c.hz - .55 * c.sr), S(1 + .09 * c.lie + br, 1 - .15 * c.lie + br * .6, 1 + .09 * c.lie + br));
+      // a mitt comes out of the fur on the side where the arm would reach
+      const arm = (s, f, o) => {
+        const l = .48 * c.aS, hx = (.325 + sin(o) * l) * s, hh = .62 - cos(o) * cos(f) * l, hz = .07 + cos(o) * sin(f) * l;
+        const y = mix(-.46, -.30, smooth(.1, .7, hh)) + .80 * smooth(.68, .95, hh) - .26 * smooth(.3, .6, hz) * smooth(.7, .9, hh) - .10 * c.lie;
+        const d = norm([hx, y, hz]), e = [d[0] * HEAD[0] * sz, d[1] * HEAD[1] * sz, d[2] * HEAD[2] * sz], out = .02 + .16 * max(0, c.aS - 1) + .05 * smooth(.7, .95, hh);
+        const n = norm([d[0], d[1] - .30 * smooth(.3, 0, y + .2), d[2]]);
+        return chain(headM, T(e[0] + n[0] * out, e[1] + n[1] * out, e[2] + n[2] * out), facing(n), RX(-PI / 2), S(sz));
+      };
+      const leg = (s, f) => chain(rootM, T((.235 + .05 * c.sit) * s * sz, .085 + .10 * max(0, f), (.17 + .22 * c.sit + .10 * c.lie) * sz), RY(.28 * s), RX(-.9 * f - .75 * c.sit), S(sz));
+      const M = { head: headM, armL: arm(1, c.aLf, c.aLo), armR: arm(-1, c.aRf, c.aRo), legL: leg(1, c.lL), legR: leg(-1, c.lR) };
+      for (const k of ['earL', 'earR']) { const p = an.parts[k]; if (!p) continue; const s = p.side, flick = k === 'earL' && (time % 7.3) < .22 ? .35 * sin((time % 7.3) / .22 * PI) : 0, e = c.ear, b = p.bend || 0; M[k] = chain(headM, T(...p.pos), RZ(p.rot[2] + s * (.36 * min(0, e) * (1 + b) + .12 * max(0, e)) + spring.ear * (.4 + .5 * b) - s * flick * .6 - s * .35 * b * c.lie), RY(p.rot[1]), RX(p.rot[0] - .10 * max(0, e) + spring.ear * .25 * b)); }
+      const top = (o) => chain(headM, T(...o.pos), RZ(o.rot[2] + spring.ear * (o.spring ? 1.1 : 0) + (o.spring ? .06 * sin(time * 2.6 + o.side) + o.side * .25 * min(0, c.ear) : 0)), RX(o.rot[0] + (o.spring ? spring.ear * .5 + .05 * sin(time * 2.1) : 0)));
       // camera: a close-up window looks at the face; props and big moves make it step back
       const holding = max(0, ...['laptop', 'book', 'easel', 'paper', 'globe'].map((p) => propW[p] || 0)); const asp = W / H;
-      const tall = PETS[char].ears === 'bunny' ? 1 : 0; const td = close ? 4.35 + .35 * tall + 1.5 * c.zoom + .95 * holding : 5.6 + (style === 'plush' ? 1.15 : .75) * tall + .8 * c.zoom; const ty = close ? mix(1.22, 1.08, max(holding, c.zoom)) - .13 * c.sit - .42 * c.lie : 1.02 + .15 * tall - .06 * c.sit - .20 * c.lie + c.y * .5;
+      const tall = { long: 1, antennae: .7, mohawk: .45, mane: .4, buns: .3 }[PETS[char].top] || .15; const td = close ? 3.35 + .55 * tall + .9 * c.zoom + .45 * holding : 4.15 + .75 * tall + .7 * c.zoom + .3 * holding; const ty = close ? .70 + .13 * tall - .10 * c.lie - .12 * holding : .77 + .17 * tall - .05 * c.lie - .10 * holding + c.y * .5;
       cam.d = cam.d ? cam.d + (td - cam.d) * .12 : td; cam.y = cam.y ? cam.y + (ty - cam.y) * .12 : ty;
-      const fov = .46 / (asp < .92 ? max(.62, asp / .92) : 1); eye = [0, cam.y + .22, cam.d]; VP = mul(perspective(fov, asp, .5, 30), lookAt(eye, [0, cam.y, 0]));
+      const fov = .46 / (asp < .92 ? max(.62, asp / .92) : 1); eye = [0, cam.y + .22, cam.d]; VP = mul(perspective(fov, asp, .5, 30), lookAt(eye, [0, cam.y - .02, 0]));
 
       gl.viewport(0, 0, W, H); gl.clearColor(0, 0, 0, 0); gl.clearDepth(1); gl.depthMask(true); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.disable(gl.CULL_FACE);
@@ -577,30 +555,31 @@ void main(){if(uShadow>.5){float d=length(vP);float a=uAlpha*pow(max(0.,1.-d),1.
       const lift = 1 / (1 + max(0, c.y) * 2.2);
       if (!opts.bare) { gl.depthMask(false); gl.useProgram(pFx.p); gl.uniformMatrix4fv(pFx.u.uVP, false, VP); gl.uniform1f(pFx.u.uShadow, 1); for (let i = 0; i < 6; i++) gl.disableVertexAttribArray(i); gl.bindBuffer(gl.ARRAY_BUFFER, quad); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); gl.uniform3f(pFx.u.uR, 1, 0, 0); gl.uniform3f(pFx.u.uU, 0, 0, -1); gl.uniform1f(pFx.u.uRot, 0); gl.uniform4f(pFx.u.uUvr, 0, 0, 1, 1); for (const [x, z, a, b, o] of [[c.x + .10, .12 + .2 * c.lie, .98, .72, .30], [c.x, .08 + .25 * c.sit + .3 * c.lie, .60, .46, .46]]) { gl.uniform3f(pFx.u.uPos, x, .004, z); gl.uniform2f(pFx.u.uSize, a * (1.15 - .15 * lift), b); gl.uniform1f(pFx.u.uAlpha, o * lift); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); } gl.depthMask(true); }
       // occluders: each part throws a soft shade on the others
-      const occN = ['head', 'body', 'armL', 'armR', 'legL', 'legR']; const O = {}; const cen = { head: [0, 0, 0], body: [0, 0, 0], armL: [0, -.26, 0], armR: [0, -.26, 0], legL: [0, -.12, .04], legR: [0, -.12, .04] };
+      const occN = ['head', 'armL', 'armR', 'legL', 'legR']; const O = {}; const cen = { head: [0, 0, 0], armL: [0, -.16, 0], armR: [0, -.16, 0], legL: [0, 0, .05], legR: [0, 0, .05] };
       for (const n of occN) O[n] = [...at(M[n], cen[n]), an.parts[n].r * .92];
-      const pull = max(propW.book || 0, propW.laptop || 0, propW.paper || 0); const extra = [0, .62, .75, .20 * pull];
+      const pull = max(propW.book || 0, propW.laptop || 0, propW.paper || 0); const extra = [0, .25, .80, .20 * pull];
       const occFor = (self) => { const a = new Float32Array(32); occN.forEach((n, i) => { if (n !== self && !(self && self.startsWith('ear') && n === 'head')) a.set(O[n], i * 4); }); a.set(extra, 24); return a; };
 
-      // solids: nose, whiskers, props
+      // solids: horns and props
       gl.useProgram(pSolid.p); gl.uniformMatrix4fv(pSolid.u.uVP, false, VP); gl.uniform3fv(pSolid.u.uEye, eye); gl.uniform4fv(pSolid.u.uOcc, occFor('head'));
-      solid(an.nose.b, mul(headM, an.nose.m), [1, 1, 1], .85, 0, 1);
-      for (const b of an.whB) solid(b, headM, [.95, .93, .92], .2, .5, .85);
+      for (const o of an.solids) solid(o.b, top(o), o.tint, o.gloss, o.glow || 0, 1);
       if (props) {
         gl.uniform4fv(pSolid.u.uOcc, occFor(''));
-        const paw = (k, y = -.40) => chain(M[k], T(0, y, .05));
+        const hand = (k, d = .27) => { const q = at(M[k], [0, -d, 0]); return T(q[0], q[1], q[2]); };
+        const B = (x, y, z) => chain(headM, T(x * sz, y * sz, z * sz)); const bob = sin(time * 6);
         const where = {
-          laptop: () => chain(rootM, T(0, .30, .72), RY(.0)), book: () => chain(spine, T(0, .40, .66), RX(-.22)), cross: () => chain(spine, T(0, .40, .66), RX(-.22)), lens: () => chain(headM, T(-.245, -.015, .70), RX(.10), RZ(-.22), S(1.22)), mic: () => chain(headM, T(-.13, -.50, .70), RX(-.42), RZ(-.30), S(1.15)), paper: () => chain(spine, T(.03, .40, .62), RX(-.42)), pencil: () => chain(paw('armR'), RX(1.0), T(0, .02, .02), RZ(-.45)),
-          easel: () => chain(T(-.64, .84, .42), RY(.42)), brush: () => chain(paw('armR'), RX(-1.35), RZ(.3), T(0, -.12, 0)), globe: () => chain(spine, T(0, .52, .62), S(1.05), RY(time * 1.3)), cookie: () => chain(spine, T(0, .66 , .64), RX(-.1)), heart: () => chain(spine, T(0, .42 + .02 * sin(time * 6), .56), S(1 + .05 * sin(time * 6))), ball: () => T(c.x, .92 + .62 * up(time - t0, 1.1), .62), specs: () => chain(headM, T(0, .035, .565), RX(-.02)),
+          laptop: () => chain(rootM, T(0, .07, .86 * sz), S(.88)), book: () => chain(B(0, -.35, .74), RX(-.30), S(.88)), cross: () => chain(B(0, -.35, .74), RX(-.30), S(.88)), lens: () => chain(B(-.215, .15, .86), RX(.06), RZ(-.20), S(1.35)), mic: () => chain(B(-.13, -.43, .74), RX(-.5), RZ(-.34), S(1.05)),
+          paper: () => chain(B(.07, -.36, .76), RX(-.50), S(.90)), pencil: () => chain(hand('armR'), RX(.25), RZ(.75), T(.07, .10, .10), S(1.25)), easel: () => chain(T(c.x - .98, .70, .30), RY(.46), S(1.15)), brush: () => chain(hand('armR', .25), RZ(-2.35), RX(.15), T(0, -.12, .06), S(1.25)),
+          globe: () => chain(B(0, -.40, .80), S(.98), RY(time * 1.3)), cookie: () => chain(B(0, -.34, .76), RX(-.1), S(1.15)), heart: () => chain(B(0, -.36 + .02 * bob, .76), S(1.05 + .05 * bob)), ball: () => T(c.x, .55 + .62 * up(time - t0, 1.1), .78), specs: () => chain(B(0, .165, .665), S(PETS[char].eye / .2)), shades: () => chain(B(0, .165, .70), S(PETS[char].eye / .2)), camera: () => chain(B(-.02, -.02, .92), S(1.1)), mug: () => chain(B(-.02, -.38, .80), RX(-.06), S(1.05)),
         };
         for (const k in props) { const pwv = propW[k]; if (pwv < .02) continue; const m = mul(where[k](), S(max(.001, pwv))); for (const p of props[k]) { if (p.alpha < 1) gl.depthMask(false); solid(p.b, mul(m, p.m), p.tint, p.gloss, p.glow, p.alpha); gl.depthMask(true); } }
       }
       // eyes
       gl.useProgram(pEye.p); gl.uniformMatrix4fv(pEye.u.uVP, false, VP); gl.uniform3fv(pEye.u.uEye, eye); const ch = PETS[char]; gl.uniform3fv(pEye.u.uIris, lin(ch.iris)); gl.uniform3fv(pEye.u.uIris2, lin(ch.iris2));
       let gx = c.gx, gy = c.gy; if (c.name === 'idle' || c.name === 'listen' || c.name === 'sit') { gx += gaze[0] * .5; gy += gaze[1] * .4; } if (pointer && time - pointerAt < 2.5) { gx = mix(gx, pointer[0], .8); gy = mix(gy, pointer[1], .8); }
-      gx -= c.hy * .5; const op = clamp(c.eo * c.blink, 0, 1.12);
+      gx -= c.hy * .5; let op = clamp(c.eo * c.blink, 0, 1.12); if (op < .10) op = 0;
       gl.uniform1f(pEye.u.uUp, op); gl.uniform1f(pEye.u.uLow, clamp(min(c.el, op * 1.7), 0, 1)); gl.uniform1f(pEye.u.uCurve, c.ec); gl.uniform1f(pEye.u.uSlant, c.es); gl.uniform1f(pEye.u.uPupil, c.pu + .03 * sin(time * .9));
-      for (const e of an.eyes) { const big = e.side < 0 ? 1 + .22 * (propW.lens || 0) : 1; gl.uniform1f(pEye.u.uSide, e.side); gl.uniform3fv(pEye.u.uGaze, norm([gx * .34 + e.side * -.07, gy * .28, 1])); gl.uniform3fv(pEye.u.uLid, e.lid); gl.uniformMatrix4fv(pEye.u.uM, false, chain(headM, e.m, S(big * (1 + .05 * max(0, c.eo - 1) * 8)))); bind(gEye, 1); gl.drawElements(gl.TRIANGLES, gEye.n, gl.UNSIGNED_SHORT, 0); }
+      for (const e of an.eyes) { const big = e.side < 0 ? 1 + .22 * (propW.lens || 0) : 1; gl.uniform1f(pEye.u.uSide, e.side); gl.uniform3fv(pEye.u.uGaze, norm([gx * .52 + e.side * -.13, gy * .44 + .02, 1])); gl.uniform3fv(pEye.u.uLid, e.lid); gl.uniformMatrix4fv(pEye.u.uM, false, chain(headM, e.m, S(big * (1 + .05 * max(0, c.eo - 1) * 8)))); bind(gEye, 1); gl.drawElements(gl.TRIANGLES, gEye.n, gl.UNSIGNED_SHORT, 0); }
       // fur: skins first (solid), then the hair layers from the back part to the front part
       gl.useProgram(pFur.p); const f = pFur.u; gl.uniformMatrix4fv(f.uVP, false, VP); gl.uniform3fv(f.uEye, eye); gl.uniform3f(f.uWind, spring.wx + .03 * sin(time * 1.7), -c.y * 0 - clamp((cur.y - (spring.wy || 0)) * 3, -.5, .5), 0); spring.wy = cur.y; gl.uniform1i(f.uTex, 0); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tFur);
       const list = Object.keys(an.parts).map((n) => { const p = at(M[n], cen[n] || [0, 0, 0]); return { n, p: an.parts[n], m: M[n], z: Math.hypot(p[0] - eye[0], p[1] - eye[1], p[2] - eye[2]) - (n === 'head' ? .22 : 0), occ: occFor(n) }; }).sort((a, b) => b.z - a.z);
@@ -608,7 +587,7 @@ void main(){if(uShadow>.5){float d=length(vP);float a=uAlpha*pow(max(0.,1.-d),1.
       gl.enable(gl.CULL_FACE); gl.disableVertexAttribArray(6); gl.vertexAttrib1f(6, 0); divisor(0);
       for (const o of list) { set(o); gl.drawElements(gl.TRIANGLES, o.p.b.n, gl.UNSIGNED_SHORT, 0); }
       // the mouth, on the skin and under the hair
-      gl.disable(gl.CULL_FACE); gl.useProgram(pMouth.p); const mu = pMouth.u; gl.uniformMatrix4fv(mu.uVP, false, VP); gl.uniformMatrix4fv(mu.uM, false, headM); gl.uniform1f(mu.uSmile, c.sm); gl.uniform1f(mu.uOpen, clamp(c.mo, 0, 1)); gl.uniform1f(mu.uWide, c.mw); gl.uniform1f(mu.uTongue, c.tg); gl.uniform1f(mu.uSplit, an.split); bind(an.patchB, 0b10011); gl.drawElements(gl.TRIANGLES, an.patchB.n, gl.UNSIGNED_SHORT, 0);
+      gl.disable(gl.CULL_FACE); gl.useProgram(pMouth.p); const mu = pMouth.u; gl.uniformMatrix4fv(mu.uVP, false, VP); gl.uniformMatrix4fv(mu.uM, false, headM); gl.uniform1f(mu.uSmile, c.sm); gl.uniform1f(mu.uOpen, clamp(c.mo, 0, 1)); gl.uniform1f(mu.uWide, c.mw); gl.uniform1f(mu.uTongue, c.tg); gl.uniform1f(mu.uSplit, 0); gl.uniform1f(mu.uTeeth, an.teeth); bind(an.patchB, 0b10011); gl.drawElements(gl.TRIANGLES, an.patchB.n, gl.UNSIGNED_SHORT, 0);
       gl.enable(gl.CULL_FACE); gl.useProgram(pFur.p); gl.depthMask(false);
       for (const o of list) {
         set(o);
@@ -618,18 +597,19 @@ void main(){if(uShadow>.5){float d=length(vP);float a=uAlpha*pow(max(0.,1.-d),1.
       if (canInst) divisor(0); gl.disableVertexAttribArray(6); gl.disable(gl.CULL_FACE);
       // hearts, notes, stars
       gl.useProgram(pFx.p); gl.uniformMatrix4fv(pFx.u.uVP, false, VP); gl.uniform1f(pFx.u.uShadow, 0); gl.uniform1i(pFx.u.uTex, 0); gl.bindTexture(gl.TEXTURE_2D, tFx); for (let i = 0; i < 6; i++) gl.disableVertexAttribArray(i); gl.bindBuffer(gl.ARRAY_BUFFER, quad); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); gl.uniform3f(pFx.u.uR, 1, 0, 0); gl.uniform3f(pFx.u.uU, 0, 1, 0);
-      const spr = (id, x, y, z, s, a, r) => { gl.uniform3f(pFx.u.uPos, x, y, z); gl.uniform2f(pFx.u.uSize, s, s); gl.uniform1f(pFx.u.uAlpha, a); gl.uniform1f(pFx.u.uRot, r); gl.uniform4f(pFx.u.uUvr, (id % 4) / 4, 1 - ((id / 4 | 0) + 1) / 4, .25, .25); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); };
+      const spr = (id, x, y, z, s, a, r) => { gl.uniform3f(pFx.u.uPos, x, y, z); gl.uniform2f(pFx.u.uSize, s, s); gl.uniform1f(pFx.u.uAlpha, a); gl.uniform1f(pFx.u.uRot, r); gl.uniform4f(pFx.u.uUvr, (id % 8) / 8, 1 - ((id / 8 | 0) + 1) / 4, .125, .25); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); };
       for (const k in FX) {
         const e = FX[k], w1 = fxW[k] || 0; if (w1 < .03) continue; const hy = headM[13];
-        if (e.dots) { for (let i = 0; i < 3; i++) { const p = .5 + .5 * sin(time * 5 - i * .9); spr(FXI.dot, c.x + .60 + i * .15, hy + .42 + p * .05, .2, e.size * (.8 + .4 * p), w1 * (.45 + .55 * p), 0); } continue; }
+        if (e.dots) { for (let i = 0; i < 3; i++) { const p = .5 + .5 * sin(time * 5 - i * .9); spr(FXI.dot, c.x + .62 + i * .15, hy + .52 + p * .05, .2, e.size * (.8 + .4 * p), w1 * (.45 + .55 * p), 0); } continue; }
+        if (e.badge) { spr(FXI.sun, c.x - .72, hy + .62 + .02 * sin(time * 2), .1, e.size * w1, w1, .4 * sin(time * .6)); continue; }
+        if (e.tick) { const q = clamp((time - t0) * 3.2, 0, 1), pop = q < 1 ? sin(q * PI * .62) * 1.06 : 1; spr(FXI.check, c.x + .46, hy + .70, .45, .185 * pop * w1, w1, -.08 * sin(time * 3)); }
         for (let i = 0; i < e.n; i++) {
           const ph = (time / e.life + i / e.n) % 1, sd = sin(i * 12.9 + Math.floor(time / e.life + i / e.n) * 7.7), s2 = e.two ? (i % 2 ? 1 : -1) : sd;
-          const by = k === 'zzz' ? hy - 1.13 + .95 : k === 'tear' ? hy - .02 : e.from[1] + (hy - 1.46); const bz = k === 'tear' ? headM[14] + .56 : e.from[2] + (k === 'zzz' ? headM[14] * .4 : 0);
+          const by = k === 'zzz' ? hy + .42 : k === 'tear' ? hy + .02 : e.from[1] + (hy - 1.30); const bz = k === 'tear' ? headM[14] + .74 : e.from[2] + (k === 'zzz' ? headM[14] * .4 : 0);
           spr(FXI[e.set[i % e.set.length]], c.x + e.from[0] + s2 * e.spread + (e.dx || 0) * ph + e.sway * sin(ph * 7 + i), by + e.rise * ph + (k === 'spark' ? .5 * abs(sd) : 0), bz, e.size * (k === 'zzz' ? .5 + ph : .55 + .45 * min(1, ph * 5)), w1 * smooth(0, .15, ph) * (1 - smooth(.7, 1, ph)), .25 * sin(ph * 5 + i));
         }
       }
       gl.depthMask(true);
-      function plushScale() { return style === 'plush' ? 1.08 : 1; }
     }
 
     const gap = 1000 / (opts.fps || 40);
@@ -654,7 +634,7 @@ void main(){if(uShadow>.5){float d=length(vP);float a=uAlpha*pow(max(0.,1.-d),1.
       sequence(list) { queue = list.slice(); work = false; next(); },
       /** Keep doing a job until finish() is called (coding, painting, ...). */
       work(a) { queue = []; work = true; start(a, 0); },
-      finish(ok = true) { if (work) { work = false; queue = []; start(ok ? 'happy' : 'cry', ok ? 2.4 : 3.6); } },
+      finish(ok = true) { if (work) { work = false; queue = []; start(ok ? 'complete' : 'cry', ok ? 3.2 : 3.6); } },
       stop() { queue = []; work = false; start('idle', 0); },
       /** Tap: the head → a pat, the tummy → a tickle, a paw → high five. x, y: -1..1 from the centre. */
       poke(x = 0, y = 0) { sqV += 2.2; if (work) return 'poke'; const a = y > .18 ? 'pat' : abs(x) > .34 ? 'highfive' : 'tickle'; queue = []; start(a, 2.6); return a; },

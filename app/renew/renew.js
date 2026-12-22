@@ -3,8 +3,8 @@
   const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const store = { get(k, d) { try { return localStorage.getItem('renew-' + k) || d; } catch { return d; } }, set(k, v) { try { localStorage.setItem('renew-' + k, v); } catch { /* private mode */ } } };
-  const PETS = { koko: 'Koko', pumpum: 'Pumpum', lavi: 'Lavi', bubu: 'Bubu', puffy: 'Puffy' };
-  const KIND = { koko: 'ကြောင်', pumpum: 'ပန်ဒါနီ', lavi: 'ယုန်', bubu: 'ဝက်ဝံ', puffy: 'ခွေး' };
+  const PETS = { koko: 'Koko', zozo: 'Zozo', mintu: 'Mintu', sunny: 'Sunny', rosy: 'Rosy', lavi: 'Lavi', bubu: 'Bubu', pumpum: 'Pumpum', puffy: 'Puffy' };
+  const KIND = { koko: 'လိမ္မော်ရောင်', zozo: 'ခရမ်းရောင်', mintu: 'စိမ်းပြာရောင်', sunny: 'အဝါရောင်', rosy: 'ပန်းရောင်', lavi: 'ခရမ်းနုရောင်', bubu: 'အပြာရောင်', pumpum: 'သန္တာရောင်', puffy: 'အဖြူရောင်' };
   // act → [what it is doing, what it says, scene]
   const A = {
     idle: ['ဒီမှာ ရှိတယ်', '', 'day'], hello: ['နှုတ်ဆက်နေတယ်', 'မင်္ဂလာပါ!', 'day'], jump: ['ခုန်နေတယ်', 'ခုန်ပြီနော်!', 'day'], dance: ['ကနေတယ်', 'အတူ ကကြမယ်!', 'party'], spin: ['လှည့်နေတယ်', 'ဝှီး!', 'party'], run: ['ပြေးနေတယ်', 'အမြန်ပြေးပြီ!', 'day'],
