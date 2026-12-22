@@ -3,7 +3,7 @@
 // feature/more/MoreScreen.kt, feature/avatar/CharactersScreen.kt).
 import { CHARACTERS, byId, mountCharacter } from './characters.js?v=122';
 import { rowSheet } from './more.js?v=122';
-import { petPicture, petChoice, petKind, openPetRoom } from './pet.js?v=122';
+import { petPicture, petChoice, petKind, openPetRoom, setPetChoice } from './pet.js?v=122';
 
 let H = null; // helpers from app.js
 const get = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } };
@@ -61,7 +61,7 @@ const HOME_ICON = svg('<path d="M4 10.5L12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-6h-5v6
 const MORE_ICON = svg('<rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/>');
 const PIN = svg('<path d="M9 4h6l-1 6 3 3H7l3-3zM12 13v7" fill="currentColor"/>');
 
-export const characterId = () => { const id = get('zgapp-character', 'koko'); return id === 'photo' || id === 'orb' ? id : petKind(id); };
+export const characterId = () => { const id = get('zgapp-character', petChoice() === 'off' ? 'koko' : petChoice()); return id === 'photo' || id === 'orb' ? id : petKind(id); };
 export const currentCharacter = () => byId(characterId()) || CHARACTERS[0];
 const pins = () => get('zgapp-pins', []).filter((id) => HUB.some((h) => h.id === id)).slice(-2);
 
@@ -291,7 +291,7 @@ export function openCharacters() {
       b.onclick = onPick; grid.append(b); return b;
     };
     for (const c of CHARACTERS) {
-      const b = tile(c.id, c.name, '<canvas width="220" height="220"></canvas>', () => { put('zgapp-character', c.id); draw(); });
+      const b = tile(c.id, c.name, '<canvas width="220" height="220"></canvas>', () => { put('zgapp-character', c.id); if (petChoice() !== 'off') setPetChoice(c.id); draw(); });
       mountCharacter(b.querySelector('canvas'), c, { animate: false });
     }
     const input = document.createElement('input'); input.type = 'file'; input.accept = 'image/*'; input.hidden = true;

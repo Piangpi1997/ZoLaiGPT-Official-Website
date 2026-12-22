@@ -9,7 +9,7 @@ import { openHarmony } from './harmony.js?v=122';
 import { openPeople } from './people.js?v=122';
 import { recordRead, streak, chaptersRead, openReadingPlans } from './bibleday.js?v=122';
 import { byId as characterById, mountCharacter } from './characters.js?v=122';
-import { petPicture, petChoice } from './pet.js?v=122';
+import { petLand, petPicture, petChoice } from './pet.js?v=122';
 import { dress } from './toolkit.js?v=122';
 export function initFeatures(helpers) { A = helpers; }
 
@@ -22,7 +22,7 @@ let onClose = null, nextTool = null;
 /** The tool about to open (from the Tools page): its icon, family colour and what the pet does there. */
 export function setNextTool(t) { nextTool = t; }
 export function openView(title, render, cls = '') {
-  const tool = nextTool || (document.getElementById('view').hidden ? null : openView.tool); nextTool = null;
+  const tool = nextTool || (document.getElementById('view').hidden || cls === 'plus-view' ? null : openView.tool); nextTool = null;
   closeView();
   const v = $('#view');
   v.className = 'view ' + cls; openView.tool = tool;
@@ -57,7 +57,7 @@ export function openLive() {
       <div class="live">
         <video class="live-cam" playsinline muted hidden></video>
         <div class="live-shade"></div>
-        <div class="live-glow"></div>
+        ${petLand()}
         <div class="live-top"><button class="lt-btn x" aria-label="End"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><span class="live-mid"><span class="live-state"></span><span class="live-time" hidden>0:00</span></span><button class="lt-btn cc on" aria-label="Captions"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5" fill="currentColor" stroke="none"/><path d="M10 10.2a2.3 2.3 0 1 0 0 3.6M16.5 10.2a2.3 2.3 0 1 0 0 3.6" stroke="#fff"/></svg></button></div>
         <div class="orb-wrap"><button class="orb" aria-label="Talk"><canvas width="560" height="560"></canvas></button></div>
         <div class="live-log"></div>
@@ -104,7 +104,7 @@ class Live {
     const g = cv.getContext('2d'); const W = cv.width, c = W / 2;
     const MOOD = { start: '#F6C443', listening: '#6FC7F5', hearing: '#6FC7F5', thinking: '#C6A6EE', speaking: '#F6C443', paused: '#63C48C', idle: '#6FC7F5', sad: '#5FA8E0' };
     const t0 = performance.now();
-    let choice = 'koko'; try { choice = JSON.parse(localStorage.getItem('zgapp-character')) || 'koko'; } catch {}
+    let choice = petChoice() === 'off' ? 'koko' : petChoice(); try { choice = JSON.parse(localStorage.getItem('zgapp-character')) || choice; } catch {}
     const character = characterById(choice);
     let photo = null;
     if (choice === 'photo') { try { const src = JSON.parse(localStorage.getItem('zgapp-char-photo')); if (src) { photo = new Image(); photo.src = src; } } catch {} }
@@ -170,6 +170,8 @@ class Live {
     }[s] ?? '';
     this.ui.state.textContent = label;
     this.ui.orb.dataset.state = s;
+    // The sky follows the talk: day while it listens, dawn while it thinks, rose while it speaks, night while paused.
+    const sky = this.root.querySelector('.live'); if (sky) sky.dataset.scene = { thinking: 'dawn', speaking: 'rose', paused: 'night' }[s] || 'day';
   }
   line(who, text) {
     const d = document.createElement('div'); d.className = 'll ' + who; d.textContent = text;

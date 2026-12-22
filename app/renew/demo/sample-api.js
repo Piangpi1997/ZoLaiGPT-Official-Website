@@ -5,8 +5,10 @@
   const q = new URLSearchParams(location.search);
   if (q.get('theme')) localStorage.setItem('zgapp-theme', JSON.stringify(q.get('theme')));
   if (q.get('lang')) localStorage.setItem('zgapp-lang', JSON.stringify(q.get('lang')));
-  if (q.get('tool')) { const go = (sel, then) => { const t = setInterval(() => { const n = document.querySelector(sel); if (n) { clearInterval(t); n.click(); then?.(); } }, 60); };
-    addEventListener('load', () => setTimeout(() => go('#main:not([hidden]) .tabbar button:last-child', () => { if (q.get('tool') !== 'all') go(`[data-tool="${q.get('tool')}"]`); }), 500)); }
+  // ?tap=.selector presses one more thing after that (?tool=home only waits for the home page).
+  if (q.get('tap')) addEventListener('load', () => setTimeout(() => document.querySelector(q.get('tap'))?.click(), 2200));
+  if (q.get('tool') && q.get('tool') !== 'home') { const go = (sel, then) => { const t = setInterval(() => { const n = document.querySelector(sel); if (n) { clearInterval(t); n.click(); then?.(); } }, 60); };
+    addEventListener('load', () => setTimeout(() => go('#main:not([hidden]) .tabbar button:last-child', () => { const id = q.get('tool'); if (id !== 'all') go(`[data-tool="${id}"]`); }), 500)); }
   const real = window.fetch.bind(window), wait = (ms) => new Promise((r) => setTimeout(r, ms));
   const J = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { 'content-type': 'application/json' } });
   try { Object.defineProperty(navigator, 'serviceWorker', { value: { controller: null, addEventListener() {}, register: () => new Promise(() => {}), ready: new Promise(() => {}) } }); } catch { /* keep */ }
@@ -22,7 +24,7 @@
   const now = Date.now();
   const STORIES = ['နမူနာ သတင်းခေါင်းစဉ်: မိုးရာသီ လယ်ယာလုပ်ငန်း အခြေအနေ', 'နမူနာ သတင်းခေါင်းစဉ်: ဒေသတွင်း ကျောင်းများ ပြန်ဖွင့်', 'နမူနာ သတင်းခေါင်းစဉ်: လူငယ် ဂီတပွဲ', 'နမူနာ သတင်းခေါင်းစဉ်: ကျန်းမာရေး အသိပညာပေး']
     .map((title, i) => ({ id: 's' + i, title, summary: 'ဒီဇိုင်းပြဖို့ နမူနာစာသားပါ။ သတင်းအစစ် မဟုတ်ပါ။', source: 'နမူနာ', url: 'https://example.com/' + i, published: now - (i + 1) * 47e5 }));
-  const BOOKS = [['GEN', 'Piancil', 50], ['PSA', 'Late', 150], ['MAT', 'Matthai', 28], ['JHN', 'Johan', 21]].map(([code, name, chapters]) => ({ code, name, chapters }));
+  const BOOKS = [['GEN', 'Piancil', 50], ['PSA', 'Late', 150], ['MAT', 'Matthai', 28], ['JHN', 'Johan', 21]].map(([code, name, chapters]) => ({ code, zo: name, en: name, my: name, name, chapters }));
   const R = [
     [/^\/app\/credits/, () => ({ enabled: true, plan: 'pro', left: 1240, total: 2000, unlimited: false, plans: [{ id: 'free', name: 'Free', price: 0, credits: 100 }, ...[['plus', 'Plus', 1, 500], ['pro', 'Pro', 2, 2000], ['max', 'Max', 3, 5000]].map(([id, name, price, credits]) => ({ id, name, price, credits, days: 30 }))], packs: [{ id: 'p1', name: 'နမူနာ Top-up', price: 1, credits: 300 }], payment: { currency: 'USD' }, costs: { free: 1, fast: 2, thinking: 5, pro: 9, live: 3, voice: 1, image: 10, app: 20 } })],
     [/^\/discover/, () => ({ stories: STORIES })],
@@ -46,7 +48,7 @@
     [/^\/class\/[^/]+$/, () => ({ code: 'ABC234', name: 'နမူနာ လူငယ်အတန်း', teacher: true, count: 3, current: 1, course: { title: 'နမူနာ course: ယောဟန်', lessons: ['၁', '၂', '၃'].map((n) => ({ title: 'သင်ခန်းစာ ' + n, passage: 'John ' + n })) }, members: [{ name: 'ဆရာ', teacher: true, you: true, scores: [100, null, null] }, { name: 'ကျောင်းသား', scores: [80, 60, null] }] })],
     [/^\/class/, () => ({ classes: [{ code: 'ABC234', name: 'နမူနာ လူငယ်အတန်း', course: 'နမူနာ course: ယောဟန်', count: 3, teacher: true }] })],
     [/^\/sermon\/[^/]+$/, () => ({ code: 'DEMO12', title: 'နမူနာ ဝတ်ပြုပွဲ', church: '', source: 'Zomi (Tedim)', langs: ['Burmese', 'English'], live: true, lines: [{ src: 'Na dam uh hia?', tr: { Burmese: 'နေကောင်းကြလား။' } }] })],
-    [/^\/sermon/, () => ({ rooms: [{ code: 'DEMO12', title: 'နမူနာ ဝတ်ပြုပွဲ', created: now - 864e5, live: true }] })],
+    [/^\/sermon/, () => ({ rooms: [{ code: 'DEMO12', title: 'နမူနာ ဝတ်ပြုပွဲ', created: now - 864e5, live: true, count: 1, lines: 1 }] })],
     [/^\/khang/, () => ({ people: [{ id: 'a', name: 'အဘိုး', born: '1930', died: '2001', village: 'ရွာ', parents: [], spouses: ['b'] }, { id: 'b', name: 'အဘွား', born: '1934', parents: [], spouses: ['a'] }, { id: 'c', name: 'အဖေ', born: '1958', parents: ['a', 'b'], spouses: ['d'] }, { id: 'd', name: 'အမေ', born: '1960', parents: [], spouses: ['c'] }, { id: 'e', name: 'ကိုယ်', born: '1990', parents: ['c', 'd'], spouses: [] }] })],
     [/^\/dict/, () => ({ approveAt: 3, words: [{ id: 'w1', word: 'Lungdam', en: 'thanks, joy', my: 'ကျေးဇူး၊ ဝမ်းမြောက်', approved: true, score: 5, up: 5, down: 0, myVote: 1 }, { id: 'w2', word: 'Pasian', en: 'God', my: 'ဘုရားသခင်', approved: true, score: 4, up: 4, down: 0 }] })],
     [/^\/dataset\/prompt/, () => ({ ready: true, total: 1200, prompt: { id: 'p1', text: 'A kipat cil-in Pasian in vantung leh leitung a piangsak hi.', topic: 'Piancil 1:1' } })],

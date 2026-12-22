@@ -19,7 +19,7 @@ export const petKind = (id) => OLD[id] || (PETS.some((p) => p[0] === id) ? id : 
 const raw = () => { try { return JSON.parse(localStorage.getItem(KEY) || '"koko"'); } catch { return 'koko'; } };
 const get = () => (raw() === 'off' ? 'off' : petKind(raw()));
 const put = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* private mode */ } };
-const set = (v) => put(KEY, v);
+const set = (v) => { put(KEY, v); try { const c = JSON.parse(localStorage.getItem('zgapp-character') || 'null'); if (v !== 'off' && c !== 'photo' && c !== 'orb') put('zgapp-character', v); } catch { /* keep */ } }; // one friend everywhere: home, chat, Live
 
 let L3 = (en) => en, H = {};
 let stage = null, box = null, pet = null, mood = null, label = null, loading = null, typeT = 0, sayT = 0, mounted = '', busyOrder = false, job = '', now = 'idle', resizer = null;
@@ -84,6 +84,9 @@ export function petEngine() {
 // Pictures for phones without WebGL (and with less motion): the closest still for each action.
 const STILL = { bible: 'bible', read: 'read', code: 'code', write: 'read', sleep: 'sleep', yawn: 'sleep', love: 'love', pat: 'love', happy: 'love', laugh: 'sing', sing: 'sing', talk: 'sing', jump: 'jump', proud: 'jump', run: 'jump', dance: 'dance', spin: 'dance', hello: 'dance', clap: 'dance', highfive: 'dance' };
 export const petPicture = (id, act = 'idle') => `/app/pets/real/${petKind(id)}-${act === 'face' ? 'face' : STILL[act] || 'idle'}.webp`;
+
+/** The hills, for a screen of its own (Live). */
+export const petLand = () => LAND;
 
 /** The engine told us what the pet is doing now: the words, the sky, the bubble. */
 function onAct(a) {
