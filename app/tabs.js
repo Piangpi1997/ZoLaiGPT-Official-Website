@@ -1,9 +1,9 @@
 // The tab bar (Home, your character, pinned places, More), the More grid and the
 // Characters page — the same as the Android app (feature/shell/Tabs.kt,
 // feature/more/MoreScreen.kt, feature/avatar/CharactersScreen.kt).
-import { CHARACTERS, byId, mountCharacter } from './characters.js?v=128';
-import { rowSheet } from './more.js?v=128';
-import { petPicture, petChoice, petKind, openPetRoom, setPetChoice } from './pet.js?v=128';
+import { CHARACTERS, byId, mountCharacter } from './characters.js?v=129';
+import { rowSheet } from './more.js?v=129';
+import { petPicture, petChoice, petKind, openPetRoom, setPetChoice } from './pet.js?v=129';
 
 let H = null; // helpers from app.js
 const get = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } };
@@ -50,7 +50,7 @@ export const HUB = [
   { id: 'bible', label: ['Tedim Bible', 'Tedim Bible', 'Tedim Bible'], note: ['Read and ask', 'ဖတ်ပြီး မေးပါ', 'Sim in, dong in'], icon: svg('<path d="M3 5.5c3-1 6-1 9 1 3-2 6-2 9-1v13c-3-1-6-1-9 1-3-2-6-2-9-1z"/><path d="M12 6.5v13"/>') },
   { id: 'plans', label: ['Plans', 'Plan များ', 'Plan te'], note: ['Credits and upgrades', 'Credits နဲ့ upgrade', 'Credits le upgrade'], icon: svg('<path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8-4.3-4.1 5.9-.8z"/>') },
   { id: 'coding', label: ['Coding class', 'Coding သင်တန်း', 'Coding sinna'], note: ['Learn Python, web and Android step by step', 'Python၊ Web၊ Android အဆင့်လိုက် သင်', 'Python, web, Android sin'], icon: svg('<path d="M8 8l-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14"/>') },
-  { id: 'dict', label: ['Zomi Dictionary', 'Zomi အဘိဓာန်', 'Zolai Laibu'], note: ['Add words, vote, teach the AI', 'စကားလုံး ထည့်၊ vote ပေး', 'Kammal koih, vote'], icon: svg('<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11M9 8h6"/>') },
+  { id: 'dict', label: ['Zomi Dictionary', 'Zomi အဘိဓာန်', 'Zolai Laibu'], note: ['Look a word up, even with no internet', 'စကားလုံး ရှာ၊ Internet မရှိလည်း ရ', 'Kammal zong, koih, vote'], icon: svg('<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11M9 8h6"/>') },
   { id: 'teach', label: ['Teach Zomi', 'Zomi သင်ပေး', 'Zomi hilh'], note: ['Help the AI learn Zomi', 'AI ကို Zomi သင်ပေးပါ', 'AI in Zomi a sin nading'], icon: svg('<path d="M2.5 9L12 4.5 21.5 9 12 13.5z"/><path d="M6.5 11v5c3 2.5 8 2.5 11 0v-5"/>') },
   { id: 'customize', label: ['Customize', 'စိတ်ကြိုက်', 'Kibawlna'], note: ['Theme, voice, language', 'Theme၊ အသံ၊ ဘာသာစကား', 'Theme, aw, pau'], icon: svg('<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/>') },
   { id: 'help', label: ['Help', 'အကူအညီ', 'Panpihna'], note: ['Questions and support', 'မေးခွန်းနဲ့ အကူအညီ', 'Dotna le panpihna'], icon: svg('<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8v.3"/>') },

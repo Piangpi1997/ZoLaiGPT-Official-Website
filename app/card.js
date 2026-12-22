@@ -1,11 +1,11 @@
 // The share card: a Bible verse or your pet as a picture for Facebook, Messenger or the phone's gallery.
 // pet-card.js draws it (the same file as in the Android app); this is the sheet around it: the pose, the paper,
 // what the pet says, and Share or Save. Made on this device, no AI credits.
-import './pet-card.js?v=128';
-import { petEngine, petPicture, petChoice, petLast, petName, petAct } from './pet.js?v=128';
-import { bond, levelOf, streakNow } from './bond.js?v=128';
-import { wearOf } from './wear.js?v=128';
-import { GREET } from './widgets.js?v=128';
+import './pet-card.js?v=129';
+import { petEngine, petPicture, petChoice, petLast, petName, petAct } from './pet.js?v=129';
+import { bond, levelOf, streakNow } from './bond.js?v=129';
+import { wearOf } from './wear.js?v=129';
+import { GREET } from './widgets.js?v=129';
 
 let H = {}, L3 = (en) => en;
 export function initCard(helpers) { H = helpers; L3 = helpers.L3; }

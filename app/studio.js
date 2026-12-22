@@ -1,5 +1,6 @@
 // Zolai GPT web app — Studio: Live Interpreter, Audio Overview (podcast), Canvas, Video.
-import { openView, closeView, readSSE, encodeWav } from './features.js?v=128';
+import { openView, closeView, readSSE, encodeWav } from './features.js?v=129';
+import { loadWords, loadMore, search, verseName, inVerse } from './words.js?v=129';
 
 let A; // helpers from app.js: api, lang(), aiLang(), toast, esc, md, openPlans, voice()
 export function initStudio(helpers) { A = helpers; }
@@ -847,15 +848,20 @@ export function openBibleClass(joinCode = '') {
   });
 }
 
-// Zomi Living Dictionary: people add Zomi words, others vote; approved words teach the AI.
-export function openDictionary() {
+// Zomi Dictionary. Look up: the checked words on this device (words.js), in English, Burmese or Zomi. Living Dictionary: people add
+// Zomi words, others vote; approved words teach the AI.
+export function openDictionary(ask = '') {
   openView(L('Zomi Dictionary', 'Zomi အဘိဓာန်', 'Zolai Laibu'), (body) => {
-    let tab = 'approved', approveAt = 3, timer = 0;
+    let tab = 'look', approveAt = 3, timer = 0, turn = 0, size = 0, more = 0, asked = false, best = null, made = false;
+    const n = (x) => x.toLocaleString('en');
+    const about = () => A.esc(tab === 'look'
+      ? L(`${size ? n(size) + ' words' : 'Words'} checked with dictionaries and real Zomi texts (✓)${more ? `, and ${n(more)} less sure ones` : ''}. Works without internet and costs no credits.`, `အဘိဓာန်နဲ့ တကယ့် Zomi စာတွေနဲ့ တိုက်စစ်ထားတဲ့ (✓) စကားလုံး${size ? ' ' + n(size) + ' လုံး' : 'များ'}${more ? `နဲ့ သိပ်မသေချာသေးတဲ့ စကားလုံး ${n(more)} လုံး` : ''}။ Internet မရှိလည်း ရှာလို့ရပြီး credit မကုန်ပါဘူး။`, `Kammal${size ? ' ' + n(size + more) : ''}. Internet om kei zong zat theih, credit kisam lo hi.`)
+      : L('Words added by Zomi speakers. Vote on new words: when a word gets enough votes it is approved and Zolai GPT starts using it.', 'Zomi စကားပြောသူတွေ ထည့်ထားတဲ့ စကားလုံးများ။ စကားလုံးအသစ်တွေကို vote ပေးပါ။ vote လုံလောက်ရင် အတည်ပြုပြီး Zolai GPT က သုံးလာမယ်။', 'Zomi te in a koih kammal te. Kammal thak te vote in; vote a tam leh Zolai GPT in zang ding hi.'));
     body.innerHTML = `<div class="page rc dc">
-      <p class="muted">${A.esc(L('Words added by Zomi speakers. Vote on new words: when a word gets enough votes it is approved and Zolai GPT starts using it.', 'Zomi စကားပြောသူတွေ ထည့်ထားတဲ့ စကားလုံးများ။ စကားလုံးအသစ်တွေကို vote ပေးပါ။ vote လုံလောက်ရင် အတည်ပြုပြီး Zolai GPT က သုံးလာမယ်။', 'Zomi te in a koih kammal te. Kammal thak te vote in; vote a tam leh Zolai GPT in zang ding hi.'))}</p>
-      <div class="seg dc-tabs"><button data-t="approved" class="on">${A.esc(L('Approved', 'အတည်ပြုပြီး', 'Pom zo'))}</button><button data-t="new">${A.esc(L('Vote', 'Vote ပေး', 'Vote'))}</button><button data-t="mine">${A.esc(L('Mine', 'ကိုယ့်ဟာ', 'Ka hia'))}</button></div>
-      <input class="rc-in dc-q" type="search" maxlength="60" placeholder="${A.esc(L('Search a word or meaning', 'စကားလုံး (သို့) အဓိပ္ပာယ် ရှာ', 'Kammal zong'))}">
-      <div class="dc-list"></div>
+      <p class="muted dc-about"></p>
+      <div class="seg dc-tabs"><button data-t="look" class="on">${A.esc(L('Look up', 'ရှာဖွေ', 'Zong'))}</button><button data-t="approved">${A.esc(L('Approved', 'အတည်ပြုပြီး', 'Pom zo'))}</button><button data-t="new">${A.esc(L('Vote', 'Vote ပေး', 'Vote'))}</button><button data-t="mine">${A.esc(L('Mine', 'ကိုယ့်ဟာ', 'Ka hia'))}</button></div>
+      <input class="rc-in dc-q" type="search" maxlength="60" enterkeyhint="search" autocapitalize="off" autocomplete="off">
+      <div class="dc-list" aria-live="polite"></div>
       <details class="dc-add"><summary class="btn dark">${A.esc(L('Add a word', 'စကားလုံး ထည့်', 'Kammal koih'))}</summary>
         <input class="rc-in dc-w" maxlength="60" placeholder="${A.esc(L('Zomi word, e.g. Lungdam', 'Zomi စကားလုံး ဥပမာ Lungdam', 'Zolai kammal'))}">
         <input class="rc-in dc-en" maxlength="200" placeholder="${A.esc(L('Meaning in English, e.g. thanks, joy', 'English အဓိပ္ပာယ်', 'English in a deihna'))}">
@@ -863,20 +869,93 @@ export function openDictionary() {
         <input class="rc-in dc-exin" maxlength="300" placeholder="${A.esc(L('Example sentence (optional)', 'ဥပမာ စာကြောင်း (မထည့်လည်းရ)', 'Entelna (a deih leh)'))}">
         <button class="btn dark dc-save">${A.esc(L('Add', 'ထည့်', 'Koih'))}</button>
       </details></div>`;
-    const list = $('.dc-list', body), q = $('.dc-q', body);
+    const list = $('.dc-list', body), q = $('.dc-q', body), addBox = $('.dc-add', body);
     const card = (w) => `<div class="dc-item${w.approved ? ' ok' : ''}" data-id="${A.esc(w.id)}">
       <div class="dc-top"><b>${A.esc(w.word)}</b>${w.approved ? `<span class="dc-badge">✓ ${A.esc(L('Approved', 'အတည်ပြုပြီး', 'Pom zo'))}</span>` : `<span class="dc-badge muted">${w.score}/${approveAt}</span>`}</div>
       <div>${A.esc(w.en)}</div>${w.my ? `<div class="muted">${A.esc(w.my)}</div>` : ''}${w.example ? `<div class="dc-ex"><i>${A.esc(w.example)}</i></div>` : ''}
       <div class="dc-acts"><button data-v="1" class="${w.myVote === 1 ? 'on' : ''}" aria-label="Right">👍 ${w.up}</button><button data-v="-1" class="${w.myVote === -1 ? 'on' : ''}" aria-label="Wrong">👎 ${w.down}</button>${w.mine ? `<button data-del aria-label="Delete">✕</button>` : ''}</div></div>`;
+    /** One English word: its Burmese, every Zomi word for it (a tap copies it), the checked ones first, and a verse that uses it. */
+    const wordCard = (dict, e) => {
+      const at = e.zo.find((z) => z[2]);
+      return `<div class="dc-item dl"><div class="dl-src"><span>${A.esc(e.en)}</span>${e.my.length ? `<span lang="my">${A.esc(e.my.join('၊ '))}</span>` : ''}</div>
+        <div class="dl-zo">${e.zo.map(([z, sure]) => `<button data-copy="${A.esc(z)}" lang="ctd" title="${A.esc(L('Copy', 'Copy ကူး', 'Copy'))}"${sure > 1 ? '' : ' class="dl-un"'}>${A.esc(z)}${sure > 1 ? '<i>✓</i>' : ''}</button>`).join('')}</div>
+        ${at ? `<button class="dl-ref" data-ref="${A.esc(at[2])}" data-zo="${A.esc(at[0])}" aria-expanded="false">${SVG('<path d="M12 6.5c-3-2-6-2-9-1v13c3-1 6-1 9 1 3-2 6-2 9-1v-13c-3-1-6-1-9 1zM12 6.5v13"/>')}${A.esc(verseName(dict, at[2]))}</button>` : ''}</div>`;
+    };
+    const look = async () => {
+      const mine = ++turn, text = q.value.trim();
+      let dict;
+      try { dict = await loadWords(); } catch { if (mine === turn) list.innerHTML = `<div class="err-box">${A.esc(L('Could not load the dictionary.', 'အဘိဓာန် မဖွင့်နိုင်ပါ။', 'Hong hong thei lo.'))}</div>`; return; }
+      if (size !== dict.size || more !== dict.more) { size = dict.size; more = dict.more; if (tab === 'look') $('.dc-about', body).innerHTML = about(); }
+      // The words that only one dictionary has come a moment later; then the same question is asked again.
+      if (!asked) { asked = true; loadMore().then(() => { if (tab === 'look' && list.isConnected) look(); }, () => { asked = false; }); }
+      if (mine !== turn || tab !== 'look') return;
+      if (!text) { list.innerHTML = `<div class="chips-row dl-try">${['water', 'ကျေးဇူးတင်ပါတယ်', 'lawm', 'family', 'မနက်ဖြန်', 'thungetna'].map((w) => `<button data-try="${w}">${w}</button>`).join('')}</div>`; return; }
+      const { words, wrong, parts } = search(dict, text);
+      best = words[0]; made = parts.length > 0 && !/\s/.test(text);
+      list.innerHTML = wrong.map((s) => `<div class="dc-item dl-not"><span>${A.esc(L(`“${s.word}” is a ${s.of} word. In Tedim:`, `“${s.word}” က ${s.of} စကားပါ။ Tedim လို`, `“${s.word}” pen ${s.of} pau ahi hi. Tedim:`))}</span> <button data-try="${A.esc(s.zo)}">${A.esc(s.zo)}</button></div>`).join('')
+        + parts.map(([word, of]) => `<div class="dc-item dl-parts"><span class="muted">${A.esc(of.length > 1
+          ? L(`“${word}” is not in the dictionary as one word. It looks made of:`, `“${word}” ကို တစ်လုံးတည်းအနေနဲ့ မတွေ့သေးပါ။ ဒါတွေ ပေါင်းထားပုံရပါတယ်။`, `“${word}” =`)
+          : L(`“${word}” is another form of:`, `“${word}” က ဒီစကားလုံးရဲ့ နောက်ပုံစံတစ်မျိုးပါ။`, `“${word}” =`))}</span><div>${of.map((z) => `<button data-try="${A.esc(z)}" lang="ctd">${A.esc(z)}</button>`).join('<i>+</i>')}</div></div>`).join('')
+        + words.map((e) => wordCard(dict, e)).join('')
+        + (words.length ? `<p class="muted dl-note">${A.esc(L('✓ = checked with dictionaries and Zomi texts. No ✓ = less sure, ask a speaker.', '✓ = အဘိဓာန်နဲ့ Zomi စာတွေနဲ့ တိုက်စစ်ပြီးသား။ ✓ မပါရင် သိပ်မသေချာသေးလို့ Zomi စကားပြောသူကို မေးပါ။'))} <button class="dl-better">${A.esc(L('Know a better word? Add it', 'ပိုကောင်းတဲ့ စကားလုံး သိရင် ထည့်ပါ', 'A hoihzaw kammal koih in'))}</button></p>`
+          : wrong.length ? '' : `<div class="dl-none"><p>${A.esc(L('No Zomi word for this yet. If you know it, add it for everyone.', 'ဒီအတွက် Zomi စကားလုံး မရှိသေးပါ။ သိရင် အားလုံးအတွက် ထည့်ပေးပါ။', 'Kammal om nai lo. Na theih leh koih in.'))}</p><button class="btn dark dl-better">${A.esc(L('Add a word', 'စကားလုံး ထည့်', 'Kammal koih'))}</button></div>`)
+        + '<div class="dl-more"></div>';
+      // Words people added themselves, when there is internet.
+      clearTimeout(timer);
+      if (text.length > 1) timer = setTimeout(async () => {
+        const r = await A.api(`/dict?tab=approved&q=${encodeURIComponent(text)}`).catch(() => null), d = r?.ok ? await r.json().catch(() => null) : null;
+        const more = $('.dl-more', list);
+        if (mine !== turn || !more || !d?.words?.length) return;
+        approveAt = d.approveAt || 3;
+        more.innerHTML = `<h3 class="pg-sec">${A.esc(L('Added by Zomi speakers', 'Zomi စကားပြောသူတွေ ထည့်ထားတာ', 'Zomi te in a koih kammal te'))}</h3>` + d.words.slice(0, 5).map(card).join('');
+      }, 450);
+    };
+    /** The verse under its card: Tedim with the word marked, and English. */
+    const verse = async (b) => {
+      const open = b.nextElementSibling;
+      if (open) { open.remove(); b.setAttribute('aria-expanded', 'false'); return; }
+      const [book, chapter, n] = b.dataset.ref.split(':');
+      const text = async (version) => { try { const r = await A.api(`/bible/${version}/${book}/${chapter}`); return r.ok ? (await r.json()).verses?.[n - 1] : ''; } catch { return ''; } };
+      b.disabled = true;
+      const [zo, en] = await Promise.all([text('TB77'), text('KJV')]);
+      b.disabled = false;
+      if (!zo) { A.toast(L('Could not load the verse. Check your internet.', 'ကျမ်းပိုဒ် မဖွင့်နိုင်ပါ။ Internet ကို စစ်ကြည့်ပါ။', 'Internet kisam hi.')); return; }
+      b.setAttribute('aria-expanded', 'true');
+      b.insertAdjacentHTML('afterend', `<div class="dc-ex"><p lang="ctd">${inVerse(zo, b.dataset.zo).map(([t, on]) => (on ? `<mark>${A.esc(t)}</mark>` : A.esc(t))).join('')}</p>${en ? `<p class="muted">${A.esc(en)}</p>` : ''}</div>`);
+    };
     const load = async () => {
+      if (tab === 'look') return look();
+      const mine = ++turn;
       const r = await A.api(`/dict?tab=${tab}&q=${encodeURIComponent(q.value.trim())}`).catch(() => null);
       const d = r?.ok ? await r.json() : null;
+      if (mine !== turn) return;
       if (!d) { list.innerHTML = `<div class="err-box">${A.esc(L('Could not load the dictionary.', 'အဘိဓာန် မဖွင့်နိုင်ပါ။', 'Hong hong thei lo.'))}</div>`; return; }
       approveAt = d.approveAt || 3;
       list.innerHTML = d.words.length ? d.words.map(card).join('') : `<p class="muted">${A.esc(tab === 'new' ? L('No new words to vote on.', 'Vote ပေးစရာ စကားလုံးအသစ် မရှိပါ။', 'Vote ding om lo.') : L('No words yet. Add the first one.', 'စကားလုံး မရှိသေးပါ။ ပထမဆုံး ထည့်ပါ။', 'Kammal om nai lo.'))}</p>`;
     };
+    const show = (t) => {
+      tab = t; clearTimeout(timer);
+      body.querySelectorAll('.dc-tabs button').forEach((x) => x.classList.toggle('on', x.dataset.t === t));
+      $('.dc-about', body).innerHTML = about();
+      q.placeholder = t === 'look' ? L('English, Burmese or Zomi word', 'English၊ မြန်မာ၊ Zomi စကားလုံး', 'English, Kawlpau, Zopau') : L('Search a word or meaning', 'စကားလုံး (သို့) အဓိပ္ပာယ် ရှာ', 'Kammal zong');
+      list.innerHTML = ''; load();
+    };
     list.onclick = async (e) => {
-      const it = e.target.closest('.dc-item'); if (!it) return;
+      const to = e.target.closest('[data-try]'), copy = e.target.closest('[data-copy]'), ref = e.target.closest('.dl-ref');
+      if (to) { q.value = to.dataset.try; look(); return; }
+      if (copy) { try { await navigator.clipboard.writeText(copy.dataset.copy); A.toast(L('Copied', 'Copy ပြီးပါပြီ', 'Copy zo') + ': ' + copy.dataset.copy); } catch { /* no clipboard here */ } return; }
+      if (ref) { verse(ref); return; }
+      if (e.target.closest('.dl-better')) {
+        // The form knows what was looked for; the person writes the Zomi word.
+        const text = q.value.trim(), t = text.toLowerCase(), burmese = /[\u1000-\u109f]/.test(text);
+        const whole = best && [best.en, ...best.my, ...best.zo.map((z) => z[0])].some((x) => x.toLowerCase() === t);
+        $('.dc-w', body).value = made ? text : '';
+        $('.dc-en', body).value = whole ? best.en : burmese || made ? '' : text;
+        $('.dc-my', body).value = burmese ? text : '';
+        addBox.open = true; addBox.scrollIntoView({ behavior: 'smooth', block: 'center' }); $(made ? '.dc-en' : '.dc-w', body).focus({ preventScroll: true });
+        return;
+      }
+      const it = e.target.closest('.dc-item[data-id]'); if (!it) return;
       const id = it.dataset.id;
       if (e.target.closest('[data-del]')) {
         const r = await A.api(`/dict/${id}`, { method: 'DELETE' }).catch(() => null);
@@ -887,11 +966,8 @@ export function openDictionary() {
       const r = await A.api(`/dict/${id}/vote`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ v }) }).catch(() => null);
       if (r?.ok) { const { word } = await r.json(); it.outerHTML = card(word); } else A.toast(L('Could not vote.', 'Vote မပေးနိုင်ပါ။', 'Vote thei lo.'));
     };
-    body.querySelector('.dc-tabs').onclick = (e) => {
-      const b = e.target.closest('[data-t]'); if (!b) return;
-      tab = b.dataset.t; body.querySelectorAll('.dc-tabs button').forEach((x) => x.classList.toggle('on', x === b)); load();
-    };
-    q.oninput = () => { clearTimeout(timer); timer = setTimeout(load, 300); };
+    body.querySelector('.dc-tabs').onclick = (e) => { const b = e.target.closest('[data-t]'); if (b) show(b.dataset.t); };
+    q.oninput = () => { if (tab === 'look') { look(); return; } clearTimeout(timer); timer = setTimeout(load, 300); };
     $('.dc-save', body).onclick = async () => {
       const val = (c) => $(c, body).value.trim();
       if (!val('.dc-w') || !val('.dc-en')) { A.toast(L('Write the Zomi word and its meaning.', 'Zomi စကားလုံးနဲ့ အဓိပ္ပာယ် ရေးပါ။', 'Kammal le a deihna gelh in.')); return; }
@@ -899,11 +975,12 @@ export function openDictionary() {
       const d = r ? await r.json().catch(() => ({})) : {};
       if (!r?.ok) { A.toast(d.message || L('Could not add.', 'မထည့်နိုင်ပါ။', 'Koih thei lo.')); return; }
       ['.dc-w', '.dc-en', '.dc-my', '.dc-exin'].forEach((c) => { $(c, body).value = ''; });
-      $('.dc-add', body).open = false;
+      addBox.open = false; q.value = '';
       A.toast(L('Added. It is approved after enough votes.', 'ထည့်ပြီး။ Vote လုံလောက်ရင် အတည်ပြုမယ်။', 'Koih zo. Vote a tam leh pom ding.'));
-      tab = 'mine'; body.querySelectorAll('.dc-tabs button').forEach((x) => x.classList.toggle('on', x.dataset.t === 'mine')); load();
+      show('mine');
     };
-    load();
+    q.value = typeof ask === 'string' ? ask : '';
+    show('look');
   });
 }
 
