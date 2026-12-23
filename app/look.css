@@ -1,6 +1,7 @@
 /* Zolai GPT, the 2027 look. Loaded after app.css.
    One idea: your pet stands in the middle of a plain page, with its name and what it is doing on a small card.
    Nothing is drawn behind it. One ornament: the woven stripe. One accent: violet (or the chat colour you chose). */
+:root{--ts:1}
 :root,:root[data-theme=light]{--bg:#f3f1f7;--surface:#fff;--high:#f1eef7;--text:#17141f;--muted:#625d70;--line:#e3dfec;--soft:#ebe5ff;--onsoft:#3f22b0;--glow:#e6dcff;
   --w-red:#c4302b;--w-gold:#d9971c;--w-green:#1e7d52;--w-blue:#2b66cc;--w-ink:#17141f;--r:28px;--spring:cubic-bezier(.3,1.35,.45,1);
   --weave:var(--w-red) 0 34%,var(--w-ink) 34% 38%,#fff 38% 40%,var(--w-green) 40% 48%,#fff 48% 50%,var(--w-ink) 50% 54%,var(--w-gold) 54% 60%,var(--w-ink) 60% 64%,var(--w-red) 64%}
@@ -36,11 +37,15 @@ h1,h2,h3{text-wrap:balance}
   body.in-chat:not(.room-open) .pet-tag{top:calc(107px + var(--safe-t));bottom:auto}
   body.in-chat:not(.room-open) .pet-say{left:calc(50% + 50px);top:calc(58px + var(--safe-t));max-width:calc(50vw - 60px)}
   .has-pet.in-chat .main>.scroll{padding-top:calc(186px + var(--safe-t));scroll-padding-top:calc(186px + var(--safe-t))}
-  body.in-chat:not(.room-open) .pet-lv{display:none}.has-pet.in-chat #headName{display:none}.has-pet.in-chat .model-btn{max-width:calc(50% - 110px)}
+  body.in-chat:not(.room-open) .pet-lv{display:none}.has-pet.in-chat .model-btn:not(.gem) #headName{display:none}.has-pet.in-chat .model-btn{max-width:calc(50% - 108px)}
+  .has-pet.in-chat .model-btn.gem #headName{font-size:15px;font-weight:550;letter-spacing:0;opacity:.72}
 }
+/* Beside the pet there is little room: the whole name, smaller, up to the picture. */
+@media (max-width:389px){.has-pet.in-chat .model-btn{gap:3px;padding:8px 0 8px 2px}.has-pet.in-chat .model-btn :is(b,#headName){font-size:13px!important}.has-pet.in-chat .model-btn svg{flex:none;width:16px;height:16px}}
+@media (max-width:359px){.has-pet.in-chat .model-btn{max-width:calc(50% - 100px);flex-direction:column;align-items:flex-start;gap:0;padding:4px 0 2px 2px}.has-pet.in-chat .model-btn :is(b,#headName){line-height:18px;max-width:100%}.has-pet.in-chat .model-btn svg{margin:-2px 0 0 -3px}}
 
 /* ---------- Home and chat: one sheet ---------- */
-#input{scrollbar-width:none}#input::placeholder{white-space:nowrap}#input::-webkit-scrollbar{display:none}
+#input{scrollbar-width:none}#input::placeholder{white-space:nowrap;font-size:var(--hint,1em);line-height:calc(max(16px,16.5px*var(--ts))*1.6)}#input::-webkit-scrollbar{display:none}
 .main{background:var(--surface)}
 .main>.top{position:relative}
 .has-pet .main>.top{position:absolute;z-index:4;left:0;right:0;top:0;color:var(--text);background:none;pointer-events:none}.has-pet .main>.top>*{pointer-events:auto}
@@ -55,13 +60,10 @@ h1,h2,h3{text-wrap:balance}
 body:not(.has-pet) .empty{margin-block:auto}
 .empty h2,.empty h2.serif{font:650 25px/1.4 GSF,MM,sans-serif;letter-spacing:-.01em;max-width:24ch}
 .msgs{gap:20px}
-.msg.user{background:var(--bubble,var(--soft));color:var(--onsoft);border-radius:22px 22px 6px 22px;padding:10px 16px}
-:root[data-tint] .msg.user{color:var(--text)}
-.md{font-size:16.5px;line-height:1.75}.md h1,.md h2,.md h3{font-weight:650;letter-spacing:-.01em}
+.msg.user{background:var(--bubble,var(--soft))}
 .md blockquote{border:0;position:relative;padding:2px 0 2px 18px;color:var(--text)}.md blockquote::before{content:"";position:absolute;left:0;top:4px;bottom:4px;width:5px;border-radius:3px;background:linear-gradient(var(--weave))}
 .md pre{border-radius:20px}.tbl-card,.spec-card{border-radius:20px}
-.thinking{font-size:15.5px}.actions .icon-btn{width:44px;height:44px;color:var(--muted)}.actions svg{width:20px;height:20px}
-.fu button{border-radius:16px;padding:12px 14px;background:var(--high);margin-top:8px}.fu button+button{border:0}
+.thinking{font-size:calc(15.5px*var(--ts))}
 
 /* the box you write in, and the shortcuts above it */
 .composer-wrap{position:relative;z-index:2;background:var(--surface);padding-top:6px}
@@ -70,7 +72,8 @@ body:not(.has-pet) .empty{margin-block:auto}
 .suggest button:active{transform:scale(.96);background:var(--soft)}.suggest svg{width:20px;height:20px;color:var(--accent)}
 .composer{background:var(--high);border:1.5px solid transparent;border-radius:30px;padding:5px;box-shadow:none;transition:background .2s,border-color .2s}
 .composer:focus-within{background:var(--surface);border-color:var(--accent)}
-.composer textarea{font-size:16.5px}
+.composer textarea{font-size:max(16px,calc(16.5px*var(--ts)));line-height:1.6}
+.composer>:is(.icon-btn,.send){margin-bottom:max(0px,calc((max(16px,16.5px*var(--ts))*1.6 - 26.4px)/2))}
 .send{background:var(--accent);color:var(--onaccent)}
 .foot{font-size:12.5px;margin-top:6px}
 .tabbar{margin:4px 0 0;padding:4px 0 2px;gap:6px;justify-content:center}
@@ -331,7 +334,7 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
 /* ---------- Small phones, keyboards, computers ---------- */
 @media (max-height:520px) and (max-width:1099px){body:not(.room-open) #stage{--st:104px}body:not(.room-open) .pet-box{top:2px;bottom:4px}.pet-say,body:not(.room-open) .pet-tag{display:none}
   body.in-chat:not(.room-open) #stage{height:calc(92px + var(--safe-t))}body.in-chat:not(.room-open) .pet-box{width:76px;height:76px}.has-pet.in-chat .main>.scroll{padding-top:calc(88px + var(--safe-t))}}
-@media (max-width:359px){.model-btn b{display:none}}
+@media (max-width:359px){.model-btn{font-size:16.5px;gap:4px;padding-inline:2px}.model-btn b{font-size:13px}.model-btn svg{flex:none;width:18px}}
 @media (min-width:760px){.empty h2,.empty h2.serif{font-size:32px}.suggest{flex-wrap:wrap;overflow:visible;margin-inline:0;padding-inline:0}.hw-acts button{flex-direction:row;padding:10px 14px 10px 10px;gap:12px;font-size:15px}}
 @media (min-width:1100px) and (hover:hover){
   .has-pet #main{display:grid;grid-template-columns:minmax(0,1fr) min(40%,560px);grid-template-rows:auto minmax(0,1fr) auto}

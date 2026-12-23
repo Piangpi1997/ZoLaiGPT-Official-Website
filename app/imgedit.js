@@ -37,6 +37,25 @@ async function loadImage(src) {
 const canvasOf = (w, h) => Object.assign(document.createElement('canvas'), { width: w, height: h });
 const toBlob = (cv, type = 'image/png', q) => new Promise((r) => cv.toBlob(r, type, q));
 
+/** Shares, copies or saves a picture; also from the row of buttons under an answer. */
+export async function pictureTo(what, src, { L, toast }) {
+  try {
+    const { img: im, blob } = await loadImage(src);
+    if (what === 'save') {
+      const link = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: 'zolai-gpt.' + (blob.type.split('/')[1] || 'png').replace('jpeg', 'jpg') });
+      link.click(); setTimeout(() => URL.revokeObjectURL(link.href), 4000);
+    } else if (what === 'share') {
+      const file = new File([blob], 'zolai-gpt.' + (blob.type.split('/')[1] || 'png'), { type: blob.type || 'image/png' });
+      if (navigator.canShare?.({ files: [file] })) await navigator.share({ files: [file] });
+      else { await navigator.clipboard.writeText(src.startsWith('data:') ? '' : src); toast(L('Link copied', 'Link copy ပြီး', 'Link copy zo')); }
+    } else if (what === 'copy') {
+      const cv = canvasOf(im.naturalWidth, im.naturalHeight); cv.getContext('2d').drawImage(im, 0, 0);
+      await navigator.clipboard.write([new ClipboardItem({ 'image/png': await toBlob(cv) })]);
+      toast(L('Copied', 'Copy ပြီးပါပြီ', 'Copy zo hi'));
+    }
+  } catch (err) { if (err?.name !== 'AbortError') toast(L('That did not work on this browser.', 'ဒီ browser မှာ မရပါ။', 'Hih browser ah a kizang kei hi.')); }
+}
+
 /**
  * Opens [src] full screen. [opts]: { L(en,my,zom), toast(text), edit(dataUrl, prompt|null) }.
  */
@@ -86,21 +105,7 @@ export function openImageViewer(src, opts) {
   root.querySelector('.iv-bar').onclick = async (e) => {
     const a = e.target.closest('button')?.dataset.a; if (!a) return;
     if (a === 'edit') { tools.hidden = !tools.hidden; return; }
-    try {
-      const { img: im, blob } = await loadImage(src);
-      if (a === 'save') {
-        const link = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: 'zolai-gpt.' + (blob.type.split('/')[1] || 'png').replace('jpeg', 'jpg') });
-        link.click(); setTimeout(() => URL.revokeObjectURL(link.href), 4000);
-      } else if (a === 'share') {
-        const file = new File([blob], 'zolai-gpt.' + (blob.type.split('/')[1] || 'png'), { type: blob.type || 'image/png' });
-        if (navigator.canShare?.({ files: [file] })) await navigator.share({ files: [file] });
-        else { await navigator.clipboard.writeText(src.startsWith('data:') ? '' : src); toast(L('Link copied', 'Link copy ပြီး', 'Link copy zo')); }
-      } else if (a === 'copy') {
-        const cv = canvasOf(im.naturalWidth, im.naturalHeight); cv.getContext('2d').drawImage(im, 0, 0);
-        await navigator.clipboard.write([new ClipboardItem({ 'image/png': await toBlob(cv) })]);
-        toast(L('Copied', 'Copy ပြီးပါပြီ', 'Copy zo hi'));
-      }
-    } catch (err) { if (err?.name !== 'AbortError') toast(L('That did not work on this browser.', 'ဒီ browser မှာ မရပါ။', 'Hih browser ah a kizang kei hi.')); }
+    pictureTo(a, src, opts);
   };
 
   // Draw on the picture: pick a colour, draw with a finger, Undo, Done.

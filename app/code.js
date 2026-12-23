@@ -1,5 +1,7 @@
 // Code cards for answers: file name or language on top, syntax colours, line numbers,
 // Copy, Download, Run (JavaScript, in a sandboxed frame), Preview (HTML/SVG) and Explain.
+// A box with a text to copy (a caption, a letter, a prayer) is a draft card instead.
+import { isDraft, draftText } from './clean.js?v=131';
 let A, O;
 export function initCode(helpers, opts) { A = helpers; O = opts; }
 const L = (en, my, zom) => ({ en, my, zom })[A.lang()] || en;
@@ -10,6 +12,8 @@ const IC = {
   run: S('<path d="M8 5v14l11-7z"/>'),
   eye: S('<path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/>'),
   share: S('<circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"/>'),
+  pen: S('<path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/>'),
+  ok: S('<path d="M5 12.5l4.5 4.5L19 7.5"/>'),
   ask: S('<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/>'),
 };
 const EXT = { javascript: 'js', js: 'js', typescript: 'ts', ts: 'ts', python: 'py', py: 'py', html: 'html', css: 'css', json: 'json', kotlin: 'kt', java: 'java', bash: 'sh', sh: 'sh', shell: 'sh', sql: 'sql', xml: 'xml', yaml: 'yml', yml: 'yml', markdown: 'md', go: 'go', rust: 'rs', php: 'php', ruby: 'rb', swift: 'swift', c: 'c', cpp: 'cpp', csharp: 'cs', dart: 'dart', svg: 'svg', jsx: 'jsx', tsx: 'tsx' };
@@ -27,10 +31,12 @@ function fileName(src) {
   return m && src.indexOf(m[0]) < 3 ? m[1] : '';
 }
 
+const langOf = (code) => ([...code.classList].find((c) => c.startsWith('language-')) || '').slice(9).toLowerCase();
 export function codeCards(body) {
+  draftBoxes(body, true);
   for (const pre of body.querySelectorAll('pre')) {
     const code = pre.querySelector('code'); if (!code || pre.closest('.code-card')) continue;
-    const lang = ([...code.classList].find((c) => c.startsWith('language-')) || '').slice(9).toLowerCase();
+    const lang = langOf(code);
     const src = code.textContent.replace(/\n$/, '');
     if (lang === 'miniapp') { miniApp(pre, src); continue; }
     const file = fileName(src);
@@ -45,7 +51,7 @@ export function codeCards(body) {
     const isPy = ['python', 'py'].includes(lang) && !/\binput\s*\(/.test(src);
     if (isPy) btn(IC.run, 'Run', () => runPy(card, src));
     btn(IC.ask, L('Explain', 'ရှင်းပြ', 'Genna'), () => O.send(L(`Explain this code line by line, simply:\n\`\`\`${lang}\n${src.slice(0, 6000)}\n\`\`\``, `ဒီ code ကို တစ်ကြောင်းချင်း လွယ်လွယ် ရှင်းပြပါ:\n\`\`\`${lang}\n${src.slice(0, 6000)}\n\`\`\``, `Hih code a kam khat ciat in baihtakin gen in:\n\`\`\`${lang}\n${src.slice(0, 6000)}\n\`\`\``)));
-    btn(IC.dl, 'Download', () => {
+    btn(IC.dl, L('Download', 'သိမ်း', 'Download'), () => {
       const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([src], { type: 'text/plain' }));
       a.download = file ? file.split('/').pop() : `code.${EXT[lang] || 'txt'}`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 3000);
     });
@@ -53,7 +59,7 @@ export function codeCards(body) {
       if (navigator.share) navigator.share({ text: src }).catch(() => {});
       else navigator.clipboard.writeText(src).then(() => A.toast?.(L('Copied', 'ကူးပြီး', 'Copy zo'))).catch(() => {});
     });
-    const cp = btn(IC.copy, 'Copy', () => navigator.clipboard.writeText(src).then(() => { cp.classList.add('ok'); setTimeout(() => cp.classList.remove('ok'), 1200); }).catch(() => {}));
+    const cp = btn(IC.copy, L('Copy', 'ကူး', 'Copy'), () => navigator.clipboard.writeText(src).then(() => { cp.classList.add('ok'); setTimeout(() => cp.classList.remove('ok'), 1200); }).catch(() => {}));
     pre.replaceWith(card); card.append(head, pre);
     // Line numbers for blocks longer than a few lines.
     const n = src.split('\n').length;
@@ -62,6 +68,47 @@ export function codeCards(body) {
       if (!h || !code.isConnected) return;
       try { const r = lang && h.getLanguage(lang) ? h.highlight(src, { language: lang }) : h.highlightAuto(src); code.innerHTML = r.value; code.classList.add('hljs'); } catch {}
     });
+  }
+}
+
+/** Names of a box that say nothing about what is written in it. */
+const PLAIN = /^(text|txt|plaintext|plain|markdown|md|none|draft)?$/;
+const drafts = () => { try { return JSON.parse(localStorage.getItem('zgapp-drafts')) || {}; } catch { return {}; } };
+/** What people changed in a draft, kept on this device: the last 60. */
+function keepDraft(key, text) {
+  const all = drafts(); delete all[key]; if (text != null) all[key] = text;
+  try { localStorage.setItem('zgapp-drafts', JSON.stringify(Object.fromEntries(Object.entries(all).slice(-60)))); } catch {}
+}
+/** A short name for a text (the app's String.hashCode), which is no longer than a number. */
+const nameOf = (t) => { let h = 0; for (let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) | 0; return 'd' + h; };
+
+/**
+ * Texts to copy: ordinary letters and whole lines on a sheet of its own, a pen to change them, Share, and one big Copy.
+ * [ready] is false while the answer is still being written: the sheet is there already, its buttons come at the end.
+ */
+export function draftBoxes(body, ready) {
+  for (const pre of body.querySelectorAll('pre')) {
+    const code = pre.querySelector('code'); if (!code || pre.closest('.code-card, .copybox')) continue;
+    const lang = langOf(code), src = code.textContent.replace(/\n$/, ''); if (!isDraft(lang, src)) continue;
+    const written = draftText(src), key = nameOf(written); let text = drafts()[key] ?? written, field = null;
+    const card = document.createElement('div'); card.className = 'copybox';
+    card.innerHTML = `<div class="cb-head"><span>${A.esc(L('Draft', 'စာမူ', 'Draft'))}${PLAIN.test(lang) ? '' : ' · ' + A.esc(lang)}</span></div><div class="cb-text"></div>`;
+    const page = card.querySelector('.cb-text'); page.textContent = text; pre.replaceWith(card);
+    if (!ready) { card.classList.add('writing'); continue; }
+    const button = (icon, label, fn) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'icon-btn'; b.innerHTML = icon; b.title = label; b.setAttribute('aria-label', label); b.onclick = fn; card.firstChild.append(b); return b; };
+    const show = (editing) => { card.classList.toggle('editing', editing); pen.innerHTML = editing ? IC.ok : IC.pen; const l = editing ? L('Done', 'ပြီးပြီ', 'Zo') : L('Edit', 'ပြင်', 'Khel'); pen.title = l; pen.setAttribute('aria-label', l); };
+    const keep = () => { text = field.value.trim() ? field.value : written; field.replaceWith(page); field = null; page.textContent = text; keepDraft(key, text === written ? null : text); show(false); };
+    const grow = () => { field.style.height = 'auto'; field.style.height = field.scrollHeight + 'px'; };
+    const pen = button(IC.pen, '', () => {
+      if (field) { keep(); return; }
+      field = document.createElement('textarea'); field.className = 'cb-text'; field.value = text; field.oninput = grow; page.replaceWith(field); grow(); field.focus({ preventScroll: true }); show(true);
+    });
+    show(false);
+    button(IC.share, L('Share', 'မျှဝေ', 'Hawmsawn'), () => { const t = field ? field.value : text; if (navigator.share) navigator.share({ text: t }).catch(() => {}); else navigator.clipboard.writeText(t).then(() => A.toast?.(L('Copied', 'ကူးပြီး', 'Copy zo'))).catch(() => {}); });
+    const big = document.createElement('button'); big.type = 'button'; big.className = 'cb-copy';
+    const say = (done) => { big.innerHTML = `${done ? IC.ok : IC.copy}<span>${A.esc(done ? L('Copied', 'ကူးပြီး', 'Copy zo hi') : L('Copy', 'ကူးယူရန်', 'Copy'))}</span>`; }; say(false);
+    let timer; big.onclick = () => { if (field) keep(); navigator.clipboard.writeText(text).then(() => { say(true); clearTimeout(timer); timer = setTimeout(() => say(false), 1800); }).catch(() => {}); };
+    card.append(big);
   }
 }
 

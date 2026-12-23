@@ -1,5 +1,7 @@
 // Notebook (pinned facts, verses and code from any chat), the selection bar on answers
 // (Explain / Translate / Pin / Copy), and the question scrubber on the right edge of long chats.
+import { clean, copyAnswer } from './clean.js?v=131';
+import { load as loadMath } from './math.js?v=131';
 let A, O;
 const key = () => 'zgapp-notebook-' + (A.user()?.uid || 'x');
 const read = () => { try { return JSON.parse(localStorage.getItem(key()) || '[]'); } catch { return []; } };
@@ -11,11 +13,15 @@ export const PIN_IC = S('<path d="M9 4h6l-1 6 3 3H7l3-3zM12 13v7"/>');
 /** opts: { send(text), chatTitle(), chatId(), openChat(id) } */
 export function initNotebook(helpers, opts) { A = helpers; O = opts; selectionBar();  }
 
-export function pin(text) {
+/** [answer]: a whole answer with its Markdown signs, not words picked on the page. */
+export function pin(text, answer = false) {
   const t = String(text || '').trim(); if (!t) return;
-  write([{ text: t.slice(0, 4000), at: Date.now(), title: O.chatTitle() || '', chat: O.chatId() || '' }, ...read()]);
+  write([{ text: t.slice(0, 4000), md: answer, at: Date.now(), title: O.chatTitle() || '', chat: O.chatId() || '' }, ...read()]);
   A.toast(L('Pinned to Notebook', 'Notebook ထဲ Pin လုပ်ပြီး', 'Notebook ah pin zo'));
 }
+
+/** An answer is shown and copied without its signs; picked words (a line of code too) stay as they are. Older notes do not say which they are. */
+const isAnswer = (x) => x.md ?? /\*\*\S[^\n]*?\*\*|^```|^#{2,6} |^\|.*\|$/m.test(x.text);
 
 export function openNotebook() {
   const w = A.el('div', 'nb');
@@ -33,10 +39,10 @@ export function openNotebook() {
       const c = A.el('div', 'nb-item');
       c.innerHTML = `<div class="nb-text"></div><div class="nb-meta"><span>${A.esc([x.title, new Date(x.at).toLocaleDateString()].filter(Boolean).join(' · '))}</span>
         <button data-a="ask">${A.esc(L('Ask', 'မေး', 'Dong'))}</button><button data-a="copy">Copy</button>${x.chat ? `<button data-a="open">${A.esc(L('Chat', 'Chat', 'Chat'))}</button>` : ''}<button data-a="del" aria-label="Delete">✕</button></div>`;
-      c.querySelector('.nb-text').textContent = x.text;
+      c.querySelector('.nb-text').textContent = isAnswer(x) ? clean(x.text).text : x.text;
       c.onclick = (e) => {
         const a = e.target.closest('[data-a]')?.dataset.a; if (!a) return;
-        if (a === 'copy') navigator.clipboard.writeText(x.text).then(() => A.toast(A.t('Copied'))).catch(() => {});
+        if (a === 'copy') (isAnswer(x) ? copyAnswer(x.text) : navigator.clipboard.writeText(x.text)).then(() => A.toast(A.t('Copied'))).catch(() => {});
         if (a === 'ask') { A.closeSheet(); A.ask(L(`About this note: "${x.text.slice(0, 1500)}"\nTell me more.`, `ဒီမှတ်စုအကြောင်း: "${x.text.slice(0, 1500)}"\nပိုပြောပြပါ။`, `Hih thu tawh kisai: "${x.text.slice(0, 1500)}"\nA kicing zaw in gen in.`)); }
         if (a === 'open') { A.closeSheet(); O.openChat(x.chat); }
         if (a === 'del') { const v = read(); v.splice(i, 1); write(v); draw(); }
@@ -45,6 +51,8 @@ export function openNotebook() {
     }
   };
   q.oninput = draw; draw(); A.openSheet(w, 'nb-sheet');
+  // Formulas are written as x² and √2 once their library is here.
+  if (!window.katex && read().some((x) => isAnswer(x) && /\$|\\[([]/.test(x.text))) loadMath().then((k) => { if (k && w.isConnected) draw(); });
 }
 
 // ---------- Selection bar: select words in an answer → Explain / Translate / Pin / Copy ----------

@@ -7,39 +7,41 @@ import {
   getAuth, onAuthStateChanged, signInWithEmailAndPassword, signInWithPopup,
   GoogleAuthProvider, signOut, sendEmailVerification, reload,
 } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
-import { initFeatures, openLive, openBible, openPdf, closeView, openView, readSSE, setNextTool } from './features.js?v=130';
-import { initScreens, openDiscover, openPlansScreen, prefetchNews } from './screens.js?v=130';
-import { protectMath, restoreMath, renderMath } from './math.js?v=130';
-import { initCode, codeCards } from './code.js?v=130';
-import { openCodingClass } from './coding.js?v=130';
-import { initOffline, openOffline, openVillage } from './offline.js?v=130';
-import { homeVerse } from './bibleday.js?v=130';
-import { homeWidgets } from './widgets.js?v=130';
-import { initLearn, teach, suggestBetter } from './learn.js?v=130';
-import { initLiveCards, addCard, cardsNode } from './livecards.js?v=130';
-import { initLens, openLens } from './lens.js?v=130';
-import { initWordCards } from './wordcards.js?v=130';
-import { initNotebook, openNotebook, pin as pinNote, PIN_IC } from './notebook.js?v=130';
-import { initMemory, openAskChats } from './memory.js?v=130';
-import { initScrubber } from './scrubber.js?v=130';
-import { initMore, openProfile, openGems, openAttach, popMenu, rowSheet, gemAvatar, IC } from './more.js?v=130';
-import { openImageViewer } from './imgedit.js?v=130';
-import { initTabs, renderTabbar, openMore, openCharacters, closeTabPages, currentCharacter, characterId, setOwner, meAvatar, meHandle, meAvatarOn, HUB, openHub } from './tabs.js?v=130';
-import { mountCharacter } from './characters.js?v=130';
-import { track } from './toolkit.js?v=130';
-import { initGlass } from './glass.js?v=130';
-import { initWear } from './wear.js?v=130';
-import { initPet, petAsk, petDone, petSpeak, petOrder, petChoice, petName, petPicture, PAW } from './pet.js?v=130';
-import { initBond, record as bondRecord } from './bond.js?v=130';
-import { initCard } from './card.js?v=130';
-import { tngButton } from './tng.js?v=130';
-import { initStudio, openInterpreter, openPodcast, openCanvas, openVideo, openMusic, openRumorCheck, openDocHelper, openFactCheck, openFamilyTree, openBibleClass, openDictionary, openAnalyze, openSermon, openElderLine } from './studio.js?v=130';
-import { initPlugins, openPlugins, enabledPlugins, afterConnect } from './plugins.js?v=130';
-import { initPlatform, openGemStore, openTeams, openTelegram, openComputer, openAdmin, openMcp, openStudy, activeTeam, isAdmin, shareGem } from './platform.js?v=130';
-import { initUsage, openUsage } from './usage.js?v=130';
-import { stripTerms, takeTerms, markCites, decorate } from './wikilinks.js?v=130';
-import { initLibrary, openLibrary, openProjects, openTeach, keepImage, moveToProject } from './library.js?v=130';
-import { initAgent, learnOn, addMemories, memoryChanged, memorySwitches, syncChanged, chatDeleted, pullAll, runResearch, researchCard, runDueTasks, openTasks, runAgentTask, agentCard, draftCards, followJob, AGENT_TEMPLATES, knowledgeOn, openKnowledge } from './agent.js?v=130';
+import { initFeatures, openLive, openBible, openPdf, closeView, openView, readSSE, setNextTool } from './features.js?v=131';
+import { initScreens, openDiscover, openPlansScreen, prefetchNews } from './screens.js?v=131';
+import { toHtml as md } from './markdown.js?v=131';
+import { renderMath } from './math.js?v=131';
+import { clean, copyAnswer, spoken } from './clean.js?v=131';
+import { initCode, codeCards, draftBoxes } from './code.js?v=131';
+import { openCodingClass } from './coding.js?v=131';
+import { initOffline, openOffline, openVillage } from './offline.js?v=131';
+import { homeVerse } from './bibleday.js?v=131';
+import { homeWidgets } from './widgets.js?v=131';
+import { initLearn, teach, suggestBetter } from './learn.js?v=131';
+import { initLiveCards, addCard, cardsNode } from './livecards.js?v=131';
+import { initLens, openLens } from './lens.js?v=131';
+import { initWordCards } from './wordcards.js?v=131';
+import { initNotebook, openNotebook, pin as pinNote, PIN_IC } from './notebook.js?v=131';
+import { initMemory, openAskChats } from './memory.js?v=131';
+import { initScrubber } from './scrubber.js?v=131';
+import { initMore, openProfile, openGems, openAttach, popMenu, rowSheet, gemAvatar, IC } from './more.js?v=131';
+import { openImageViewer, pictureTo } from './imgedit.js?v=131';
+import { initTabs, renderTabbar, openMore, openCharacters, closeTabPages, currentCharacter, characterId, setOwner, meAvatar, meHandle, meAvatarOn, HUB, openHub } from './tabs.js?v=131';
+import { mountCharacter } from './characters.js?v=131';
+import { track } from './toolkit.js?v=131';
+import { initGlass } from './glass.js?v=131';
+import { initWear } from './wear.js?v=131';
+import { initPet, petAsk, petDone, petSpeak, petOrder, petChoice, petName, petPicture, PAW } from './pet.js?v=131';
+import { initBond, record as bondRecord } from './bond.js?v=131';
+import { initCard } from './card.js?v=131';
+import { tngButton } from './tng.js?v=131';
+import { initStudio, openInterpreter, openPodcast, openCanvas, openVideo, openMusic, openRumorCheck, openDocHelper, openFactCheck, openFamilyTree, openBibleClass, openDictionary, openAnalyze, openSermon, openElderLine } from './studio.js?v=131';
+import { initPlugins, openPlugins, enabledPlugins, afterConnect } from './plugins.js?v=131';
+import { initPlatform, openGemStore, openTeams, openTelegram, openComputer, openAdmin, openMcp, openStudy, activeTeam, isAdmin, shareGem } from './platform.js?v=131';
+import { initUsage, openUsage } from './usage.js?v=131';
+import { stripTerms, takeTerms, markCites, decorate } from './wikilinks.js?v=131';
+import { initLibrary, openLibrary, openProjects, openTeach, keepImage, moveToProject } from './library.js?v=131';
+import { initAgent, learnOn, addMemories, memoryChanged, memorySwitches, syncChanged, chatDeleted, pullAll, runResearch, researchCard, runDueTasks, openTasks, runAgentTask, agentCard, draftCards, followJob, AGENT_TEMPLATES, knowledgeOn, openKnowledge } from './agent.js?v=131';
 
 // Public web client configuration (the same as /assets/js/auth.js) — not a secret.
 const firebaseConfig = {
@@ -142,12 +144,25 @@ const EN = {
 let lang = store.get('zgapp-lang', null) || (/^my\b/i.test(navigator.language) ? 'my' : 'en');
 const t = (k) => (T[lang] && T[lang][k]) || EN[k] || k;
 const tx = t;
+/** The words in the empty text field, on one line. On a narrow phone the letters get a little smaller first; only then the line ends in "…" (as in the app). */
+let hintWords = '', hintPen = null;
+function hint(words = hintWords) {
+  if (!words) return;
+  const field = $('#input'), look = getComputedStyle(field), full = parseFloat(look.fontSize); hintWords = words;
+  field.placeholder = words; field.setAttribute('aria-label', words); field.style.removeProperty('--hint');
+  const room = field.clientWidth - parseFloat(look.paddingLeft) - parseFloat(look.paddingRight); if (!(room > 0)) return;
+  hintPen ||= document.createElement('canvas').getContext('2d');
+  const wide = (text, size) => { hintPen.font = `${look.fontWeight} ${size}px ${look.fontFamily}`; return hintPen.measureText(text).width + 1; };
+  const size = Math.max(13.5, Math.min(full, Math.floor(full * room / wide(words, full) * 10) / 10)); if (size < full) field.style.setProperty('--hint', size + 'px');
+  // Whole letters only: a Burmese letter and its signs stay together.
+  if (wide(words, size) > room) { const letters = typeof Intl.Segmenter === 'function' ? [...new Intl.Segmenter(lang === 'my' ? 'my' : 'en').segment(words)].map((x) => x.segment) : [...words]; while (letters.length > 1 && wide(letters.join('').trimEnd() + '…', size) > room) letters.pop(); field.placeholder = letters.join('').trimEnd() + '…'; }
+}
 // The app's language. English, Burmese and Zomi change the screens too; the others change only the AI's replies (as in the Android app).
 const AI_LANG = { en: 'English', my: 'Burmese', zom: 'Zomi (Tedim)', es: 'Spanish', fr: 'French', de: 'German', ja: 'Japanese', pt: 'Portuguese', hi: 'Hindi' };
 function applyLang() {
   document.documentElement.lang = lang === 'zom' ? 'ctd' : AI_LANG[lang] ? lang : 'en';
   document.querySelectorAll('[data-t]').forEach((n) => { n.textContent = t(n.dataset.t); });
-  $('#input').placeholder = t('Ask Zolai GPT');
+  hint(t('Ask Zolai GPT'));
   $('#chatSearch').placeholder = t('Search for chats');
   document.querySelectorAll('[data-lang-row]').forEach(drawLangRow);
   greet(); renderSuggest(); dispatchEvent(new Event('zg-pet-lang'));
@@ -585,11 +600,15 @@ const jobChanged = (m) => () => { saveChats(); if (current?.messages.includes(m)
 function resumeJobs() {
   for (const c of chats) for (const m of c.messages || []) if (m.agent?.bg && m.agent.job && m.agent.phase === 'work') followJob(m, jobChanged(m));
 }
+/** The words of a message where only words go; a drawn picture is "🖼️". */
+const wordsOf = (m) => m.text || (m.pics?.length ? '🖼️' : '');
 function saveChats() {
   chats.sort((a, b) => b.updated - a.updated);
   chats = chats.filter((c) => c.messages.length).slice(0, 60);
-  for (const c of chats) for (const m of c.messages) { delete m.images; if (m.pics) { m.text = m.text || '🖼️'; delete m.pics; } if (m.files) m.files = m.files.map(({ name, size }) => ({ name, size })); }
-  if (!store.set(chatKey(), chats)) { for (const c of chats) for (const m of c.messages) delete m.thumbs; store.set(chatKey(), chats); }
+  for (const c of chats) for (const m of c.messages) { delete m.images; if (m.files) m.files = m.files.map(({ name, size }) => ({ name, size })); }
+  // Drawn pictures are too large to keep here: they stay in the open page (and in the Library).
+  const kept = () => chats.map((c) => ({ ...c, messages: c.messages.map((m) => { if (!m.pics) return m; const { pics, ...rest } = m; return { ...rest, text: wordsOf(m) }; }) }));
+  if (!store.set(chatKey(), kept())) { for (const c of chats) for (const m of c.messages) delete m.thumbs; store.set(chatKey(), kept()); }
   syncChanged(chats);
 }
 function openChat(id, gem) {
@@ -597,7 +616,9 @@ function openChat(id, gem) {
   if (gem?.project && !current.project) current.project = gem.project;
   imageMode = false; stopReading(); renderMessages(); closeDrawer(); greet(); updateSend(); flushQueued();
   $('#headName').textContent = current.gem ? current.gem.name : 'Zolai GPT';
-  $('#modelName').hidden = !!current.gem;
+  $('#modelName').hidden = !!current.gem; $('#modelBtn').classList.toggle('gem', !!current.gem);
+  // On a computer the list stays open beside the chat: light the open one.
+  document.querySelectorAll('.chat-item').forEach((r) => r.classList.toggle('active', r.dataset.chat === current.id));
 }
 const L3 = (en, my, zom) => ({ en, my, zom })[lang] || en;
 /** What the Wikipedia-style links and [1] citations need from the app. */
@@ -626,12 +647,12 @@ function chatOptions(c) {
   draw(); openSheet(w);
 }
 function shareChat(c) {
-  const asText = () => { const text = c.messages.map((m) => (m.role === 'user' ? '🙂 ' : '🤖 ') + (m.text || '')).join('\n\n'); if (navigator.share) navigator.share({ title: c.title, text }).catch(() => {}); else navigator.clipboard.writeText(text).then(() => toast(t('Copied'))); };
+  const asText = () => { const text = c.messages.map((m) => (m.role === 'user' ? '🙂 ' + (m.text || '') : '🤖 ' + clean(stripTerms(wordsOf(m))).text)).join('\n\n'); if (navigator.share) navigator.share({ title: c.title, text }).catch(() => {}); else navigator.clipboard.writeText(text).then(() => toast(t('Copied'))); };
   rowSheet(L3('Share chat', 'Chat မျှဝေ', 'Houlimna hawmsawn'), [
     { icon: IC.share, label: L3('Share a link (read-only)', 'Link နဲ့ မျှဝေ (ဖတ်ရုံ)', 'Link tawh hawm'), run: async () => {
       toast(L3('Making a link…', 'Link လုပ်နေ…', 'Link bawl lai…'));
       try {
-        const r = await api('/share', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ title: c.title, messages: c.messages.filter((m) => m.text && !m.pending).map((m) => ({ role: m.role === 'user' ? 'user' : 'model', text: m.text })) }) });
+        const r = await api('/share', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ title: c.title, messages: c.messages.filter((m) => wordsOf(m) && !m.pending).map((m) => ({ role: m.role === 'user' ? 'user' : 'model', text: wordsOf(m) })) }) });
         const d = await r.json().catch(() => ({}));
         if (!r.ok || !d.url) { toast(d.message || t('failed')); return; }
         if (navigator.share) navigator.share({ title: c.title, url: d.url }).catch(() => {}); else navigator.clipboard.writeText(d.url).then(() => toast(L3('Link copied. Anyone with it can read this chat.', 'Link ကူးပြီး။ Link ရှိသူ ဖတ်နိုင်ပါတယ်။', 'Link copy zo.')));
@@ -740,7 +761,7 @@ function renderChatList() {
   let last = '';
   for (const c of [...shown].sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || b.updated - a.updated)) {
     const g = group(c); if (g !== last) { list.append(el('div', 'label', esc(g))); last = g; }
-    const row = el('button', 'chat-item' + (c === current ? ' active' : ''), `${c.gem ? `<span class="ci-gem">${gemAvatar(c.gem, 22)}</span>` : ''}<span class="ci-t">${esc(c.title || 'Chat')}</span>`);
+    const row = el('button', 'chat-item' + (c === current ? ' active' : ''), `${c.gem ? `<span class="ci-gem">${gemAvatar(c.gem, 22)}</span>` : ''}<span class="ci-t">${esc(c.title || 'Chat')}</span>`); row.dataset.chat = c.id;
     row.onclick = () => openChat(c.id);
     let timer; const menu = () => rowSheet(c.title, chatActions(c));
     row.oncontextmenu = (e) => { e.preventDefault(); menu(); };
@@ -782,11 +803,12 @@ function renderSuggest() {
 function emptyState(on) { $('#empty').hidden = !on; $('#suggest').hidden = !on; }
 
 // ---------- Rendering ----------
-function md(text) {
-  const p = protectMath(text || '');
-  const html = window.marked ? window.marked.parse(p.text, { breaks: true, gfm: true }) : esc(p.text).replace(/\n/g, '<br>');
-  return restoreMath(window.DOMPurify ? window.DOMPurify.sanitize(html) : esc(text), p.items);
-}
+const copied = () => toast(t('Copied'));
+/** Copy and Share give an answer as clean words (clean.js), not its Markdown. */
+const copyClean = (text) => copyAnswer(text).then(() => { copied(); buzz(10); }).catch(() => toast(L3('Copy failed', 'မကူးနိုင်ပါ', 'Copy theih loh')));
+const shareClean = (text) => { const words = clean(stripTerms(text)).text; if (navigator.share) navigator.share({ text: words }).catch(() => {}); else navigator.clipboard.writeText(words).then(copied).catch(() => {}); };
+/** "3 sources" in the three languages. */
+const srcLabel = (n) => L3(n === 1 ? '1 source' : `${n} sources`, `ရင်းမြစ် ${n} ခု`, `${n} a bulpi`);
 function scrollDown(force) { const s = $('#scroll'); if (force || s.scrollHeight - s.scrollTop - s.clientHeight < 200) s.scrollTop = s.scrollHeight; }
 function renderMessages() {
   const box = $('#msgs'); box.innerHTML = '';
@@ -802,7 +824,7 @@ function userNode(m, index) {
   // Long-press (or right-click): the same menu as the Android app.
   const text = () => m.shown ?? m.text ?? '';
   const menu = () => rowSheet('', [
-    { icon: I.copy, label: L3('Copy', 'Copy', 'Copy'), run: () => navigator.clipboard.writeText(text()).then(() => toast(t('Copied'))).catch(() => {}) },
+    { icon: I.copy, label: L3('Copy', 'ကူး', 'Copy'), run: () => navigator.clipboard.writeText(text()).then(() => toast(t('Copied'))).catch(() => {}) },
     { icon: IC.edit, label: L3('Edit', 'ပြင်', 'Khel'), run: () => { if (controller) return; const i = current.messages.indexOf(m); if (i < 0) return; current.messages.splice(i); saveChats(); renderMessages(); input.value = m.text || ''; input.focus(); input.dispatchEvent(new Event('input')); } },
     { icon: I.retry, label: L3('Resend', 'ပြန်ပို့', 'Thot kik'), run: () => { if (controller) return; const i = current.messages.indexOf(m); if (i >= 0) retry(i + 1); } },
     { icon: '<b class="tt-ic">Tt</b>', label: L3('Select text', 'စာ ရွေးမယ်', 'Laimal teel'), run: () => { n.style.userSelect = n.style.webkitUserSelect = 'text'; const r = document.createRange(); r.selectNodeContents(n); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); } },
@@ -821,17 +843,28 @@ function tableCards(body) {
   for (const tb of body.querySelectorAll('table')) {
     if (tb.closest('.tbl-card')) continue;
     const card = el('div', 'tbl-card');
-    const head = el('div', 'tbl-head', `<span>${esc(L3('Table', 'ဇယား', 'Table'))}</span>`);
+    const head = el('div', 'tbl-head', `<span>${esc(L3('Table', 'ဇယား', 'Tabul'))}</span>`);
     const rows = () => [...tb.rows].map((r) => [...r.cells].map((c) => c.textContent.trim()));
     const b = (icon, label, fn) => { const x = el('button', 'icon-btn', icon); x.title = label; x.setAttribute('aria-label', label); x.onclick = fn; head.append(x); };
-    b(I.copy, 'Copy table', () => navigator.clipboard.writeText(rows().map((r) => r.join('\t')).join('\n')).then(() => toast(t('Copied'))).catch(() => {}));
-    b(I.download, 'Download CSV', () => {
+    b(I.copy, L3('Copy table', 'ဇယား ကူး', 'Tabul copy'), () => navigator.clipboard.writeText(rows().map((r) => r.join('\t')).join('\n')).then(() => toast(t('Copied'))).catch(() => {}));
+    b(I.download, L3('Export as CSV', 'CSV အဖြစ် ထုတ်', 'CSV in pusuah'), () => {
       const csv = rows().map((r) => r.map((c) => /[",\n]/.test(c) ? `"${c.replace(/"/g, '""')}"` : c).join(',')).join('\n');
       const u = URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv' })); const a = el('a'); a.href = u; a.download = 'table.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(u), 2000);
     });
     const wrap = el('div', 'tbl-wrap');
-    tb.replaceWith(card); wrap.append(tb); card.append(head, wrap);
+    tb.replaceWith(card); wrap.append(tb); card.append(head, wrap); fitTable(wrap);
   }
+}
+/** Its cells stand a little closer together when only that brings the last column onto the screen; the edge fades where a wider one goes on. */
+function fitTable(box) {
+  let was; const over = () => box.scrollWidth > box.clientWidth + 1;
+  const edge = () => { const rest = box.scrollWidth - box.clientWidth; box.classList.toggle('more-l', box.scrollLeft > 4); box.classList.toggle('more-r', rest > 4 && box.scrollLeft < rest - 4); };
+  const fit = () => {
+    const now = box.clientWidth + getComputedStyle(box).fontSize; if (now === was || !box.clientWidth) return edge(); was = now;
+    box.classList.remove('tight', 'wider'); if (over()) { box.classList.add('tight'); if (over()) box.classList.replace('tight', 'wider'); }
+    edge();
+  };
+  new ResizeObserver(fit).observe(box); document.fonts.ready.then(() => { was = null; fit(); }); box.addEventListener('scroll', edge, { passive: true });
 }
 const hostOf = (u) => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return ''; } };
 const fav = (h) => `https://icons.duckduckgo.com/ip3/${encodeURIComponent(h)}.ico`;
@@ -923,10 +956,63 @@ function zoomable(n, body, m, index) {
 }
 const askedBefore = (index) => { for (let i = index - 1; i >= 0; i--) if (current.messages[i]?.role === 'user') return current.messages[i].text || ''; return ''; };
 const looksZomi = (t, q = '') => lang === 'zom' || /\b(zomi|zolai|tedim)\b/i.test(q) || (t.slice(0, 400).match(/\b(hi|ahi|uh|in|leh|tawh|hiam|zong|khat|ding|maw)\b/gi) || []).length >= 6;
+/**
+ * Under an answer: Copy · Listen · 👍 · 👎 · ↻ (the last answer only) · ⋯, and "Fast · 2.1s" at the right where there is room
+ * for it. A picture has Share and Save in the place of Copy and Listen. Everything else is in ⋯. (The app: ActionRow.)
+ */
+function actionRow(m, index) {
+  const a = el('div', 'actions'), last = index === current.messages.length - 1, pic = m.pics?.[0], text = (m.view && m.tr?.[m.view]) || m.text;
+  const btn = (icon, label, fn, on) => { const b = el('button', 'icon-btn' + (on ? ' on' : ''), icon); b.setAttribute('aria-label', label); b.title = label; b.onclick = fn; a.append(b); return b; };
+  const vote = (v) => () => { m.vote = m.vote === v ? 0 : v; if (m.vote) teach('vote', { question: askedBefore(index), answer: m.text, vote: v }); saveChats(); updateAt(index); };
+  const picture = (what) => () => pictureTo(what, pic, { L: L3, toast });
+  if (pic) {
+    btn(I.share, L3('Share', 'မျှဝေ', 'Hawmsawn'), picture('share'));
+    btn(I.download, L3('Save image', 'ပုံ သိမ်း', 'Lim khol'), picture('save'));
+  } else if (m.text) {
+    btn(I.copy, L3('Copy', 'ကူး', 'Copy'), () => copyClean(text));
+    btn(reading === m ? I.stopListen : I.listen, reading === m ? L3('Stop reading', 'ဖတ်တာ ရပ်', 'Sim tawp in') : L3('Read aloud', 'အသံနဲ့ ဖတ်', 'Aw tawh sim'), () => readAloud(m, index), reading === m);
+  }
+  btn(I.like, L3('Good response', 'အဖြေကောင်း', 'Good response'), vote(1), m.vote === 1);
+  btn(I.dislike, L3('Bad response', 'အဖြေမကောင်း', 'Bad response'), vote(-1), m.vote === -1);
+  if (last) { const rb = btn(I.retry, pic ? L3('Create again', 'ထပ်ဖန်တီး', 'Create again') : L3('Regenerate', 'ပြန်ဖြေ', 'Dawng kik'), () => (pic ? retry(index) : popMenu(rb, regenItems(index)))); }
+  // Which model answered and how long it took: "Fast · 2.1s" (⚡ when it came from the answer cache).
+  const engine = { reason: 'Deep Reason', insight: 'Insight', council: 'Council' }[m.engine] || (m.model && m.model !== 'Auto' ? m.model : /gpt/i.test(m.used || '') ? 'GPT' : /pro/i.test(m.used || '') ? 'Pro' : /flash/i.test(m.used || '') ? 'Fast' : '');
+  const meta = m.ms && m.text ? [m.instant ? '⚡' : '', engine, (m.ms / 1000).toFixed(m.ms < 10000 ? 1 : 0) + 's'].filter(Boolean).join(' · ') : '';
+  const more = btn(I.dots, L3('More', 'နောက်ထပ်', 'A dang te'), () => {
+    const chat = current, items = [], put = (icon, label, run) => items.push({ icon, label, run }), then = (list, title) => () => setTimeout(() => popMenu(more, list(), title), 0);
+    if (!pic && m.text) {
+      put(I.share, L3('Share', 'မျှဝေ', 'Hawmsawn'), () => shareClean(text));
+      // Subtitles, a ZIP of the code, PDF, Word, Excel.
+      put(I.download, L3('Save as file', 'File အဖြစ် သိမ်း', 'File in khol'), then(() => exportItems(m.text)));
+      put(I.copy, L3('Copy as Markdown', 'Markdown အတိုင်း ကူး', 'Copy as Markdown'), () => navigator.clipboard.writeText(text).then(copied).catch(() => {}));
+    }
+    put(I.branch, L3('Branch in new chat', 'Chat အသစ်မှာ ခွဲဆက်', 'Houlimna thak ah zom'), () => branchChat(index));
+    if (pic) {
+      put(I.copy, L3('Copy image', 'ပုံ ကူး', 'Lim copy'), picture('copy'));
+      put(IC.edit, L3('Edit image', 'ပုံ ပြင်', 'Lim bawlphat'), () => viewPicture(pic));
+    } else if (m.text) {
+      put(I.canvas, L3('Open in Canvas', 'Canvas မှာ ဖွင့်', 'Canvas ah hong'), () => openCanvas(m.text, (tx) => { if (tx && tx !== m.text) teach('edit', { question: askedBefore(index), answer: m.text, after: tx }); m.text = tx; chat.updated = Date.now(); saveChats(); if (chat === current) updateAt(index); }));
+      put(I.listen, L3('Audio overview', 'အသံ အကျဉ်းချုပ်', 'Aw tawh genna'), () => openPodcast(m.text, chat?.title || ''));
+      put(I.globe, L3('Translate here', 'ဒီမှာ ဘာသာပြန်', 'Hih ah let'), then(() => TR.map(([k, l]) => ({ icon: (m.view || null) === k ? I.check : I.globe, label: k ? l : L3('Original', 'မူရင်း', 'A bulpi'), run: () => viewIn(m, index, k) })), L3('Swipe the answer to switch', 'အဖြေကို ပွတ်ဆွဲပြီးလည်း ပြောင်းလို့ရ', 'Dawnna khoih in khel thei')));
+      const zomi = looksZomi(m.text, askedBefore(index));
+      put(I.write, zomi ? L3('Fix the Zomi', 'Zomi ကို ပြင်', 'Zolai khel') : L3('Suggest a better answer', 'ပိုကောင်းတဲ့ အဖြေ ပေး', 'Dawnna hoih zaw'), () => suggestBetter(askedBefore(index), m.text, zomi));
+      put(I.check, L3('Check the facts', 'အချက်အလက် စစ်', 'Thu kician'), () => openFactCheck(m.text, askedBefore(index)));
+      put(I.analyze, L3('Analyse deeply', 'နက်နက်နဲနဲ သုံးသပ်', 'Thuk takin ensuit'), () => { closeTabPages(); openAnalyze(m.text, askedBefore(index)); });
+      put(PIN_IC, L3('Pin to Notebook', 'Notebook ထဲ Pin', 'Notebook ah pin'), () => pinNote(m.text, true));
+      if (last) put(I.write, L3('Change this answer…', 'ဒီအဖြေကို ပြင်…', 'Hih dawnna khel…'), then(adjustItems, L3('Change answer', 'အဖြေ ပြင်', 'Dawnna khel')));
+    }
+    popMenu(more, items);
+    // Also where the row had no room for it.
+    const used = meta || m.model || m.used;
+    if (used) document.getElementById('pop')?.append(el('div', 'pop-foot', esc(`${L3('Answered by', 'ဖြေတဲ့ model', 'Answered by')}: ${used}`)));
+  });
+  // The empty first part makes the line break, and the words disappear below it, when they do not fit beside the buttons.
+  if (meta) a.append(el('span', 'ans-meta', `<i></i><span>${esc(meta)}</span>`));
+  return a;
+}
 function botNode(m, index) {
   const n = el('div', 'msg bot');
   // No logo above answers: the pet at the top shows who is answering.
-  if (m.model && m.model !== 'Auto') n.append(el('div', 'bot-model', esc(m.model)));
   if (m.instant && !m.pending) n.append(el('div', 'bot-instant', `⚡ ${esc(L3('Instant answer · tap ↻ for a new one', 'ချက်ချင်းအဖြေ · အသစ်လိုရင် ↻ နှိပ်', 'Pai pah dawnna · a thak ding ↻'))}`));
   if (m.research) n.append(researchCard(m.research));
   if (m.agent) n.append(agentCard(m.agent));
@@ -937,9 +1023,9 @@ function botNode(m, index) {
   else if (m.text) {
     // A finished answer keeps its [[terms]] aside and plain text in m.text (copy, share, read aloud stay clean).
     if (!m.pending && m.text.includes('[[')) { const tt = takeTerms(m.text); m.text = tt.text; if (tt.terms.length) m.terms = tt.terms; }
-    const translated = m.view && m.tr?.[m.view];
+    const translated = m.view && m.tr?.[m.view], words = translated || m.text;
     const shown = translated || (m.pending ? stripTerms(m.text) : markCites(m.text, m.cites, m.sources));
-    body.innerHTML = md(shown); if (!m.pending && !translated) decorate(body, m, WIKI); if (!m.pending) { tableCards(body); codeCards(body); renderMath(body); callouts(body); stepCards(body, m); swipeLang(body, m, index); tapCopy(body, m); }
+    body.innerHTML = md(shown); if (!m.pending && !translated) decorate(body, m, WIKI); if (!m.pending) { tableCards(body); codeCards(body); renderMath(body); callouts(body); stepCards(body, m); swipeLang(body, m, index); tapCopy(body, words); } else { draftBoxes(body); callouts(body); renderMath(body); }
     if (m.view && m.tr?.[m.view]) { const chip = el('button', 'tr-chip', `${I.globe}<span>${esc(TR.find((x) => x[0] === m.view)?.[1] || m.view)} · ${esc(L3('Show original', 'မူရင်း ပြ', 'A bulpi'))}</span>`); chip.onclick = () => viewIn(m, index, null); body.prepend(chip); }
   }
   if (m.pending && m.text) body.classList.add('cursor');
@@ -993,49 +1079,13 @@ function botNode(m, index) {
     n.append(e);
   }
   if (!m.pending) {
-    const a = el('div', 'actions');
-    const btn = (icon, label, fn, on) => { const b = el('button', 'icon-btn' + (on ? ' on' : ''), icon); b.setAttribute('aria-label', label); b.title = label; b.onclick = fn; a.append(b); return b; };
-    btn(I.like, 'Good response', () => { m.vote = m.vote === 1 ? 0 : 1; if (m.vote) teach('vote', { question: askedBefore(index), answer: m.text, vote: 1 }); saveChats(); updateAt(index); }, m.vote === 1);
-    btn(I.dislike, 'Bad response', () => { m.vote = m.vote === -1 ? 0 : -1; if (m.vote) teach('vote', { question: askedBefore(index), answer: m.text, vote: -1 }); saveChats(); updateAt(index); }, m.vote === -1);
-    const last = index === current.messages.length - 1;
-    if (last) { const rb = btn(I.retry, L3('Regenerate', 'ပြန်ဖြေ', 'Dawng kik'), () => popMenu(rb, regenItems(index))); }
-    if (m.text) {
-      btn(I.copy, 'Copy', async () => { try { await navigator.clipboard.writeText(m.text); toast(t('Copied')); } catch { toast('Copy failed'); } });
-      btn(I.share, 'Share', () => { if (navigator.share) navigator.share({ text: m.text }).catch(() => {}); else navigator.clipboard.writeText(m.text).then(() => toast(t('Copied'))); });
-      btn(reading === m ? I.stopListen : I.listen, L3('Read aloud', 'အသံနဲ့ ဖတ်', 'Aw tawh sim'), () => readAloud(m, index), reading === m);
-    }
+    // The sources have a line of their own, so that no button below is pushed off a small phone.
     if (m.sources?.length) {
       const hosts = [...new Set(m.sources.map((s) => hostOf(s.url)).filter(Boolean))].slice(0, 3);
-      const chip = el('button', 'src-chip', `<span class="favs">${hosts.map((h) => `<img src="${fav(h)}" alt="" onerror="this.replaceWith(document.createElement('i'))">`).join('')}</span>${m.sources.length} ${esc(t(m.sources.length === 1 ? 'source' : 'sources'))}`);
-      chip.onclick = () => openSources(m.sources); a.append(chip);
+      const chip = el('button', 'src-chip', `<span class="favs">${hosts.map((h) => `<img src="${fav(h)}" alt="" onerror="this.replaceWith(document.createElement('i'))">`).join('')}</span>${esc(srcLabel(m.sources.length))}`);
+      chip.onclick = () => openSources(m.sources); n.append(chip);
     }
-    if (m.text) {
-      // Save as a file, as in the Android app: subtitles, a ZIP of the code, PDF, Word, Excel.
-      const save = btn(I.download, L3('Save as file', 'File အဖြစ် သိမ်း', 'File in khol'), () => popMenu(save, exportItems(m.text)));
-    }
-    // Which model answered and how long it took: "Fast · 2.1s" (⚡ when it came from the answer cache).
-    if (m.ms && m.text) {
-      const name = m.engine === 'reason' ? 'Deep Reason' : m.engine === 'insight' ? 'Insight' : m.engine === 'council' ? 'Council' : [m.model || (/gpt/i.test(m.used || '') ? 'GPT' : /pro/i.test(m.used || '') ? 'Pro' : /flash/i.test(m.used || '') ? 'Fast' : ''), m.engine === 'reason' ? 'Deep Reason' : m.engine === 'insight' ? 'Insight' : ''].filter(Boolean).join(' · ');
-      a.append(el('span', 'ans-meta', esc([m.instant ? '⚡' : '', name, (m.ms / 1000).toFixed(m.ms < 10000 ? 1 : 0) + 's'].filter(Boolean).join(' · '))));
-    }
-    const more = btn(I.dots, 'More', () => {
-      const chat = current;
-      const items = [{ icon: I.branch, label: L3('Branch in new chat', 'Chat အသစ်မှာ ခွဲဆက်', 'Houlimna thak ah zom'), run: () => branchChat(index) }];
-      if (m.text) items.push(
-        { icon: I.copy, label: L3('Copy text', 'စာ Copy', 'Laimal copy'), run: () => navigator.clipboard.writeText(m.text).then(() => toast(t('Copied'))).catch(() => {}) },
-        { icon: I.canvas, label: L3('Open in Canvas', 'Canvas မှာ ဖွင့်', 'Canvas ah hong'), run: () => openCanvas(m.text, (tx) => { if (tx && tx !== m.text) teach('edit', { question: askedBefore(index), answer: m.text, after: tx }); m.text = tx; chat.updated = Date.now(); saveChats(); if (chat === current) updateAt(index); }) },
-        { icon: I.listen, label: L3('Audio overview', 'အသံ အကျဉ်းချုပ်', 'Aw tawh genna'), run: () => openPodcast(m.text, chat?.title || '') },
-        { icon: I.globe, label: L3('Translate here', 'ဒီမှာ ဘာသာပြန်', 'Hih ah let'), run: () => setTimeout(() => popMenu(more, TR.map(([k, l]) => ({ icon: (m.view || null) === k ? I.check : I.globe, label: k ? l : L3('Original', 'မူရင်း', 'A bulpi'), run: () => viewIn(m, index, k) })), L3('Swipe the answer to switch', 'အဖြေကို ပွတ်ဆွဲပြီးလည်း ပြောင်းလို့ရ', 'Dawnna khoih in khel thei')), 0) },
-        { icon: I.write, label: looksZomi(m.text, askedBefore(index)) ? L3('Fix the Zomi', 'Zomi ကို ပြင်', 'Zolai khel') : L3('Suggest a better answer', 'ပိုကောင်းတဲ့ အဖြေ ပေး', 'Dawnna hoih zaw'), run: () => suggestBetter(askedBefore(index), m.text, looksZomi(m.text, askedBefore(index))) },
-        { icon: I.check, label: L3('Check the facts', 'အချက်အလက် စစ်', 'Thu kician'), run: () => openFactCheck(m.text, askedBefore(index)) },
-        { icon: I.analyze, label: L3('Analyse deeply', 'နက်နက်နဲနဲ သုံးသပ်', 'Thuk takin ensuit'), run: () => { closeTabPages(); openAnalyze(m.text, askedBefore(index)); } },
-        { icon: PIN_IC, label: L3('Pin to Notebook', 'Notebook ထဲ Pin', 'Notebook ah pin'), run: () => pinNote(m.text) },
-        { icon: I.write, label: L3('Change this answer…', 'ဒီအဖြေကို ပြင်…', 'Hih dawnna khel…'), run: () => setTimeout(() => popMenu(more, adjustItems(), L3('Change answer', 'အဖြေ ပြင်', 'Dawnna khel')), 0) },
-      );
-      popMenu(more, items);
-      const used = m.used || m.model; if (used) { const pop = document.getElementById('pop'); if (pop) pop.append(el('div', 'pop-foot', esc('Used ' + used))); }
-    });
-    n.append(a);
+    n.append(actionRow(m, index));
   }
   // Council engine: what each expert said, under the answer.
   if (m.council?.length && !m.pending) {
@@ -1106,7 +1156,7 @@ function stepLabel(m) {
 /** "Searched: q1 · q2 · 6 sites" above an answer; tap to see the sources. */
 function searchedLine(m) {
   const qs = m.steps.filter((x) => x.kind === 'search').map((x) => x.t);
-  const b = el('button', 'searched', `${I.globe}<span>${esc(L3('Searched', 'ရှာခဲ့တာ', 'Zong'))}: ${esc(qs.join(' · '))}${m.sources?.length ? ` · ${m.sources.length} ${esc(t(m.sources.length === 1 ? 'source' : 'sources'))}` : ''}</span>`);
+  const b = el('button', 'searched', `${I.globe}<span>${esc(L3('Searched', 'ရှာခဲ့တာ', 'Zong'))}: ${esc(qs.join(' · '))}${m.sources?.length ? ` · ${esc(srcLabel(m.sources.length))}` : ''}</span>`);
   b.onclick = () => { if (m.sources?.length) openSources(m.sources); else b.classList.toggle('open'); };
   return b;
 }
@@ -1118,13 +1168,13 @@ function callouts(body) {
     if (k) q.classList.add('callout', 'co-' + k);
   }
 }
-/** Numbered lists of 3+ steps get tick circles; ticks are kept with the message. */
+/** Numbered lists of 3+ steps get tick circles; ticks are kept with the message. Not inside a quote or another list. */
 function stepCards(body, m) {
-  [...body.querySelectorAll('ol')].filter((ol) => !ol.closest('li') && ol.children.length >= 3).forEach((ol, k) => {
-    ol.classList.add('steps');
+  [...body.children].filter((ol) => ol.tagName === 'OL' && ol.children.length >= 3).forEach((ol, k) => {
+    ol.classList.add('steps'); ol.style.counterReset = `st ${ol.start - 1}`;
     const done = new Set(m.ticks?.[k] || []);
     [...ol.children].forEach((li, i) => {
-      const b = el('button', 'step-tick'); b.type = 'button'; b.setAttribute('aria-label', L3('Done', 'ပြီးပြီ', 'Zo')); b.setAttribute('aria-pressed', done.has(i));
+      const b = el('button', 'step-tick'); b.type = 'button'; b.setAttribute('aria-label', L3(`Step ${ol.start + i}`, `အဆင့် ${ol.start + i}`, `Step ${ol.start + i}`)); b.setAttribute('aria-pressed', done.has(i));
       li.classList.toggle('ticked', done.has(i)); li.prepend(b);
       b.onclick = (e) => {
         e.stopPropagation(); done.has(i) ? done.delete(i) : done.add(i);
@@ -1135,14 +1185,14 @@ function stepCards(body, m) {
   });
 }
 /** Double-tap an answer on a touch screen to copy it (on a PC a double-click still selects a word). */
-function tapCopy(body, m) {
+function tapCopy(body, text) {
   let last = 0, moved = false;
   body.addEventListener('touchstart', () => { moved = false; }, { passive: true });
   body.addEventListener('touchmove', () => { moved = true; }, { passive: true });
   body.addEventListener('touchend', (e) => {
     if (moved || e.target.closest('a, button, input, pre, .tbl-card')) return;
     const now = Date.now();
-    if (now - last < 320) { last = 0; navigator.clipboard?.writeText(m.text).then(() => { toast(t('Copied')); buzz(10); }).catch(() => {}); }
+    if (now - last < 320) { last = 0; copyClean(text); }
     else last = now;
   });
 }
@@ -1161,7 +1211,7 @@ function adjustItems() {
 }
 function openSources(sources) {
   const b = el('div');
-  b.append(el('h3', null, `${sources.length} ${esc(t(sources.length === 1 ? 'source' : 'sources'))}`));
+  b.append(el('h3', null, esc(srcLabel(sources.length))));
   const list = el('div', 'src-list');
   for (const s of sources) {
     const h = hostOf(s.url); if (!h) continue;
@@ -1182,7 +1232,7 @@ function stopReading() { if (audio) { audio.pause(); audio = null; } const was =
 // Read-along: highlight the paragraph being spoken (estimated from its share of the text).
 function followAlong(a, index) {
   const node = $('#msgs').children[index]; if (!node) return;
-  const blocks = [...node.querySelectorAll('.md p, .md li, .md h1, .md h2, .md h3, .md h4, .md blockquote, .md td')].filter((b) => !b.querySelector('p, li'));
+  const blocks = [...node.querySelectorAll('.md p, .md li, .md h1, .md h2, .md h3, .md h4, .md blockquote, .md .cb-text')].filter((b) => !b.querySelector('p, li'));
   if (!blocks.length) return;
   let sum = 0; const ends = blocks.map((b) => (sum += Math.max(1, b.textContent.length)));
   const total = Math.min(sum, 1200);
@@ -1201,7 +1251,7 @@ async function readAloud(m, index) {
   if (reading === m) { stopReading(); return; }
   stopReading(); reading = m; updateAt(index);
   try {
-    const r = await api('/tts', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text: m.text.replace(/[#*_`>|]/g, '').slice(0, 1200), readAloud: true }) });
+    const r = await api('/tts', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text: spoken(m.text).slice(0, 1200), readAloud: true }) });
     if (r.status === 403) { reading = null; updateAt(index); toast(t('proOnly')); openPlans(); return; }
     if (!r.ok) throw new Error();
     audio = new Audio(URL.createObjectURL(await r.blob()));
@@ -1216,16 +1266,16 @@ let pending = [], docs = [], imageMode = false, researchMode = false, agentMode 
 function startAgent() {
   imageMode = false; researchMode = false; agentMode = true; closeTabPages(); closeView();
   drawAttach();
-  input.placeholder = L3('What should the agent do?', 'Agent ကို ဘာလုပ်ခိုင်းမလဲ?', 'Agent in bang sem ding?'); input.focus(); updateSend();
+  hint(L3('What should the agent do?', 'Agent ကို ဘာလုပ်ခိုင်းမလဲ?', 'Agent in bang sem ding?')); input.focus(); updateSend();
   toast(L3('Agent mode: give a job — I plan it, search, read, calculate and use plugins myself.', 'Agent mode: အလုပ်တစ်ခု ခိုင်းပါ — ကိုယ်တိုင် plan ဆွဲ၊ ရှာ၊ ဖတ်၊ တွက်ပြီး plugin တွေ သုံးပြီး လုပ်ပေးပါမယ်။', 'Agent mode: na khat sem sak in.'));
 }
 function startResearch() {
   imageMode = false; agentMode = false; researchMode = true; closeTabPages(); closeView(); drawAttach();
-  input.placeholder = L3('What should I research?', 'ဘာကို သုတေသန လုပ်ပေးရမလဲ?', 'Bang kan ding?'); input.focus(); updateSend();
+  hint(L3('What should I research?', 'ဘာကို သုတေသန လုပ်ပေးရမလဲ?', 'Bang kan ding?')); input.focus(); updateSend();
   toast(L3('Deep Research: ask a big question — I search many sources and write a report.', 'Deep Research: မေးခွန်းကြီး မေးပါ — အရင်းအမြစ် အများကြီး ရှာပြီး အစီရင်ခံစာ ရေးပေးပါမယ်။', 'Deep Research: dotna lian dong in.'));
 }
 function startImage() {
-  imageMode = true; input.placeholder = L3('Describe the image you want', 'လိုချင်တဲ့ ပုံကို ဖော်ပြပါ', 'Na deih lim gen in'); input.focus(); updateSend();
+  imageMode = true; hint(L3('Describe the image you want', 'လိုချင်တဲ့ ပုံကို ဖော်ပြပါ', 'Na deih lim gen in')); input.focus(); updateSend();
   toast(L3('Image mode: describe a picture', 'ပုံဖန်တီး mode: ပုံကို ဖော်ပြပါ', 'Lim bawlna: lim gen in'));
 }
 async function readDoc(file, limit = 60000) {
@@ -1283,7 +1333,7 @@ function viewPicture(src) {
       pending = [{ mimeType: 'image/jpeg', data: big.split(',')[1], thumb }]; drawAttach();
       imageMode = true; researchMode = false; agentMode = false; drawAttach();
       if (prompt) send(prompt);
-      else { input.placeholder = L3('Describe the change you want', 'ဘာပြောင်းချင်လဲ ရေးပါ', 'Na khel nop gen in'); input.focus(); updateSend(); }
+      else { hint(L3('Describe the change you want', 'ဘာပြောင်းချင်လဲ ရေးပါ', 'Na khel nop gen in')); input.focus(); updateSend(); }
     } catch { toast(L3('Could not open that picture', 'ပုံကို ဖွင့်လို့ မရပါ', 'Lim hong thei lo')); }
   } });
 }
@@ -1293,7 +1343,7 @@ function drawAttach() {
   if (agentMode) {
     const c = el('div', 'mode-chip', `🤖 ${esc(L3('Agent mode', 'Agent mode', 'Agent mode'))}`);
     const x = el('button', null, '✕'); x.setAttribute('aria-label', 'Turn off Agent mode');
-    x.onclick = () => { agentMode = false; input.placeholder = t('Ask Zolai GPT'); drawAttach(); };
+    x.onclick = () => { agentMode = false; hint(t('Ask Zolai GPT')); drawAttach(); };
     c.append(x); row.append(c);
     if (!input.value.trim()) for (const [label, text] of AGENT_TEMPLATES()) {
       const b = el('button', 'tpl-chip', esc(label));
@@ -1323,14 +1373,14 @@ $('#micBtn').onclick = async () => {
     if ((heard && quiet > 1.6) || chunks.length * d.length / ctx.sampleRate > 45) rec?.stop();
   };
   src.connect(proc); proc.connect(ctx.destination);
-  $('#micBtn').classList.add('rec'); input.placeholder = t('Listening…');
+  $('#micBtn').classList.add('rec'); hint(t('Listening…'));
   rec = {
     stop: async () => {
       rec = null; proc.disconnect(); stream.getTracks().forEach((x) => x.stop());
-      $('#micBtn').classList.remove('rec'); input.placeholder = t('Ask Zolai GPT');
+      $('#micBtn').classList.remove('rec'); hint(t('Ask Zolai GPT'));
       const rate = ctx.sampleRate; ctx.close().catch(() => {});
       if (!heard) return;
-      const { encodeWav } = await import('./features.js?v=130');
+      const { encodeWav } = await import('./features.js?v=131');
       const form = new FormData();
       form.append('file', new Blob([encodeWav(chunks, rate, 16000)], { type: 'audio/wav' }), 'speech.wav');
       form.append('language', { zom: 'ctd' }[lang] || (AI_LANG[lang] ? lang : 'en'));
@@ -1385,6 +1435,7 @@ function drawCtx() {
 // ---------- Sending ----------
 let controller = null;
 const input = $('#input');
+new ResizeObserver(() => { const w = input.clientWidth; if (w !== hint.was) { hint.was = w; hint(); } }).observe(input); document.fonts.ready.then(() => hint());
 // Intent preview: while typing, one quiet line says what will happen (mode, context, cost). Tap the mode to change it.
 function drawIntent(empty) {
   let bar = document.getElementById('intent');
@@ -1445,7 +1496,7 @@ function send(text) {
   const attached = docs.map((f) => `📎 ${f.name}\n\n${f.text}`).join('\n\n');
   const msg = { role: 'user', text: text + (attached ? (text ? '\n\n' : '') + attached : ''), shown: docs.length ? text + '\n' + docs.map((f) => '📎 ' + f.name).join('\n') : undefined, images: pending.map(({ mimeType, data }) => ({ mimeType, data })), thumbs: pending.map((p) => p.thumb) };
   if (usesAvatar) msg.avatar = true;
-  const makeImage = imageMode; imageMode = false; const research = researchMode; researchMode = false; const agentRun = agentMode; if (!agentMode) input.placeholder = t('Ask Zolai GPT');
+  const makeImage = imageMode; imageMode = false; const research = researchMode; researchMode = false; const agentRun = agentMode; if (!agentMode) hint(t('Ask Zolai GPT'));
   petAsk(text, { image: makeImage, research, agent: agentRun }); bondRecord('chat');
   pending = []; docs = []; drawAttach();
   input.value = ''; input.style.height = 'auto';
@@ -1524,7 +1575,7 @@ async function ask(research = false, agentRun = false, fresh = false, once = nul
   $('#msgs').append(botNode(bot, current.messages.length - 1)); scrollDown(true);
   controller = new AbortController(); updateSend();
   const history = current.messages.slice(0, -1).map((m, i, all) => {
-    const out = { role: m.role, text: m.text || '' };
+    const out = { role: m.role, text: wordsOf(m) };
     if (i === all.length - 1 && m.images?.length) out.images = m.images;
     return out;
   }).filter((m) => m.text || m.images);
@@ -1657,7 +1708,8 @@ function applyLook() {
   if (th === 'system') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = th;
   const tint = store.get('zgapp-tint', 'purple');
   if (tint === 'purple') delete document.documentElement.dataset.tint; else document.documentElement.dataset.tint = tint;
-  document.documentElement.style.fontSize = { s: '14.5px', m: '16px', l: '18px' }[store.get('zgapp-size', 'm')];
+  // The same four steps as in the app (Settings › Text size); the chat's sizes are written with --ts.
+  document.documentElement.style.setProperty('--ts', { s: .9, l: 1.15, xl: 1.3 }[store.get('zgapp-size', 'm')] || 1); hint();
 }
 applyLook();
 const helpers = {

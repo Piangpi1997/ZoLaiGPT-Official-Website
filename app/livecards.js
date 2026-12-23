@@ -11,11 +11,24 @@ const keyOf = (c) => c.kind + JSON.stringify(c.args || {});
 
 export function initLiveCards(helpers) { A = helpers; }
 
+/** The number people look at: the words of the answer may name it, and the card is renewed later. */
+function headline({ kind, data: d }) {
+  const say = (n, f) => (n != null && Number.isFinite(+n) ? f(+n) : null);
+  switch (kind) {
+    case 'crypto_price': return say(d?.price, (n) => '$' + num(n));
+    case 'stock_price': return say(d?.price, (n) => num(n));
+    case 'convert_currency': return say(d?.converted, (n) => `${num(n)} ${d.to || ''}`);
+    case 'get_weather': return say(d?.now?.temp_c, (n) => num(n, 0) + '°C');
+    case 'air_quality': return say(d?.us_aqi, (n) => 'AQI ' + num(n, 0));
+    default: return null;
+  }
+}
+
 /** Remember a card sent with an answer (one per kind + arguments, at most 3). */
 export function addCard(m, d) {
   if (!d?.kind || !d.data) return;
   m.cards = (m.cards || []).filter((c) => keyOf(c) !== keyOf(d));
-  m.cards.push({ kind: d.kind, args: d.args || {}, data: d.data, at: d.at || Date.now() });
+  m.cards.push({ kind: d.kind, args: d.args || {}, data: d.data, at: d.at || Date.now(), then: headline(d) });
   m.cards = m.cards.slice(-3);
 }
 
@@ -65,7 +78,10 @@ function inner(c) {
 
 function draw(box, c, state = '') {
   const x = inner(c); if (!x) { box.remove(); return; }
+  // The words of the answer keep the number of their own time: show both when it has moved since.
+  const now = headline(c), moved = c.then && now && c.then !== now;
   box.innerHTML = `<div class="lc-head"><span class="lc-live"></span><b>${A.esc(x.title || '')}</b></div>${x.html}
+    ${moved ? `<div class="lc-then">${A.esc(L(`When answered ${c.then} → now ${now}`, `ဖြေချိန်က ${c.then} → အခု ${now}`, `When answered ${c.then} → now ${now}`))}</div>` : ''}
     <div class="lc-foot"><span>${A.esc(state || L('Updated', 'Update', 'Update') + ' ' + ago(c.at))} · ${A.esc(x.src || '')}</span><button class="icon-btn lc-ref" aria-label="Refresh">↻</button></div>`;
 }
 
@@ -75,7 +91,7 @@ async function refresh(box, c, save, quiet) {
   try {
     const r = await A.api('/plugins/card', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ kind: c.kind, args: c.args }) });
     const d = await r.json().catch(() => ({}));
-    if (r.ok && d.data) { c.data = d.data; c.at = d.at || Date.now(); save(); }
+    if (r.ok && d.data) { c.then ??= headline(c); c.data = d.data; c.at = d.at || Date.now(); save(); }
     else if (!quiet) A.toast(d.message || A.t('failed'));
   } catch { if (!quiet) A.toast(A.t('failed')); }
   busy.delete(k); box.classList.remove('lc-busy'); if (box.isConnected) draw(box, c);

@@ -21,11 +21,15 @@ header b{flex:1;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow
 header a{color:var(--text);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:14px;white-space:nowrap}
 main{max-width:760px;margin:0 auto;padding:16px 16px 80px}
 .note{color:var(--muted);font-size:13px;margin:4px 0 18px}
-.user{margin:18px 0 8px auto;max-width:85%;width:fit-content;background:var(--bubble);border-radius:20px 20px 6px 20px;padding:10px 16px;white-space:pre-wrap;overflow-wrap:anywhere}
-.bot{overflow-wrap:anywhere}
-.bot pre{overflow:auto;background:var(--bubble);border-radius:12px;padding:12px;font-size:14px}
-.bot table{border-collapse:collapse;display:block;overflow:auto}.bot td,.bot th{border:1px solid var(--line);padding:6px 10px}
-.bot img{max-width:100%}
+.user{margin:18px 0 8px auto;max-width:85%;width:fit-content;background:var(--bubble);border-radius:20px 6px 20px 20px;padding:10px 16px;white-space:pre-wrap;overflow-wrap:anywhere}
+.bot{overflow-wrap:break-word}
+.bot h1,.bot h2{font-size:20px;line-height:1.5}.bot h3,.bot h4,.bot h5,.bot h6{font-size:16px}
+.bot blockquote{margin:10px 0;padding:2px 0 2px 14px;border-left:4px solid var(--line)}
+.bot code{font-family:ui-monospace,Menlo,Consolas,'Noto Sans Myanmar',monospace;font-size:.9em}
+.bot pre{overflow:auto;background:var(--bubble);border-radius:12px;padding:12px}
+.bot .draft{border:1px solid var(--line);border-radius:16px;padding:12px 16px;margin:10px 0;white-space:pre-wrap}
+.bot table{border-collapse:collapse;display:block;overflow:auto;word-break:keep-all}.bot td,.bot th{border:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+.bot img{max-width:100%}.mx-d{overflow-x:auto;margin:10px 0;text-align:center}
 a{color:var(--link)}
 .err{color:var(--muted);text-align:center;margin-top:60px}
 </style>
@@ -33,11 +37,13 @@ a{color:var(--link)}
 <body>
 <header><img src="/app/icons/icon-192.png" alt=""><b id="title">Zolai GPT</b><a href="/app/">Try Zolai GPT</a></header>
 <main><div id="note" class="note"></div><div id="chat"><p class="err">Loading…</p></div></main>
-<script>
-// A shared chat (read-only): /s/?<id>. The copy was taken when it was shared.
+<script type="module">
+// A shared chat (read-only): /s/?<id>. The copy was taken when it was shared. Answers are read as in the app.
+import { toHtml } from '/app/markdown.js?v=131';
+import { renderMath } from '/app/math.js?v=131';
+import { isDraft, draftText } from '/app/clean.js?v=131';
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const md = (t) => window.marked && window.DOMPurify ? DOMPurify.sanitize(marked.parse(t, { breaks: true, gfm: true })) : esc(t).replace(/\n/g, '<br>');
-addEventListener('DOMContentLoaded', async () => {
+(async () => {
   const id = (location.search.slice(1).split('&')[0] || '').trim();
   const box = document.getElementById('chat');
   if (!/^[A-Za-z0-9]{10}$/.test(id)) { box.innerHTML = '<p class="err">This link is not right.</p>'; return; }
@@ -48,10 +54,15 @@ addEventListener('DOMContentLoaded', async () => {
     document.title = d.title + ' · Zolai GPT';
     document.getElementById('title').textContent = d.title;
     document.getElementById('note').textContent = 'Shared from Zolai GPT on ' + new Date(d.created).toLocaleDateString() + '. Answers by AI can be wrong; check important facts.';
-    box.innerHTML = d.messages.map((m) => m.role === 'user' ? `<div class="user">${esc(m.text)}</div>` : `<div class="bot">${md(m.text)}</div>`).join('');
+    box.innerHTML = d.messages.map((m) => m.role === 'user' ? `<div class="user">${esc(m.text)}</div>` : `<div class="bot">${toHtml(m.text)}</div>`).join('');
+    for (const pre of box.querySelectorAll('.bot pre')) {
+      const code = pre.querySelector('code'), language = (code?.className || '').replace('language-', '');
+      if (code && isDraft(language, code.textContent)) pre.replaceWith(Object.assign(document.createElement('div'), { className: 'draft', textContent: draftText(code.textContent) }));
+    }
+    renderMath(box);
     box.querySelectorAll('.bot a').forEach((a) => { a.target = '_blank'; a.rel = 'noopener noreferrer nofollow'; });
   } catch { box.innerHTML = '<p class="err">Could not open this chat. Check your connection.</p>'; }
-});
+})();
 </script>
 </body>
 </html>
