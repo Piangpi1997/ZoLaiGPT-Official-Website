@@ -5,7 +5,7 @@
 //    A broken streak just starts again — no guilt.
 //  • Words: approved words from the Zomi Living Dictionary (/api/dict), scheduled with FSRS-4.5 (90% recall).
 //    At most 5 new words a day; a session is at most 15 cards.
-import { levelGift } from './wear.js?v=129';
+import { levelGift } from './wear.js?v=130';
 
 const get = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } };
 const put = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };

@@ -2,16 +2,18 @@
 // Everything goes through the same signed-in /api/* calls as the Android app.
 let A; // helpers from app.js: api, t, tx, lang(), toast, openPlans, el, esc, user(), ask(text)
 
-import { openCrossRefs } from './xrefs.js?v=129';
-import { openTimeline } from './timeline.js?v=129';
-import { openBibleMaps } from './biblemap.js?v=129';
-import { openHarmony } from './harmony.js?v=129';
-import { openPeople } from './people.js?v=129';
-import { recordRead, streak, chaptersRead, openReadingPlans } from './bibleday.js?v=129';
-import { byId as characterById, mountCharacter } from './characters.js?v=129';
-import { petName, petPicture, petChoice } from './pet.js?v=129';
-import { dress } from './toolkit.js?v=129';
-import { openCard } from './card.js?v=129';
+import { openCrossRefs } from './xrefs.js?v=130';
+import { openTimeline } from './timeline.js?v=130';
+import { openBibleMaps } from './biblemap.js?v=130';
+import { openHarmony } from './harmony.js?v=130';
+import { openPeople } from './people.js?v=130';
+import { recordRead, streak, chaptersRead, openReadingPlans } from './bibleday.js?v=130';
+import { byId as characterById, mountCharacter } from './characters.js?v=130';
+import { petName, petPicture, petChoice } from './pet.js?v=130';
+import { dress } from './toolkit.js?v=130';
+import { openCard } from './card.js?v=130';
+import { tapAt, verseWords, wordByWord } from './lens.js?v=130';
+import { loadWords, withWords } from './words.js?v=130';
 export function initFeatures(helpers) { A = helpers; }
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -448,6 +450,17 @@ const VERSIONS = ['TB77', 'TDB', 'BJB', 'KJV'];
 export const BJB_BOOKS = Object.fromEntries('GEN ကမ္ဘာဦး|EXO ထွက်မြောက်ရာ|LEV ဝတ်ပြုရာ|NUM တောလည်ရာ|DEU တရားဟောရာ|JOS ယောရှု|JDG တရားသူကြီး|RUT ရုသ|1SA ၁ ဓမ္မရာဇဝင်|2SA ၂ ဓမ္မရာဇဝင်|1KI ၃ ဓမ္မရာဇဝင်|2KI ၄ ဓမ္မရာဇဝင်|1CH ၁ ရာဇဝင်ချုပ်|2CH ၂ ရာဇဝင်ချုပ်|EZR ဧဇရ|NEH နေဟမိ|EST ဧသတာ|JOB ယောဘ|PSA ဆာလံ|PRO သုတ္တံ|ECC ဒေသနာ|SNG ရှောလမုန်သီချင်း|ISA ဟေရှာယ|JER ယေရမိ|LAM ယေရမိမြည်တမ်းစကား|EZK ယေဇကျေလ|DAN ဒံယေလ|HOS ဟောရှေ|JOL ယောလ|AMO အာမုတ်|OBA ဩဗဒိ|JON ယောန|MIC မိက္ခာ|NAM နာဟုံ|HAB ဟဗက္ကုတ်|ZEP ဇေဖနိ|HAG ဟဂ္ဂဲ|ZEC ဇာခရိ|MAL မာလခိ|MAT ရှင်မဿဲ|MRK ရှင်မာကု|LUK ရှင်လုကာ|JHN ရှင်ယောဟန်|ACT တမန်တော်|ROM ရောမ|1CO ၁ ကောရိန္သု|2CO ၂ ကောရိန္သု|GAL ဂလာတိ|EPH ဧဖက်|PHP ဖိလိပ္ပိ|COL ကောလောသဲ|1TH ၁ သက်သာလောနိတ်|2TH ၂ သက်သာလောနိတ်|1TI ၁ တိမောသေ|2TI ၂ တိမောသေ|TIT တိတု|PHM ဖိလေမုန်|HEB ဟေဗြဲ|JAS ရှင်ယာကုပ်|1PE ၁ ရှင်ပေတရု|2PE ၂ ရှင်ပေတရု|1JN ၁ ရှင်ယောဟန်|2JN ၂ ရှင်ယောဟန်|3JN ၃ ရှင်ယောဟန်|JUD ရှင်ယုဒ|REV ဗျာဒိတ်'.split('|').map((x) => [x.slice(0, 3), x.slice(4)]));
 let bookList = null, versionInfo = {};
 const bibleCache = new Map();
+/** The list of books, or a chapter ("TB77/JHN/3"). What was read once stays on this device, so it opens without internet too. */
+async function bibleGet(path) {
+  let box, r;
+  try { box = await caches.open('zg-offline-bible'); } catch { /* a private window */ }
+  const at = `/app/kept/bible/${path}`, kept = async () => { try { return await (await box.match(at)).json(); } catch { return null; } };
+  try { r = await A.api(`/bible/${path}`); } catch (e) { const copy = await kept(); if (copy) return copy; throw e; }
+  if (!r.ok) { const copy = r.status >= 500 && await kept(); if (copy) return copy; throw await errorText(r); }
+  const j = await r.json();
+  box?.put(at, new Response(JSON.stringify(j))).catch(() => { /* no room left */ });
+  return j;
+}
 const store = {
   get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
@@ -585,13 +598,17 @@ export function openBible() {
     // A verse's actions, the same sheet as the Android app: highlight, save, note, copy, share, compare, study, explain.
     const HL = ['#FDE047', '#86EFAC', '#93C5FD', '#F9A8D4', '#C4B5FD', '#FDBA74'];
     function hlKey(i) { return `${pos.v}|${pos.b}|${pos.c}|${i}`; }
-    function verseSheet(i) {
+    /** [tap]: the text that was tapped, its language and where in it: { text, lang, at } */
+    function verseSheet(i, tap) {
       const t = vtext(i), r = ref(i), ver = dlById(pos.v)?.abbr || pos.v;
       const all = store.get('zgapp-hl', {}), cur = all[hlKey(i)];
       const w = document.createElement('div'); w.className = 'vsheet';
       w.innerHTML = `<div class="vs-ref">${A.esc(r)}</div>
         <div class="vs-colors">${HL.map((c) => `<button data-c="${c}" style="background:${c}" class="${c === cur ? 'on' : ''}" aria-label="Highlight"></button>`).join('')}${cur ? `<button data-c="" class="vs-clear" aria-label="Remove highlight">${ICON('<path d="M6 6l12 12M18 6L6 18"/>')}</button>` : ''}</div>
         <div class="vs-tiles"></div>`;
+      // The words of the verse with their meaning, from the dictionary on this device (Tedim, English and Burmese versions).
+      const said = tap || { text: t, lang: verses.lang, at: -1 };
+      if (/^(ctd|en|my)$/.test(said.lang)) w.querySelector('.vs-ref').after(verseWords(said, { label: r, run: (at) => verseSheet(i, { ...said, at }) }));
       const tiles = [
         ['save', '<path d="M7 4h10v16l-5-3.5L7 20z"/>', L('Save', 'မှတ်မယ်', 'Khol')],
         ['note', '<path d="M4 7h12M4 12h12M4 17h7M15 17l5-5-2-2-5 5v2z"/>', L('Note', 'မှတ်စု', 'Note')],
@@ -666,6 +683,25 @@ export function openBible() {
       if (k === 'share') { try { if (navigator.share) await navigator.share({ text: t }); else { await navigator.clipboard.writeText(t); A.toast(L('Copied', 'Copy ပြီးပါပြီ', 'Copy zo hi')); } } catch {} }
     };
 
+    // "Word by word": under every word of a Tedim version its short meaning, in English, Burmese or both.
+    function study() {
+      const on = verses.lang === 'ctd' && prefs.ww || '';
+      if (verses.dataset.ww === on) return;
+      verses.dataset.ww = on;
+      verses.querySelectorAll('.ww-t').forEach((x) => x.remove());
+      if (!on) return;
+      withWords((dict) => {
+        if (verses.dataset.ww !== on) return;
+        verses.querySelectorAll('p[data-n]').forEach((p) => {
+          let t = p.querySelector('.ww-t');
+          if (!t) { t = document.createElement('span'); t.className = 'ww-t'; p.querySelector('.vt').after(t); }
+          t.innerHTML = wordByWord(dict, p.querySelector('.vt').textContent, on);
+        });
+        pageNo();
+      }).catch(() => { verses.dataset.ww = ''; A.toast(L('Could not load the dictionary.', 'အဘိဓာန် မဖွင့်နိုင်ပါ။', 'Hong hong thei lo.')); });
+    }
+    // The dictionary is ready before the first tap.
+    (window.requestIdleCallback || setTimeout)(() => loadWords().catch(() => {}));
     function unpick() { picked = null; verses.querySelectorAll('p.sel').forEach((x) => x.classList.remove('sel')); }
 
     function apply() {
@@ -674,7 +710,7 @@ export function openBible() {
       R.style.setProperty('--rsize', prefs.size + 'px');
       R.style.setProperty('--rline', { tight: 1.55, normal: 1.9, loose: 2.25 }[prefs.space]);
       R.classList.toggle('serif-text', prefs.font === 'serif');
-      pageNo(); sc._snap?.();
+      study(); pageNo(); sc._snap?.();
     }
     function pageNo() {
       const p = $('.rd-pageno', body);
@@ -686,9 +722,7 @@ export function openBible() {
     curlPages(R, sc, () => prefs.layout === 'book', move, pageNo);
     async function books() {
       if (bookList) return bookList;
-      const r = await A.api('/bible/books');
-      if (!r.ok) throw await errorText(r);
-      const j = await r.json(); bookList = j.books; versionInfo = j.versions || {}; return bookList;
+      const j = await bibleGet('books'); bookList = j.books; versionInfo = j.versions || {}; return bookList;
     }
     function move(d) {
       const list = bookList || []; const i = list.findIndex((b) => b.code === pos.b);
@@ -801,13 +835,14 @@ export function openBible() {
     }
     function settings() {
       const w = document.createElement('div');
-      const chips = (k, opts) => `<div class="chips-row">${opts.map(([v, l]) => `<button data-k="${k}" data-v="${v}" class="${prefs[k] === v ? 'on' : ''}">${l}</button>`).join('')}</div>`;
+      const chips = (k, opts) => `<div class="chips-row">${opts.map(([v, l]) => `<button data-k="${k}" data-v="${v}" class="${(prefs[k] || '') === v ? 'on' : ''}">${l}</button>`).join('')}</div>`;
       w.innerHTML = `<h3>${L('Reading', 'ဖတ်ပုံ', 'Simna')}</h3>
         <div class="set-l">${L('Font', 'စာလုံး', 'Laimal')}</div>${chips('font', [['sans', 'Sans'], ['serif', 'Serif']])}
         <div class="size-row"><span>A</span><input type="range" min="15" max="28" step="1" value="${prefs.size}"><span class="big">A</span></div>
         <div class="set-l">${L('Line spacing', 'စာကြောင်းကြား', 'Tangthu kikal')}</div>${chips('space', [['tight', L('Tight', 'ကျဉ်း', 'Kinai')], ['normal', L('Normal', 'ပုံမှန်', 'Pangngai')], ['loose', L('Loose', 'ကျယ်', 'Kigamla')]])}
         <div class="set-l">${L('Colour', 'အရောင်', 'Rong')}</div>${chips('theme', [['normal', L('Normal', 'ပုံမှန်', 'Pangngai')], ['sepia', L('Sepia', 'စက္ကူရောင်', 'Laidal')], ['night', L('Night', 'ည', 'Zan')]])}
         <div class="set-l">${L('Layout', 'ဖတ်ပုံစံ', 'Simdan')}</div>${chips('layout', [['scroll', L('Scroll', 'ဆွဲဖတ်', 'Khaikhia')], ['book', L('Book (pages)', 'စာအုပ် (စာမျက်နှာ)', 'Laibu (lai lehna)')]])}
+        <div class="set-l">${L('Word by word (Tedim)', 'လေ့လာဖတ် (စကားလုံးတိုင်းအောက်မှာ အဓိပ္ပာယ်)')}</div>${chips('ww', [['', L('Off', 'ပိတ်', 'Off')], ['en', 'English'], ['my', 'မြန်မာ'], ['both', L('Both', 'နှစ်မျိုးလုံး')]])}
         <div class="set-l">${L('Compare with (side by side)', 'ယှဉ်ဖတ် (ဘာသာ ၂ ခု)', 'Kiteh in sim')}</div>${chips('pair', [['', L('Off', 'ပိတ်', 'Off')], ...Object.keys(versionInfo).filter((v) => v !== pos.v).map((v) => [v, v])])}`;
       w.onclick = (e) => { const b = e.target.closest('button[data-k]'); if (!b) return; prefs[b.dataset.k] = b.dataset.v; if (b.dataset.k === 'pair') { store.set('zgapp-bible-prefs', prefs); load(); } b.parentElement.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b)); apply(); };
       $('input', w).oninput = (e) => { prefs.size = Number(e.target.value); apply(); };
@@ -867,12 +902,8 @@ export function openBible() {
           }
           ch = { verses: vs, copyright: dl.copy }; bibleCache.set(key, ch);
         }
-        if (!ch) {
-          const r = await A.api(`/bible/${key}`);
-          if (!r.ok) throw await errorText(r);
-          ch = await r.json(); bibleCache.set(key, ch);
-        }
-        verses.innerHTML = ''; recordRead(pos.b, pos.c);
+        if (!ch) { ch = await bibleGet(key); bibleCache.set(key, ch); }
+        verses.innerHTML = ''; delete verses.dataset.ww; recordRead(pos.b, pos.c);
         verses.lang = dl ? dl.lang : pos.v === 'BJB' ? 'my' : pos.v === 'KJV' ? 'en' : 'ctd';
         verses.dir = dl?.rtl ? 'rtl' : 'ltr';
         let words = 0;
@@ -881,11 +912,14 @@ export function openBible() {
           words += t.split(/\s+/).length;
           const p = document.createElement('p'); p.dataset.n = i;
           p.innerHTML = `<sup>${i + 1}</sup><span class="vt"></span>`; p.querySelector('.vt').textContent = t;
-          p.onclick = () => {
+          p.onclick = (e) => {
             const cs = document.getSelection(); if ((cs && !cs.isCollapsed && cs.toString().trim()) || Date.now() - selClearedAt < 500) return;
             verses.querySelectorAll('p.sel').forEach((x) => x.classList.remove('sel'));
             if (picked === i) { picked = null; bar.hidden = true; return; }
-            picked = i; p.classList.add('sel'); verseSheet(i);
+            picked = i; p.classList.add('sel');
+            // Which word it was: a cell of "word by word", or the letter under the finger (also in the second version).
+            const cell = e.target.closest('.ww-c'), tap = cell || !e.isTrusted ? null : tapAt(e.clientX, e.clientY, p);
+            verseSheet(i, cell ? { text: t, lang: verses.lang, at: +cell.dataset.at } : tap && tap.node.parentElement.closest('.vt, .vt2') ? { text: tap.text, lang: tap.lang || verses.lang, at: tap.at } : null);
           };
           const hl = store.get('zgapp-hl', {})[hlKey(i)]; if (hl) p.style.setProperty('--hl', hl);
           verses.append(p);
@@ -895,7 +929,7 @@ export function openBible() {
           const want = `${prefs.pair}/${pos.b}/${pos.c}`;
           (async () => {
             let ch2 = bibleCache.get(want);
-            if (!ch2) { const r2 = await A.api(`/bible/${want}`).catch(() => null); if (!r2?.ok) return; ch2 = await r2.json(); bibleCache.set(want, ch2); }
+            if (!ch2) { ch2 = await bibleGet(want).catch(() => null); if (!ch2) return; bibleCache.set(want, ch2); }
             if (`${prefs.pair}/${pos.b}/${pos.c}` !== want) return;
             verses.querySelectorAll('p[data-n]').forEach((p) => { const t2 = ch2.verses?.[+p.dataset.n]; if (!t2 || p.querySelector('.vt2')) return; const sp = document.createElement('span'); sp.className = 'vt2'; sp.textContent = t2; sp.lang = prefs.pair === 'BJB' ? 'my' : prefs.pair === 'KJV' ? 'en' : 'ctd'; sp.dataset.v = prefs.pair; p.append(sp); });
             if (prefs.layout === 'book') pageNo();

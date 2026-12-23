@@ -7,38 +7,39 @@ import {
   getAuth, onAuthStateChanged, signInWithEmailAndPassword, signInWithPopup,
   GoogleAuthProvider, signOut, sendEmailVerification, reload,
 } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
-import { initFeatures, openLive, openBible, openPdf, closeView, openView, readSSE, setNextTool } from './features.js?v=129';
-import { initScreens, openDiscover, openPlansScreen, prefetchNews } from './screens.js?v=129';
-import { protectMath, restoreMath, renderMath } from './math.js?v=129';
-import { initCode, codeCards } from './code.js?v=129';
-import { openCodingClass } from './coding.js?v=129';
-import { initOffline, openOffline, openVillage } from './offline.js?v=129';
-import { homeVerse } from './bibleday.js?v=129';
-import { homeWidgets } from './widgets.js?v=129';
-import { initLearn, teach, suggestBetter } from './learn.js?v=129';
-import { initLiveCards, addCard, cardsNode } from './livecards.js?v=129';
-import { initLens, openLens } from './lens.js?v=129';
-import { initNotebook, openNotebook, pin as pinNote, PIN_IC } from './notebook.js?v=129';
-import { initMemory, openAskChats } from './memory.js?v=129';
-import { initScrubber } from './scrubber.js?v=129';
-import { initMore, openProfile, openGems, openAttach, popMenu, rowSheet, gemAvatar, IC } from './more.js?v=129';
-import { openImageViewer } from './imgedit.js?v=129';
-import { initTabs, renderTabbar, openMore, openCharacters, closeTabPages, currentCharacter, characterId, setOwner, meAvatar, meHandle, meAvatarOn, HUB, openHub } from './tabs.js?v=129';
-import { mountCharacter } from './characters.js?v=129';
-import { track } from './toolkit.js?v=129';
-import { initGlass } from './glass.js?v=129';
-import { initWear } from './wear.js?v=129';
-import { initPet, petAsk, petDone, petSpeak, petOrder, petChoice, petName, petPicture, PAW } from './pet.js?v=129';
-import { initBond, record as bondRecord } from './bond.js?v=129';
-import { initCard } from './card.js?v=129';
-import { tngButton } from './tng.js?v=129';
-import { initStudio, openInterpreter, openPodcast, openCanvas, openVideo, openMusic, openRumorCheck, openDocHelper, openFactCheck, openFamilyTree, openBibleClass, openDictionary, openAnalyze, openSermon, openElderLine } from './studio.js?v=129';
-import { initPlugins, openPlugins, enabledPlugins, afterConnect } from './plugins.js?v=129';
-import { initPlatform, openGemStore, openTeams, openTelegram, openComputer, openAdmin, openMcp, openStudy, activeTeam, isAdmin, shareGem } from './platform.js?v=129';
-import { initUsage, openUsage } from './usage.js?v=129';
-import { stripTerms, takeTerms, markCites, decorate } from './wikilinks.js?v=129';
-import { initLibrary, openLibrary, openProjects, openTeach, keepImage, moveToProject } from './library.js?v=129';
-import { initAgent, learnOn, addMemories, memoryChanged, memorySwitches, syncChanged, chatDeleted, pullAll, runResearch, researchCard, runDueTasks, openTasks, runAgentTask, agentCard, draftCards, followJob, AGENT_TEMPLATES, knowledgeOn, openKnowledge } from './agent.js?v=129';
+import { initFeatures, openLive, openBible, openPdf, closeView, openView, readSSE, setNextTool } from './features.js?v=130';
+import { initScreens, openDiscover, openPlansScreen, prefetchNews } from './screens.js?v=130';
+import { protectMath, restoreMath, renderMath } from './math.js?v=130';
+import { initCode, codeCards } from './code.js?v=130';
+import { openCodingClass } from './coding.js?v=130';
+import { initOffline, openOffline, openVillage } from './offline.js?v=130';
+import { homeVerse } from './bibleday.js?v=130';
+import { homeWidgets } from './widgets.js?v=130';
+import { initLearn, teach, suggestBetter } from './learn.js?v=130';
+import { initLiveCards, addCard, cardsNode } from './livecards.js?v=130';
+import { initLens, openLens } from './lens.js?v=130';
+import { initWordCards } from './wordcards.js?v=130';
+import { initNotebook, openNotebook, pin as pinNote, PIN_IC } from './notebook.js?v=130';
+import { initMemory, openAskChats } from './memory.js?v=130';
+import { initScrubber } from './scrubber.js?v=130';
+import { initMore, openProfile, openGems, openAttach, popMenu, rowSheet, gemAvatar, IC } from './more.js?v=130';
+import { openImageViewer } from './imgedit.js?v=130';
+import { initTabs, renderTabbar, openMore, openCharacters, closeTabPages, currentCharacter, characterId, setOwner, meAvatar, meHandle, meAvatarOn, HUB, openHub } from './tabs.js?v=130';
+import { mountCharacter } from './characters.js?v=130';
+import { track } from './toolkit.js?v=130';
+import { initGlass } from './glass.js?v=130';
+import { initWear } from './wear.js?v=130';
+import { initPet, petAsk, petDone, petSpeak, petOrder, petChoice, petName, petPicture, PAW } from './pet.js?v=130';
+import { initBond, record as bondRecord } from './bond.js?v=130';
+import { initCard } from './card.js?v=130';
+import { tngButton } from './tng.js?v=130';
+import { initStudio, openInterpreter, openPodcast, openCanvas, openVideo, openMusic, openRumorCheck, openDocHelper, openFactCheck, openFamilyTree, openBibleClass, openDictionary, openAnalyze, openSermon, openElderLine } from './studio.js?v=130';
+import { initPlugins, openPlugins, enabledPlugins, afterConnect } from './plugins.js?v=130';
+import { initPlatform, openGemStore, openTeams, openTelegram, openComputer, openAdmin, openMcp, openStudy, activeTeam, isAdmin, shareGem } from './platform.js?v=130';
+import { initUsage, openUsage } from './usage.js?v=130';
+import { stripTerms, takeTerms, markCites, decorate } from './wikilinks.js?v=130';
+import { initLibrary, openLibrary, openProjects, openTeach, keepImage, moveToProject } from './library.js?v=130';
+import { initAgent, learnOn, addMemories, memoryChanged, memorySwitches, syncChanged, chatDeleted, pullAll, runResearch, researchCard, runDueTasks, openTasks, runAgentTask, agentCard, draftCards, followJob, AGENT_TEMPLATES, knowledgeOn, openKnowledge } from './agent.js?v=130';
 
 // Public web client configuration (the same as /assets/js/auth.js) — not a secret.
 const firebaseConfig = {
@@ -1329,7 +1330,7 @@ $('#micBtn').onclick = async () => {
       $('#micBtn').classList.remove('rec'); input.placeholder = t('Ask Zolai GPT');
       const rate = ctx.sampleRate; ctx.close().catch(() => {});
       if (!heard) return;
-      const { encodeWav } = await import('./features.js?v=129');
+      const { encodeWav } = await import('./features.js?v=130');
       const form = new FormData();
       form.append('file', new Blob([encodeWav(chunks, rate, 16000)], { type: 'audio/wav' }), 'speech.wav');
       form.append('language', { zom: 'ctd' }[lang] || (AI_LANG[lang] ? lang : 'en'));
@@ -1672,7 +1673,8 @@ initScreens(helpers); initMore(helpers); initGlass(); initWear({ L3, toast }); i
 initCode(helpers, { send: (q) => send(q) });
 initLiveCards({ ...helpers, lang: () => lang });
 initLearn({ ...helpers, lang: () => lang, closeSheet }, { private: () => !!activeTeam() || !!current?.project, language: () => AI_LANG[lang] });
-initLens({ ...helpers, openPlans, closeSheet, lang: () => lang }, { enabled: () => store.get('zgapp-lens', true), send: (q) => send(q), pin: (x) => pinNote(x) });
+initLens({ ...helpers, openPlans, closeSheet, lang: () => lang }, { enabled: () => store.get('zgapp-lens', true), send: (q) => send(q), pin: (x) => pinNote(x), dictionary: (word) => { closeTabPages(); openDictionary(word); } });
+initWordCards({ ...helpers, lang: () => lang });
 initMemory(helpers, { ask: (text) => { if (current?.messages.length || current?.gem) openChat(null); send(text); }, openChat: (id) => { if (chats.some((c) => c.id === id)) { closeView(); openChat(id); renderChatList(); } } });
 initNotebook(helpers, { lens: (w, ctx) => openLens(w, ctx), send: (q) => send(q), chatTitle: () => current?.title, chatId: () => current?.id, openChat: (id) => { if (chats.some((c) => c.id === id)) { closeView(); openChat(id); renderChatList(); } else toast(L3('That chat was deleted', 'အဲဒီ chat ဖျက်ပြီးပါပြီ', 'Tua houlimna phiat zo')); } });
 initScrubber($('#scroll'), $('#msgs'), (en, my, zom) => L3(en, my, zom));
@@ -1749,8 +1751,9 @@ if ('serviceWorker' in navigator) {
   const hadController = !!navigator.serviceWorker.controller;
   let reloading = false;
   navigator.serviceWorker.addEventListener('controllerchange', () => {
-    if (!hadController || reloading || controller) return;
-    reloading = true; location.reload();
+    if (hadController && !reloading && !controller) { reloading = true; location.reload(); return; }
+    // No reload: the new worker does not have this page's files yet.
+    navigator.serviceWorker.controller?.postMessage({ keep: performance.getEntriesByType('resource').map((r) => r.name) });
   });
   navigator.serviceWorker.register('/app/sw.js', { scope: '/app/', updateViaCache: 'none' }).then((reg) => {
     const check = () => reg.update().catch(() => {});

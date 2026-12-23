@@ -1,6 +1,7 @@
 // Zolai GPT web app — Studio: Live Interpreter, Audio Overview (podcast), Canvas, Video.
-import { openView, closeView, readSSE, encodeWav } from './features.js?v=129';
-import { loadWords, loadMore, search, verseName, inVerse } from './words.js?v=129';
+import { openView, closeView, readSSE, encodeWav } from './features.js?v=130';
+import { loadWords, loadMore, search } from './words.js?v=130';
+import { wordCard, partsCard, wrongCard, cardTap } from './wordcards.js?v=130';
 
 let A; // helpers from app.js: api, lang(), aiLang(), toast, esc, md, openPlans, voice()
 export function initStudio(helpers) { A = helpers; }
@@ -874,13 +875,6 @@ export function openDictionary(ask = '') {
       <div class="dc-top"><b>${A.esc(w.word)}</b>${w.approved ? `<span class="dc-badge">✓ ${A.esc(L('Approved', 'အတည်ပြုပြီး', 'Pom zo'))}</span>` : `<span class="dc-badge muted">${w.score}/${approveAt}</span>`}</div>
       <div>${A.esc(w.en)}</div>${w.my ? `<div class="muted">${A.esc(w.my)}</div>` : ''}${w.example ? `<div class="dc-ex"><i>${A.esc(w.example)}</i></div>` : ''}
       <div class="dc-acts"><button data-v="1" class="${w.myVote === 1 ? 'on' : ''}" aria-label="Right">👍 ${w.up}</button><button data-v="-1" class="${w.myVote === -1 ? 'on' : ''}" aria-label="Wrong">👎 ${w.down}</button>${w.mine ? `<button data-del aria-label="Delete">✕</button>` : ''}</div></div>`;
-    /** One English word: its Burmese, every Zomi word for it (a tap copies it), the checked ones first, and a verse that uses it. */
-    const wordCard = (dict, e) => {
-      const at = e.zo.find((z) => z[2]);
-      return `<div class="dc-item dl"><div class="dl-src"><span>${A.esc(e.en)}</span>${e.my.length ? `<span lang="my">${A.esc(e.my.join('၊ '))}</span>` : ''}</div>
-        <div class="dl-zo">${e.zo.map(([z, sure]) => `<button data-copy="${A.esc(z)}" lang="ctd" title="${A.esc(L('Copy', 'Copy ကူး', 'Copy'))}"${sure > 1 ? '' : ' class="dl-un"'}>${A.esc(z)}${sure > 1 ? '<i>✓</i>' : ''}</button>`).join('')}</div>
-        ${at ? `<button class="dl-ref" data-ref="${A.esc(at[2])}" data-zo="${A.esc(at[0])}" aria-expanded="false">${SVG('<path d="M12 6.5c-3-2-6-2-9-1v13c3-1 6-1 9 1 3-2 6-2 9-1v-13c-3-1-6-1-9 1zM12 6.5v13"/>')}${A.esc(verseName(dict, at[2]))}</button>` : ''}</div>`;
-    };
     const look = async () => {
       const mine = ++turn, text = q.value.trim();
       let dict;
@@ -892,10 +886,7 @@ export function openDictionary(ask = '') {
       if (!text) { list.innerHTML = `<div class="chips-row dl-try">${['water', 'ကျေးဇူးတင်ပါတယ်', 'lawm', 'family', 'မနက်ဖြန်', 'thungetna'].map((w) => `<button data-try="${w}">${w}</button>`).join('')}</div>`; return; }
       const { words, wrong, parts } = search(dict, text);
       best = words[0]; made = parts.length > 0 && !/\s/.test(text);
-      list.innerHTML = wrong.map((s) => `<div class="dc-item dl-not"><span>${A.esc(L(`“${s.word}” is a ${s.of} word. In Tedim:`, `“${s.word}” က ${s.of} စကားပါ။ Tedim လို`, `“${s.word}” pen ${s.of} pau ahi hi. Tedim:`))}</span> <button data-try="${A.esc(s.zo)}">${A.esc(s.zo)}</button></div>`).join('')
-        + parts.map(([word, of]) => `<div class="dc-item dl-parts"><span class="muted">${A.esc(of.length > 1
-          ? L(`“${word}” is not in the dictionary as one word. It looks made of:`, `“${word}” ကို တစ်လုံးတည်းအနေနဲ့ မတွေ့သေးပါ။ ဒါတွေ ပေါင်းထားပုံရပါတယ်။`, `“${word}” =`)
-          : L(`“${word}” is another form of:`, `“${word}” က ဒီစကားလုံးရဲ့ နောက်ပုံစံတစ်မျိုးပါ။`, `“${word}” =`))}</span><div>${of.map((z) => `<button data-try="${A.esc(z)}" lang="ctd">${A.esc(z)}</button>`).join('<i>+</i>')}</div></div>`).join('')
+      list.innerHTML = wrong.map(wrongCard).join('') + parts.map(partsCard).join('')
         + words.map((e) => wordCard(dict, e)).join('')
         + (words.length ? `<p class="muted dl-note">${A.esc(L('✓ = checked with dictionaries and Zomi texts. No ✓ = less sure, ask a speaker.', '✓ = အဘိဓာန်နဲ့ Zomi စာတွေနဲ့ တိုက်စစ်ပြီးသား။ ✓ မပါရင် သိပ်မသေချာသေးလို့ Zomi စကားပြောသူကို မေးပါ။'))} <button class="dl-better">${A.esc(L('Know a better word? Add it', 'ပိုကောင်းတဲ့ စကားလုံး သိရင် ထည့်ပါ', 'A hoihzaw kammal koih in'))}</button></p>`
           : wrong.length ? '' : `<div class="dl-none"><p>${A.esc(L('No Zomi word for this yet. If you know it, add it for everyone.', 'ဒီအတွက် Zomi စကားလုံး မရှိသေးပါ။ သိရင် အားလုံးအတွက် ထည့်ပေးပါ။', 'Kammal om nai lo. Na theih leh koih in.'))}</p><button class="btn dark dl-better">${A.esc(L('Add a word', 'စကားလုံး ထည့်', 'Kammal koih'))}</button></div>`)
@@ -909,19 +900,6 @@ export function openDictionary(ask = '') {
         approveAt = d.approveAt || 3;
         more.innerHTML = `<h3 class="pg-sec">${A.esc(L('Added by Zomi speakers', 'Zomi စကားပြောသူတွေ ထည့်ထားတာ', 'Zomi te in a koih kammal te'))}</h3>` + d.words.slice(0, 5).map(card).join('');
       }, 450);
-    };
-    /** The verse under its card: Tedim with the word marked, and English. */
-    const verse = async (b) => {
-      const open = b.nextElementSibling;
-      if (open) { open.remove(); b.setAttribute('aria-expanded', 'false'); return; }
-      const [book, chapter, n] = b.dataset.ref.split(':');
-      const text = async (version) => { try { const r = await A.api(`/bible/${version}/${book}/${chapter}`); return r.ok ? (await r.json()).verses?.[n - 1] : ''; } catch { return ''; } };
-      b.disabled = true;
-      const [zo, en] = await Promise.all([text('TB77'), text('KJV')]);
-      b.disabled = false;
-      if (!zo) { A.toast(L('Could not load the verse. Check your internet.', 'ကျမ်းပိုဒ် မဖွင့်နိုင်ပါ။ Internet ကို စစ်ကြည့်ပါ။', 'Internet kisam hi.')); return; }
-      b.setAttribute('aria-expanded', 'true');
-      b.insertAdjacentHTML('afterend', `<div class="dc-ex"><p lang="ctd">${inVerse(zo, b.dataset.zo).map(([t, on]) => (on ? `<mark>${A.esc(t)}</mark>` : A.esc(t))).join('')}</p>${en ? `<p class="muted">${A.esc(en)}</p>` : ''}</div>`);
     };
     const load = async () => {
       if (tab === 'look') return look();
@@ -941,10 +919,9 @@ export function openDictionary(ask = '') {
       list.innerHTML = ''; load();
     };
     list.onclick = async (e) => {
-      const to = e.target.closest('[data-try]'), copy = e.target.closest('[data-copy]'), ref = e.target.closest('.dl-ref');
+      const to = e.target.closest('[data-try]');
       if (to) { q.value = to.dataset.try; look(); return; }
-      if (copy) { try { await navigator.clipboard.writeText(copy.dataset.copy); A.toast(L('Copied', 'Copy ပြီးပါပြီ', 'Copy zo') + ': ' + copy.dataset.copy); } catch { /* no clipboard here */ } return; }
-      if (ref) { verse(ref); return; }
+      if (cardTap(e)) return;
       if (e.target.closest('.dl-better')) {
         // The form knows what was looked for; the person writes the Zomi word.
         const text = q.value.trim(), t = text.toLowerCase(), burmese = /[\u1000-\u109f]/.test(text);

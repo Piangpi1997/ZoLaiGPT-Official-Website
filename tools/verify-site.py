@@ -1,11 +1,12 @@
 """Static checks for the ZoLaiGPT website. Run: python3 tools/verify-site.py
 Checks every generated HTML page for broken local links/anchors, duplicate IDs, missing alt
 attributes, CSS asset references, token contrast, AdSense/ads.txt preservation, sitemap
-targets, app release safety rules and leftover globe/orb code."""
+targets, app release safety rules, the addresses of the dictionary's files and leftover globe/orb code."""
 from pathlib import Path
 from html.parser import HTMLParser
 from urllib.parse import urlsplit, unquote
 import re, json
+from word_files import wrong as wrong_word_files
 ROOT = Path(__file__).resolve().parents[1]
 SKIP = ('chat-workspace', 'node_modules', '.git', 'docs', 'src')
 
@@ -90,6 +91,7 @@ for f in (ROOT / 'content/apps').glob('*.json'):
         if d.get('type') != 'store' and d.get('signing') not in ('release', 'debug'): errors.append(f'{f.name}: download must state signing (release or debug)')
         if d.get('signing') == 'debug' and 'test' not in d.get('label', '').lower(): errors.append(f'{f.name}: debug-signed download must be labelled as a test build')
     if app['status'] == 'in-development' and app.get('downloads'): errors.append(f'{f.name}: unreleased app lists downloads')
+errors += [f'dictionary: {x}' for x in wrong_word_files()]
 leftovers = [str(p.relative_to(ROOT)) for p in ROOT.rglob('*') if p.is_file() and not set(p.relative_to(ROOT).parts) & {'.git', 'node_modules', 'docs', '.next', 'out', 'tools'}
              and p.suffix in ('.html', '.js', '.css', '.tsx', '.mjs') and re.search(r'zolaigpt-orb|three\.module|hero-orb|universe-orb|globe\.js|orb-stage', p.read_text(errors='ignore'))]
 if leftovers: errors.append(f'globe/orb references remain: {leftovers}')
