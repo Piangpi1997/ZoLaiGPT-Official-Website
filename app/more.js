@@ -1,13 +1,13 @@
 // Zolai GPT web app — Profile (settings), Gems, the "+" attach sheet and the
 // chat menus, as in the Android app.
-import { improveOn, openMyData } from './learn.js?v=131';
-import { PET_CHOICES, petChoice, setPetChoice } from './pet.js?v=131';
-import { openView, closeView } from './features.js?v=131';
-import { openGemStore, shareGem } from './platform.js?v=131';
+import { improveOn, openMyData } from './learn.js?v=132';
+import { PET_CHOICES, petChoice, setPetChoice } from './pet.js?v=132';
+import { openView, closeView } from './features.js?v=132';
+import { openGemStore, shareGem } from './platform.js?v=132';
 let A;
 export function initMore(helpers) { A = helpers; }
 // Shown in Profile (keep in step with sw.js VERSION and the Android versionName).
-const WEB_VERSION = 'v131', ANDROID_VERSION = '4.9.6';
+const WEB_VERSION = 'v132', ANDROID_VERSION = '4.9.7';
 const $ = (s, r = document) => r.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const L = (en, my, zom) => ({ en, my, zom })[A.lang()] || en;
@@ -289,7 +289,7 @@ export function openProfile() {
       else if (r === 'export') exportData();
       else if (r === 'improve') openMyData(draw);
       else if (r === 'news') whatsNew();
-      else if (r === 'teach') { closeView(); import('./library.js?v=131').then((m) => m.openTeach()); }
+      else if (r === 'teach') { closeView(); import('./library.js?v=132').then((m) => m.openTeach()); }
       else if (r === 'family') openFamily(draw);
       else if (r === 'pers') pick(L('AI personality', 'AI ပုံစံ', 'AI ziadan'), PERS.map((k) => [k, persLabel(k)]), v('zgapp-personality', 'Default'), (k) => store.set('zgapp-personality', k));
       else if (r === 'lens') { store.set('zgapp-lens', !v('zgapp-lens', true)); draw(); }
@@ -337,6 +337,7 @@ function meCard(c) {
 function whatsNew() {
   const w = document.createElement('div');
   const items = [
+    ['v132', L('Nothing is lost any more when you close the page while an answer is being written: your question and what was written so far are there when you come back. Asking again (↻) about a photo keeps the photo, and the download link of a file stays under its answer.', 'အဖြေရေးနေတုန်း စာမျက်နှာ ပိတ်မိသွားရင်လည်း ဘာမှ မပျောက်တော့ပါဘူး။ ပြန်ဖွင့်လိုက်ရင် မေးခွန်းရော ရေးပြီးသလောက် အဖြေပါ ရှိနေပါမယ်။ ဓာတ်ပုံနဲ့ မေးထားတာကို ↻ နဲ့ ပြန်မေးရင် ဓာတ်ပုံ ပါသွားပါတယ်။ File ရဲ့ download link လည်း သူ့အဖြေအောက်မှာ ဆက်ရှိနေပါတယ်။')],
     ['v131', L('Answers are easier to read and to copy. Copy and Share now give clean words without ** and ##; Word, Google Docs and Gmail get the bold letters too. A caption, a letter or a prayer stands on a sheet of its own: change it there, then press the big Copy button. Under each answer there are six buttons at most, and all of them stay on the screen of a small phone; Share and Save as file are in ⋯. Three-column tables fit a phone, and wider ones fade at the edge where you can push them. When a price has changed since the answer, the card shows both. Settings › Text size has four steps now and works in chats.', 'အဖြေတွေ ပိုဖတ်လို့ကောင်း၊ ပိုကူးလို့ ကောင်းသွားပါပြီ။ ကူးတာ၊ မျှဝေတာ လုပ်ရင် ** နဲ့ ## မပါတော့ဘဲ စာသန့်သန့်လေး ရပါမယ်။ Word၊ Google Docs၊ Gmail မှာဆိုရင် စာလုံးမည်းပါ ပါသွားပါမယ်။ Caption၊ ပေးစာ၊ ဆုတောင်းစာတွေက သူ့စာမျက်နှာလေးနဲ့ ပေါ်လာမယ်၊ အဲဒီမှာပဲ ပြင်ပြီး ခလုတ်ကြီး “ကူးယူရန်” ကို နှိပ်လိုက်ရုံပါ။ အဖြေအောက်က ခလုတ်တွေ ၆ ခုပဲ ထားလို့ ဖုန်းသေးသေးမှာလည်း အကုန်မြင်ရပါတယ်။ မျှဝေတာနဲ့ File အဖြစ် သိမ်းတာက ⋯ ထဲမှာပါ။ ကော်လံ ၃ ခု ဇယားက ဖုန်းမျက်နှာပြင်မှာ အံကိုက်ပေါ်ပြီး ပိုကျယ်တဲ့ဇယားက ဘေးဆွဲလို့ရတဲ့ဘက်မှာ မှိန်ပြပါတယ်။ ဖြေပြီးမှ ဈေးပြောင်းသွားရင် ဈေးနှစ်ခုလုံး ပြပါတယ်။ Settings › စာလုံးအရွယ်က ၄ ဆင့် ရှိပြီး chat ထဲမှာပါ အလုပ်လုပ်ပါပြီ။')],
     ['v130', L('Tap a word to see what it means: in an answer, in your own message or in the Bible. You see it in English and Burmese, what the word is made of and a verse that uses it. It works without internet and costs no credits; the AI is asked only when you press its button. In the Bible, the words of the verse you tap stand in a row with their meanings. New in the reading settings (Tt): Word by word puts the meaning under every word of the Tedim Bible, in English, Burmese or both. Bibles you have downloaded now stay when the app gets a new version, and after your first visit the app opens without internet too.', 'စကားလုံးကို နှိပ်လိုက်ရင် အဓိပ္ပာယ် ပေါ်လာပါပြီ — အဖြေထဲမှာ၊ ကိုယ်ပို့ထားတဲ့ စာထဲမှာ၊ သမ္မာကျမ်းစာထဲမှာပါ။ အင်္ဂလိပ်လို မြန်မာလို အဓိပ္ပာယ်၊ စကားလုံးကို ဘာတွေနဲ့ ဖွဲ့ထားလဲ၊ အဲဒီစကားလုံး ပါတဲ့ ကျမ်းပိုဒ်ကိုပါ ပြပေးပါတယ်။ Internet မရှိလည်း ရပြီး credit မကုန်ပါဘူး။ AI ကိုတော့ “AI ကို မေးမယ်” ခလုတ် နှိပ်မှပဲ မေးပါတယ်။ သမ္မာကျမ်းစာထဲမှာ ကျမ်းပိုဒ်ကို နှိပ်ရင် စကားလုံးတွေကို အဓိပ္ပာယ်နဲ့အတူ တန်းစီ ပြပေးပါတယ်။ ဖတ်ပုံ (Tt) ထဲက “လေ့လာဖတ်” ကို ဖွင့်လိုက်ရင် Tedim သမ္မာကျမ်းစာရဲ့ စကားလုံးတိုင်းအောက်မှာ အင်္ဂလိပ်၊ မြန်မာ ဒါမှမဟုတ် နှစ်မျိုးလုံး အဓိပ္ပာယ် ပေါ်လာပါမယ်။ Download လုပ်ထားတဲ့ ကျမ်းစာတွေက app version အသစ် တက်လည်း မပျောက်တော့ပါဘူး။ တစ်ခါ ဖွင့်ဖူးရင် Internet မရှိလည်း app ပွင့်ပါတယ်။')],
     ['v129', L('Zomi Dictionary can look words up now. Type a word in English, Burmese or Zomi and see the Zomi for it, with a verse that uses it. There are over 17,000 words. More than 5,600 of them have a ✓: they were checked with dictionaries, three Tedim Bible translations and other Zomi texts. The others have no ✓ yet: they are less sure. It works without internet and costs no credits. When a word is Paite, Falam or Hakha, it tells you what Tedim says. If a word is missing or you know a better one, add it there and others can vote on it.', 'Zomi အဘိဓာန်မှာ စကားလုံး ရှာလို့ ရပါပြီ။ English၊ မြန်မာ၊ Zomi ကြိုက်တဲ့ဘာသာနဲ့ ရိုက်လိုက်ရင် Zomi စကားလုံးနဲ့ အဲဒီစကားလုံး ပါတဲ့ ကျမ်းပိုဒ်ကို ပြပေးပါတယ်။ စကားလုံး ၁၇,၀၀၀ ကျော် ရှိပါတယ်။ အဲဒီထဲက ၅,၆၀၀ ကျော်မှာ ✓ ပါပြီး အဘိဓာန်တွေ၊ Tedim သမ္မာကျမ်းစာ ဘာသာပြန် သုံးမျိုးနဲ့ တခြား Zomi စာတွေနဲ့ တိုက်စစ်ထားပါတယ်။ ကျန်တာတွေ မစစ်ရသေးလို့ ✓ မပါသေးပါဘူး။ Internet မရှိလည်း သုံးလို့ရပြီး credit မကုန်ပါဘူး။ Paite၊ Falam၊ Hakha စကားလုံး ဖြစ်နေရင် Tedim လို ဘယ်လိုပြောလဲ ပြောပြပါတယ်။ စကားလုံး မရှိသေးရင် ဒါမှမဟုတ် ပိုကောင်းတာ သိရင် အဲဒီမှာ ထည့်ပေးပါ၊ တခြားသူတွေက vote ပေးလို့ ရပါတယ်။')],

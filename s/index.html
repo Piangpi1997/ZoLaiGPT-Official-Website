@@ -39,9 +39,9 @@ a{color:var(--link)}
 <main><div id="note" class="note"></div><div id="chat"><p class="err">Loading…</p></div></main>
 <script type="module">
 // A shared chat (read-only): /s/?<id>. The copy was taken when it was shared. Answers are read as in the app.
-import { toHtml } from '/app/markdown.js?v=131';
-import { renderMath } from '/app/math.js?v=131';
-import { isDraft, draftText } from '/app/clean.js?v=131';
+import { toHtml } from '/app/markdown.js?v=132';
+import { renderMath } from '/app/math.js?v=132';
+import { isDraft, draftText } from '/app/clean.js?v=132';
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 (async () => {
   const id = (location.search.slice(1).split('&')[0] || '').trim();

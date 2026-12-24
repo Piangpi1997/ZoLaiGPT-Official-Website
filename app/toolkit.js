@@ -1,7 +1,7 @@
 // What every tool gets from the app itself, so all 38 feel the same:
 // writing boxes that grow and keep a draft on this device, and the pet in the header
 // that starts working when the tool does. No server, no credits.
-import { petPicture, petChoice } from './pet.js?v=131';
+import { petPicture, petChoice } from './pet.js?v=132';
 
 const KEEP = new Set(['video', 'music', 'podcast', 'canvas']); // tools whose unsent words are kept on this device
 const draftKey = (tool, el, i) => `zgapp-draft-${tool}-${(el.className || 'box').split(' ')[0]}-${i}`;

@@ -1,6 +1,6 @@
 // Bible extras: reading streak + chapters read (kept on this device), and the verse of the day.
-import { record } from './bond.js?v=131';
-import { bibleGift } from './wear.js?v=131';
+import { record } from './bond.js?v=132';
+import { bibleGift } from './wear.js?v=132';
 const get = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } };
 const put = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
 const day = (t = Date.now()) => { const d = new Date(t); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };

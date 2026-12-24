@@ -1,7 +1,7 @@
 // Tap a word for its meaning, in answers, in one's own messages and in the Bible. First comes what the dictionary on this device knows: free, and
 // without internet. The AI explains the word in its sentence only when it is asked, because that costs credits.
-import { withWords, pieces, tapped, lookup, search, short, languageOf } from './words.js?v=131';
-import { wordCard, partsCard, wrongCard, versePill, cardTap } from './wordcards.js?v=131';
+import { withWords, pieces, tapped, lookup, search, short, languageOf } from './words.js?v=132';
+import { wordCard, partsCard, wrongCard, versePill, cardTap } from './wordcards.js?v=132';
 
 // Drawn, as in the app: phones show the signs for these differently, or not at all.
 const pic = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;

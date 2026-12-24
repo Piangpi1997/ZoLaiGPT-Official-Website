@@ -1,7 +1,7 @@
 // Memory, chat sync, Deep Research and scheduled tasks for the web app — the
 // same features and server routes as the Android app (/api/me, /api/research, /api/tasks).
-import { openView, readSSE } from './features.js?v=131';
-import { petChoice, petLook } from './pet.js?v=131';
+import { openView, readSSE } from './features.js?v=132';
+import { petChoice, petLook } from './pet.js?v=132';
 
 let A = null; // helpers from app.js
 const get = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } };
@@ -50,7 +50,7 @@ export function chatChanged(c) {
 async function flush() {
   const ids = [...pendingPut]; pendingPut.clear();
   for (const id of ids) {
-    const c = A.chats().find((x) => x.id === id); if (!c) continue;
+    const c = A.chats().find((x) => x.id === id); if (!c || c.messages.some((m) => m.pending && !m.agent)) continue; // still answering: when it is done
     const body = { title: c.title, updated: c.updated, pinned: !!c.pinned, messages: c.messages.filter((m) => m.text || m.pics?.length).map((m) => ({ role: m.role, text: m.text || '🖼️' })) };
     await A.api('/me/chats/' + encodeURIComponent(id), json('PUT', body)).catch(() => {});
   }

@@ -7,41 +7,41 @@ import {
   getAuth, onAuthStateChanged, signInWithEmailAndPassword, signInWithPopup,
   GoogleAuthProvider, signOut, sendEmailVerification, reload,
 } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
-import { initFeatures, openLive, openBible, openPdf, closeView, openView, readSSE, setNextTool } from './features.js?v=131';
-import { initScreens, openDiscover, openPlansScreen, prefetchNews } from './screens.js?v=131';
-import { toHtml as md } from './markdown.js?v=131';
-import { renderMath } from './math.js?v=131';
-import { clean, copyAnswer, spoken } from './clean.js?v=131';
-import { initCode, codeCards, draftBoxes } from './code.js?v=131';
-import { openCodingClass } from './coding.js?v=131';
-import { initOffline, openOffline, openVillage } from './offline.js?v=131';
-import { homeVerse } from './bibleday.js?v=131';
-import { homeWidgets } from './widgets.js?v=131';
-import { initLearn, teach, suggestBetter } from './learn.js?v=131';
-import { initLiveCards, addCard, cardsNode } from './livecards.js?v=131';
-import { initLens, openLens } from './lens.js?v=131';
-import { initWordCards } from './wordcards.js?v=131';
-import { initNotebook, openNotebook, pin as pinNote, PIN_IC } from './notebook.js?v=131';
-import { initMemory, openAskChats } from './memory.js?v=131';
-import { initScrubber } from './scrubber.js?v=131';
-import { initMore, openProfile, openGems, openAttach, popMenu, rowSheet, gemAvatar, IC } from './more.js?v=131';
-import { openImageViewer, pictureTo } from './imgedit.js?v=131';
-import { initTabs, renderTabbar, openMore, openCharacters, closeTabPages, currentCharacter, characterId, setOwner, meAvatar, meHandle, meAvatarOn, HUB, openHub } from './tabs.js?v=131';
-import { mountCharacter } from './characters.js?v=131';
-import { track } from './toolkit.js?v=131';
-import { initGlass } from './glass.js?v=131';
-import { initWear } from './wear.js?v=131';
-import { initPet, petAsk, petDone, petSpeak, petOrder, petChoice, petName, petPicture, PAW } from './pet.js?v=131';
-import { initBond, record as bondRecord } from './bond.js?v=131';
-import { initCard } from './card.js?v=131';
-import { tngButton } from './tng.js?v=131';
-import { initStudio, openInterpreter, openPodcast, openCanvas, openVideo, openMusic, openRumorCheck, openDocHelper, openFactCheck, openFamilyTree, openBibleClass, openDictionary, openAnalyze, openSermon, openElderLine } from './studio.js?v=131';
-import { initPlugins, openPlugins, enabledPlugins, afterConnect } from './plugins.js?v=131';
-import { initPlatform, openGemStore, openTeams, openTelegram, openComputer, openAdmin, openMcp, openStudy, activeTeam, isAdmin, shareGem } from './platform.js?v=131';
-import { initUsage, openUsage } from './usage.js?v=131';
-import { stripTerms, takeTerms, markCites, decorate } from './wikilinks.js?v=131';
-import { initLibrary, openLibrary, openProjects, openTeach, keepImage, moveToProject } from './library.js?v=131';
-import { initAgent, learnOn, addMemories, memoryChanged, memorySwitches, syncChanged, chatDeleted, pullAll, runResearch, researchCard, runDueTasks, openTasks, runAgentTask, agentCard, draftCards, followJob, AGENT_TEMPLATES, knowledgeOn, openKnowledge } from './agent.js?v=131';
+import { initFeatures, openLive, openBible, openPdf, closeView, openView, readSSE, setNextTool } from './features.js?v=132';
+import { initScreens, openDiscover, openPlansScreen, prefetchNews } from './screens.js?v=132';
+import { toHtml as md } from './markdown.js?v=132';
+import { renderMath } from './math.js?v=132';
+import { clean, copyAnswer, spoken } from './clean.js?v=132';
+import { initCode, codeCards, draftBoxes } from './code.js?v=132';
+import { openCodingClass } from './coding.js?v=132';
+import { initOffline, openOffline, openVillage } from './offline.js?v=132';
+import { homeVerse } from './bibleday.js?v=132';
+import { homeWidgets } from './widgets.js?v=132';
+import { initLearn, teach, suggestBetter } from './learn.js?v=132';
+import { initLiveCards, addCard, cardsNode } from './livecards.js?v=132';
+import { initLens, openLens } from './lens.js?v=132';
+import { initWordCards } from './wordcards.js?v=132';
+import { initNotebook, openNotebook, pin as pinNote, PIN_IC } from './notebook.js?v=132';
+import { initMemory, openAskChats } from './memory.js?v=132';
+import { initScrubber } from './scrubber.js?v=132';
+import { initMore, openProfile, openGems, openAttach, popMenu, rowSheet, gemAvatar, IC } from './more.js?v=132';
+import { openImageViewer, pictureTo } from './imgedit.js?v=132';
+import { initTabs, renderTabbar, openMore, openCharacters, closeTabPages, currentCharacter, characterId, setOwner, meAvatar, meHandle, meAvatarOn, HUB, openHub } from './tabs.js?v=132';
+import { mountCharacter } from './characters.js?v=132';
+import { track } from './toolkit.js?v=132';
+import { initGlass } from './glass.js?v=132';
+import { initWear } from './wear.js?v=132';
+import { initPet, petAsk, petDone, petSpeak, petOrder, petChoice, petName, petPicture, PAW } from './pet.js?v=132';
+import { initBond, record as bondRecord } from './bond.js?v=132';
+import { initCard } from './card.js?v=132';
+import { tngButton } from './tng.js?v=132';
+import { initStudio, openInterpreter, openPodcast, openCanvas, openVideo, openMusic, openRumorCheck, openDocHelper, openFactCheck, openFamilyTree, openBibleClass, openDictionary, openAnalyze, openSermon, openElderLine } from './studio.js?v=132';
+import { initPlugins, openPlugins, enabledPlugins, afterConnect } from './plugins.js?v=132';
+import { initPlatform, openGemStore, openTeams, openTelegram, openComputer, openAdmin, openMcp, openStudy, activeTeam, isAdmin, shareGem } from './platform.js?v=132';
+import { initUsage, openUsage } from './usage.js?v=132';
+import { stripTerms, takeTerms, wholeEnd, markCites, decorate } from './wikilinks.js?v=132';
+import { initLibrary, openLibrary, openProjects, openTeach, keepImage, moveToProject } from './library.js?v=132';
+import { initAgent, learnOn, addMemories, memoryChanged, memorySwitches, syncChanged, chatDeleted, pullAll, runResearch, researchCard, runDueTasks, openTasks, runAgentTask, agentCard, draftCards, followJob, AGENT_TEMPLATES, knowledgeOn, openKnowledge } from './agent.js?v=132';
 
 // Public web client configuration (the same as /assets/js/auth.js) — not a secret.
 const firebaseConfig = {
@@ -593,7 +593,16 @@ document.addEventListener('keydown', (e) => { if ((e.ctrlKey || e.metaKey) && e.
 // ---------- Chats (kept on this device, per account) ----------
 let chats = [], current = null;
 const chatKey = () => 'zgapp-chats-' + (user?.uid || 'x');
-function loadChats() { chats = store.get(chatKey(), []); setTimeout(resumeJobs, 1200); }
+function loadChats() { chats = store.get(chatKey(), []).map((c) => ({ ...c, messages: lasting(c.messages || []) })); setTimeout(resumeJobs, 1200); }
+/**
+ * The messages as they stay on this device. Photos of a question and drawn pictures are too large (they stay in the open page, and drawn ones in the
+ * Library), and the address of a file ends with the page. An answer that is still being written stays as far as it is there, with its sign (cutNode);
+ * without a word yet it is left out. An Agent job goes on on the server and is followed again.
+ */
+const lasting = (list) => list.filter((m) => !m.pending || m.agent?.job || m.text && !m.agent && !m.research).map(({ images, pics, files, pending, checking, running, ...m }) => ({
+  ...m, ...(pics ? { text: wordsOf({ ...m, pics }) } : null), ...(files ? { files: files.map(({ name, size }) => ({ name, size })) } : null), ...(pending && m.agent?.job ? { pending } : null),
+}));
+const storeChats = () => store.set(chatKey(), chats.map((c) => ({ ...c, messages: lasting(c.messages) })));
 /** A background Agent job's answer changed: save it and redraw it if its chat is open. */
 const jobChanged = (m) => () => { saveChats(); if (current?.messages.includes(m)) updateAt(current.messages.indexOf(m)); };
 /** Agent jobs still running on the server (the app was closed meanwhile): follow them again. */
@@ -605,12 +614,13 @@ const wordsOf = (m) => m.text || (m.pics?.length ? '🖼️' : '');
 function saveChats() {
   chats.sort((a, b) => b.updated - a.updated);
   chats = chats.filter((c) => c.messages.length).slice(0, 60);
-  for (const c of chats) for (const m of c.messages) { delete m.images; if (m.files) m.files = m.files.map(({ name, size }) => ({ name, size })); }
-  // Drawn pictures are too large to keep here: they stay in the open page (and in the Library).
-  const kept = () => chats.map((c) => ({ ...c, messages: c.messages.map((m) => { if (!m.pics) return m; const { pics, ...rest } = m; return { ...rest, text: wordsOf(m) }; }) }));
-  if (!store.set(chatKey(), kept())) { for (const c of chats) for (const m of c.messages) delete m.thumbs; store.set(chatKey(), kept()); }
+  if (!storeChats()) { for (const c of chats) for (const m of c.messages) delete m.thumbs; storeChats(); }
   syncChanged(chats);
 }
+// The page goes away while an answer is being written (another app, a call, the tab is closed): what is there so far stays.
+const keepSoFar = () => { if (controller && current) saveChats(); };
+document.addEventListener('visibilitychange', () => { if (document.hidden) keepSoFar(); });
+addEventListener('pagehide', keepSoFar);
 function openChat(id, gem) {
   current = chats.find((c) => c.id === id) || { id: 'c' + Date.now().toString(36), title: '', messages: [], updated: Date.now(), gem: gem || null };
   if (gem?.project && !current.project) current.project = gem.project;
@@ -1010,8 +1020,25 @@ function actionRow(m, index) {
   if (meta) a.append(el('span', 'ans-meta', `<i></i><span>${esc(meta)}</span>`));
   return a;
 }
+/**
+ * An answer that stopped before its end says so (m.cut), and "Continue" under the newest one has the rest written into it (as CutAnswer.kt on Android; the
+ * server: ai-server/src/lib/unfinished.ts). 'length': its length limit; 'stopped': the connection was lost, or the AI gave up; 'open': it is being written,
+ * and still so if the page was closed meanwhile. Without the photos of its question (gone when the page is loaded again) the rest would be guessed.
+ */
+function cutNode(m, index) {
+  const n = el('div', 'ans-cut', `<span>${esc(m.cut === 'length' ? L3('This answer reached its length limit.', 'အဖြေ ရှည်လွန်းလို့ ဒီနေရာမှာ ရပ်သွားတယ်။', 'Dawnna pen kicing nai lo hi.') : L3('This answer stopped before its end.', 'အဖြေ မပြီးခင် ရပ်သွားတယ်။', 'Dawnna pen kicing nai lo hi.'))}</span>`);
+  const asked = current.messages.slice(0, index).reverse().find((x) => x.role === 'user');
+  if (index !== current.messages.length - 1 || asked?.thumbs?.length && !asked.images?.length) return n;
+  const b = el('button', null, `<b>${esc(L3('Continue', 'ဆက်ရေး', 'Zom in'))}</b>`); b.type = 'button';
+  b.onclick = () => { if (!controller) { buzz(10); ask(false, false, false, null, m); } };
+  n.append(b); return n;
+}
+/** "Continue" was pressed and nothing new has come yet: the answer stands as it was. */
+const goingOn = (m) => !!(m.pending && m.cut && m.cut !== 'open');
+/** What an answer had before its rest was asked for: only what comes after it is news. */
+const had = new WeakMap();
 function botNode(m, index) {
-  const n = el('div', 'msg bot');
+  const n = el('div', 'msg bot'), writing = m.pending && !goingOn(m);
   // No logo above answers: the pet at the top shows who is answering.
   if (m.instant && !m.pending) n.append(el('div', 'bot-instant', `⚡ ${esc(L3('Instant answer · tap ↻ for a new one', 'ချက်ချင်းအဖြေ · အသစ်လိုရင် ↻ နှိပ်', 'Pai pah dawnna · a thak ding ↻'))}`));
   if (m.research) n.append(researchCard(m.research));
@@ -1022,15 +1049,17 @@ function botNode(m, index) {
   if (m.pending && !m.text && !m.research && !m.agent) body.append(el('div', 'thinking', `<span class="shimmer">${esc(stepLabel(m))}</span>`));
   else if (m.text) {
     // A finished answer keeps its [[terms]] aside and plain text in m.text (copy, share, read aloud stay clean).
-    if (!m.pending && m.text.includes('[[')) { const tt = takeTerms(m.text); m.text = tt.text; if (tt.terms.length) m.terms = tt.terms; }
+    if (!writing && m.text.includes('[[')) { const tt = takeTerms(m.text); m.text = tt.text; m.terms = [...(m.terms || []), ...tt.terms.filter((x) => !m.terms?.some((y) => y.shown.toLowerCase() === x.shown.toLowerCase()))]; }
     const translated = m.view && m.tr?.[m.view], words = translated || m.text;
-    const shown = translated || (m.pending ? stripTerms(m.text) : markCites(m.text, m.cites, m.sources));
-    body.innerHTML = md(shown); if (!m.pending && !translated) decorate(body, m, WIKI); if (!m.pending) { tableCards(body); codeCards(body); renderMath(body); callouts(body); stepCards(body, m); swipeLang(body, m, index); tapCopy(body, words); } else { draftBoxes(body); callouts(body); renderMath(body); }
+    const shown = translated || (writing ? stripTerms(m.text) : markCites(m.text, m.cites, m.sources));
+    body.innerHTML = md(m.cut && !writing ? wholeEnd(shown) : shown); if (!writing && !translated) decorate(body, m, WIKI); if (!writing) { tableCards(body); codeCards(body); renderMath(body); callouts(body); stepCards(body, m); swipeLang(body, m, index); tapCopy(body, words); } else { draftBoxes(body); callouts(body); renderMath(body); }
     if (m.view && m.tr?.[m.view]) { const chip = el('button', 'tr-chip', `${I.globe}<span>${esc(TR.find((x) => x[0] === m.view)?.[1] || m.view)} · ${esc(L3('Show original', 'မူရင်း ပြ', 'A bulpi'))}</span>`); chip.onclick = () => viewIn(m, index, null); body.prepend(chip); }
   }
-  if (m.pending && m.text) body.classList.add('cursor');
+  if (writing && m.text) body.classList.add('cursor');
   if (m.text || m.pending) n.append(body);
   if (m.text && !m.pending && !m.view) zoomable(n, body, m, index);
+  if (m.cut && !m.pending) n.append(cutNode(m, index));
+  else if (goingOn(m)) n.append(el('div', 'thinking ans-more', `<span class="shimmer">${esc(stepLabel(m))}</span>`));
   if (m.pics?.length) { const g = el('div', 'pics'); for (const src of m.pics) { const a = el('a'); a.href = src; a.download = 'zolai-gpt.png'; a.onclick = (e) => { e.preventDefault(); viewPicture(src); }; const im = el('img'); im.src = src; im.alt = ''; a.append(im); g.append(a); } n.append(g); }
   // Studio engine: the art-direction brief that drew a Nano Banana Pro picture; edit it and draw again.
   if (m.brief && m.pics?.length) {
@@ -1145,13 +1174,13 @@ function diffPre(lines) {
 }
 /** The live step while waiting for the first words: real signals from the server only. */
 function stepLabel(m) {
-  const last = m.steps?.at(-1);
-  if (m.sources?.length) return L3(`Reading ${m.sources.length} sites…`, `site ${m.sources.length} ခု ဖတ်နေတယ်…`, `Site ${m.sources.length} sim lai…`);
+  const was = had.get(m), last = m.steps?.slice(was?.steps || 0).at(-1), sites = (m.sources?.length || 0) - (was?.sources || 0);
+  if (sites) return L3(`Reading ${sites} sites…`, `site ${sites} ခု ဖတ်နေတယ်…`, `Site ${sites} sim lai…`);
   if (last?.kind === 'search') return L3(`Searching: “${last.t}”`, `ရှာနေတယ်: “${last.t}”`, `Zong lai: “${last.t}”`);
   if (last?.kind === 'tool' && last.t === 'council') return L3('The council is meeting: Expert, Critic, Practical…', 'ကောင်စီ ဆွေးနွေးနေတယ်: Expert၊ Critic၊ Practical…', 'Council kikum lai…');
   if (last?.kind === 'project') return L3(`Reading your project: ${last.t}`, `Project ဖိုင် ဖတ်နေတယ်: ${last.t}`, `Project sim lai: ${last.t}`);
   if (last?.kind === 'tool') return L3('Working on it…', 'လုပ်ဆောင်နေတယ်…', 'Sem lai…');
-  return t('Thinking…');
+  return was ? L3('Writing the rest…', 'ကျန်တာ ဆက်ရေးနေတယ်…') : t('Thinking…');
 }
 /** "Searched: q1 · q2 · 6 sites" above an answer; tap to see the sources. */
 function searchedLine(m) {
@@ -1380,7 +1409,7 @@ $('#micBtn').onclick = async () => {
       $('#micBtn').classList.remove('rec'); hint(t('Ask Zolai GPT'));
       const rate = ctx.sampleRate; ctx.close().catch(() => {});
       if (!heard) return;
-      const { encodeWav } = await import('./features.js?v=131');
+      const { encodeWav } = await import('./features.js?v=132');
       const form = new FormData();
       form.append('file', new Blob([encodeWav(chunks, rate, 16000)], { type: 'audio/wav' }), 'speech.wav');
       form.append('language', { zom: 'ctd' }[lang] || (AI_LANG[lang] ? lang : 'en'));
@@ -1466,7 +1495,7 @@ function updateSend() {
   const empty = !input.value.trim() && !pending.length && !docs.length;
   b.className = 'send' + (controller ? ' stop' : empty ? '' : ' go');
   // The pet acts while an answer is coming, then shows it is done (or sad when it failed).
-  if (controller) petBusy = true; else if (petBusy) { petBusy = false; const last = current?.messages?.at(-1); petDone(!!(last?.role === 'model' && last.error)); }
+  if (controller) petBusy = true; else if (petBusy) { petBusy = false; const last = current?.messages?.at(-1); petDone(last?.role === 'model' && !!(last.error || last.cut === 'stopped')); }
   b.setAttribute('aria-label', controller ? 'Stop' : empty ? 'Live' : 'Send');
   b.innerHTML = controller ? I.stop : empty ? I.wave : I.up;
   if (typeof refreshTabbar === 'function') refreshTabbar();
@@ -1566,22 +1595,33 @@ function extra(bot, event, d, paint) {
   }
   paint();
 }
-async function ask(research = false, agentRun = false, fresh = false, once = null) {
+const cannotGoOn = () => L3('Zolai GPT could not go on right now. Please try again.', 'အခု ဆက်မရေးနိုင်သေးဘူး။ ခဏနေ ထပ်ကြိုးစားကြည့်ပါ။');
+/** [half]: an answer that was cut off (the last message): its rest is written into it. */
+async function ask(research = false, agentRun = false, fresh = false, once = null, half = null) {
   // "engine:reason" etc.: this one answer with another engine, on the usual model.
   const onceEngine = typeof once === 'string' && once.startsWith('engine:') ? once.slice(7) : null;
   if (onceEngine) once = null;
-  const bot = { role: 'model', text: '', pending: true }; freshAnswers.add(bot);
-  current.messages.push(bot);
-  $('#msgs').append(botNode(bot, current.messages.length - 1)); scrollDown(true);
+  const bot = half || { role: 'model', text: '', pending: true }; freshAnswers.add(bot);
+  if (half) {
+    had.set(half, { steps: half.steps?.length || 0, sources: half.sources?.length || 0 });
+    half.pending = true; if (half.cut !== 'length') half.cut = 'stopped'; delete half.view; delete half.zoom; updateLast();
+  } else {
+    current.messages.push(bot);
+    $('#msgs').append(botNode(bot, current.messages.length - 1)); scrollDown(true);
+  }
   controller = new AbortController(); updateSend();
-  const history = current.messages.slice(0, -1).map((m, i, all) => {
+  const turns = half ? current.messages : current.messages.slice(0, -1), asked = turns.map((m) => m.role).lastIndexOf('user');
+  const history = turns.map((m, i) => {
     const out = { role: m.role, text: wordsOf(m) };
-    if (i === all.length - 1 && m.images?.length) out.images = m.images;
+    if (i === asked && m.images?.length) out.images = m.images;
+    // The answer goes back exactly as it is here (the server counts how much of it stays); a file it already has is not made again.
+    if (m === half && m.files?.length) out.made = true;
     return out;
   }).filter((m) => m.text || m.images);
+  if (half) history.push({ role: 'user', text: 'Continue exactly where you stopped.' });
   const now = new Date();
   const body = {
-    messages: history, mode: once || mode, gem: current.gem ? { name: current.gem.name, instructions: current.gem.instructions } : null,
+    messages: history, resume: half ? true : undefined, mode: once || mode, gem: current.gem ? { name: current.gem.name, instructions: current.gem.instructions } : null,
     context: {
       ...(current.project ? { project: { id: current.project, name: current.gem?.name || 'Project' } } : {}),
       savedInfo: ctxOff('memory') ? [] : store.get('zgapp-saved', []), learn: !ctxOff('memory') && learnOn(),
@@ -1620,24 +1660,40 @@ async function ask(research = false, agentRun = false, fresh = false, once = nul
     if (!credits?.unlimited) loadCredits();
     return;
   }
+  // The server says whether an answer that is cut off can be gone on with, and (keep) how much of a half one stays: only then new words are written.
+  let canGoOn = false, joined = !half, ended = false, note = '', plans = false; const spent = half?.ms || 0, from = Date.now();
+  /** It went wrong. What can be gone on with stays as it is, with its sign; otherwise the reason stands under it. After "done" only extras were still on their way. */
+  const failed = (why) => {
+    if (ended) return; ended = true;
+    if (!joined || canGoOn && bot.text.trim()) { if (joined) bot.cut = 'stopped'; if (half) note = why; } else { delete bot.cut; bot.error = why; }
+  };
   try {
     const res = await api('/chat', { method: 'POST', headers: { 'content-type': 'application/json', accept: 'text/event-stream' }, body: JSON.stringify(body), signal: controller.signal });
     if (!res.ok || !res.body) {
       const j = await res.json().catch(() => ({}));
-      if (res.status === 402) { bot.error = j.message || t('noCredits'); bot.errorKind = 'credits'; }
-      else if (res.status === 401) bot.error = t('signedOut');
-      else bot.error = j.message || t('failed');
+      if (res.status === 402) { failed(j.message || t('noCredits')); if (half) plans = true; else bot.errorKind = 'credits'; }
+      else failed(res.status === 401 ? t('signedOut') : j.message || t('failed'));
     } else {
       await readSSE(res, (event, d) => {
-        if (event === 'text') { bot.text += d.t || ''; paint(); if (bot.text) petSpeak(); }
-        else if (event === 'meta') { if (d.model) bot.used = d.model; if (d.engine) bot.engine = d.engine; if (d.cached) bot.instant = true; const um = once || mode; bot.model = d.model && /bible/i.test(d.model) ? d.model : um === 'auto' ? '' : MODELS.find((m) => m.id === um)?.name || ''; }
+        // (A server that does not know how to go on answers the short request like any question.)
+        if (event === 'text') { if (!joined) { joined = true; delete bot.cut; bot.text += '\n\n'; } bot.text += d.t || ''; paint(); if (bot.text) petSpeak(); }
+        else if (event === 'keep') { if (!joined) { joined = true; bot.text = bot.text.slice(0, Math.max(0, d.n | 0)); bot.cut = 'open'; delete bot.tr; delete bot.view; paint(); } }
+        else if (event === 'meta') { canGoOn = !!d.resume; if (d.engine) bot.engine = d.engine; if (half) return; if (canGoOn) bot.cut = 'open'; if (d.model) bot.used = d.model; if (d.cached) bot.instant = true; const um = once || mode; bot.model = d.model && /bible/i.test(d.model) ? d.model : um === 'auto' ? '' : MODELS.find((m) => m.id === um)?.name || ''; }
         else if (event === 'sources') { const have = bot.sources || []; bot.sources = [...have, ...(d.sources || []).filter((x) => !have.some((y) => y.url === x.url))]; paint(); }
         else if (event === 'step') { (bot.steps ||= []).push({ kind: d.kind, t: String(d.t || '').slice(0, 120) }); paint(); }
         else if (event === 'cites') { (bot.cites ||= []).push(...(d.cites || [])); }
         else if (event === 'card') { addCard(bot, d); paint(); }
         else if (event === 'file' || event === 'action') extra(bot, event, d, paint);
-        else if (event === 'error') { bot.error = d.message || t('failed'); }
-        else if (event === 'done') { bot.pending = false; if (Number.isFinite(d.ms)) bot.ms = d.ms; if (bot.engine === 'reason' && bot.text) bot.checking = true; if (/```(?:python|py|python3)\n/.test(bot.text) && !bot.files?.length) bot.running = true; updateLast(); }
+        else if (event === 'error') failed(d.code === 'TOO_LONG' ? L3(d.message, 'အဖြေတစ်ခုတည်းနဲ့ ရေးဖို့ ရှည်လွန်းနေတယ်။ ပိုတိုတာ မေးကြည့်ပါ၊ ဒါမှမဟုတ် တစ်ပိုင်းချင်းစီ မေးပါ။') : d.message || t('failed'));
+        // It is whole (follow-up questions may still come), or it stops here before its end.
+        else if (event === 'done') {
+          ended = true; bot.pending = false;
+          if (!d.cut) delete bot.cut; else if (joined) bot.cut = d.cut; else note = cannotGoOn();
+          if (joined && Number.isFinite(d.ms)) bot.ms = spent + d.ms;
+          if (!d.cut && bot.engine === 'reason' && bot.text) bot.checking = true;
+          if (!d.cut && /```(?:python|py|python3)\n/.test(bot.text) && !bot.files?.length) bot.running = true;
+          updateLast();
+        }
         else if (event === 'diff') { bot.diff = { lines: (d.lines || []).slice(0, 600), added: d.added | 0, removed: d.removed | 0 }; updateLast(); }
         else if (event === 'run') { bot.run = { ok: !!d.ok, output: String(d.output || '').slice(0, 2000), error: String(d.error || '').slice(0, 600), fixed: d.fixed ? String(d.fixed) : '', diff: (d.diff || []).slice(0, 600) }; bot.running = false; updateLast(); }
         else if (event === 'council') { bot.council = (d.views || []).slice(0, 3).map((v) => ({ role: String(v.role || ''), name: String(v.name || ''), text: String(v.text || '').slice(0, 1200) })); paint(); }
@@ -1646,14 +1702,20 @@ async function ask(research = false, agentRun = false, fresh = false, once = nul
         else if (event === 'usage' && credits && Number.isFinite(d.left)) { credits.left = d.left; }
         else if (event === 'memory') addMemories(d.add);
       });
+      // No "done": the connection was lost on the way.
+      if ((canGoOn || half) && bot.text.trim()) failed(cannotGoOn());
     }
   } catch (e) {
-    if (e?.name !== 'AbortError') bot.error = t('failed');
+    // Their own Stop is the end they wanted.
+    if (e?.name !== 'AbortError') failed(half ? cannotGoOn() : t('failed')); else if (joined) delete bot.cut;
   }
   bot.pending = false; bot.checking = false; bot.running = false;
+  if (!bot.text.trim()) delete bot.cut; else if (joined && bot.cut === 'stopped') bot.ms = spent + Date.now() - from;
   if (!bot.text && !bot.error && !bot.files && !bot.links && !bot.pics && !bot.drafts) bot.error = t('failed');
-  if (!controller?.signal.aborted) buzz([6, 60, 6]);
+  if (!controller?.signal.aborted && !note) buzz([6, 60, 6]);
   controller = null; updateSend(); updateLast();
+  // It did not work: the answer and its sign are still there.
+  if (note) { toast(note); if (plans) openPlans(); }
   current.updated = Date.now();
   saveChats();
   if (!credits?.unlimited) loadCredits();
@@ -1764,7 +1826,7 @@ initStudio({ api, send: (q) => send(q), openSheet, closeSheet, lang: () => lang,
 initAgent({
   api, lang: () => lang, aiLang: () => AI_LANG[lang], toast, esc, tx, md, openSheet, closeSheet,
   chats: () => chats, removeChat: (c) => { chats = chats.filter((x) => x !== c); if (c === current) openChat(null); },
-  chatsChanged: () => { store.set(chatKey(), chats); renderChatList(); if (current && !current.messages.length) return; if (current) renderMessages(); },
+  chatsChanged: () => { storeChats(); renderChatList(); if (current && !current.messages.length) return; if (current) renderMessages(); },
   setLeft: (left) => { if (credits && Number.isFinite(left)) credits.left = left; },
 });
 initUsage({

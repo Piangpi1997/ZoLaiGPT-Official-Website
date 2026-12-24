@@ -1,6 +1,6 @@
 // The dictionary's cards, the same on the dictionary page (studio.js) and in the sheet of a tapped word (lens.js): a word with its Burmese and
 // every Zomi word for it, a verse that uses it, a word taken apart, and a word of a neighbour language.
-import { verseName, inVerse } from './words.js?v=131';
+import { verseName, inVerse } from './words.js?v=132';
 
 let A;
 const L = (en, my, zom) => ({ en, my, zom })[A.lang()] || en;

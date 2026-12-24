@@ -1,6 +1,8 @@
 // Wikipedia-style answers: [[key terms]] become blue links with a summary card,
 // and sentences that came from the web get [1] numbers that show their source.
 const TERM = /\[\[([^\[\]|\n]{1,80})(?:\|([^\[\]\n]{1,80}))?\]\]/g;
+/** A term the answer was cut off in: "… in the [[Chin Hi". */
+const HALF_TERM = /\[\[([^\[\]|\n]{0,80})(?:\|[^\[\]\n]{0,80})?\]?$/;
 const MARK = /〔(\d+(?:,\d+)*)〕/g;
 
 /** Runs `fn` on the parts of Markdown outside code (``` blocks and `inline`), so code keeps its brackets. */
@@ -16,7 +18,27 @@ export function takeTerms(text) {
     const shown = m[1].trim(); const title = (m[2] || m[1]).trim();
     if (!seen.has(shown.toLowerCase())) { seen.add(shown.toLowerCase()); terms.push({ shown, title }); }
   }
-  return { text: stripTerms(text), terms };
+  return { text: outsideCode(stripTerms(text), (p) => p.replace(HALF_TERM, '$1')), terms };
+}
+
+/**
+ * An answer that is not whole, as it is shown: a mark that is open in its last line is closed ("**Fish" → "**Fish**"), and one with
+ * nothing behind it yet is left out ("2. **" → nothing). Only for the screen. The app does the same (CutAnswer.kt).
+ */
+export function wholeEnd(text) {
+  if ((text.match(/^ {0,3}(?:```|~~~)/gm) || []).length % 2) return text;
+  const at = text.lastIndexOf('\n') + 1, open = [];
+  const line = text.slice(at).replace(/\[([^\[\]]*)\]\([^()\s]*$/, '$1').replace(/\[\d{0,3}$/, '').replace(/(~~[^~]+)~$/, '$1');
+  const lead = /^(?:\s+|>|[-*+](?=\s|$)|\d{1,9}[.)](?=\s|$)|#{1,6}(?=\s|$))*/.exec(line)[0]; let body = line.slice(lead.length);
+  for (const m of body.matchAll(/`+|\*{1,3}|~~/g)) {
+    let mark = m[0]; const end = m.index + mark.length, code = open.at(-1)?.mark[0] === '`';
+    if (code && open.at(-1).mark !== mark) continue;
+    if (/\S/.test(body[m.index - 1] ?? ' ')) while (mark && open.length && mark.startsWith(open.at(-1).mark)) mark = mark.slice(open.pop().mark.length);
+    if (!mark || mark[0] !== '`' && /\s/.test(body[end] ?? '')) continue;   // it closed one, or it is no mark: "3 * 4"
+    if (mark === '***') open.push({ mark: '*', at: end - 3 }, { mark: '**', at: end - 2 }); else open.push({ mark, at: end - mark.length });
+  }
+  for (const { mark, at: from } of open.reverse()) body = body.slice(from + mark.length).trim() ? body.trimEnd() + mark : body.slice(0, from);
+  return body.trim() ? text.slice(0, at) + lead + body : text.slice(0, at).trimEnd();
 }
 
 /** Puts 〔1,2〕 marks after each cited sentence; the numbers are the answer's sources (1-based). */
