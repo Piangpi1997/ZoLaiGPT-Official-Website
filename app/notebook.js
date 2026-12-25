@@ -1,7 +1,7 @@
 // Notebook (pinned facts, verses and code from any chat), the selection bar on answers
 // (Explain / Translate / Pin / Copy), and the question scrubber on the right edge of long chats.
-import { clean, copyAnswer } from './clean.js?v=134';
-import { load as loadMath } from './math.js?v=134';
+import { clean, copyAnswer } from './clean.js?v=135';
+import { load as loadMath } from './math.js?v=135';
 let A, O;
 const key = () => 'zgapp-notebook-' + (A.user()?.uid || 'x');
 const read = () => { try { return JSON.parse(localStorage.getItem(key()) || '[]'); } catch { return []; } };

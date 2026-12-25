@@ -1,7 +1,7 @@
 // The widgets at the top of Tools, as in the Android app (feature/more/WidgetHub.kt): a card of coloured light with the time and the date, four
 // buttons of liquid glass on it (Live, Bible, News, Tasks), and the verse of the day (added by bibleday.js into the same grid).
-import { icon3 } from './icons3.js?v=134';
-import { streak } from './bibleday.js?v=134';
+import { icon3 } from './icons3.js?v=135';
+import { streak } from './bibleday.js?v=135';
 
 const ic = (d) => `<svg viewBox="0 0 24 24">${d}</svg>`;
 const IC = {

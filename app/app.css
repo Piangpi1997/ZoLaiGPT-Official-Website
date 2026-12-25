@@ -1981,6 +1981,10 @@ pre.diff .d-eq{color:var(--muted)}
 @media (prefers-color-scheme:dark){pre.diff .d-add{color:#81c995}pre.diff .d-del{color:#f28b82}}
 .err-help{margin:8px 0 0;color:var(--muted);font-size:calc(13.5px*var(--ts));line-height:1.45}
 .err-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.elder .el-tel{display:flex;gap:8px;align-items:stretch}.elder .el-tel .rc-in{flex:1;min-width:0;margin:0}
+.elder .el-c{position:relative;display:flex;align-items:center;padding:0 14px;border-radius:16px;background:var(--surface-high,rgba(127,127,127,.1));white-space:nowrap;font-weight:500}
+.elder .el-c select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px}.elder .el-c:focus-within{outline:2px solid var(--accent)}
+.elder .el-see{display:block;margin:8px 4px 12px}.elder .el-see.ok{color:var(--accent);font-weight:500}
 .elder .el-num{display:flex;flex-direction:column;align-items:flex-start;gap:2px;margin:14px 0;padding:14px 16px;border-radius:18px;background:var(--surface-high,rgba(127,127,127,.1))}
 .elder .el-num a{font-size:26px;font-weight:600;letter-spacing:.5px;color:inherit;text-decoration:none}
 .elder .el-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
@@ -2015,6 +2019,14 @@ pre.diff .d-eq{color:var(--muted)}
 .vil-open-l{align-self:flex-start;cursor:pointer}.vil-share{align-self:flex-start}
 /* Fluffy 3D pet above the composer (pet.js) */
 .composer-wrap{position:relative}
+/* ↓ to the newest words (follow.js) */
+.to-end{position:absolute;left:50%;top:-54px;translate:-50% 0;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--surface);color:var(--text);border:1px solid var(--line);z-index:5;animation:to-end .16s ease-out}
+.to-end[hidden]{display:none}
+.to-end svg{width:20px;height:20px}
+.to-end i{display:none;position:absolute;top:0;right:0;width:10px;height:10px;border-radius:50%;background:var(--accent)}
+.to-end.new i{display:block}
+@keyframes to-end{from{opacity:0;scale:.7}}
+.cursor .step-tick{pointer-events:none}
 .pet-slot{position:relative;height:0;flex:none;z-index:5}
 .pet{position:absolute;left:50%;top:2px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .pet-ring{position:relative;width:96px;height:96px;border-radius:50%;overflow:hidden;background:radial-gradient(circle at 50% 38%,#fff,var(--surface) 70%);box-shadow:0 6px 22px rgba(30,20,60,.14),0 0 0 3px var(--surface);transition:box-shadow .3s}

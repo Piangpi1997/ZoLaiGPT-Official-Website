@@ -1,15 +1,15 @@
 // Zolai GPT web app — Profile (settings), Gems, the "+" attach sheet and the
 // chat menus, as in the Android app.
-import { icon3 } from './icons3.js?v=134';
-import { improveOn, openMyData } from './learn.js?v=134';
-import { PET_CHOICES, petChoice, setPetChoice, petLast, petPicture } from './pet.js?v=134';
-import { tint, colourDots } from './tints.js?v=134';
-import { openView, closeView } from './features.js?v=134';
-import { openGemStore, shareGem } from './platform.js?v=134';
+import { icon3 } from './icons3.js?v=135';
+import { improveOn, openMyData } from './learn.js?v=135';
+import { PET_CHOICES, petChoice, setPetChoice, petLast, petPicture } from './pet.js?v=135';
+import { tint, colourDots } from './tints.js?v=135';
+import { openView, closeView } from './features.js?v=135';
+import { openGemStore, shareGem } from './platform.js?v=135';
 let A;
 export function initMore(helpers) { A = helpers; }
 // Shown in Profile (keep in step with sw.js VERSION and the Android versionName).
-const WEB_VERSION = 'v134', ANDROID_VERSION = '4.9.9';
+const WEB_VERSION = 'v135', ANDROID_VERSION = '5.0.0';
 const $ = (s, r = document) => r.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const L = (en, my, zom) => ({ en, my, zom })[A.lang()] || en;
@@ -245,7 +245,7 @@ export function openProfile() {
         <div class="pg-sec">${esc(L('Look', 'ပုံစံ', 'Deihdan'))}</div>
         <div class="pgroup">${row(IC.moon, L('Theme', 'Theme', 'Muhdan'), { system: L('System', 'ဖုန်းအတိုင်း', 'Phone bang'), light: L('Light', 'အလင်း', 'Vak'), dark: L('Dark', 'အမှောင်', 'Mial') }[v('zgapp-theme', 'system')], 'theme')}${row(IC.tt, L('Text size', 'စာလုံးအရွယ်', 'Laimal lianzah'), (SIZES.find(([k]) => k === v('zgapp-size', 'm')) || SIZES[1])[1](), 'size')}${row(IC.palette, L('Chat colour', 'Chat အရောင်', 'Chat rong'), L(...tint().names), 'tint', `<span class="tint-dot" style="background:${tint().fur}"></span>`)}${row(IC.palette, L('Widgets in Tools', 'Tool များထဲက Widget', 'Tool te ah widget te'), v('zgapp-hw', true) ? L('On', 'ဖွင့်', 'On') : L('Off', 'ပိတ်', 'Off'), 'hw')}${row(IC.book, L('Verse of the day in Tools', 'Tool များမှာ ယနေ့ ကျမ်းချက်', 'Tool te ah tuni Lai Siangtho'), v('zgapp-votd', true) ? L('On', 'ဖွင့်', 'On') : L('Off', 'ပိတ်', 'Off'), 'votd')}${row(IC.palette, L('Fluffy pet in chat', 'Chat ထဲက Fluffy Pet', 'Chat sung pet'), ((x) => x === 'off' ? L('Off', 'ပိတ်', 'Off') : (PET_CHOICES.find((p) => p[0] === x) || PET_CHOICES[0]).slice(1).join(' '))(petChoice()), 'pet')}</div>
         <div class="pg-sec">${esc(L('AI and voice', 'AI နဲ့ အသံ', 'AI le aw'))}</div>
-        <div class="pgroup">${row(IC.voice, L('AI personality', 'AI ပုံစံ', 'AI ziadan'), persLabel(v('zgapp-personality', 'Default')), 'pers')}${row(IC.tt, L('Long answers in old chats', 'Chat ဟောင်းက အဖြေရှည်', 'Chat lui dawnna sau'), v('zgapp-zoom', true) ? L('Short first', 'အတိုအရင်', 'A tom masa') : L('Full', 'အပြည့်', 'A bup'), 'zoom')}${row(IC.book, L('Tap a word for its meaning', 'စကားလုံး နှိပ်ရင် အဓိပ္ပာယ်', 'Kammal hen leh a deihna'), v('zgapp-lens', true) ? L('On', 'ဖွင့်', 'On') : L('Off', 'ပိတ်', 'Off'), 'lens')}${row(IC.phone, L('Vibrate on send and answer', 'ပို့/ဖြေပြီးရင် တုန်ခါ', 'Thot ciangin ling'), v('zgapp-haptics', true) ? L('On', 'ဖွင့်', 'On') : L('Off', 'ပိတ်', 'Off'), 'haptics')}${row(IC.voice, L('Live voice', 'Live အသံ', 'Live aw'), v('zgapp-voice', 'Aoede'), 'voice')}${row(IC.book, 'Tedim Lai Siangtho', v('zgapp-bible2', { v: 'TB77' }).v, 'bible')}</div>
+        <div class="pgroup">${row(IC.voice, L('AI personality', 'AI ပုံစံ', 'AI ziadan'), persLabel(v('zgapp-personality', 'Default')), 'pers')}${row(IC.tt, L('Long answers in old chats', 'Chat ဟောင်းက အဖြေရှည်', 'Chat lui dawnna sau'), v('zgapp-zoom', true) ? L('Short first', 'အတိုအရင်', 'A tom masa') : L('Full', 'အပြည့်', 'A bup'), 'zoom')}${row(IC.book, L('Tap a word for its meaning', 'စကားလုံး နှိပ်ရင် အဓိပ္ပာယ်', 'Kammal hen leh a deihna'), v('zgapp-lens', true) ? L('On', 'ဖွင့်', 'On') : L('Off', 'ပိတ်', 'Off'), 'lens')}${row(IC.write || IC.tt, L('While an answer is written', 'အဖြေ ရေးနေတုန်း'), v('zgapp-stay', true) ? L('Read from the start', 'အစကနေ ဖတ်') : L('Follow the end', 'အဆုံးကို လိုက်'), 'stay')}${row(IC.phone, L('Vibrate on send and answer', 'ပို့/ဖြေပြီးရင် တုန်ခါ', 'Thot ciangin ling'), v('zgapp-haptics', true) ? L('On', 'ဖွင့်', 'On') : L('Off', 'ပိတ်', 'Off'), 'haptics')}${row(IC.voice, L('Live voice', 'Live အသံ', 'Live aw'), v('zgapp-voice', 'Aoede'), 'voice')}${row(IC.book, 'Tedim Lai Siangtho', v('zgapp-bible2', { v: 'TB77' }).v, 'bible')}</div>
         <div class="pg-sec">${esc(L('Data and privacy', 'Data နဲ့ ကိုယ်ရေး', 'Data le kidalna'))}</div>
         <div class="pgroup">${row(IC.shield, L('Help improve Zolai GPT', 'Zolai GPT ကို ကူညီ', 'Zolai GPT huh'), improveOn() ? L('On', 'ဖွင့်', 'On') : L('Off', 'ပိတ်', 'Off'), 'improve')}${row(IC.bookmark, L('Export my data', 'ကိုယ့် data ထုတ်ယူ', 'Ka data la khia'), 'JSON', 'export')}${row(IC.shield, L('Privacy & terms', 'Privacy နဲ့ စည်းကမ်း', 'Privacy leh thukhun'), '', 'privacy')}</div>
         <div class="pg-sec">${esc(L('Help', 'အကူအညီ', 'Huhna'))}</div>
@@ -282,11 +282,12 @@ export function openProfile() {
       else if (r === 'export') exportData();
       else if (r === 'improve') openMyData(draw);
       else if (r === 'news') whatsNew();
-      else if (r === 'teach') { closeView(); import('./library.js?v=134').then((m) => m.openTeach()); }
+      else if (r === 'teach') { closeView(); import('./library.js?v=135').then((m) => m.openTeach()); }
       else if (r === 'family') openFamily(draw);
       else if (r === 'pers') pick(L('AI personality', 'AI ပုံစံ', 'AI ziadan'), PERS.map((k) => [k, persLabel(k)]), v('zgapp-personality', 'Default'), (k) => store.set('zgapp-personality', k));
       else if (r === 'lens') { store.set('zgapp-lens', !v('zgapp-lens', true)); draw(); }
       else if (r === 'haptics') { store.set('zgapp-haptics', !v('zgapp-haptics', true)); draw(); }
+      else if (r === 'stay') { store.set('zgapp-stay', !v('zgapp-stay', true)); draw(); }
       else if (r === 'zoom') { store.set('zgapp-zoom', !v('zgapp-zoom', true)); draw(); }
       else if (r === 'pet') pick(L('Fluffy pet in chat', 'Chat ထဲက Fluffy Pet', 'Chat sung pet'), [['off', L('Off', 'ပိတ်', 'Off')], ...PET_CHOICES.map(([k, e, n]) => [k, `${e} ${n}`])], petChoice(), (k) => setPetChoice(k));
       else if (r === 'hw') { const on = !v('zgapp-hw', true); store.set('zgapp-hw', on); draw(); }
@@ -330,6 +331,7 @@ function meCard(c) {
 function whatsNew() {
   const w = document.createElement('div');
   const items = [
+    ['v135', L('Read in peace: your question goes to the top and the answer is written under it. The page no longer runs away from the first line; tap ↓ when you want to see the newest words. You can bring the old way back in Profile. Clean from the first letter: no **, $ or | flashes by while an answer is written, and tables, formulas and steps have their full look from the start. It opens faster, and long answers are written smoothly on every phone. Elder Voice Line works with phones of every country: choose the flag and write the number as you do at home.', 'အေးအေးဆေးဆေး ဖတ်လို့ရပါပြီ။ မေးခွန်းက အပေါ်မှာ ရပ်နေပြီး အဖြေက အောက်မှာ ဆက်ရေးသွားပါတယ်။ ပထမစာကြောင်းက မပြေးတော့ပါဘူး။ နောက်ဆုံးရေးတာကို ကြည့်ချင်ရင် ↓ ကို နှိပ်ပါ။ အရင်ပုံစံ ကြိုက်ရင် Profile မှာ ပြန်ပြောင်းလို့ရပါတယ်။ ပထမစာလုံးကတည်းက သန့်ရှင်းပါတယ်။ အဖြေရေးနေတုန်း **၊ $၊ | လို သင်္ကေတတွေ မပေါ်တော့ပါဘူး။ ဇယား၊ ပုံသေနည်းနဲ့ အဆင့်တွေကိုလည်း အစကတည်းက ပုံစံအပြည့်နဲ့ မြင်ရပါတယ်။ ပိုမြန်မြန် ပွင့်ပြီး အဖြေရှည်တွေကိုလည်း ဖုန်းတိုင်းမှာ ချောချောမွေ့မွေ့ ရေးပေးပါတယ်။ သက်ကြီး အသံ Line ကို ဘယ်နိုင်ငံ ဖုန်းနဲ့မဆို သုံးလို့ရပါပြီ။ အလံကို ရွေးပြီး နံပါတ်ကို ပုံမှန်ရေးသလိုပဲ ရေးပါ။')],
     ['v134', L('Give your pet a colour: tap it and choose one of 12. The chat, the settings and the widgets take the same colour at once. Original gives each pet its own colour back. The chat page is clean now: the shortcuts and the verse of the day have moved to the top of Tools, as buttons of liquid glass.', 'Pet ကို အရောင် ရွေးပေးလို့ ရပါပြီ။ Pet ကို နှိပ်ပြီး အရောင် ၁၂ မျိုးထဲက ရွေးပါ။ Chat၊ Settings နဲ့ Widget တွေပါ ချက်ချင်း အရောင်တူ ဖြစ်သွားပါတယ်။ “မူလ” ကို ရွေးရင် Pet တစ်ကောင်ချင်းစီရဲ့ ကိုယ်ပိုင်အရောင် ပြန်ရပါတယ်။ Chat စာမျက်နှာ သန့်ရှင်းသွားပါပြီ။ အမြန်ခလုတ်တွေနဲ့ ယနေ့ ကျမ်းချက်ကို Tool များ စာမျက်နှာရဲ့ အပေါ်ဆုံးမှာ Liquid glass ခလုတ်တွေနဲ့ ထားပါတယ်။')],
     ['v133', L('Your pets have changed: bright, plain shapes with two eyes and long, thick fur that swings when they move. They hop, lean, squash, look around and wink, on Home, in chats, in Live, on picture cards, in notifications and, in the Android app, on the phone\'s home screen. They keep their names, their clothes and their level. Over 100 new 3D icons of our own: every tool has one, and you find them on suggestions, weather cards, plans, lists and more. The words did not move, so everything is where you know it.', 'Pet တွေ ပုံစံ ပြောင်းသွားပါပြီ။ အရောင်တောက်တောက်၊ ပုံရိုးရိုး၊ မျက်လုံးလေး နှစ်လုံးနဲ့ အမွေးထူထူရှည်ရှည် အရုပ်လေးတွေ ဖြစ်သွားပြီး လှုပ်ရှားတိုင်း အမွေးတွေပါ လိုက်လှုပ်ပါတယ်။ ခုန်တယ်၊ ယိမ်းတယ်၊ ပြားသွားပြီး ပြန်ကြွလာတယ်၊ ဟိုဒီ ကြည့်တယ်၊ မျက်စိမှိတ်ပြတယ်။ ပင်မစာမျက်နှာ၊ chat၊ Live၊ ပုံကတ်၊ notification နဲ့ Android app မှာဆို ဖုန်းရဲ့ Home screen ပေါ်မှာပါ ဒီပုံစံအသစ်နဲ့ မြင်ရပါမယ်။ နာမည်၊ အဝတ်အစားနဲ့ Level တွေ အရင်အတိုင်း ရှိပါတယ်။ ကိုယ်ပိုင် 3D icon အသစ် ၁၀၀ ကျော် ရပါပြီ။ Tool တိုင်းမှာ ကိုယ်ပိုင် icon ရှိပြီး အကြံပြုကတ်၊ ရာသီဥတုကတ်၊ Plan၊ စာရင်းတွေမှာလည်း တွေ့ရပါမယ်။ နေရာတွေ မပြောင်းထားလို့ အရင်သုံးနေကျအတိုင်း ရှာတွေ့ပါလိမ့်မယ်။')],
     ['v132', L('Nothing is lost any more when you close the page while an answer is being written: your question and what was written so far are there when you come back. Asking again (↻) about a photo keeps the photo, and the download link of a file stays under its answer.', 'အဖြေရေးနေတုန်း စာမျက်နှာ ပိတ်မိသွားရင်လည်း ဘာမှ မပျောက်တော့ပါဘူး။ ပြန်ဖွင့်လိုက်ရင် မေးခွန်းရော ရေးပြီးသလောက် အဖြေပါ ရှိနေပါမယ်။ ဓာတ်ပုံနဲ့ မေးထားတာကို ↻ နဲ့ ပြန်မေးရင် ဓာတ်ပုံ ပါသွားပါတယ်။ File ရဲ့ download link လည်း သူ့အဖြေအောက်မှာ ဆက်ရှိနေပါတယ်။')],

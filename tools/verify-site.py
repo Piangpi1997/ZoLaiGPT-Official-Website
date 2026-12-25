@@ -7,6 +7,7 @@ from html.parser import HTMLParser
 from urllib.parse import urlsplit, unquote
 import re, json
 from word_files import wrong as wrong_word_files
+from app_files import wrong as wrong_app_files
 ROOT = Path(__file__).resolve().parents[1]
 SKIP = ('chat-workspace', 'node_modules', '.git', 'docs', 'src')
 
@@ -92,6 +93,7 @@ for f in (ROOT / 'content/apps').glob('*.json'):
         if d.get('signing') == 'debug' and 'test' not in d.get('label', '').lower(): errors.append(f'{f.name}: debug-signed download must be labelled as a test build')
     if app['status'] == 'in-development' and app.get('downloads'): errors.append(f'{f.name}: unreleased app lists downloads')
 errors += [f'dictionary: {x}' for x in wrong_word_files()]
+errors += [f'web app: {x}' for x in wrong_app_files()]
 leftovers = [str(p.relative_to(ROOT)) for p in ROOT.rglob('*') if p.is_file() and not set(p.relative_to(ROOT).parts) & {'.git', 'node_modules', 'docs', '.next', 'out', 'tools'}
              and p.suffix in ('.html', '.js', '.css', '.tsx', '.mjs') and re.search(r'zolaigpt-orb|three\.module|hero-orb|universe-orb|globe\.js|orb-stage', p.read_text(errors='ignore'))]
 if leftovers: errors.append(f'globe/orb references remain: {leftovers}')

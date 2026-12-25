@@ -1,12 +1,12 @@
 // The tab bar (Home, your character, pinned places, More), the More grid and the
 // Characters page — the same as the Android app (feature/shell/Tabs.kt,
 // feature/more/MoreScreen.kt, feature/avatar/CharactersScreen.kt).
-import { homeWidgets } from './widgets.js?v=134';
-import { homeVerse } from './bibleday.js?v=134';
-import { TOOL3, pic3 } from './icons3.js?v=134';
-import { CHARACTERS, byId, mountCharacter } from './characters.js?v=134';
-import { rowSheet } from './more.js?v=134';
-import { petPicture, petChoice, petKind, openPetRoom, setPetChoice } from './pet.js?v=134';
+import { homeWidgets } from './widgets.js?v=135';
+import { homeVerse } from './bibleday.js?v=135';
+import { TOOL3, pic3 } from './icons3.js?v=135';
+import { CHARACTERS, byId, mountCharacter } from './characters.js?v=135';
+import { rowSheet } from './more.js?v=135';
+import { petPicture, petChoice, petKind, openPetRoom, setPetChoice } from './pet.js?v=135';
 
 let H = null; // helpers from app.js
 const get = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } };

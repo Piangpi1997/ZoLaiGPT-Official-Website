@@ -1,8 +1,8 @@
 // Zolai GPT's companions: the same plush shapes as the chat pet and Android.
 // Live, the drawer and the Characters page draw them through mountCharacter.
-import { petEngine, petKind, petLook, petPicture } from './pet.js?v=134';
-import { wearOf } from './wear.js?v=134';
-import { furFilter } from './tints.js?v=134';
+import { petEngine, petKind, petLook, petPicture } from './pet.js?v=135';
+import { wearOf } from './wear.js?v=135';
+import { furFilter } from './tints.js?v=135';
 export const CHARACTERS = [
   { id: 'koko', name: 'Koko', tag: 'Clever and cosy' },
   { id: 'zozo', name: 'Zozo', tag: 'Curious and kind' },

@@ -1,8 +1,9 @@
 // Zolai GPT web app — Studio: Live Interpreter, Audio Overview (podcast), Canvas, Video.
-import { icon3, iconText } from './icons3.js?v=134';
-import { openView, closeView, readSSE, encodeWav } from './features.js?v=134';
-import { loadWords, loadMore, search } from './words.js?v=134';
-import { wordCard, partsCard, wrongCard, cardTap } from './wordcards.js?v=134';
+import { icon3, iconText } from './icons3.js?v=135';
+import { countries, country, toE164, countryOf, flag as phoneFlag, pretty, here, FIRST, nameOf } from './phones.js?v=135';
+import { openView, closeView, readSSE, encodeWav } from './features.js?v=135';
+import { loadWords, loadMore, search } from './words.js?v=135';
+import { wordCard, partsCard, wrongCard, cardTap } from './wordcards.js?v=135';
 
 let A; // helpers from app.js: api, lang(), aiLang(), toast, esc, md, openPlans, voice()
 export function initStudio(helpers) { A = helpers; }
@@ -1190,21 +1191,36 @@ export function openSermon() {
 export function openElderLine() {
   openView(L('Elder Voice Line', 'သက်ကြီး အသံ Line', 'Upa te aw line'), (body) => {
     const root = document.createElement('div'); root.className = 'page rc bc elder'; body.append(root);
+    let iso = here(); const opt = (i) => `<option value="${i}">${phoneFlag(i)} ${A.esc(nameOf(i, A.lang()))} +${country(i).code}</option>`;
     const paint = (d, msg = '') => {
       const phones = d.phones || [];
       root.innerHTML = `<p class="muted">${A.esc(L('For parents and grandparents who speak rather than type. They call the line (or send a voice note to the Zolai GPT Telegram bot) and talk in Zomi, Burmese or English; Zolai GPT answers warmly by voice. Answers are paid from your credits.', 'စာမရိုက်ဘဲ ပြောချင်တဲ့ မိဘ၊ အဘိုးအဘွားတွေအတွက်ပါ။ Line ကို ဖုန်းခေါ် (ဒါမှမဟုတ် Telegram bot ကို voice ပို့) ပြီး ဇိုမီ/မြန်မာ/အင်္ဂလိပ်လို ပြောရုံပါပဲ — Zolai GPT က အသံနဲ့ နွေးနွေးထွေးထွေး ပြန်ဖြေမယ်။ သင့် credit နဲ့ ပေးချေပါတယ်။', 'Ca at thei lo Pu le Pi te adingin: phone in hong sam in hong pau thei uh hi.'))}</p>
-        ${d.ready && d.number ? `<div class="el-num"><small>${A.esc(L('The line', 'ဖုန်း Line', 'Phone line'))}</small><a href="tel:${A.esc(d.number.replace(/[^+\d]/g, ''))}">${A.esc(d.number)}</a></div>` : `<p class="err-box">${A.esc(L('The phone line is not switched on yet. Voice notes on Telegram already work (More › Telegram · Viber).', 'ဖုန်း line ကို မဖွင့်ရသေးပါ။ Telegram voice ကတော့ သုံးလို့ရပြီ (More › Telegram · Viber)။', 'Phone line hong nai lo. Telegram aw a nasem zo hi.'))}</p>`}
+        ${d.ready && d.number ? (d.numbers?.length ? d.numbers : [d.number]).map((n) => `<div class="el-num"><small>${phoneFlag(countryOf(n, iso)?.iso || 'US')} ${A.esc(L('The line', 'ဖုန်း Line', 'Phone line'))}</small><a href="tel:${A.esc(n.replace(/[^+\d]/g, ''))}">${A.esc(n)}</a></div>`).join('') : `<p class="err-box">${A.esc(L('The phone line is not switched on yet. Voice notes on Telegram already work (More › Telegram · Viber).', 'ဖုန်း line ကို မဖွင့်ရသေးပါ။ Telegram voice ကတော့ သုံးလို့ရပြီ (More › Telegram · Viber)။', 'Phone line hong nai lo. Telegram aw a nasem zo hi.'))}</p>`}
         <div class="pg-sec">${A.esc(L('Numbers that may call', 'ခေါ်ခွင့်ရှိတဲ့ နံပါတ်များ', 'Sam thei number te'))} (${phones.length}/${d.max || 5})</div>
-        <div class="bc-list">${phones.map((p) => `<div class="vrow el-row"><span><b>${A.esc(p.label || p.phone)}</b><small>${A.esc(p.phone)}</small></span><button class="btn el-del" data-p="${A.esc(p.phone)}">${A.esc(L('Remove', 'ဖယ်', 'Paikhia'))}</button></div>`).join('') || `<p class="muted">${A.esc(L('No numbers yet.', 'နံပါတ် မရှိသေးပါ။', 'Number om nai lo.'))}</p>`}</div>
+        <div class="bc-list">${phones.map((p) => `<div class="vrow el-row"><span><b>${A.esc(p.label || pretty(p.phone, iso))}</b><small>${phoneFlag(countryOf(p.phone, iso)?.iso || 'US')} ${A.esc(pretty(p.phone, iso))}</small></span><button class="btn el-del" data-p="${A.esc(p.phone)}">${A.esc(L('Remove', 'ဖယ်', 'Paikhia'))}</button></div>`).join('') || `<p class="muted">${A.esc(L('No numbers yet.', 'နံပါတ် မရှိသေးပါ။', 'Number om nai lo.'))}</p>`}</div>
         ${phones.length < (d.max || 5) ? `<input class="rc-in el-label" maxlength="40" placeholder="${A.esc(L('Who is it? e.g. Grandma', 'ဘယ်သူလဲ၊ ဥပမာ အဘွား', 'Kua hiam? Pi'))}">
-        <input class="rc-in el-phone" inputmode="tel" placeholder="+95 9 123 456 789">
+        <div class="el-tel"><label class="el-c"><span></span><select aria-label="${A.esc(L('Country', 'နိုင်ငံ'))}">${FIRST.map(opt).join('')}<hr>${countries.filter((c) => !FIRST.includes(c.iso)).map((c) => [nameOf(c.iso, A.lang()), c.iso]).sort((a, b) => a[0].localeCompare(b[0])).map(([, i]) => opt(i)).join('')}</select></label>
+        <input class="rc-in el-phone" inputmode="tel" autocomplete="off" maxlength="30"></div><small class="muted el-see">${A.esc(L('Any country. Write the number as you do at home.', 'ဘယ်နိုင်ငံ ဖုန်းမဆို ရပါတယ်။ ပုံမှန်ရေးသလိုပဲ ရေးပါ။'))}</small>
         <div class="bc-acts"><button class="btn dark el-add">${A.esc(L('Add number', 'နံပါတ် ထည့်', 'Number guang'))}</button></div>` : ''}
         ${msg ? `<p class="err-box">${A.esc(msg)}</p>` : ''}`;
       root.querySelectorAll('.el-del').forEach((b) => { b.onclick = async () => { const r = await A.api('/voiceline/' + encodeURIComponent(b.dataset.p), { method: 'DELETE' }); const j = await r.json().catch(() => ({})); paint({ ...d, phones: j.phones || [] }); }; });
       const add = $('.el-add', root);
+      if (add) {
+        const pick = $('.el-c select', root), tel = $('.el-phone', root), see = $('.el-see', root), hint = see.textContent;
+        const show = () => {
+          const c = country(iso); pick.value = iso; $('.el-c span', root).textContent = `${phoneFlag(iso)} +${c.code}`; tel.placeholder = c.example;
+          const n = toE164(tel.value, iso); see.textContent = n ? '✓ ' + pretty(n, iso) : hint; see.classList.toggle('ok', !!n);
+        };
+        pick.onchange = () => { iso = pick.value; show(); tel.focus(); };
+        // A number that brings its own calling code chooses the country.
+        tel.oninput = () => { if (/^\s*(\+|00)\s*\d/.test(tel.value)) { const c = countryOf(tel.value, iso); if (c) iso = c.iso; } show(); };
+        show();
+      }
       if (add) add.onclick = async () => {
+        const full = toE164($('.el-phone', root).value, iso);
+        if (!full) { A.toast(L('This is not a whole number of this country. Check the country and the number.', 'ဒီနိုင်ငံရဲ့ ဖုန်းနံပါတ် အပြည့် မဟုတ်သေးပါ။ နိုင်ငံနဲ့ နံပါတ်ကို ပြန်စစ်ပါ။')); $('.el-phone', root).focus(); return; }
         add.disabled = true;
-        const r = await A.api('/voiceline', json({ phone: $('.el-phone', root).value, label: $('.el-label', root).value }));
+        const r = await A.api('/voiceline', json({ phone: full, label: $('.el-label', root).value }));
         const j = await r.json().catch(() => ({}));
         if (r.ok) { A.toast(L('Added. They can call now.', 'ထည့်ပြီး။ အခု ခေါ်လို့ရပြီ။', 'Guang zo.')); paint({ ...d, phones: j.phones || [] }); } else paint(d, j.message || 'Failed');
       };

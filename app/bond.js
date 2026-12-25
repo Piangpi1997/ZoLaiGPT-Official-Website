@@ -5,8 +5,8 @@
 //    A broken streak just starts again — no guilt.
 //  • Words: approved words from the Zomi Living Dictionary (/api/dict), scheduled with FSRS-4.5 (90% recall).
 //    At most 5 new words a day; a session is at most 15 cards.
-import { icon3 } from './icons3.js?v=134';
-import { levelGift } from './wear.js?v=134';
+import { icon3 } from './icons3.js?v=135';
+import { levelGift } from './wear.js?v=135';
 
 const get = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } };
 const put = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
@@ -152,7 +152,7 @@ export function openBond(pet) {
   const b = bond(), s = streakNow(), lv = levelOf(b.xp), lo = xpFor(lv), hi = xpFor(lv + 1);
   const w = document.createElement('div'); w.className = 'bond';
   const due = dueCount();
-  w.innerHTML = `<div class="bond-head"><img src="/app/pets/real/${esc(pet.id)}-face.webp?v=134" alt=""><div><b>${esc(pet.name)}</b><div class="muted">${esc(L(`Level ${lv} · ${titleOf(lv)}`, `Level ${lv} · ${titleOf(lv)}`))}</div></div></div>
+  w.innerHTML = `<div class="bond-head"><img src="/app/pets/real/${esc(pet.id)}-face.webp?v=135" alt=""><div><b>${esc(pet.name)}</b><div class="muted">${esc(L(`Level ${lv} · ${titleOf(lv)}`, `Level ${lv} · ${titleOf(lv)}`))}</div></div></div>
     ${lv < 10 ? bar((b.xp - lo) / (hi - lo)) + `<div class="muted bond-s">${esc(L(`${hi - b.xp} XP to level ${lv + 1}`, `Level ${lv + 1} အထိ XP ${hi - b.xp} လိုသေး`))}</div>` : ''}
     <div class="bond-row"><div class="bond-box"><div class="bond-n">${icon3('🔥')} ${s.n}</div><div class="muted">${esc(L('days in a row', 'ရက် ဆက်တိုက်'))}</div></div>
       <div class="bond-box"><div class="bond-n">${icon3('❄')} ${s.freeze || 0}</div><div class="muted">${esc(L('freezes', 'Freeze'))}</div></div>

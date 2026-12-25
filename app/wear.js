@@ -1,8 +1,8 @@
 // What the pet wears (roadmap P2.6): 18 things of our own design, some of them after Zomi cloth and dress. They are never
 // sold: every level brings one, and so do days in a row with the Bible. What is earned stays. Kept on this device; the
 // same table and rules as Android's feature/avatar/PetWear.kt (tools/ci/pet-wear.test.js there compares the two).
-import { bond, levelOf, xpFor } from './bond.js?v=134';
-import { tint } from './tints.js?v=134';
+import { bond, levelOf, xpFor } from './bond.js?v=135';
+import { tint } from './tints.js?v=135';
 
 const get = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
 const put = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* private mode */ } };
@@ -74,7 +74,7 @@ function change(pet, t) {
 
 /** The small picture of a thing; a few have the colours of the pet that wears them. */
 const OWN = ['bow', 'bowtie', 'beanie', 'phones'];
-const picture = (id, own) => { const c = tint(), pet = c.pet ? (id === 'flower' ? 'koko' : c.suit) : own; return `/app/pets/wear/${id}${(pet !== 'koko' && OWN.includes(id)) || (id === 'flower' && pet === 'puffy') ? `-${pet}` : ''}.webp?v=134`; };
+const picture = (id, own) => { const c = tint(), pet = c.pet ? (id === 'flower' ? 'koko' : c.suit) : own; return `/app/pets/wear/${id}${(pet !== 'koko' && OWN.includes(id)) || (id === 'flower' && pet === 'puffy') ? `-${pet}` : ''}.webp?v=135`; };
 
 /** For the message at a new level: " 🎁 Glasses". */
 export const levelGift = (level) => { const t = THINGS.find((x) => x.by === 'level' && x.n === level); return t ? ` 🎁 ${wearName(t)}` : ''; };

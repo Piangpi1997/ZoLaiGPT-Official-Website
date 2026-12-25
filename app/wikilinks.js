@@ -41,6 +41,34 @@ export function wholeEnd(text) {
   return body.trim() ? text.slice(0, at) + lead + body : text.slice(0, at).trimEnd();
 }
 
+const TABLE_ROW = /^[\s>]*\|/;
+/** Where a formula begins that has no end yet, or -1. Prices ("$5 and") are no formulas. */
+function openFormula(text) {
+  const hide = (m) => 'x'.repeat(m.length);
+  const t = text.replace(/```[\s\S]*?```|`[^`\n]*`/g, hide).replace(/\$\$[\s\S]+?\$\$|\\\[[\s\S]+?\\\]|\\\([\s\S]+?\\\)/g, hide);
+  const long = t.search(/\$\$|\\\[|\\\(/); if (long >= 0) return long;
+  const at = t.lastIndexOf('\n') + 1, line = t.slice(at).replace(/\$(?=\S)[^$\n]+?\S?\$(?![A-Za-z0-9_$])/g, hide), one = line.lastIndexOf('$');
+  if (one < 0 || /[\\$A-Za-z0-9_]/.test(line[one - 1] ?? ' ')) return -1;
+  const rest = line.slice(one + 1);
+  return /^[\s0-9]/.test(rest) || !/[\\^_=]/.test(rest) && /[^\s\\]{3,}\s+\S/.test(rest) ? -1 : at + one;
+}
+/**
+ * An answer while it is being written, as it is shown: a table, a formula, a list sign or a link that has only begun waits until it can
+ * be drawn, and open marks are closed. So no **, $ or | flashes by. The app does the same (CutAnswer.kt).
+ */
+export function whileWriting(text) {
+  if ((text.match(/^ {0,3}(?:```|~~~)/gm) || []).length % 2) return text.replace(/\n {0,3}(?:`{1,2}|~{1,2})$/, '');
+  let t = text.replace(HALF_TERM, '$1').replace(/\\$/, '').replace(/<\/?[A-Za-z]{0,10}$/, '');
+  const formula = openFormula(t); if (formula >= 0) t = t.slice(0, formula);
+  const at = t.lastIndexOf('\n') + 1, last = t.slice(at);
+  if (TABLE_ROW.test(last) || !last && TABLE_ROW.test(t.slice(t.lastIndexOf('\n', at - 2) + 1))) {
+    const rows = t.split('\n'); let first = rows.length - 1; while (first > 0 && TABLE_ROW.test(rows[first - 1])) first--;
+    const whole = rows.length - 1 - first;   // rows that have their end
+    t = rows.slice(0, whole < 2 ? first : -1).join('\n');
+  } else if (/^\s*(?:\d{1,3}|-+|=+|[*_]+)\s*$/.test(last)) t = t.slice(0, at).trimEnd();
+  return wholeEnd(t);
+}
+
 /** Puts 〔1,2〕 marks after each cited sentence; the numbers are the answer's sources (1-based). */
 export function markCites(text, cites, sources) {
   if (!cites?.length || !sources?.length) return text;

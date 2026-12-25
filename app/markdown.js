@@ -1,6 +1,6 @@
 // The Markdown of answers → safe HTML. The Android app reads answers by the same standard and with the same small repairs
 // (feature/chat/MarkdownParser.kt); its test compares the two with examples (tools/markdown/web.mjs in the app's repository).
-import { protectMath, restoreMath } from './math.js?v=134';
+import { protectMath, restoreMath } from './math.js?v=135';
 
 const CODE = /```[\s\S]*?(?:```|$)|`[^`\n]*`/g, LINK = /\]\([^)\n]*\)/g, RULE = /^[\s>]*\*(?:\s*\*){2,}\s*$/;
 /** A line that begins something new: no pair of stars reaches over it. */

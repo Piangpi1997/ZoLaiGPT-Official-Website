@@ -3,16 +3,16 @@
 // ("ခုန်ပြီး ကပြ", "jump 3 times", "laam in": pet-brain.js, on this device, no AI credits),
 // acts out what you ask the AI, listens while you type and celebrates when the answer is done.
 // Tap it to play; tap its name for the pet room (choose, dress, name, actions, bond, voice, hide).
-import { iconText } from './icons3.js?v=134';
-import { rowSheet, VOICES } from './more.js?v=134';
-import { bond, levelOf, xpFor, streakNow, openBond } from './bond.js?v=134';
-import { openCard } from './card.js?v=134';
-import { wearOf, wearRow, unseen } from './wear.js?v=134';
-import { tint, colourDots } from './tints.js?v=134';
+import { iconText } from './icons3.js?v=135';
+import { rowSheet, VOICES } from './more.js?v=135';
+import { bond, levelOf, xpFor, streakNow, openBond } from './bond.js?v=135';
+import { openCard } from './card.js?v=135';
+import { wearOf, wearRow, unseen } from './wear.js?v=135';
+import { tint, colourDots } from './tints.js?v=135';
 // The mood layer: the same file as Android's assets/pet/pet-mood.js (sets window.ZolaiPetMood).
-import './pet-mood.js?v=134';
+import './pet-mood.js?v=135';
 // What the words mean for the pet: the same file as Android's (sets window.ZolaiPetBrain).
-import './pet-brain.js?v=134';
+import './pet-brain.js?v=135';
 
 const KEY = 'zgapp-pet';
 const PETS = [['koko', '🧡', 'Koko'], ['zozo', '💜', 'Zozo'], ['mintu', '💚', 'Mintu'], ['sunny', '💛', 'Sunny'], ['rosy', '🩷', 'Rosy'], ['lavi', '🐰', 'Lavi'], ['bubu', '💙', 'Bubu'], ['pumpum', '❤️', 'Pumpum'], ['puffy', '🤍', 'Puffy']];
@@ -81,13 +81,13 @@ function glOk() { try { const c = document.createElement('canvas'); return !!(c.
 /** Loads the 3D engine once (also used by characters.js for Live). */
 export function petEngine() {
   if (window.ZolaiPet3) return Promise.resolve(window.ZolaiPet3);
-  if (!loading) loading = new Promise((ok, no) => { const s = document.createElement('script'); s.src = '/app/zolai-pet3.js?v=134'; s.onload = () => (window.ZolaiPet3 ? ok(window.ZolaiPet3) : no()); s.onerror = no; document.head.append(s); });
+  if (!loading) loading = new Promise((ok, no) => { const s = document.createElement('script'); s.src = '/app/zolai-pet3.js?v=135'; s.onload = () => (window.ZolaiPet3 ? ok(window.ZolaiPet3) : no()); s.onerror = no; document.head.append(s); });
   return loading;
 }
 // Pictures for phones without WebGL (and with less motion): the closest still for each action.
 const STILL = { bible: 'bible', read: 'read', code: 'code', write: 'write', draw: 'draw', think: 'think', search: 'think', complete: 'complete', sleep: 'sleep', yawn: 'sleep', love: 'love', pat: 'love', happy: 'happy', laugh: 'happy', sing: 'sing', talk: 'sing', jump: 'jump', proud: 'jump', run: 'jump', dance: 'dance', spin: 'dance', hello: 'dance', clap: 'dance', highfive: 'dance' };
 // In a colour that is chosen, tints.js recolours them on the page; Puffy's face has a second picture for that.
-export const petPicture = (id, act = 'idle') => `/app/pets/real/${petKind(id)}${act === 'face' && petKind(id) === 'puffy' && tint().pet ? '2' : ''}-${act === 'face' ? 'face' : STILL[act] || 'idle'}.webp?v=134`;
+export const petPicture = (id, act = 'idle') => `/app/pets/real/${petKind(id)}${act === 'face' && petKind(id) === 'puffy' && tint().pet ? '2' : ''}-${act === 'face' ? 'face' : STILL[act] || 'idle'}.webp?v=135`;
 
 /** The engine told us what the pet is doing now: the words and the bubble. */
 function onAct(a) {
