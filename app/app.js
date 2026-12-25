@@ -2,44 +2,44 @@
 // on iPhone, iPad and any phone. Same Firebase account and same AI server as the
 // app: requests go to /api/* on this site (functions/api), which passes them on
 // with the user's own Firebase ID token. The server checks sign-in, plan and credits.
-import { icon3 } from './icons3.js?v=135';
+import { icon3 } from './icons3.js?v=136';
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import {
   getAuth, onAuthStateChanged, signInWithEmailAndPassword, signInWithPopup,
   GoogleAuthProvider, signOut, sendEmailVerification, reload,
 } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
-import { initFeatures, openLive, openBible, openPdf, closeView, openView, readSSE, setNextTool } from './features.js?v=135';
-import { initScreens, openDiscover, openPlansScreen, prefetchNews } from './screens.js?v=135';
-import { toHtml as md } from './markdown.js?v=135';
-import { renderMath } from './math.js?v=135';
-import { clean, copyAnswer, spoken } from './clean.js?v=135';
-import { initCode, codeCards, draftBoxes } from './code.js?v=135';
-import { initOffline, openOffline, openVillage } from './offline.js?v=135';
-import { initLearn, teach, suggestBetter } from './learn.js?v=135';
-import { initLiveCards, addCard, cardsNode } from './livecards.js?v=135';
-import { initLens, openLens } from './lens.js?v=135';
-import { initWordCards } from './wordcards.js?v=135';
-import { initNotebook, openNotebook, pin as pinNote, PIN_IC } from './notebook.js?v=135';
-import { initMemory, openAskChats } from './memory.js?v=135';
-import { initScrubber } from './scrubber.js?v=135';
-import { initMore, openProfile, openGems, openAttach, popMenu, rowSheet, gemAvatar, IC } from './more.js?v=135';
-import { openImageViewer, pictureTo } from './imgedit.js?v=135';
-import { initTabs, renderTabbar, openMore, openCharacters, closeTabPages, currentCharacter, characterId, setOwner, meAvatar, meHandle, meAvatarOn, HUB, openHub } from './tabs.js?v=135';
-import { mountCharacter } from './characters.js?v=135';
-import { track } from './toolkit.js?v=135';
-import { initGlass } from './glass.js?v=135';
-import { initWear } from './wear.js?v=135';
-import { applyTint } from './tints.js?v=135';
-import { initPet, petAsk, petDone, petSpeak, petOrder, petChoice, petName, petPicture, FACE } from './pet.js?v=135';
-import { initBond, record as bondRecord } from './bond.js?v=135';
-import { initCard } from './card.js?v=135';
-import { tngButton } from './tng.js?v=135';
-import { initPlugins, openPlugins, enabledPlugins, afterConnect } from './plugins.js?v=135';
-import { initPlatform, openGemStore, openTeams, openTelegram, openComputer, openAdmin, openMcp, openStudy, activeTeam, isAdmin, shareGem } from './platform.js?v=135';
-import { stripTerms, takeTerms, wholeEnd, whileWriting, markCites, decorate } from './wikilinks.js?v=135';
-import { initFollow } from './follow.js?v=135';
-import { initLibrary, openLibrary, openProjects, openTeach, keepImage, moveToProject } from './library.js?v=135';
-import { initAgent, learnOn, addMemories, memoryChanged, memorySwitches, syncChanged, chatDeleted, pullAll, runResearch, researchCard, runDueTasks, openTasks, runAgentTask, agentCard, draftCards, followJob, AGENT_TEMPLATES, knowledgeOn, openKnowledge } from './agent.js?v=135';
+import { initFeatures, openLive, openBible, openPdf, closeView, openView, readSSE, setNextTool } from './features.js?v=136';
+import { initScreens, openDiscover, openPlansScreen, prefetchNews } from './screens.js?v=136';
+import { toHtml as md } from './markdown.js?v=136';
+import { renderMath } from './math.js?v=136';
+import { clean, copyAnswer, spoken } from './clean.js?v=136';
+import { initCode, codeCards, draftBoxes } from './code.js?v=136';
+import { initOffline, openOffline, openVillage } from './offline.js?v=136';
+import { initLearn, teach, suggestBetter } from './learn.js?v=136';
+import { initLiveCards, addCard, cardsNode } from './livecards.js?v=136';
+import { initLens, openLens } from './lens.js?v=136';
+import { initWordCards } from './wordcards.js?v=136';
+import { initNotebook, openNotebook, pin as pinNote, PIN_IC } from './notebook.js?v=136';
+import { initMemory, openAskChats } from './memory.js?v=136';
+import { initScrubber } from './scrubber.js?v=136';
+import { initMore, openProfile, openGems, openAttach, popMenu, rowSheet, gemAvatar, IC } from './more.js?v=136';
+import { openImageViewer, pictureTo } from './imgedit.js?v=136';
+import { initTabs, renderTabbar, openMore, openCharacters, closeTabPages, currentCharacter, characterId, setOwner, meAvatar, meHandle, meAvatarOn, HUB, openHub } from './tabs.js?v=136';
+import { mountCharacter } from './characters.js?v=136';
+import { track } from './toolkit.js?v=136';
+import { initGlass } from './glass.js?v=136';
+import { initWear } from './wear.js?v=136';
+import { applyTint } from './tints.js?v=136';
+import { initPet, petAsk, petDone, petSpeak, petOrder, petChoice, petName, petPicture, FACE } from './pet.js?v=136';
+import { initBond, record as bondRecord } from './bond.js?v=136';
+import { initCard } from './card.js?v=136';
+import { tngButton } from './tng.js?v=136';
+import { initPlugins, openPlugins, enabledPlugins, afterConnect } from './plugins.js?v=136';
+import { initPlatform, openGemStore, openTeams, openTelegram, openComputer, openAdmin, openMcp, openStudy, activeTeam, isAdmin, shareGem } from './platform.js?v=136';
+import { stripTerms, takeTerms, wholeEnd, whileWriting, markCites, decorate } from './wikilinks.js?v=136';
+import { initFollow } from './follow.js?v=136';
+import { initLibrary, openLibrary, openProjects, openTeach, keepImage, moveToProject } from './library.js?v=136';
+import { initAgent, learnOn, addMemories, memoryChanged, memorySwitches, syncChanged, chatDeleted, pullAll, runResearch, researchCard, runDueTasks, openTasks, runAgentTask, agentCard, draftCards, followJob, AGENT_TEMPLATES, knowledgeOn, openKnowledge } from './agent.js?v=136';
 
 // Large pages that nobody sees at the start are loaded after it (or at once, when they are asked for), so the chat opens sooner.
 const later = (file, setUp) => {
@@ -47,7 +47,7 @@ const later = (file, setUp) => {
   const page = (name) => (...a) => load().catch((e) => { console.error(e); toast(L3('No internet. Try again when you are online.', 'Internet မရှိပါ။ ပြန်ရရင် ထပ်စမ်းပါ။', 'Internet om lo hi. Sin kik in.')); }).then((x) => x?.[name](...a));
   page.load = load; return page;
 };
-const studio = later('./studio.js?v=135', (m) => m.initStudio(studioTools)), coding = later('./coding.js?v=135'), usagePage = later('./usage.js?v=135', (m) => m.initUsage(usageTools));
+const studio = later('./studio.js?v=136', (m) => m.initStudio(studioTools)), coding = later('./coding.js?v=136'), usagePage = later('./usage.js?v=136', (m) => m.initUsage(usageTools));
 const [openInterpreter, openPodcast, openCanvas, openVideo, openMusic, openRumorCheck, openDocHelper, openFactCheck, openFamilyTree, openBibleClass, openDictionary, openAnalyze, openSermon, openElderLine] = ['Interpreter', 'Podcast', 'Canvas', 'Video', 'Music', 'RumorCheck', 'DocHelper', 'FactCheck', 'FamilyTree', 'BibleClass', 'Dictionary', 'Analyze', 'Sermon', 'ElderLine'].map((n) => studio('open' + n));
 const openCodingClass = coding('openCodingClass'), openUsage = usagePage('openUsage');
 
@@ -633,6 +633,20 @@ function openChat(id, gem) {
   document.querySelectorAll('.chat-item').forEach((r) => r.classList.toggle('active', r.dataset.chat === current.id));
 }
 const L3 = (en, my, zom) => ({ en, my, zom })[lang] || en;
+/** Why there is no answer: the server's own words (gemini.ts, credits.ts), in Burmese. */
+const REASONS = {
+  "Zolai GPT's AI is resting for a short time. This is not about your own credits. Please try again later.": "Zolai GPT ရဲ့ AI ခဏ နားနေပါတယ်။ သင့် credits ကြောင့် မဟုတ်ပါ။ နောက်မှ ပြန်စမ်းကြည့်ပါ။",
+  "Zolai GPT's AI credits have run out. The app owner has been told; please try again later.": "Zolai GPT ရဲ့ AI ခဏ နားနေပါတယ်။ သင့် credits ကြောင့် မဟုတ်ပါ။ နောက်မှ ပြန်စမ်းကြည့်ပါ။",
+  "Zolai GPT's AI service is not set up correctly. Please try again later.": "Zolai GPT ရဲ့ AI ကို ခဏ ဆက်သွယ်လို့ မရသေးပါ။ နောက်မှ ပြန်စမ်းကြည့်ပါ။",
+  "Zolai GPT is very busy right now. Please try again in a minute.": "Zolai GPT အခု အရမ်း အလုပ်များနေပါတယ်။ တစ်မိနစ်လောက်နေမှ ပြန်စမ်းကြည့်ပါ။",
+  "Zolai GPT could not handle that request. Try rephrasing it or removing an attachment.": "ဒီမေးခွန်းကို ဖြေလို့ မရသေးပါ။ တစ်မျိုး ပြန်ရေးကြည့်ပါ၊ ဒါမှမဟုတ် တွဲထားတဲ့ ဖိုင်ကို ဖယ်ကြည့်ပါ။",
+  "Zolai GPT could not answer right now. Please try again.": "Zolai GPT အခု ဖြေလို့ မရသေးပါ။ ထပ်စမ်းကြည့်ပါ။",
+  "Zolai GPT could not answer right now.": "Zolai GPT အခု ဖြေလို့ မရသေးပါ။",
+  "Credits are temporarily unavailable. Please try again later.": "Credits စနစ် ခဏ မရသေးပါ။ နောက်မှ ပြန်စမ်းကြည့်ပါ။",
+  "The daily AI request limit has been reached. Please try again tomorrow.": "ဒီနေ့အတွက် AI မေးခွန်း အရေအတွက် ပြည့်သွားပါပြီ။ မနက်ဖြန် ပြန်စမ်းကြည့်ပါ။",
+  "Free answers are paused for today because many people used them. They start again tomorrow, or choose a plan in Plans to keep going now.": "ဒီနေ့ လူအများကြီး သုံးထားလို့ အခမဲ့ အဖြေတွေကို ခဏ ရပ်ထားပါတယ်။ မနက်ဖြန် ပြန်ရပါမယ်။ အခုပဲ ဆက်သုံးချင်ရင် Plans မှာ plan တစ်ခု ရွေးပါ။",
+};
+const reason = (m) => (lang === 'my' && REASONS[String(m || '').trim()]) || m;
 /** What the Wikipedia-style links and [1] citations need from the app. */
 const WIKI = { L: (...a) => L3(...a), esc: (s) => esc(s), openSheet: (...a) => openSheet(...a), closeSheet: () => closeSheet(), send: (q) => send(q), lang: () => lang };
 // Share a chat: a read-only link anyone can open (a copy taken now), or the text itself.
@@ -1431,7 +1445,7 @@ $('#micBtn').onclick = async () => {
       $('#micBtn').classList.remove('rec'); hint(t('Ask Zolai GPT'));
       const rate = ctx.sampleRate; ctx.close().catch(() => {});
       if (!heard) return;
-      const { encodeWav } = await import('./features.js?v=135');
+      const { encodeWav } = await import('./features.js?v=136');
       const form = new FormData();
       form.append('file', new Blob([encodeWav(chunks, rate, 16000)], { type: 'audio/wav' }), 'speech.wav');
       form.append('language', { zom: 'ctd' }[lang] || (AI_LANG[lang] ? lang : 'en'));
@@ -1690,8 +1704,9 @@ async function ask(research = false, agentRun = false, fresh = false, once = nul
   // The server says whether an answer that is cut off can be gone on with, and (keep) how much of a half one stays: only then new words are written.
   let canGoOn = false, joined = !half, ended = false, note = '', plans = false; const spent = half?.ms || 0, from = Date.now();
   /** It went wrong. What can be gone on with stays as it is, with its sign; otherwise the reason stands under it. After "done" only extras were still on their way. */
-  const failed = (why) => {
+  const failed = (words) => {
     if (ended) return; ended = true;
+    const why = reason(words);
     if (!joined || canGoOn && bot.text.trim()) { if (joined) bot.cut = 'stopped'; if (half) note = why; } else { delete bot.cut; bot.error = why; }
   };
   try {

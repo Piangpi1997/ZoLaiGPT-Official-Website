@@ -1,10 +1,10 @@
 // Zolai GPT web app service worker. The page itself comes from the network
 // first, so a new version shows at once; on a line that does not answer within
 // 2.5 seconds, or without internet, the saved copy is used. Scripts and styles
-// have their version in the address (?v=135), so a saved one is always the right
+// have their version in the address (?v=136), so a saved one is always the right
 // one and is never asked for again. Fonts and pictures are served from the cache.
 // Answers (/api/*) and sign-in always go to the network.
-const VERSION = 'zgapp-v135';
+const VERSION = 'zgapp-v136';
 const SIGN_IN = 'https://www.gstatic.com/firebasejs/';
 const SHELL = ['/app/', '/app/icons/icon-192.png', '/app/icons/apple-touch-icon.png', '/app/fonts/google-sans-flex.woff2', '/app/fonts/instrument-serif.woff2'];
 // The dictionary has its own place: it stays when a new version of the app comes, and only a file that changed is loaded again (its address has

@@ -1,9 +1,9 @@
 // Zolai GPT web app — Studio: Live Interpreter, Audio Overview (podcast), Canvas, Video.
-import { icon3, iconText } from './icons3.js?v=135';
-import { countries, country, toE164, countryOf, flag as phoneFlag, pretty, here, FIRST, nameOf } from './phones.js?v=135';
-import { openView, closeView, readSSE, encodeWav } from './features.js?v=135';
-import { loadWords, loadMore, search } from './words.js?v=135';
-import { wordCard, partsCard, wrongCard, cardTap } from './wordcards.js?v=135';
+import { icon3, iconText } from './icons3.js?v=136';
+import { countries, country, toE164, countryOf, flag as phoneFlag, pretty, here, FIRST, nameOf } from './phones.js?v=136';
+import { openView, closeView, readSSE, encodeWav } from './features.js?v=136';
+import { loadWords, loadMore, search } from './words.js?v=136';
+import { wordCard, partsCard, wrongCard, cardTap } from './wordcards.js?v=136';
 
 let A; // helpers from app.js: api, lang(), aiLang(), toast, esc, md, openPlans, voice()
 export function initStudio(helpers) { A = helpers; }
