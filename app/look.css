@@ -82,18 +82,36 @@ body:not(.has-pet) .empty{margin-block:auto}
 .tabbar button.on{background:var(--soft);color:var(--onsoft)}
 
 /* home shortcuts: four doors, Live, and the verse of the day */
-.hw{grid-template-columns:minmax(0,1fr);gap:12px;max-width:none;margin-top:8px}
-.hw-hub{padding:0;border:0;border-radius:0;background:none;color:var(--text);overflow:visible;gap:12px;box-shadow:none}
-.hw-top{flex-direction:row;flex-wrap:wrap;align-items:baseline;gap:0 10px}.hw-top b{display:none}.hw-top small{color:var(--muted);font-size:14.5px}
-.hw-hub{display:grid;grid-template-columns:1fr auto;align-items:center}.hw-acts{grid-column:1/-1}
-.hw-meta span{background:var(--high);color:var(--text);font-size:13px;font-weight:600;padding:3px 12px}
-.hw-acts{gap:8px}.hw-acts button{color:var(--text);background:var(--high);border:0;border-radius:22px;padding:12px 4px 10px;gap:6px;font-size:13.5px;font-weight:550;line-height:1.45;transition:transform .15s}
-.hw-acts button:hover{background:var(--soft);transform:none}.hw-acts button:active{transform:scale(.96)}
-.hw-acts i{display:grid;place-items:center;width:44px;height:44px;border-radius:16px;color:#fff;background:var(--c)}.hw-acts i svg{width:24px;height:24px}
-.hw-acts [data-go=live]{--c:var(--accent)}.hw-acts [data-go=bible]{--c:var(--w-gold)}.hw-acts [data-go=news]{--c:var(--w-blue)}.hw-acts [data-go=tasks]{--c:var(--w-green)}
-:root[data-theme=dark] .hw-acts i{color:#17121f}@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .hw-acts i{color:#17121f}}
-.hw-orb{display:none}
-.votd,.hw .votd{background:var(--high);color:var(--text);border:0;border-radius:24px;box-shadow:none;padding:16px 18px 16px 32px;max-width:none}
+/* The widgets in Tools: a card of coloured light (orange, coral and blue, or the colour you chose) with buttons of liquid glass on it. */
+:root{--a1:#ff9f5a;--a2:#ff7a6b;--a3:#4d5dff}:root[data-tint]{--a1:color-mix(in srgb,var(--fur) 78%,#fff);--a2:color-mix(in srgb,var(--fur) 80%,var(--tl));--a3:color-mix(in srgb,var(--tl) 88%,#000)}
+.hw{grid-template-columns:minmax(0,1fr);gap:12px;max-width:none;margin-top:10px}.tools-hw[hidden]{display:none}@media (min-width:900px){.hw:has(.votd){grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.hw .votd{grid-column:auto!important}}
+.hw-hub{position:relative;isolation:isolate;overflow:hidden;display:grid;gap:13px;padding:14px 11px 11px;border-radius:32px;color:#fff;background:var(--a2);box-shadow:0 10px 26px -12px color-mix(in srgb,var(--a3) 60%,transparent)}
+.hw-hub::after{content:"";position:absolute;inset:0;z-index:3;border-radius:inherit;pointer-events:none;box-shadow:inset 0 0 0 2.5px rgba(255,255,255,.82),inset 0 0 10px 2px rgba(255,255,255,.35)}
+.hw-sky{position:absolute;inset:0;z-index:-1;background:linear-gradient(168deg,var(--a1) 6%,var(--a2) 44%,var(--a3) 74%)}
+.hw-sky i{position:absolute;--c:#fff;background:radial-gradient(closest-side,var(--c) 0%,color-mix(in srgb,var(--c) 82%,transparent) 42%,transparent 100%);animation:hw-drift 14s ease-in-out 2 alternate}
+.hw-sky i:nth-child(1){right:-30%;top:-76%;width:98%;height:130%}
+.hw-sky i:nth-child(2){left:-28%;bottom:-62%;width:106%;height:124%;--c:var(--a3);animation-duration:18s;animation-delay:-6s}
+.hw-sky i:nth-child(3){right:-22%;bottom:-18%;width:80%;height:74%;--c:color-mix(in srgb,var(--a2) 78%,#fff);opacity:.75;animation-duration:11s;animation-delay:-3s}
+@keyframes hw-drift{from{transform:translate(0,0) scale(1)}to{transform:translate(7%,-7%) scale(1.12)}}
+.hw-top{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;padding:0 8px;text-shadow:0 1px 9px color-mix(in srgb,var(--a3) 45%,transparent)}
+.hw-clock{display:block;font-size:42px;font-weight:700;line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}.hw-clock small{margin-left:5px;font-size:20px;font-weight:650;letter-spacing:0}
+.hw-date{display:block;margin-top:3px;font-size:15px;font-weight:600;line-height:1.5}
+.hw-meta{display:flex;flex-direction:column;align-items:flex-end;gap:6px;text-shadow:none}.hw-meta:empty{display:none}
+.hw-meta span{padding:4px 12px;border-radius:99px;background:rgba(255,255,255,.86);color:#17141f;font-size:13px;font-weight:650;line-height:1.5}
+.hw-acts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.hw-acts button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:80px;padding:10px 3px 7px;border-radius:24px;color:#fff;font-size:13.5px;font-weight:650;line-height:1.5;background:linear-gradient(160deg,rgba(255,255,255,.30),rgba(255,255,255,.10) 46%,rgba(255,255,255,.18));-webkit-backdrop-filter:blur(7px) saturate(1.5) brightness(1.04);backdrop-filter:blur(7px) saturate(1.5) brightness(1.04);text-shadow:0 1px 5px color-mix(in srgb,var(--a3) 70%,transparent);transition:transform .35s cubic-bezier(.3,1.6,.5,1),background-color .2s}
+.hw-hub.lens .hw-acts button{backdrop-filter:url(#hw-lens) saturate(1.45) brightness(1.04)}
+/* The thick rim: bright where the light comes from and at the far corner, dark in between. */
+.hw-acts button::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.6px;pointer-events:none;background:linear-gradient(135deg,rgba(255,255,255,.98),rgba(255,255,255,.22) 34%,rgba(255,255,255,.12) 62%,rgba(255,255,255,.85));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+.hw-acts button::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;box-shadow:inset 0 9px 14px -9px rgba(255,255,255,.75),inset 0 -9px 14px -10px rgba(255,255,255,.55),0 6px 14px -7px rgba(10,8,40,.45)}
+.hw-acts button:hover{background-color:rgba(255,255,255,.12)}.hw-acts button:active{transform:scale(.93)}
+.hw-acts i{display:grid;place-items:center}.hw-acts i svg{width:28px;height:28px;filter:drop-shadow(0 1px 4px color-mix(in srgb,var(--a3) 60%,transparent))}
+.hw-acts span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hw-lens{position:absolute;width:0;height:0;overflow:hidden}
+html[lang=ctd] .hw-acts button{font-size:11.5px}
+@media (max-width:340px){.hw-clock{font-size:38px}.hw-acts button{font-size:12px}}
+@media (prefers-reduced-transparency:reduce){.hw-acts button{background:color-mix(in srgb,var(--a3) 80%,#000);-webkit-backdrop-filter:none;backdrop-filter:none}}
+.votd,.hw .votd{background:linear-gradient(180deg,color-mix(in srgb,var(--high) 60%,var(--surface)),var(--high));color:var(--text);border:0;border-radius:28px;box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--surface) 75%,transparent),0 6px 18px -12px rgba(20,16,50,.35);padding:16px 18px 16px 32px;max-width:none}
 .votd::before{content:"";position:absolute;left:14px;top:16px;bottom:16px;width:6px;border-radius:3px;background:linear-gradient(var(--weave))}
 .votd small{color:var(--muted);font-size:13.5px;letter-spacing:0;text-transform:none;font-weight:600}.votd span{color:var(--text);font-family:GSF,MM,serif;font-size:17px;line-height:1.7}.votd em{color:var(--muted);font-size:14px}.votd:hover{transform:none;box-shadow:none}
 
@@ -335,7 +353,7 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
 @media (max-height:520px) and (max-width:1099px){body:not(.room-open) #stage{--st:104px}body:not(.room-open) .pet-box{top:2px;bottom:4px}.pet-say,body:not(.room-open) .pet-tag{display:none}
   body.in-chat:not(.room-open) #stage{height:calc(92px + var(--safe-t))}body.in-chat:not(.room-open) .pet-box{width:76px;height:76px}.has-pet.in-chat .main>.scroll{padding-top:calc(88px + var(--safe-t))}}
 @media (max-width:359px){.model-btn{font-size:16.5px;gap:4px;padding-inline:2px}.model-btn b{font-size:13px}.model-btn svg{flex:none;width:18px}}
-@media (min-width:760px){.empty h2,.empty h2.serif{font-size:32px}.suggest{flex-wrap:wrap;overflow:visible;margin-inline:0;padding-inline:0}.hw-acts button{flex-direction:row;padding:10px 14px 10px 10px;gap:12px;font-size:15px}}
+@media (min-width:760px){.empty h2,.empty h2.serif{font-size:32px}.suggest{flex-wrap:wrap;overflow:visible;margin-inline:0;padding-inline:0}.hw-acts button{font-size:15px}}
 @media (min-width:1100px) and (hover:hover){
   .has-pet #main{display:grid;grid-template-columns:minmax(0,1fr) min(40%,560px);grid-template-rows:auto minmax(0,1fr) auto}
   .has-pet.in-chat #main{grid-template-columns:minmax(0,1fr) 300px}

@@ -3,15 +3,16 @@
 // ("ခုန်ပြီး ကပြ", "jump 3 times", "laam in": pet-brain.js, on this device, no AI credits),
 // acts out what you ask the AI, listens while you type and celebrates when the answer is done.
 // Tap it to play; tap its name for the pet room (choose, dress, name, actions, bond, voice, hide).
-import { iconText } from './icons3.js?v=133';
-import { rowSheet, VOICES } from './more.js?v=133';
-import { bond, levelOf, xpFor, streakNow, openBond } from './bond.js?v=133';
-import { openCard } from './card.js?v=133';
-import { wearOf, wearRow, unseen } from './wear.js?v=133';
+import { iconText } from './icons3.js?v=134';
+import { rowSheet, VOICES } from './more.js?v=134';
+import { bond, levelOf, xpFor, streakNow, openBond } from './bond.js?v=134';
+import { openCard } from './card.js?v=134';
+import { wearOf, wearRow, unseen } from './wear.js?v=134';
+import { tint, colourDots } from './tints.js?v=134';
 // The mood layer: the same file as Android's assets/pet/pet-mood.js (sets window.ZolaiPetMood).
-import './pet-mood.js?v=133';
+import './pet-mood.js?v=134';
 // What the words mean for the pet: the same file as Android's (sets window.ZolaiPetBrain).
-import './pet-brain.js?v=133';
+import './pet-brain.js?v=134';
 
 const KEY = 'zgapp-pet';
 const PETS = [['koko', '🧡', 'Koko'], ['zozo', '💜', 'Zozo'], ['mintu', '💚', 'Mintu'], ['sunny', '💛', 'Sunny'], ['rosy', '🩷', 'Rosy'], ['lavi', '🐰', 'Lavi'], ['bubu', '💙', 'Bubu'], ['pumpum', '❤️', 'Pumpum'], ['puffy', '🤍', 'Puffy']];
@@ -80,12 +81,13 @@ function glOk() { try { const c = document.createElement('canvas'); return !!(c.
 /** Loads the 3D engine once (also used by characters.js for Live). */
 export function petEngine() {
   if (window.ZolaiPet3) return Promise.resolve(window.ZolaiPet3);
-  if (!loading) loading = new Promise((ok, no) => { const s = document.createElement('script'); s.src = '/app/zolai-pet3.js?v=133'; s.onload = () => (window.ZolaiPet3 ? ok(window.ZolaiPet3) : no()); s.onerror = no; document.head.append(s); });
+  if (!loading) loading = new Promise((ok, no) => { const s = document.createElement('script'); s.src = '/app/zolai-pet3.js?v=134'; s.onload = () => (window.ZolaiPet3 ? ok(window.ZolaiPet3) : no()); s.onerror = no; document.head.append(s); });
   return loading;
 }
 // Pictures for phones without WebGL (and with less motion): the closest still for each action.
 const STILL = { bible: 'bible', read: 'read', code: 'code', write: 'write', draw: 'draw', think: 'think', search: 'think', complete: 'complete', sleep: 'sleep', yawn: 'sleep', love: 'love', pat: 'love', happy: 'happy', laugh: 'happy', sing: 'sing', talk: 'sing', jump: 'jump', proud: 'jump', run: 'jump', dance: 'dance', spin: 'dance', hello: 'dance', clap: 'dance', highfive: 'dance' };
-export const petPicture = (id, act = 'idle') => `/app/pets/real/${petKind(id)}-${act === 'face' ? 'face' : STILL[act] || 'idle'}.webp?v=133`;
+// In a colour that is chosen, tints.js recolours them on the page; Puffy's face has a second picture for that.
+export const petPicture = (id, act = 'idle') => `/app/pets/real/${petKind(id)}${act === 'face' && petKind(id) === 'puffy' && tint().pet ? '2' : ''}-${act === 'face' ? 'face' : STILL[act] || 'idle'}.webp?v=134`;
 
 /** The engine told us what the pet is doing now: the words and the bubble. */
 function onAct(a) {
@@ -218,15 +220,22 @@ export function openPetRoom() {
   const w = document.createElement('div'); w.className = 'room'; const cur = get();
   const row = wearRow(petLast(), { show: (x) => P().setWear(x), act: (a) => order([{ act: a }]) });
   const pick = (id) => { set(id); dispatchEvent(new Event('zg-pet')); row.pet(id); w.querySelectorAll('.room-who button').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.k === id))); w.querySelector('.room-name b').textContent = petName(id); };
+  const kind = (id) => (tint().pet ? L3(...tint().names) : L3(KIND[id][0], KIND[id][1], KIND[id][0]));
+  const dots = colourDots(L3, petLast(), H.isUltra?.());
   w.innerHTML = `<div class="room-top"><h3>${esc(L3('Your pet', 'သင့် Pet', 'Na pet'))}</h3><button type="button" class="icon-btn" data-m="close" aria-label="${esc(L3('Close', 'ပိတ်', 'Close'))}">${svg('<path d="M6 6l12 12M18 6L6 18"/>')}</button></div>
-    <div class="room-who" role="radiogroup">${PETS.map(([id, , n]) => `<button type="button" role="radio" aria-checked="${id === cur}" data-k="${id}"><img src="${petPicture(id, 'face')}" alt="" width="84" height="84"><b>${n}</b><small>${esc(L3(KIND[id][0], KIND[id][1], KIND[id][0]))}</small></button>`).join('')}</div>
+    <div class="room-who" role="radiogroup">${PETS.map(([id, , n]) => `<button type="button" role="radio" aria-checked="${id === cur}" data-k="${id}"><img src="${petPicture(id, 'face')}" alt="" width="84" height="84"><b>${n}</b><small>${esc(kind(id))}</small></button>`).join('')}</div>
     <button type="button" class="room-name">${ICON.name}<span><small>${esc(L3('Name', 'နာမည်', 'Min'))}</small><b>${esc(petName(cur))}</b></span></button>
     <p class="room-tip">${esc(L3('Tell it what to do in the message box too, like "jump 3 times then sleep".', 'စာရေးတဲ့ box မှာလည်း ခိုင်းလို့ရတယ်။ ဥပမာ "၃ ခါ ခုန်ပြီး အိပ်"', '"laam in", "diang in", "la sa in"'))}</p>
     ${ROOM.map(([t, l]) => `<h4>${esc(L3(...t))}</h4><div class="room-acts">${l.map(([a, en, my, zom]) => `<button type="button" data-a="${a}">${esc(L3(en, my, zom || en))}</button>`).join('')}</div>`).join('')}
     <div class="room-more"><button type="button" class="set-row" data-m="card">${ICON.card}<span>${esc(L3('Share card', 'Pet ပုံကတ် မျှဝေမယ်', 'Share card'))}</span></button><button type="button" class="set-row" data-m="bond">${ICON.heart}<span>${esc(L3('Bond & streak', 'ရင်းနှီးမှု နဲ့ Streak', 'Bond & streak'))}</span></button><button type="button" class="set-row" data-m="voice">${ICON.voice}<span>${esc(L3('Change voice', 'အသံ ပြောင်း', 'Aw khel'))}</span></button><button type="button" class="set-row" data-m="hide">${ICON.hide}<span>${esc(cur === 'off' ? L3('Show pet', 'Pet ပြန်ပြ', 'Pet lak') : L3('Hide pet', 'Pet ဖျောက်ထား', 'Pet sel'))}</span></button></div>`;
   if (glOk()) w.querySelector('.room-who').after(row.box);
+  const colour = document.createElement('section'); colour.className = 'room-colour';
+  colour.innerHTML = `<h4>${esc(L3('Colour', 'အရောင်', 'Rong'))}</h4><p class="room-tip">${esc(L3('Your chats and the settings take the same colour.', 'Chat နဲ့ Settings လည်း ဒီအရောင်အတိုင်း လိုက်ပြောင်းပါမယ်။'))}</p>`;
+  colour.querySelector('h4').after(dots.box); w.querySelector('.room-who').after(colour);
+  const recolour = () => { row.paint(); w.querySelectorAll('.room-who button').forEach((b) => { b.querySelector('img').src = petPicture(b.dataset.k, 'face'); b.querySelector('small').textContent = kind(b.dataset.k); }); order([{ act: 'proud' }]); };
+  addEventListener('zg-tint', recolour);
   w.onclick = (e) => {
-    const b = e.target.closest('button'); if (!b || b.dataset.w) return;
+    const b = e.target.closest('button'); if (!b || b.dataset.w || b.closest('.tint-grid')) return;
     if (b.dataset.k) return pick(b.dataset.k);
     if (b.dataset.a) { try { navigator.vibrate?.(8); } catch { /* no */ } w.querySelectorAll('.room-acts .on').forEach((x) => x.classList.remove('on')); b.classList.add('on'); order([{ act: b.dataset.a }]); return; }
     if (b.classList.contains('room-name')) {
@@ -245,7 +254,7 @@ export function openPetRoom() {
   // While the room is open the pet stands on the big stage above it, so you see it do what you tap.
   const sheet = document.getElementById('sheet'); if (!sheet) return;
   document.body.classList.add('room-open');
-  const ob = new MutationObserver(() => { if (sheet.classList.contains('open') && sheet.contains(w)) return; if (sheet.contains(w) && !shown) return; document.body.classList.remove('room-open'); ob.disconnect(); row.end(); saveLooks(1500); });
+  const ob = new MutationObserver(() => { if (sheet.classList.contains('open') && sheet.contains(w)) return; if (sheet.contains(w) && !shown) return; document.body.classList.remove('room-open'); ob.disconnect(); removeEventListener('zg-tint', recolour); row.end(); saveLooks(1500); });
   let shown = false; setTimeout(() => { shown = true; }, 400);
   ob.observe(sheet, { attributes: true, attributeFilter: ['class'], childList: true, subtree: true });
 }
@@ -280,7 +289,7 @@ export function petTyping() {
 }
 export function initPet(helpers = {}) {
   H = helpers; if (helpers.L3) L3 = helpers.L3;
-  addEventListener('zg-pet', sync); addEventListener('zg-pet-lang', () => { tag(); onAct(now); });
+  addEventListener('zg-pet', sync); addEventListener('zg-tint', () => { if (!stage) return; const w = wearOf(mounted); if (pet) pet.setWear(w); else dress(w); picture(now); saveLooks(6000); }); addEventListener('zg-pet-lang', () => { tag(); onAct(now); });
   addEventListener('resize', aimAtInput, { passive: true });
   addEventListener('zg-bond', tag);
   addEventListener('zg-bond-up', () => { tag(); mood?.cheer(); });

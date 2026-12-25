@@ -1,7 +1,8 @@
 // Zolai GPT's companions: the same plush shapes as the chat pet and Android.
 // Live, the drawer and the Characters page draw them through mountCharacter.
-import { petEngine, petKind, petLook, petPicture } from './pet.js?v=133';
-import { wearOf } from './wear.js?v=133';
+import { petEngine, petKind, petLook, petPicture } from './pet.js?v=134';
+import { wearOf } from './wear.js?v=134';
+import { furFilter } from './tints.js?v=134';
 export const CHARACTERS = [
   { id: 'koko', name: 'Koko', tag: 'Clever and cosy' },
   { id: 'zozo', name: 'Zozo', tag: 'Curious and kind' },
@@ -19,6 +20,7 @@ export const byId = (id) => (id === 'photo' || id === 'orb' || !id ? null : CHAR
 const ACTION = { idle: 'idle', listen: 'listen', think: 'think', talk: 'talk', happy: 'happy', sleepy: 'sleep', sad: 'cry' };
 const glOk = (() => { let v; return () => v ??= (() => { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch { return false; } })(); })();
 function picture(canvas, src) {
+  canvas.style.filter = furFilter(src); // the app's own picture in the chosen colour
   const img = new Image(); img.decoding = 'async'; img.src = src;
   img.onload = () => {
     const b = canvas.getBoundingClientRect(), k = Math.min(window.devicePixelRatio || 1, 2), s = Math.max(1, Math.round((b.width || canvas.width) * k));

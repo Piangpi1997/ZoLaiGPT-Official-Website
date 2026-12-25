@@ -27,7 +27,7 @@ const SIGNS = new RegExp(`(?:${Object.keys(BY_SIGN).join('|')})\\uFE0F?`, 'gu');
 const name = (sign) => BY_SIGN[String(sign ?? '').replace(/\uFE0F/g, '')];
 
 /** A picture by its name; `alt` is what a screen reader says. */
-export const pic3 = (n, cls = '', alt = '') => `<img class="i3 ${cls}" src="/app/icons3/${n}.webp?v=133" alt="${esc(alt)}" draggable="false">`;
+export const pic3 = (n, cls = '', alt = '') => `<img class="i3 ${cls}" src="/app/icons3/${n}.webp?v=134" alt="${esc(alt)}" draggable="false">`;
 /** The picture of a sign, or the sign itself when it has none (a Gem can have any emoji). */
 export const icon3 = (sign, cls = '') => { const n = name(sign); return n ? pic3(n, cls, sign) : esc(sign); };
 /** Plain words as HTML, with the signs in them as pictures. */

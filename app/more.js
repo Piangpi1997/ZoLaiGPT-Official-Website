@@ -1,14 +1,15 @@
 // Zolai GPT web app — Profile (settings), Gems, the "+" attach sheet and the
 // chat menus, as in the Android app.
-import { icon3 } from './icons3.js?v=133';
-import { improveOn, openMyData } from './learn.js?v=133';
-import { PET_CHOICES, petChoice, setPetChoice } from './pet.js?v=133';
-import { openView, closeView } from './features.js?v=133';
-import { openGemStore, shareGem } from './platform.js?v=133';
+import { icon3 } from './icons3.js?v=134';
+import { improveOn, openMyData } from './learn.js?v=134';
+import { PET_CHOICES, petChoice, setPetChoice, petLast, petPicture } from './pet.js?v=134';
+import { tint, colourDots } from './tints.js?v=134';
+import { openView, closeView } from './features.js?v=134';
+import { openGemStore, shareGem } from './platform.js?v=134';
 let A;
 export function initMore(helpers) { A = helpers; }
 // Shown in Profile (keep in step with sw.js VERSION and the Android versionName).
-const WEB_VERSION = 'v133', ANDROID_VERSION = '4.9.8';
+const WEB_VERSION = 'v134', ANDROID_VERSION = '4.9.9';
 const $ = (s, r = document) => r.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const L = (en, my, zom) => ({ en, my, zom })[A.lang()] || en;
@@ -167,13 +168,6 @@ function openGemEditor(gem, after) {
   draw(); A.openSheet(w, 'tall');
 }
 
-// ---------- Chat colour (the same list as Android: brand/Theme.kt ChatTint) ----------
-const TINTS = [
-  ['purple', '#6e4aff', ['Purple', 'ခရမ်း', 'Sanmuam']], ['blue', '#1a73e8', ['Blue', 'အပြာ', 'Dum']], ['teal', '#00897b', ['Teal', 'စိမ်းပြာ', 'Hing-dum']],
-  ['green', '#1e8e3e', ['Green', 'အစိမ်း', 'Hing']], ['rose', '#d63a6e', ['Rose', 'နှင်းဆီ', 'Pakpi']], ['orange', '#e2710a', ['Orange', 'လိမ္မော်', 'Lemmo']],
-  ['gold', '#b8860b', ['Gold', 'ရွှေ', 'Kham']], ['graphite', '#3c4043', ['Graphite', 'မီးခိုး', 'Meikhu']],
-  ['royal', '#7b2cbf', ['Royal ✦', 'Royal ✦', 'Royal ✦'], true], ['emerald', '#0b8a6a', ['Emerald ✦', 'Emerald ✦', 'Emerald ✦'], true],
-];
 const isUltra = () => A.credits?.()?.plan === 'ultra' || !!A.credits?.()?.unlimited;
 /** Family seats: an Ultra owner shares Ultra with up to 5 people; members join with a 6-digit code. */
 function openFamily(after) {
@@ -225,14 +219,12 @@ function openFamily(after) {
 }
 
 function chatColours(after) {
-  const w = document.createElement('div'); w.className = 'tint-sheet';
-  const draw = () => {
-    const cur = store.get('zgapp-tint', 'purple');
-    w.innerHTML = `<div class="sheet-t">${esc(L('Chat colour', 'Chat အရောင်', 'Chat rong'))}</div><div class="tint-grid">${TINTS.filter((x) => !x[3] || isUltra() || x[0] === cur).map(([k, c, n, u]) => `<button data-k="${k}" class="${k === cur ? 'on' : ''}"><span style="--c:${c}"></span><small>${esc(L(...n))}</small></button>`).join('')}</div>${isUltra() ? '' : `<small class="muted tint-ultra">✦ ${esc(L('Two more colours come with Ultra.', 'Ultra မှာ အရောင် ၂ မျိုး ထပ်ပါ။', 'Ultra in rong 2 behlap.'))}</small>`}
+  const w = document.createElement('div'), pet = petLast(); w.className = 'tint-sheet';
+  w.innerHTML = `<div class="sheet-t">${esc(L('Chat colour', 'Chat အရောင်', 'Chat rong'))}</div><div class="tint-pet"><img src="${petPicture(pet, 'face')}" alt="" width="56" height="56"><small class="muted">${esc(L('One colour for your pet, your chats and the settings.', 'Pet၊ Chat နဲ့ Settings အကုန် အရောင်တူပါမယ်။', 'One colour for your pet, your chats and the settings.'))}</small></div>${isUltra() ? '' : `<small class="muted tint-ultra">✦ ${esc(L('Two more colours come with Ultra.', 'Ultra မှာ အရောင် ၂ မျိုး ထပ်ပါ။', 'Ultra in rong 2 behlap.'))}</small>`}
       <div class="tint-prev"><div class="msg user">${esc(L('Tell me about Tedim', 'Tedim အကြောင်း ပြောပြပါ', 'Tedim thu gen in'))}</div><p>${esc(L('Tedim is a town in the Chin hills…', 'Tedim သည် ချင်းတောင်ပေါ်ရှိ မြို့တစ်မြို့…', 'Tedim pen Chin tang a khua…'))}</p><span class="btn dark">${esc(L('Send', 'ပို့', 'Thot'))}</span></div>`;
-    w.querySelectorAll('[data-k]').forEach((b) => { b.onclick = () => { store.set('zgapp-tint', b.dataset.k); A.applyLook(); draw(); after?.(); }; });
-  };
-  draw(); A.openSheet(w);
+  const dots = colourDots(L, pet, isUltra()).box; w.querySelector('.tint-pet').after(dots);
+  dots.addEventListener('click', () => { w.querySelector('.tint-pet img').src = petPicture(pet, 'face'); after?.(); });
+  A.openSheet(w);
 }
 
 // ---------- Profile (ProfileScreen) ----------
@@ -251,7 +243,7 @@ export function openProfile() {
         <div class="pg-sec">${esc(L('Account', 'အကောင့်', 'Account'))}</div>
         <div class="pgroup">${row(IC.globe, L('Language', 'ဘာသာစကား', 'Kampau'), (LANGS.find(([k]) => k === A.lang()) || LANGS[1])[1], 'lang')}${row(IC.bookmark, L('Saved info', 'မှတ်ထားတာ', 'Kikhol thu te'), (v('zgapp-saved', []).length || L('None', 'မရှိ', 'Om lo')) + '', 'saved')}</div>
         <div class="pg-sec">${esc(L('Look', 'ပုံစံ', 'Deihdan'))}</div>
-        <div class="pgroup">${row(IC.moon, L('Theme', 'Theme', 'Muhdan'), { system: L('System', 'ဖုန်းအတိုင်း', 'Phone bang'), light: L('Light', 'အလင်း', 'Vak'), dark: L('Dark', 'အမှောင်', 'Mial') }[v('zgapp-theme', 'system')], 'theme')}${row(IC.tt, L('Text size', 'စာလုံးအရွယ်', 'Laimal lianzah'), (SIZES.find(([k]) => k === v('zgapp-size', 'm')) || SIZES[1])[1](), 'size')}${row(IC.palette, L('Chat colour', 'Chat အရောင်', 'Chat rong'), L(...(TINTS.find((x) => x[0] === v('zgapp-tint', 'purple')) || TINTS[0])[2]), 'tint', `<span class="tint-dot" style="background:${(TINTS.find((x) => x[0] === v('zgapp-tint', 'purple')) || TINTS[0])[1]}"></span>`)}${row(IC.palette, L('Home widgets', 'ပင်မ Widget များ', 'Inn widget te'), v('zgapp-hw', true) ? L('On', 'ဖွင့်', 'On') : L('Off', 'ပိတ်', 'Off'), 'hw')}${row(IC.book, L('Verse of the day on home', 'ပင်မမှာ ယနေ့ ကျမ်းချက်', 'Inn ah tuni Lai Siangtho'), v('zgapp-votd', true) ? L('On', 'ဖွင့်', 'On') : L('Off', 'ပိတ်', 'Off'), 'votd')}${row(IC.palette, L('Fluffy pet in chat', 'Chat ထဲက Fluffy Pet', 'Chat sung pet'), ((x) => x === 'off' ? L('Off', 'ပိတ်', 'Off') : (PET_CHOICES.find((p) => p[0] === x) || PET_CHOICES[0]).slice(1).join(' '))(petChoice()), 'pet')}</div>
+        <div class="pgroup">${row(IC.moon, L('Theme', 'Theme', 'Muhdan'), { system: L('System', 'ဖုန်းအတိုင်း', 'Phone bang'), light: L('Light', 'အလင်း', 'Vak'), dark: L('Dark', 'အမှောင်', 'Mial') }[v('zgapp-theme', 'system')], 'theme')}${row(IC.tt, L('Text size', 'စာလုံးအရွယ်', 'Laimal lianzah'), (SIZES.find(([k]) => k === v('zgapp-size', 'm')) || SIZES[1])[1](), 'size')}${row(IC.palette, L('Chat colour', 'Chat အရောင်', 'Chat rong'), L(...tint().names), 'tint', `<span class="tint-dot" style="background:${tint().fur}"></span>`)}${row(IC.palette, L('Widgets in Tools', 'Tool များထဲက Widget', 'Tool te ah widget te'), v('zgapp-hw', true) ? L('On', 'ဖွင့်', 'On') : L('Off', 'ပိတ်', 'Off'), 'hw')}${row(IC.book, L('Verse of the day in Tools', 'Tool များမှာ ယနေ့ ကျမ်းချက်', 'Tool te ah tuni Lai Siangtho'), v('zgapp-votd', true) ? L('On', 'ဖွင့်', 'On') : L('Off', 'ပိတ်', 'Off'), 'votd')}${row(IC.palette, L('Fluffy pet in chat', 'Chat ထဲက Fluffy Pet', 'Chat sung pet'), ((x) => x === 'off' ? L('Off', 'ပိတ်', 'Off') : (PET_CHOICES.find((p) => p[0] === x) || PET_CHOICES[0]).slice(1).join(' '))(petChoice()), 'pet')}</div>
         <div class="pg-sec">${esc(L('AI and voice', 'AI နဲ့ အသံ', 'AI le aw'))}</div>
         <div class="pgroup">${row(IC.voice, L('AI personality', 'AI ပုံစံ', 'AI ziadan'), persLabel(v('zgapp-personality', 'Default')), 'pers')}${row(IC.tt, L('Long answers in old chats', 'Chat ဟောင်းက အဖြေရှည်', 'Chat lui dawnna sau'), v('zgapp-zoom', true) ? L('Short first', 'အတိုအရင်', 'A tom masa') : L('Full', 'အပြည့်', 'A bup'), 'zoom')}${row(IC.book, L('Tap a word for its meaning', 'စကားလုံး နှိပ်ရင် အဓိပ္ပာယ်', 'Kammal hen leh a deihna'), v('zgapp-lens', true) ? L('On', 'ဖွင့်', 'On') : L('Off', 'ပိတ်', 'Off'), 'lens')}${row(IC.phone, L('Vibrate on send and answer', 'ပို့/ဖြေပြီးရင် တုန်ခါ', 'Thot ciangin ling'), v('zgapp-haptics', true) ? L('On', 'ဖွင့်', 'On') : L('Off', 'ပိတ်', 'Off'), 'haptics')}${row(IC.voice, L('Live voice', 'Live အသံ', 'Live aw'), v('zgapp-voice', 'Aoede'), 'voice')}${row(IC.book, 'Tedim Lai Siangtho', v('zgapp-bible2', { v: 'TB77' }).v, 'bible')}</div>
         <div class="pg-sec">${esc(L('Data and privacy', 'Data နဲ့ ကိုယ်ရေး', 'Data le kidalna'))}</div>
@@ -290,15 +282,15 @@ export function openProfile() {
       else if (r === 'export') exportData();
       else if (r === 'improve') openMyData(draw);
       else if (r === 'news') whatsNew();
-      else if (r === 'teach') { closeView(); import('./library.js?v=133').then((m) => m.openTeach()); }
+      else if (r === 'teach') { closeView(); import('./library.js?v=134').then((m) => m.openTeach()); }
       else if (r === 'family') openFamily(draw);
       else if (r === 'pers') pick(L('AI personality', 'AI ပုံစံ', 'AI ziadan'), PERS.map((k) => [k, persLabel(k)]), v('zgapp-personality', 'Default'), (k) => store.set('zgapp-personality', k));
       else if (r === 'lens') { store.set('zgapp-lens', !v('zgapp-lens', true)); draw(); }
       else if (r === 'haptics') { store.set('zgapp-haptics', !v('zgapp-haptics', true)); draw(); }
       else if (r === 'zoom') { store.set('zgapp-zoom', !v('zgapp-zoom', true)); draw(); }
       else if (r === 'pet') pick(L('Fluffy pet in chat', 'Chat ထဲက Fluffy Pet', 'Chat sung pet'), [['off', L('Off', 'ပိတ်', 'Off')], ...PET_CHOICES.map(([k, e, n]) => [k, `${e} ${n}`])], petChoice(), (k) => setPetChoice(k));
-      else if (r === 'hw') { const on = !v('zgapp-hw', true); store.set('zgapp-hw', on); if (!on) document.querySelector('#empty .hw')?.remove(); draw(); }
-      else if (r === 'votd') { const on = !v('zgapp-votd', true); store.set('zgapp-votd', on); if (!on) document.querySelector('#empty .votd')?.remove(); draw(); }
+      else if (r === 'hw') { const on = !v('zgapp-hw', true); store.set('zgapp-hw', on); draw(); }
+      else if (r === 'votd') { const on = !v('zgapp-votd', true); store.set('zgapp-votd', on); draw(); }
       else if (r === 'sc-projects') A.openProjects();
       else if (r === 'sc-images') A.openLibrary();
       else if (r === 'sc-notebook') A.openNotebook();
@@ -338,6 +330,7 @@ function meCard(c) {
 function whatsNew() {
   const w = document.createElement('div');
   const items = [
+    ['v134', L('Give your pet a colour: tap it and choose one of 12. The chat, the settings and the widgets take the same colour at once. Original gives each pet its own colour back. The chat page is clean now: the shortcuts and the verse of the day have moved to the top of Tools, as buttons of liquid glass.', 'Pet ကို အရောင် ရွေးပေးလို့ ရပါပြီ။ Pet ကို နှိပ်ပြီး အရောင် ၁၂ မျိုးထဲက ရွေးပါ။ Chat၊ Settings နဲ့ Widget တွေပါ ချက်ချင်း အရောင်တူ ဖြစ်သွားပါတယ်။ “မူလ” ကို ရွေးရင် Pet တစ်ကောင်ချင်းစီရဲ့ ကိုယ်ပိုင်အရောင် ပြန်ရပါတယ်။ Chat စာမျက်နှာ သန့်ရှင်းသွားပါပြီ။ အမြန်ခလုတ်တွေနဲ့ ယနေ့ ကျမ်းချက်ကို Tool များ စာမျက်နှာရဲ့ အပေါ်ဆုံးမှာ Liquid glass ခလုတ်တွေနဲ့ ထားပါတယ်။')],
     ['v133', L('Your pets have changed: bright, plain shapes with two eyes and long, thick fur that swings when they move. They hop, lean, squash, look around and wink, on Home, in chats, in Live, on picture cards, in notifications and, in the Android app, on the phone\'s home screen. They keep their names, their clothes and their level. Over 100 new 3D icons of our own: every tool has one, and you find them on suggestions, weather cards, plans, lists and more. The words did not move, so everything is where you know it.', 'Pet တွေ ပုံစံ ပြောင်းသွားပါပြီ။ အရောင်တောက်တောက်၊ ပုံရိုးရိုး၊ မျက်လုံးလေး နှစ်လုံးနဲ့ အမွေးထူထူရှည်ရှည် အရုပ်လေးတွေ ဖြစ်သွားပြီး လှုပ်ရှားတိုင်း အမွေးတွေပါ လိုက်လှုပ်ပါတယ်။ ခုန်တယ်၊ ယိမ်းတယ်၊ ပြားသွားပြီး ပြန်ကြွလာတယ်၊ ဟိုဒီ ကြည့်တယ်၊ မျက်စိမှိတ်ပြတယ်။ ပင်မစာမျက်နှာ၊ chat၊ Live၊ ပုံကတ်၊ notification နဲ့ Android app မှာဆို ဖုန်းရဲ့ Home screen ပေါ်မှာပါ ဒီပုံစံအသစ်နဲ့ မြင်ရပါမယ်။ နာမည်၊ အဝတ်အစားနဲ့ Level တွေ အရင်အတိုင်း ရှိပါတယ်။ ကိုယ်ပိုင် 3D icon အသစ် ၁၀၀ ကျော် ရပါပြီ။ Tool တိုင်းမှာ ကိုယ်ပိုင် icon ရှိပြီး အကြံပြုကတ်၊ ရာသီဥတုကတ်၊ Plan၊ စာရင်းတွေမှာလည်း တွေ့ရပါမယ်။ နေရာတွေ မပြောင်းထားလို့ အရင်သုံးနေကျအတိုင်း ရှာတွေ့ပါလိမ့်မယ်။')],
     ['v132', L('Nothing is lost any more when you close the page while an answer is being written: your question and what was written so far are there when you come back. Asking again (↻) about a photo keeps the photo, and the download link of a file stays under its answer.', 'အဖြေရေးနေတုန်း စာမျက်နှာ ပိတ်မိသွားရင်လည်း ဘာမှ မပျောက်တော့ပါဘူး။ ပြန်ဖွင့်လိုက်ရင် မေးခွန်းရော ရေးပြီးသလောက် အဖြေပါ ရှိနေပါမယ်။ ဓာတ်ပုံနဲ့ မေးထားတာကို ↻ နဲ့ ပြန်မေးရင် ဓာတ်ပုံ ပါသွားပါတယ်။ File ရဲ့ download link လည်း သူ့အဖြေအောက်မှာ ဆက်ရှိနေပါတယ်။')],
     ['v131', L('Answers are easier to read and to copy. Copy and Share now give clean words without ** and ##; Word, Google Docs and Gmail get the bold letters too. A caption, a letter or a prayer stands on a sheet of its own: change it there, then press the big Copy button. Under each answer there are six buttons at most, and all of them stay on the screen of a small phone; Share and Save as file are in ⋯. Three-column tables fit a phone, and wider ones fade at the edge where you can push them. When a price has changed since the answer, the card shows both. Settings › Text size has four steps now and works in chats.', 'အဖြေတွေ ပိုဖတ်လို့ကောင်း၊ ပိုကူးလို့ ကောင်းသွားပါပြီ။ ကူးတာ၊ မျှဝေတာ လုပ်ရင် ** နဲ့ ## မပါတော့ဘဲ စာသန့်သန့်လေး ရပါမယ်။ Word၊ Google Docs၊ Gmail မှာဆိုရင် စာလုံးမည်းပါ ပါသွားပါမယ်။ Caption၊ ပေးစာ၊ ဆုတောင်းစာတွေက သူ့စာမျက်နှာလေးနဲ့ ပေါ်လာမယ်၊ အဲဒီမှာပဲ ပြင်ပြီး ခလုတ်ကြီး “ကူးယူရန်” ကို နှိပ်လိုက်ရုံပါ။ အဖြေအောက်က ခလုတ်တွေ ၆ ခုပဲ ထားလို့ ဖုန်းသေးသေးမှာလည်း အကုန်မြင်ရပါတယ်။ မျှဝေတာနဲ့ File အဖြစ် သိမ်းတာက ⋯ ထဲမှာပါ။ ကော်လံ ၃ ခု ဇယားက ဖုန်းမျက်နှာပြင်မှာ အံကိုက်ပေါ်ပြီး ပိုကျယ်တဲ့ဇယားက ဘေးဆွဲလို့ရတဲ့ဘက်မှာ မှိန်ပြပါတယ်။ ဖြေပြီးမှ ဈေးပြောင်းသွားရင် ဈေးနှစ်ခုလုံး ပြပါတယ်။ Settings › စာလုံးအရွယ်က ၄ ဆင့် ရှိပြီး chat ထဲမှာပါ အလုပ်လုပ်ပါပြီ။')],

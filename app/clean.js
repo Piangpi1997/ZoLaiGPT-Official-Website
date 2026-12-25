@@ -1,8 +1,8 @@
 // An answer as people paste it: no Markdown sign, lists with • and 1., a link with its address, x² and H₂O as letters.
 // The same text with bold letters goes along for Word, Google Docs and Gmail. The Android app gives the same letters
 // (feature/chat/CleanText.kt); its test compares the two.
-import { toHtml } from './markdown.js?v=133';
-import { line, RAISED, LOWERED } from './formula.js?v=133';
+import { toHtml } from './markdown.js?v=134';
+import { line, RAISED, LOWERED } from './formula.js?v=134';
 
 const LOOK = { STRONG: 'b', B: 'b', EM: 'i', I: 'i', CITE: 'i', VAR: 'i', S: 's', DEL: 's', STRIKE: 's', U: 'u', INS: 'u', CODE: 'tt', KBD: 'tt', SAMP: 'tt', TT: 'tt', A: 'a', IMG: 'a' };
 const BLOCK = /^(P|H[1-6]|UL|OL|BLOCKQUOTE|PRE|TABLE|HR|DIV|SECTION|ARTICLE|CENTER|DETAILS|SUMMARY)$/;

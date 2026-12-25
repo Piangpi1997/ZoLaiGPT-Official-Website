@@ -264,6 +264,17 @@ void main(){if(uShadow>.5){float d=length(vP);float a=uAlpha*pow(max(0.,1.-d),1.
     puffy: { name: 'Puffy', kind: 'white', a: '#cfc9e4', b: '#dfdaf0', t: '#bdb3dc', top: 'cloud', ink: 1, size: 1, eye: [.104, -.005], chin: -.170, body: blob([...puffs, [.03, .325, 0, .235]], .07), bare: blob([...puffs, [0, .22, 0, .26]], .07), hull: filled(blob(puffs, .07), round(.52, .47, .48, .06)) },
   };
   Object.keys(PETS).forEach((id) => { PETS[id].id = id; });
+  // The colours a pet can get in its room; the app's own colour goes with them (brand/Theme.kt ChatTint, the web's tints.js). It
+  // comes with what the pet wears ({ color: 'blue' }), so it is right wherever the pet is drawn. suit: the pet whose bow and cap go with it.
+  const COLORS = {
+    black: { a: '#24212c', b: '#4a4656', t: '#16141c', suit: 'puffy' }, brown: { a: '#8f4f22', b: '#c08552', t: '#74390f', suit: 'zozo' },
+    red: { a: '#ff2a1a', b: '#ff806a', t: '#ff1c20', suit: 'pumpum' }, orange: { a: '#ff6200', b: '#ffa850', t: '#ff4600', suit: 'koko' },
+    amber: { a: '#ff9400', b: '#ffc257', t: '#ff7600', suit: 'koko' }, gold: { a: '#ffc400', b: '#ffe14d', t: '#ff9d00', suit: 'sunny' },
+    green: { a: '#0fc24a', b: '#6fe596', t: '#00a83a', suit: 'puffy' }, teal: { a: '#00bda6', b: '#5ce6d6', t: '#00a692', suit: 'mintu' },
+    blue: { a: '#0062ff', b: '#4fa0ff', t: '#0050ff', suit: 'bubu' }, violet: { a: '#8a2eff', b: '#ab75ff', t: '#7418ff', suit: 'zozo' },
+    rose: { a: '#ff3096', b: '#ff8cc6', t: '#ff1c84', suit: 'rosy' }, graphite: { a: '#7b7e88', b: '#a9acb5', t: '#666973', suit: 'puffy' },
+  };
+  const painted = (ch, w) => { const c = COLORS[(w || {}).color]; return c ? { ...ch, a: c.a, b: c.b, t: c.t, suit: c.suit, ink: 0 } : ch; };
 
   // ---------- things to wear ----------
   // Our own designs. They are built on the head's own skin, so each fits all nine pets; under them the fur lies flat.
@@ -348,7 +359,7 @@ void main(){if(uShadow>.5){float d=length(vP);float a=uAlpha*pow(max(0.,1.-d),1.
     bow: { slot: 'head', flat: (d, w) => .94 * near(d, w.side, .26, .16), make: (x) => { const k = x.spot(x.side, .100, 1.3); return [{ g: ribbonBow(x.suit[0], mixc(x.suit[0], x.suit[1], .25), true), m: chain(k.m, RZ(-.42), S(1.22 * x.sz)), gloss: .38 }]; } },
     bowtie: { slot: 'neck', flat: (d, w) => .95 * near([d[0] * .72, d[1], d[2]], w.front(w.neck), .16, .16), make: (x) => { const k = x.spot(x.front(x.neck), x.out(.085)(0)); return [{ g: ribbonBow(x.suit[0], x.suit[1], false), m: chain(k.m, RX(-.22), S(1.16 * x.sz)), gloss: .30 }]; } },
     flower: { slot: 'head', flat: (d, w) => .94 * near(d, w.side, .24, .16), make: (x) => {
-      const k = x.spot(x.side, .100, 1.4), white = x.ch.id === 'puffy', c = white ? ['#ff5f8f', '#ffd0e0', '#ffcf4a'] : ['#fffdf8', '#ff8fb0', '#ffc021'];
+      const k = x.spot(x.side, .100, 1.4), white = x.ch.id === 'puffy' && !x.ch.suit, c = white ? ['#ff5f8f', '#ffd0e0', '#ffcf4a'] : ['#fffdf8', '#ff8fb0', '#ffc021'];
       return [{ g: join([...[2.5, 3.9, .5].map((a) => [leaf(.24, lin(a > 1 && a < 3 ? '#2f9d5b' : '#48b06a')), chain(RZ(a), RX(.22), T(0, .07, -.012))]), [blossom(.165, lin(c[0]), lin(c[1]), lin(c[2])), T(0, 0, .012)]]), m: chain(k.m, RZ(.35), S(1.10 * x.sz)), gloss: .16 }];
     } },
     beanie: { slot: 'head', hat: .30, flat: (d) => .97 * near(d, TOP, .66, .12), make: (x) => {
@@ -506,7 +517,7 @@ void main(){if(uShadow>.5){float d=length(vP);float a=uAlpha*pow(max(0.,1.-d),1.
     if (things.length) {
       // which way is out, seen over a wide patch of the skin: petals, curls and ribs do not turn what lies on them
       const outward = (d) => skinAt(d, .26, over).n, on2 = (d, far) => { const o = far > 0 ? far * .5 : far, p = over(d), n = outward(d); return [p[0] + n[0] * o, p[1] + n[1] * o, p[2] + n[2] * o]; };
-      const x = { ...lay, ch, sz, suit: SUIT[ch.id].map(lin), at: on2, outward,
+      const x = { ...lay, ch, sz, suit: SUIT[ch.suit || ch.id].map(lin), at: on2, outward,
         /** Where a hat stands, o above the skin; on a tip it is pulled down over it (up: a flat hat not so far). */
         hat: (o, up = 0) => chain(T(...on2(TOP, o)), x.lid(TOP), T(0, -max(0, (ch.tip || 0) - up) * sz, 0)),
         /** Which way a hat stands at d: y out of the head, z to the front. */
@@ -689,7 +700,7 @@ void main(){if(uShadow>.5){float d=length(vP);float a=uAlpha*pow(max(0.,1.-d),1.
   }
 
   /** Only things there are, one for each place: { head, face, neck, waist }. */
-  function clothes(w) { const o = {}; for (const k in w || {}) { const x = WEAR[w[k]]; if (x) o[x.slot] = w[k]; } return o; }
+  function clothes(w) { const o = {}; for (const k in w || {}) { const x = WEAR[w[k]]; if (x) o[x.slot] = w[k]; } if (w && COLORS[w.color]) o.color = w.color; return o; }
 
   function mount(el, opts = {}) {
     const canvas = document.createElement('canvas'); canvas.style.cssText = 'display:block;width:100%;height:100%;touch-action:pan-y'; canvas.setAttribute('aria-hidden', 'true');
@@ -735,7 +746,7 @@ void main(){if(uShadow>.5){float d=length(vP);float a=uAlpha*pow(max(0.,1.-d),1.
     }
     function load() {
       if (an) { Object.values(an.parts).forEach((p) => free(p.b)); an.worn.forEach((p) => free(p.b)); }
-      an = buildAnimal(PETS[char], style, Q[quality], wear);
+      an = buildAnimal(painted(PETS[char], wear), style, Q[quality], wear);
       Object.values(an.parts).forEach((p) => { p.b = up1(p.g); p.g = null; }); an.worn.forEach((p) => { p.b = up1(p.g); p.g = null; });
       seat.at = null;
     }
@@ -783,7 +794,7 @@ void main(){if(uShadow>.5){float d=length(vP);float a=uAlpha*pow(max(0.,1.-d),1.
       }
       if (!g.snap && abs(cur.yaw) > PI) cur.yaw -= Math.round(cur.yaw / (2 * PI)) * 2 * PI;
       cur.snap = g.snap; cur.fx = g.fx; cur.name = name;
-      const hold = (g.late ? [] : HOLD[name] || []).filter((p) => !(p === 'specs' && wears('shades')) && !(p === 'shades' && wears('specs'))).concat(Object.values(wear).map((id) => WEAR[id].prop || [])).filter((p) => !(p === 'specs' && name === 'cool' && wears('shades'))); for (const p in props || {}) propW[p] = (propW[p] || 0) + ((hold.includes(p) ? 1 : 0) - (propW[p] || 0)) * k(11);
+      const hold = (g.late ? [] : HOLD[name] || []).filter((p) => !(p === 'specs' && wears('shades')) && !(p === 'shades' && wears('specs'))).concat(Object.values(wear).map((id) => (WEAR[id] || {}).prop || [])).filter((p) => !(p === 'specs' && name === 'cool' && wears('shades'))); for (const p in props || {}) propW[p] = (propW[p] || 0) + ((hold.includes(p) ? 1 : 0) - (propW[p] || 0)) * k(11);
       shade += ((name === 'cool' ? 1 : 0) - shade) * k(7);
       for (const f in FX) fxW[f] = (fxW[f] || 0) + ((g.fx === f ? 1 : 0) - (fxW[f] || 0)) * k(5);
       // blink
@@ -984,5 +995,5 @@ void main(){if(uShadow>.5){float d=length(vP);float a=uAlpha*pow(max(0.,1.-d),1.
     setTimeout(one, 60); return true;
   }
 
-  root.ZolaiPet3 = { mount, looks, poses: Object.keys(LOOKS), pets: Object.keys(PETS).map((id) => ({ id, name: PETS[id].name, kind: PETS[id].kind })), actions: Object.keys(ACT), small: Object.keys(SMALL), loops: LOOPS, wear: Object.keys(WEAR).map((id) => ({ id, slot: WEAR[id].slot })), version: 3, _fx: fxCanvas };
+  root.ZolaiPet3 = { mount, looks, poses: Object.keys(LOOKS), colors: Object.keys(COLORS), pets: Object.keys(PETS).map((id) => ({ id, name: PETS[id].name, kind: PETS[id].kind })), actions: Object.keys(ACT), small: Object.keys(SMALL), loops: LOOPS, wear: Object.keys(WEAR).map((id) => ({ id, slot: WEAR[id].slot })), version: 3, _fx: fxCanvas };
 })(typeof window !== 'undefined' ? window : globalThis);

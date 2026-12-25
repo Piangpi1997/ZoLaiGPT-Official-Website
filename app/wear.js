@@ -1,7 +1,8 @@
 // What the pet wears (roadmap P2.6): 18 things of our own design, some of them after Zomi cloth and dress. They are never
 // sold: every level brings one, and so do days in a row with the Bible. What is earned stays. Kept on this device; the
 // same table and rules as Android's feature/avatar/PetWear.kt (tools/ci/pet-wear.test.js there compares the two).
-import { bond, levelOf, xpFor } from './bond.js?v=133';
+import { bond, levelOf, xpFor } from './bond.js?v=134';
+import { tint } from './tints.js?v=134';
 
 const get = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
 const put = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* private mode */ } };
@@ -57,13 +58,15 @@ export const earned = () => { const n = { level: have('level'), bible: have('bib
 export const unseen = () => { const seen = get('zgapp-wear-seen', []); return earned().filter((t) => !seen.includes(t.id)); };
 
 /** What this pet has on: { head, face, neck, waist }, only the places with something. Each pet has its own. */
-export function wearOf(pet) {
+function worn(pet) {
   const w = get('zgapp-pet-wear', {})[pet] || {}, ok = earned();
   return Object.fromEntries(PLACES.map((p) => [p, w[p]]).filter(([p, id]) => ok.some((t) => t.id === id && t.slot === p)));
 }
+/** The same for the pet engine, with the colour of its fur when one is chosen. */
+export const wearOf = (pet) => { const c = tint().pet; return c ? { ...worn(pet), color: c } : worn(pet); };
 /** Puts it on this pet, or takes it off again. */
 function change(pet, t) {
-  const w = wearOf(pet), on = w[t.slot] !== t.id;
+  const w = worn(pet), on = w[t.slot] !== t.id;
   if (on) w[t.slot] = t.id; else delete w[t.slot];
   put('zgapp-pet-wear', { ...get('zgapp-pet-wear', {}), [pet]: w });
   return on;
@@ -71,7 +74,7 @@ function change(pet, t) {
 
 /** The small picture of a thing; a few have the colours of the pet that wears them. */
 const OWN = ['bow', 'bowtie', 'beanie', 'phones'];
-const picture = (id, pet) => `/app/pets/wear/${id}${(pet !== 'koko' && OWN.includes(id)) || (id === 'flower' && pet === 'puffy') ? `-${pet}` : ''}.webp?v=133`;
+const picture = (id, own) => { const c = tint(), pet = c.pet ? (id === 'flower' ? 'koko' : c.suit) : own; return `/app/pets/wear/${id}${(pet !== 'koko' && OWN.includes(id)) || (id === 'flower' && pet === 'puffy') ? `-${pet}` : ''}.webp?v=134`; };
 
 /** For the message at a new level: " 🎁 Glasses". */
 export const levelGift = (level) => { const t = THINGS.find((x) => x.by === 'level' && x.n === level); return t ? ` 🎁 ${wearName(t)}` : ''; };
@@ -119,5 +122,5 @@ export function wearRow(pet, { show, act }) {
     const on = change(pet, t); mark(); show(wearOf(pet)); if (on) act(JOY[t.id] || 'proud');
   };
   paint();
-  return { box, /** Another pet was chosen: its own colours and its own clothes. */ pet(id) { pet = id; back(); paint(); }, /** The room closes. */ end: back };
+  return { box, /** Another pet was chosen: its own colours and its own clothes. */ pet(id) { pet = id; back(); paint(); }, /** Another colour: the things that go with it. */ paint() { back(); paint(); show(wearOf(pet)); }, /** The room closes. */ end: back };
 }

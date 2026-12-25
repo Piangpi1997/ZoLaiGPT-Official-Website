@@ -1,7 +1,7 @@
 // Bible extras: reading streak + chapters read (kept on this device), and the verse of the day.
-import { icon3 } from './icons3.js?v=133';
-import { record } from './bond.js?v=133';
-import { bibleGift } from './wear.js?v=133';
+import { icon3 } from './icons3.js?v=134';
+import { record } from './bond.js?v=134';
+import { bibleGift } from './wear.js?v=134';
 const get = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } };
 const put = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
 const day = (t = Date.now()) => { const d = new Date(t); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
@@ -37,7 +37,7 @@ export function verseOfDay() {
   return VERSES[n % VERSES.length];
 }
 
-/** Adds a small "verse of the day" line to the home screen. A = app helpers. */
+/** Adds a small "verse of the day" card under the widgets in Tools. A = app helpers. */
 export async function homeVerse(A, host) {
   const [b, c, v] = verseOfDay();
   const version = A.lang() === 'my' ? 'BJB' : A.lang() === 'en' ? 'KJV' : 'TB77';

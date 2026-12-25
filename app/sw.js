@@ -2,7 +2,7 @@
 // network first, so a new version shows at once; the saved copy is used only
 // when offline. Fonts and pictures are served from the cache. Answers
 // (/api/*) and sign-in always go to the network.
-const VERSION = 'zgapp-v133';
+const VERSION = 'zgapp-v134';
 const SHELL = ['/app/', '/app/icons/icon-192.png', '/app/icons/apple-touch-icon.png', '/app/fonts/google-sans-flex.woff2', '/app/fonts/instrument-serif.woff2'];
 // The dictionary has its own place: it stays when a new version of the app comes, and only a file that changed is loaded again (its address has
 // the first letters of its SHA-256; tools/word_files.py writes them). The large third file, zomi-more.json, comes with its first use.

@@ -1,7 +1,7 @@
 // Code cards for answers: file name or language on top, syntax colours, line numbers,
 // Copy, Download, Run (JavaScript, in a sandboxed frame), Preview (HTML/SVG) and Explain.
 // A box with a text to copy (a caption, a letter, a prayer) is a draft card instead.
-import { isDraft, draftText } from './clean.js?v=133';
+import { isDraft, draftText } from './clean.js?v=134';
 let A, O;
 export function initCode(helpers, opts) { A = helpers; O = opts; }
 const L = (en, my, zom) => ({ en, my, zom })[A.lang()] || en;

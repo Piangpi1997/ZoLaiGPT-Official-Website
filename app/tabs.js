@@ -1,10 +1,12 @@
 // The tab bar (Home, your character, pinned places, More), the More grid and the
 // Characters page — the same as the Android app (feature/shell/Tabs.kt,
 // feature/more/MoreScreen.kt, feature/avatar/CharactersScreen.kt).
-import { TOOL3, pic3 } from './icons3.js?v=133';
-import { CHARACTERS, byId, mountCharacter } from './characters.js?v=133';
-import { rowSheet } from './more.js?v=133';
-import { petPicture, petChoice, petKind, openPetRoom, setPetChoice } from './pet.js?v=133';
+import { homeWidgets } from './widgets.js?v=134';
+import { homeVerse } from './bibleday.js?v=134';
+import { TOOL3, pic3 } from './icons3.js?v=134';
+import { CHARACTERS, byId, mountCharacter } from './characters.js?v=134';
+import { rowSheet } from './more.js?v=134';
+import { petPicture, petChoice, petKind, openPetRoom, setPetChoice } from './pet.js?v=134';
 
 let H = null; // helpers from app.js
 const get = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } };
@@ -151,11 +153,17 @@ export function openMore() {
     const face = document.body.classList.contains('has-pet') ? `<button type="button" class="tools-pet" aria-label="${H.esc(L('Pet room', 'Pet အခန်း', 'Pet'))}"><img src="${petPicture(petChoice(), 'face')}" alt=""></button>` : '';
     s.innerHTML = `<header class="tools-top"><h1>${H.esc(L('Tools', 'Tool များ', 'Tool te'))}</h1>${face}</header>
       <label class="tools-find">${svg('<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/>')}<input type="search" autocomplete="off" placeholder="${H.esc(L('Find a tool', 'Tool ရှာရန်', 'Tool zong'))}"></label>
-      <div class="tools-fams"></div><div class="tools-list"></div>`;
-    const fams = s.querySelector('.tools-fams'), list = s.querySelector('.tools-list'), find = s.querySelector('input');
+      <div class="tools-fams"></div><div class="tools-hw"></div><div class="tools-list"></div>`;
+    const fams = s.querySelector('.tools-fams'), list = s.querySelector('.tools-list'), wid = s.querySelector('.tools-hw'), find = s.querySelector('input');
     s.querySelector('.tools-pet')?.addEventListener('click', () => { closePages(); H.refreshTabbar(); openPetRoom(); });
+    // The widgets stand here, never in the chat (as on Android: feature/more/WidgetHub.kt). They step aside while you look for a tool.
+    if (H.user?.()) setTimeout(() => {
+      const grid = get('zgapp-hw', true) ? homeWidgets(H, wid, { live: () => H.openLive(), bible: () => openHub('bible'), news: () => openHub('discover'), tasks: () => openHub('scheduled') }) : null;
+      if (get('zgapp-votd', true)) homeVerse(H, grid || wid);
+    }, 0);
     const fill = () => {
       const q = find.value.trim().toLowerCase(), pinned = pins();
+      wid.hidden = !!q || family >= 0;
       fams.innerHTML = '';
       [[L('All', 'အားလုံး', 'Khempeuh'), -1], ...HUB_GROUPS.map((g, i) => [L(...g[0]), i])].forEach(([t, i]) => {
         const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.setAttribute('aria-pressed', String(family === i));

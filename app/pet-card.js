@@ -9,6 +9,10 @@
     koko: ['#FFE4C7', '#3A1D00', '#B04C00'], zozo: ['#E7DCFF', '#24104F', '#5B2BC4'], mintu: ['#CDF1E7', '#05372C', '#08735C'],
     sunny: ['#FFEEB8', '#3A2A00', '#8A6000'], rosy: ['#FFDCE8', '#4A0A26', '#B8255F'], lavi: ['#EDE3FF', '#2D1A52', '#6B45B8'],
     bubu: ['#D5E8FF', '#0A2A4F', '#1C5FAF'], pumpum: ['#FFDCD0', '#4A1205', '#B83A1C'], puffy: ['#DDE5F1', '#1B2738', '#3D5678'],
+    // The colours you can give your pet (zolai-pet3.js, COLORS).
+    black: ['#E4E1EA', '#1B1822', '#4A4458'], brown: ['#F3DFC9', '#3B1E08', '#8A4A16'], red: ['#FFDCD6', '#4A0F08', '#B92C1C'], orange: ['#FFE4C7', '#3A1D00', '#B04C00'],
+    amber: ['#FFE9BF', '#3A2300', '#985A00'], gold: ['#FFEEB8', '#3A2A00', '#8A6000'], green: ['#D0F3DB', '#07341A', '#0F7034'], teal: ['#CDF1EC', '#043735', '#08706A'],
+    blue: ['#D5E8FF', '#0A2A4F', '#1C5FAF'], violet: ['#E9DAFF', '#2C0F52', '#7426C4'], rose: ['#FFDBEC', '#4A0A2E', '#B81F72'], graphite: ['#E3E5EA', '#22242B', '#555862'],
   };
   // The woven stripe, the same shares as at the top of every sheet.
   var WOVEN = [[.34, '#C4302B'], [.04, '#17141F'], [.02, '#FFFFFF'], [.08, '#1E7D52'], [.02, '#FFFFFF'], [.04, '#17141F'], [.06, '#D9971C'], [.04, '#17141F'], [.36, '#C4302B']];
@@ -134,7 +138,7 @@
 
     /** d: { kind: 'verse' | 'pet', pet, act, look: 'pet' | 'white' | 'dark', text, ref, ver, name, badge } */
     function paint(d, b) {
-      var p = PAPER[d.pet] || PAPER.koko, dark = d.look === 'dark', white = d.look === 'white';
+      var p = PAPER[(d.wear || {}).color] || PAPER[d.pet] || PAPER.koko, dark = d.look === 'dark', white = d.look === 'white';
       var page = dark ? '#17131F' : white ? '#FFFFFF' : p[0], ink = dark ? '#F6F2FF' : white ? '#17141F' : p[1], mark = dark ? p[0] : p[2], fam = o.font || 'GSF,MM,sans-serif';
       g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.fillStyle = page; g.fillRect(0, 0, W, H); g.textBaseline = 'alphabetic'; g.textAlign = 'left';
       if (d.kind === 'pet') pets(d, b, ink, mark, fam, dark, white); else verse(d, b, ink, mark, fam, dark);

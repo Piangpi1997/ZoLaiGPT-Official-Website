@@ -1,9 +1,9 @@
 // Images (your library) and Projects for the web app, like the Android app.
 // Images live in this browser's IndexedDB (they are too big for localStorage);
 // projects live in localStorage, and a project's chats are ordinary chats tagged with it.
-import { icon3 } from './icons3.js?v=133';
-import { openView, closeView } from './features.js?v=133';
-import { openImageViewer } from './imgedit.js?v=133';
+import { icon3 } from './icons3.js?v=134';
+import { openView, closeView } from './features.js?v=134';
+import { openImageViewer } from './imgedit.js?v=134';
 
 let A = {};
 export function initLibrary(helpers) { A = helpers; }
@@ -303,7 +303,7 @@ export function openTeach() {
       rec = { stop: async () => {
         rec = null; proc.disconnect(); stream.getTracks().forEach((t) => t.stop());
         const rate = ctx.sampleRate; ctx.close().catch(() => {});
-        const { encodeWav } = await import('./features.js?v=133');
+        const { encodeWav } = await import('./features.js?v=134');
         const buf = encodeWav(chunks, rate, 16000);
         const problem = quality(buf);
         if (problem) { stage = 'ready'; msg = problem; wav = null; }

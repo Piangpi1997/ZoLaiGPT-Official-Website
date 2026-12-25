@@ -1,6 +1,6 @@
 // Living cards: weather, exchange rates, crypto/stock prices and air quality shown as cards that
 // refresh themselves when the chat is opened again ("Updated 2 min ago").
-import { icon3 } from './icons3.js?v=133';
+import { icon3 } from './icons3.js?v=134';
 let A;
 const L = (en, my, zom) => ({ en, my, zom })[A.lang()] || en;
 const STALE = 10 * 60_000;
