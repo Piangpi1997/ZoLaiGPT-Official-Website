@@ -1,7 +1,8 @@
 // Zolai GPT web app — screens copied from the Android app: Discover (Thuthak),
 // Bible news + Study library, and Plans & credits.
-import { openView, closeView } from './features.js?v=132';
-import { tngButton } from './tng.js?v=132';
+import { icon3 } from './icons3.js?v=133';
+import { openView, closeView } from './features.js?v=133';
+import { tngButton } from './tng.js?v=133';
 let A;
 export function initScreens(helpers) { A = helpers; }
 const $ = (s, r = document) => r.querySelector(s);
@@ -144,7 +145,7 @@ async function alertHits(body) {
   const r = await A.api('/alerts').catch(() => null); if (!r?.ok) return;
   const d = await r.json(); if (!d.hits?.length) return;
   const w = document.createElement('div'); w.className = 'al-hits';
-  w.innerHTML = `<div class="pg-sec">🔔 ${esc(L('Your alerts', 'သင့် သတိပေးချက်', 'Na kiphawkna'))}</div>` + d.hits.slice(0, 5).map((h) => `<a class="vrow" href="${esc(h.url)}" target="_blank" rel="noopener noreferrer"><span><b>${esc(h.title)}</b><small>${esc(h.word)} · ${esc(h.source || host(h.url))} · ${esc(agoText(h.at))}</small></span></a>`).join('');
+  w.innerHTML = `<div class="pg-sec">${icon3('🔔')} ${esc(L('Your alerts', 'သင့် သတိပေးချက်', 'Na kiphawkna'))}</div>` + d.hits.slice(0, 5).map((h) => `<a class="vrow" href="${esc(h.url)}" target="_blank" rel="noopener noreferrer"><span><b>${esc(h.title)}</b><small>${esc(h.word)} · ${esc(h.source || host(h.url))} · ${esc(agoText(h.at))}</small></span></a>`).join('');
   body.querySelector('.disc-list')?.before(w);
 }
 async function openAlerts(after) {
@@ -274,7 +275,7 @@ function study(list) {
 }
 function proLock() {
   const s = document.createElement('div');
-  s.innerHTML = `<div style="text-align:center;padding:6px 4px 4px"><div style="font-size:44px">🔒</div><h3 style="margin:8px 0">${esc(L('Study library is a Pro feature', 'Study library က Pro အတွက်ပါ', 'Sinna library pen Pro adingin hi'))}</h3><p class="muted">${esc(L('Get Pro or Ultra to open the B.Th, M.A and PhD study sites and study guides.', 'B.Th, M.A, PhD site နဲ့ လမ်းညွှန်တွေ သုံးဖို့ Pro ဒါမှမဟုတ် Ultra ဝယ်ပါ။', 'B.Th, M.A, PhD site te zat dingin Pro ahih kei leh Ultra la in.'))}</p></div>`;
+  s.innerHTML = `<div style="text-align:center;padding:6px 4px 4px"><div style="font-size:44px">${icon3('🔒')}</div><h3 style="margin:8px 0">${esc(L('Study library is a Pro feature', 'Study library က Pro အတွက်ပါ', 'Sinna library pen Pro adingin hi'))}</h3><p class="muted">${esc(L('Get Pro or Ultra to open the B.Th, M.A and PhD study sites and study guides.', 'B.Th, M.A, PhD site နဲ့ လမ်းညွှန်တွေ သုံးဖို့ Pro ဒါမှမဟုတ် Ultra ဝယ်ပါ။', 'B.Th, M.A, PhD site te zat dingin Pro ahih kei leh Ultra la in.'))}</p></div>`;
   const b = document.createElement('button'); b.className = 'pill-btn dark'; b.textContent = L('See plans', 'Plan တွေ ကြည့်မယ်', 'Plan te en in');
   b.onclick = () => { A.closeSheet(); openPlansScreen(); }; s.append(b); A.openSheet(s);
 }
@@ -369,7 +370,7 @@ export async function openPlansScreen() {
         <p class="muted">${esc(L('Send the amount to this wallet, then enter the transaction number from the receipt. Your plan is added after we check it.', 'အောက်ပါ wallet ကို ငွေလွှဲပြီး ပြေစာပါ Transaction နံပါတ်ကို ထည့်ပါ။ စစ်ဆေးပြီးတာနဲ့ plan ထည့်ပေးပါမယ်။', 'Hih wallet ah sum khak in la, transaction number koih in.'))}</p>
         <div class="glass-tabs dark wtabs">${c.payment.local.map((w) => `<button data-w="${esc(w.id)}">${esc(w.name)}</button>`).join('')}</div><div class="wbox"></div><div class="wclaims"></div>` : ''}
         <h3 class="ph">${esc(L('Why upgrade', 'ဘာကြောင့် upgrade လုပ်သင့်လဲ', 'Bang hang a upgrade ding'))}</h3>
-        <ul class="why">${WHY.map(([e, t]) => `<li><span>${e}</span>${esc(t)}</li>`).join('')}</ul>
+        <ul class="why">${WHY.map(([e, t]) => `<li>${icon3(e)}<span>${esc(t)}</span></li>`).join('')}</ul>
         <h3 class="ph">${esc(L('What credits are used for', 'Credits ကို ဘာအတွက် သုံးလဲ', 'Credits bang ading zat hiam'))}</h3>
         <div class="costs">${c.costs ? [['Free answer (Lite)', c.costs.free ?? 1], ['Fast answer', c.costs.fast], ['Thinking answer', c.costs.thinking], ['Pro answer', c.costs.pro], ['GPT answer', c.costs.gpt ?? c.costs.pro], ['Live turn', c.costs.live], ['Voice to text', c.costs.voice], ['Picture', c.costs.image], ['App build', c.costs.app]].map(([n, v]) => `<span>${n} · ${v}</span>`).join('') : ''}</div>
         <p class="muted" style="font-size:12px">${esc(L('If something fails, its credits come back.', 'တစ်ခုခု မအောင်မြင်ရင် အဲဒီ credits ပြန်ရပါမယ်။'))}</p>
@@ -432,7 +433,7 @@ export async function openPlansScreen() {
         const box = $('.wclaims', inner); if (!box) return;
         const r = await A.api('/pay/local/claims').catch(() => null);
         const j = await r?.json().catch(() => ({}));
-        box.innerHTML = (j?.claims || []).map((x) => `<div class="rc"><div><b>${esc(x.name)}</b><small>${esc(x.wallet)} · ${new Date(x.at).toLocaleDateString()}</small></div><span>${x.status === 'pending' ? '⏳' : x.status === 'approved' ? '✓' : '✕'} ${esc(x.status)}</span></div>`).join('');
+        box.innerHTML = (j?.claims || []).map((x) => `<div class="rc"><div><b>${esc(x.name)}</b><small>${esc(x.wallet)} · ${new Date(x.at).toLocaleDateString()}</small></div><span>${x.status === 'pending' ? icon3('⏳') : x.status === 'approved' ? '✓' : '✕'} ${esc(x.status)}</span></div>`).join('');
       };
       drawWallet = () => {
         const box = $('.wbox', inner); if (!box || !wallet) return;

@@ -5,7 +5,8 @@
 //    A broken streak just starts again — no guilt.
 //  • Words: approved words from the Zomi Living Dictionary (/api/dict), scheduled with FSRS-4.5 (90% recall).
 //    At most 5 new words a day; a session is at most 15 cards.
-import { levelGift } from './wear.js?v=132';
+import { icon3 } from './icons3.js?v=133';
+import { levelGift } from './wear.js?v=133';
 
 const get = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } };
 const put = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
@@ -114,8 +115,8 @@ export async function openPractice() {
   let i = 0, again = new Set(), done = 0;
   const end = () => {
     w.innerHTML = queue.length
-      ? `<div class="wp-done"><div class="wp-big">🎉</div><h3>${esc(L('Done for today!', 'ဒီနေ့အတွက် ပြီးပါပြီ!'))}</h3><p class="muted">${esc(L(`${done} cards · your pet is happy. See you tomorrow.`, `ကတ် ${done} ခု · Pet ပျော်နေတယ်။ မနက်ဖြန် ပြန်တွေ့မယ်။`))}</p><button class="btn dark" data-x>${esc(L('Close', 'ပိတ်'))}</button></div>`
-      : `<div class="wp-done"><div class="wp-big">📖</div><h3>${esc(list.length ? L('Nothing due today', 'ဒီနေ့ လေ့ကျင့်စရာ မရှိတော့ဘူး') : L('No words yet', 'စကားလုံး မရှိသေးဘူး'))}</h3><p class="muted">${esc(list.length ? L('Come back tomorrow for new words.', 'မနက်ဖြန် စကားလုံးသစ်တွေအတွက် ပြန်လာပါ။') : L('Words come from the Zomi Dictionary once people approve them. You can add words there too.', 'Zomi Dictionary မှာ လူတွေ အတည်ပြုထားတဲ့ စကားလုံးတွေ ဖြစ်ပါတယ်။ အဲဒီမှာ စကားလုံး ထည့်လို့လည်း ရတယ်။'))}</p>
+      ? `<div class="wp-done"><div class="wp-big">${icon3('🎉')}</div><h3>${esc(L('Done for today!', 'ဒီနေ့အတွက် ပြီးပါပြီ!'))}</h3><p class="muted">${esc(L(`${done} cards · your pet is happy. See you tomorrow.`, `ကတ် ${done} ခု · Pet ပျော်နေတယ်။ မနက်ဖြန် ပြန်တွေ့မယ်။`))}</p><button class="btn dark" data-x>${esc(L('Close', 'ပိတ်'))}</button></div>`
+      : `<div class="wp-done"><div class="wp-big">${icon3('📖')}</div><h3>${esc(list.length ? L('Nothing due today', 'ဒီနေ့ လေ့ကျင့်စရာ မရှိတော့ဘူး') : L('No words yet', 'စကားလုံး မရှိသေးဘူး'))}</h3><p class="muted">${esc(list.length ? L('Come back tomorrow for new words.', 'မနက်ဖြန် စကားလုံးသစ်တွေအတွက် ပြန်လာပါ။') : L('Words come from the Zomi Dictionary once people approve them. You can add words there too.', 'Zomi Dictionary မှာ လူတွေ အတည်ပြုထားတဲ့ စကားလုံးတွေ ဖြစ်ပါတယ်။ အဲဒီမှာ စကားလုံး ထည့်လို့လည်း ရတယ်။'))}</p>
          <div class="lr-a"><button class="btn" data-dict>${esc(L('Open dictionary', 'Dictionary ဖွင့်'))}</button><button class="btn dark" data-x>${esc(L('Close', 'ပိတ်'))}</button></div></div>`;
     if (done) dispatchEvent(new CustomEvent('zg-bond-up', { detail: 0 }));
   };
@@ -151,10 +152,10 @@ export function openBond(pet) {
   const b = bond(), s = streakNow(), lv = levelOf(b.xp), lo = xpFor(lv), hi = xpFor(lv + 1);
   const w = document.createElement('div'); w.className = 'bond';
   const due = dueCount();
-  w.innerHTML = `<div class="bond-head"><img src="/app/pets/real/${esc(pet.id)}-face.webp" alt=""><div><b>${esc(pet.name)}</b><div class="muted">${esc(L(`Level ${lv} · ${titleOf(lv)}`, `Level ${lv} · ${titleOf(lv)}`))}</div></div></div>
+  w.innerHTML = `<div class="bond-head"><img src="/app/pets/real/${esc(pet.id)}-face.webp?v=133" alt=""><div><b>${esc(pet.name)}</b><div class="muted">${esc(L(`Level ${lv} · ${titleOf(lv)}`, `Level ${lv} · ${titleOf(lv)}`))}</div></div></div>
     ${lv < 10 ? bar((b.xp - lo) / (hi - lo)) + `<div class="muted bond-s">${esc(L(`${hi - b.xp} XP to level ${lv + 1}`, `Level ${lv + 1} အထိ XP ${hi - b.xp} လိုသေး`))}</div>` : ''}
-    <div class="bond-row"><div class="bond-box"><div class="bond-n">🔥 ${s.n}</div><div class="muted">${esc(L('days in a row', 'ရက် ဆက်တိုက်'))}</div></div>
-      <div class="bond-box"><div class="bond-n">❄️ ${s.freeze || 0}</div><div class="muted">${esc(L('freezes', 'Freeze'))}</div></div>
+    <div class="bond-row"><div class="bond-box"><div class="bond-n">${icon3('🔥')} ${s.n}</div><div class="muted">${esc(L('days in a row', 'ရက် ဆက်တိုက်'))}</div></div>
+      <div class="bond-box"><div class="bond-n">${icon3('❄')} ${s.freeze || 0}</div><div class="muted">${esc(L('freezes', 'Freeze'))}</div></div>
       <div class="bond-box"><div class="bond-n">${b.got}/${DAILY_XP}</div><div class="muted">${esc(L('XP today', 'ဒီနေ့ XP'))}</div></div></div>
     <button class="btn dark bond-go" data-practice>${esc(due ? L(`Practice words · ${due}`, `စကားလုံး လေ့ကျင့် · ${due}`) : L('Practice words', 'စကားလုံး လေ့ကျင့်'))}</button>
     <p class="muted bond-s">${esc(L('Chat +5 · read the Bible +10 · each word card +2. Up to 60 XP a day. A freeze comes every week and covers a missed day by itself.', 'Chat +5 · ကျမ်းစာဖတ် +10 · စကားလုံးကတ် တစ်ခု +2။ တစ်ရက် XP 60 အထိ။ Freeze ကို အပတ်တိုင်း ရပြီး ရက်ပျက်ရင် အလိုအလျောက် သုံးပေးတယ်။'))}</p>`;

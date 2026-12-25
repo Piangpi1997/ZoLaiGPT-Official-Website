@@ -1,20 +1,21 @@
-// The pet at the top of the chat (engine 3: /app/zolai-pet3.js, round balls of fur with googly eyes).
+// The pet at the top of the chat (engine 3: /app/zolai-pet3.js, soft furry shapes with two eyes, no arms and no legs).
 // It stands in the middle of the plain page, with a card for its name and what it does. It does what you tell it
 // ("ခုန်ပြီး ကပြ", "jump 3 times", "laam in": pet-brain.js, on this device, no AI credits),
 // acts out what you ask the AI, listens while you type and celebrates when the answer is done.
 // Tap it to play; tap its name for the pet room (choose, dress, name, actions, bond, voice, hide).
-import { rowSheet, VOICES } from './more.js?v=132';
-import { bond, levelOf, xpFor, streakNow, openBond } from './bond.js?v=132';
-import { openCard } from './card.js?v=132';
-import { wearOf, wearRow, unseen } from './wear.js?v=132';
+import { iconText } from './icons3.js?v=133';
+import { rowSheet, VOICES } from './more.js?v=133';
+import { bond, levelOf, xpFor, streakNow, openBond } from './bond.js?v=133';
+import { openCard } from './card.js?v=133';
+import { wearOf, wearRow, unseen } from './wear.js?v=133';
 // The mood layer: the same file as Android's assets/pet/pet-mood.js (sets window.ZolaiPetMood).
-import './pet-mood.js?v=132';
+import './pet-mood.js?v=133';
 // What the words mean for the pet: the same file as Android's (sets window.ZolaiPetBrain).
-import './pet-brain.js?v=132';
+import './pet-brain.js?v=133';
 
 const KEY = 'zgapp-pet';
 const PETS = [['koko', '🧡', 'Koko'], ['zozo', '💜', 'Zozo'], ['mintu', '💚', 'Mintu'], ['sunny', '💛', 'Sunny'], ['rosy', '🩷', 'Rosy'], ['lavi', '🐰', 'Lavi'], ['bubu', '💙', 'Bubu'], ['pumpum', '❤️', 'Pumpum'], ['puffy', '🤍', 'Puffy']];
-const KIND = { koko: ['Orange', 'လိမ္မော်ရောင်'], zozo: ['Purple', 'ခရမ်းရောင်'], mintu: ['Mint', 'စိမ်းပြာရောင်'], sunny: ['Yellow', 'အဝါရောင်'], rosy: ['Pink', 'ပန်းရောင်'], lavi: ['Lavender', 'ခရမ်းနုရောင်'], bubu: ['Blue', 'အပြာရောင်'], pumpum: ['Coral', 'သန္တာရောင်'], puffy: ['White', 'အဖြူရောင်'] };
+const KIND = { koko: ['Orange', 'လိမ္မော်ရောင်'], zozo: ['Purple', 'ခရမ်းရောင်'], mintu: ['Mint', 'စိမ်းပြာရောင်'], sunny: ['Yellow', 'အဝါရောင်'], rosy: ['Pink', 'ပန်းရောင်'], lavi: ['Lavender', 'ခရမ်းနုရောင်'], bubu: ['Blue', 'အပြာရောင်'], pumpum: ['Red', 'အနီရောင်'], puffy: ['White', 'အဖြူရောင်'] };
 // Four pets from before became the closest one here, so a saved choice still works.
 const OLD = { star: 'sunny', cloud: 'puffy', bean: 'rosy', puff: 'lavi' };
 export const petKind = (id) => OLD[id] || (PETS.some((p) => p[0] === id) ? id : 'koko');
@@ -39,7 +40,7 @@ const A = {
   cry: [['is sad', 'ဝမ်းနည်းနေတယ်', 'lungkham hi'], 0, 'rain'], happy: [['is happy', 'ပျော်နေတယ်', 'lungdam hi'], 0, 'rose'],
   jump: [['is jumping', 'ခုန်နေတယ်', 'diang lai hi'], ['Whee!', 'ခုန်ပြီနော်!'], 'day'], dance: [['is dancing', 'ကနေတယ်', 'laam lai hi'], ['Dance with me!', 'အတူ ကကြမယ်!'], 'party'],
   spin: [['is spinning', 'လှည့်နေတယ်'], ['Whoosh!', 'ဝှီး!'], 'party'], run: [['is running', 'ပြေးနေတယ်', 'tai lai hi'], ['So fast!', 'အမြန်ပြေးပြီ!'], 'day'],
-  clap: [['is clapping', 'လက်ခုပ်တီးနေတယ်', 'khut beng lai hi'], ['Well done!', 'တော်လိုက်တာ!'], 'party'], highfive: [['high fives you', 'လက်ဝါးရိုက်မယ်'], ['High five!', 'လက်ဝါးရိုက်မယ်!'], 'day'],
+  clap: [['cheers for you', 'အားပေးနေတယ်'], ['Well done!', 'တော်လိုက်တာ!'], 'party'], highfive: [['jumps up to you', 'အနားကို ခုန်လာတယ်'], ['Here I am!', 'လာပြီ!'], 'day'],
   bow: [['is bowing', 'ဦးညွှတ်နေတယ်'], ['Thank you', 'ကျေးဇူးတင်ပါတယ်', 'Lungdam'], 'dawn'], pray: [['is praying', 'ဆုတောင်းနေတယ်', 'thungen lai hi'], ['Let us pray', 'အတူ ဆုတောင်းကြမယ်'], 'dawn'],
   sit: [['is sitting', 'ထိုင်နေတယ်'], ['I am sitting', 'ထိုင်ပြီ'], 'day'], stretch: [['is stretching', 'အကြောဆန့်နေတယ်'], ['That feels good', 'အင်း… ကောင်းလိုက်တာ'], 'dawn'],
   eat: [['is eating', 'မုန့်စားနေတယ်', 'an ne lai hi'], ['Yum!', 'အရမ်း စားကောင်းတယ်!'], 'day'], play: [['is playing', 'ဘောလုံးကစားနေတယ်', 'kimawl lai hi'], ['Catch!', 'ပစ်လိုက်!'], 'day'],
@@ -55,7 +56,7 @@ const A = {
 // The pet room's buttons. Zomi shows only where the word is known; the rest stay in English there.
 const ROOM = [
   [['Work', 'အလုပ်', 'Nasep'], [['code', 'Code', 'Code ရေး'], ['write', 'Write', 'စာရေး', 'Gelh'], ['draw', 'Draw', 'ပုံဆွဲ', 'Lim suai'], ['read', 'Read', 'စာဖတ်', 'Sim'], ['think', 'Think', 'စဉ်းစား', 'Ngaihsun'], ['search', 'Search', 'ရှာဖွေ', 'Zong'], ['photo', 'Photo', 'ဓာတ်ပုံရိုက်'], ['complete', 'All done', 'ပြီးစီး']]],
-  [['Moves', 'လှုပ်ရှား', 'Moves'], [['hello', 'Wave', 'လက်ပြ', 'Hopih'], ['jump', 'Jump', 'ခုန်', 'Diang'], ['dance', 'Dance', 'က', 'Laam'], ['highfive', 'High five', 'လက်ဝါးရိုက်'], ['clap', 'Clap', 'လက်ခုပ်တီး', 'Khut beng'], ['spin', 'Spin', 'လှည့်'], ['run', 'Run', 'ပြေး', 'Tai'], ['play', 'Play ball', 'ဘောလုံးကစား', 'Kimawl'], ['stretch', 'Stretch', 'အကြောဆန့်']]],
+  [['Moves', 'လှုပ်ရှား', 'Moves'], [['hello', 'Say hi', 'နှုတ်ဆက်', 'Hopih'], ['jump', 'Jump', 'ခုန်', 'Diang'], ['dance', 'Dance', 'က', 'Laam'], ['highfive', 'Come close', 'အနားလာ'], ['clap', 'Cheer', 'အားပေး'], ['spin', 'Spin', 'လှည့်'], ['run', 'Run', 'ပြေး', 'Tai'], ['play', 'Play ball', 'ဘောလုံးကစား', 'Kimawl'], ['stretch', 'Stretch', 'အကြောဆန့်']]],
   [['Feelings', 'ခံစားချက်', 'Feelings'], [['love', 'Love', 'ချစ်ပြ', 'Kong it'], ['happy', 'Happy', 'ပျော်', 'Lungdam'], ['laugh', 'Laugh', 'ရယ်', 'Nui'], ['shy', 'Shy', 'ရှက်'], ['peek', 'Peekaboo', 'ပုန်းတမ်း'], ['proud', 'Proud', 'ဂုဏ်ယူ'], ['cool', 'Cool', 'မိုက်'], ['surprised', 'Surprised', 'အံ့ဩ'], ['cry', 'Cry', 'ငို', 'Kap'], ['angry', 'Angry', 'စိတ်ဆိုး', 'Heh']]],
   [['Every day', 'နေ့စဉ်', 'Every day'], [['eat', 'Eat', 'မုန့်စား', 'An ne'], ['sit', 'Sit', 'ထိုင်'], ['sleep', 'Sleep', 'အိပ်', 'Ihmu'], ['wake', 'Wake up', 'နိုး'], ['yawn', 'Yawn', 'သမ်း'], ['groom', 'Wash', 'သန့်ရှင်းရေး'], ['pray', 'Pray', 'ဆုတောင်း', 'Thungen'], ['bow', 'Bow', 'ဦးညွှတ်'], ['sing', 'Sing', 'သီချင်းဆို', 'La sa']]],
 ];
@@ -68,28 +69,28 @@ const ICON = {
   name: svg('<path d="M4 20h4L19 9l-4-4L4 16z"/>'), card: svg('<rect x="4.5" y="3.5" width="15" height="17" rx="3"/><path d="M8.5 8h7M8.5 11.5h4"/><circle cx="14.5" cy="15.5" r="2"/>'), voice: svg('<path d="M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4"/>'),
   heart: svg('<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>'),
   hide: svg('<path d="M3 3l18 18M10.6 6.1A9.6 9.6 0 0 1 12 6c5 0 8.5 4.5 9 6-.3.9-1.2 2.4-2.6 3.7M6.3 7.6C4.4 8.9 3.3 10.8 3 12c.5 1.5 4 6 9 6 1.5 0 2.9-.4 4.1-1"/>'),
-  paw: svg('<ellipse cx="12" cy="15.5" rx="4.6" ry="3.8"/><ellipse cx="5.6" cy="10.6" rx="1.7" ry="2.2"/><ellipse cx="18.4" cy="10.6" rx="1.7" ry="2.2"/><ellipse cx="9.4" cy="6.8" rx="1.7" ry="2.3"/><ellipse cx="14.6" cy="6.8" rx="1.7" ry="2.3"/>'),
+  face: svg('<path d="M14.6 5.7A2.9 2.9 0 0 1 18.5 8.8A2.9 2.9 0 0 1 19.4 13.5A2.9 2.9 0 0 1 16.8 17.7A2.9 2.9 0 0 1 12 19.4A2.9 2.9 0 0 1 7.2 17.7A2.9 2.9 0 0 1 4.6 13.5A2.9 2.9 0 0 1 5.5 8.8A2.9 2.9 0 0 1 9.4 5.7A2.9 2.9 0 0 1 14.6 5.7z"/><path d="M9.7 11.2v2.6M14.3 11.2v2.6" stroke-width="2.2"/>'),
 };
-export const PAW = ICON.paw;
+export const FACE = ICON.face;
 // A small picture in front of the words on the pet's card.
-const EMO = { hello: '👋', listen: '👂', talk: '💬', think: '💭', code: '💻', bible: '📖', read: '📖', draw: '🎨', write: '✏️', search: '🔍', translate: '🌐', sing: '🎵', dance: '🎵', sleep: '💤', yawn: '💤', wake: '☀️', happy: '😊', laugh: '😊', love: '💜', pat: '💜', complete: '✅', photo: '📷', eat: '🍪', play: '⚽', cry: '💧', pray: '🙏', party: '🎉' };
+const EMO = { hello: '😊', listen: '👂', talk: '💬', think: '💭', code: '💻', bible: '📖', read: '📖', draw: '🎨', write: '✏️', search: '🔍', translate: '🌐', sing: '🎵', dance: '🎵', sleep: '💤', yawn: '💤', wake: '☀️', happy: '😊', laugh: '😊', love: '💜', pat: '💜', complete: '✅', photo: '📷', eat: '🍪', play: '⚽', cry: '💧', pray: '🕯️', party: '🎉' };
 const emo = (a) => (EMO[a] ? EMO[a] + ' ' : '');
 
 function glOk() { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch { return false; } }
 /** Loads the 3D engine once (also used by characters.js for Live). */
 export function petEngine() {
   if (window.ZolaiPet3) return Promise.resolve(window.ZolaiPet3);
-  if (!loading) loading = new Promise((ok, no) => { const s = document.createElement('script'); s.src = '/app/zolai-pet3.js?v=132'; s.onload = () => (window.ZolaiPet3 ? ok(window.ZolaiPet3) : no()); s.onerror = no; document.head.append(s); });
+  if (!loading) loading = new Promise((ok, no) => { const s = document.createElement('script'); s.src = '/app/zolai-pet3.js?v=133'; s.onload = () => (window.ZolaiPet3 ? ok(window.ZolaiPet3) : no()); s.onerror = no; document.head.append(s); });
   return loading;
 }
 // Pictures for phones without WebGL (and with less motion): the closest still for each action.
 const STILL = { bible: 'bible', read: 'read', code: 'code', write: 'write', draw: 'draw', think: 'think', search: 'think', complete: 'complete', sleep: 'sleep', yawn: 'sleep', love: 'love', pat: 'love', happy: 'happy', laugh: 'happy', sing: 'sing', talk: 'sing', jump: 'jump', proud: 'jump', run: 'jump', dance: 'dance', spin: 'dance', hello: 'dance', clap: 'dance', highfive: 'dance' };
-export const petPicture = (id, act = 'idle') => `/app/pets/real/${petKind(id)}-${act === 'face' ? 'face' : STILL[act] || 'idle'}.webp`;
+export const petPicture = (id, act = 'idle') => `/app/pets/real/${petKind(id)}-${act === 'face' ? 'face' : STILL[act] || 'idle'}.webp?v=133`;
 
 /** The engine told us what the pet is doing now: the words and the bubble. */
 function onAct(a) {
   now = a; const x = A[a] || A.idle;
-  if (label) label.textContent = emo(a) + L3(x[0][0], x[0][1], x[0][2] || x[0][0]);
+  if (label) label.innerHTML = iconText(emo(a) + L3(x[0][0], x[0][1], x[0][2] || x[0][0]));
   stage?.classList.toggle('busy', a !== 'idle' && a !== 'sleep');
   if (busyOrder) say(say3(x[1]));
   if (a === 'idle' && busyOrder) { busyOrder = false; mood?.settle(50); }
@@ -171,7 +172,7 @@ async function sync() {
   box = stage.querySelector('.pet-box'); label = stage.querySelector('.pet-line');
   document.getElementById('main').prepend(stage); tag(); onAct('hello'); room();
   const msgs = document.getElementById('msgs'); resizer = new MutationObserver(room); if (msgs) resizer.observe(msgs, { childList: true });
-  // Tap: the head, the tummy or a paw. Hold: the pet room.
+  // Tap: the top, the middle or a side. Hold: the pet room.
   let holdT = 0, held = false;
   box.addEventListener('pointerdown', () => { held = false; clearTimeout(holdT); holdT = setTimeout(() => { held = true; openPetRoom(); }, 550); });
   ['pointerup', 'pointercancel', 'pointerleave'].forEach((ev) => box.addEventListener(ev, () => clearTimeout(holdT)));
@@ -202,7 +203,7 @@ function tag() {
   const t = stage?.querySelector('.pet-tag'); if (!t) return;
   const xp = bond().xp, lv = levelOf(xp), s = streakNow().n, pct = lv >= 10 ? 100 : Math.max(0, Math.min(100, ((xp - xpFor(lv)) / (xpFor(lv + 1) - xpFor(lv))) * 100));
   t.querySelector('b').textContent = petName(get());
-  const el = t.querySelector('.pet-lv'); el.textContent = `Lv ${lv}${s > 1 ? ` · 🔥${s}` : ''}${unseen().length ? ' 🎁' : ''}`; el.style.setProperty('--p', pct.toFixed(1) + '%'); // the gift: something new to wear
+  const el = t.querySelector('.pet-lv'); el.innerHTML = iconText(`Lv ${lv}${s > 1 ? ` · 🔥${s}` : ''}${unseen().length ? ' 🎁' : ''}`); el.style.setProperty('--p', pct.toFixed(1) + '%'); // the gift: something new to wear
   t.setAttribute('aria-label', L3(`${petName(get())}, level ${lv}. Open the pet room`, `${petName(get())}၊ Level ${lv} · Pet အခန်း ဖွင့်ရန်`, `${petName(get())}, level ${lv}`));
   box.setAttribute('aria-label', L3('Your pet. Tap to play, hold for the pet room.', 'သင့် Pet · နှိပ်ရင် ကစား၊ ဖိထားရင် Pet အခန်း', 'Na pet'));
 }

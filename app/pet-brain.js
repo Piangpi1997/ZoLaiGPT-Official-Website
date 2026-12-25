@@ -10,8 +10,8 @@
   // Zomi words are the ones used in the app or in the Tedim Bible (laam, diang, khut beng, kap, tai, la sa, ihmu, thungen).
   var DO = [
     ['stop', /\bstop( it)?\b|\benough\b|ရပ်(လိုက်|တော့|ပါ)?|တော်ပြီ|တော်တော့|\bkhawl in\b/],
-    ['highfive', /high ?five|give me five|လက်ဝါး(ချင်း)?\s*ရိုက်|ဟိုင်း?ဖိုက်/],
-    ['clap', /\bclap(ping)?\b|applau\w*|လက်ခုပ်(\s*တီး)?|khut beng/],
+    ['highfive', /high ?five|give me five|\bcome (here|close(r)?)\b|လက်ဝါး(ချင်း)?\s*ရိုက်|ဟိုင်း?ဖိုက်|အနား(နား)?(ကို)?\s*(လာ|တိုး)/], // it has no hands: it jumps up to you
+    ['clap', /\bclap(ping)?\b|applau\w*|\bcheer( for me)?\b(?! (me|us|him|her|them|up)\b)|လက်ခုပ်(\s*တီး)?|အားပေး\s*ပြ|khut beng/], // "cheer me up" and "အားပေးပါ" are for the AI
     ['dance', /\bdanc\w+|ကခုန်|ကပြ(?!ီ)|အက\s*ပြ|က\s*လိုက်|ကကွက်|\blaam( in)?\b/],
     ['play', /play (with )?(a )?ball|\bplay with me\b|let'?s play|ကစား|ဘောလုံး|\bkimawl\b/],
     ['jump', /\bjump\w*|\bhop\b|\bleap\b|ခုန်(ပြ(?!ီ)|လိုက်|ပါ)?|\bdiang in\b/],

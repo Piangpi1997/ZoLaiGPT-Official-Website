@@ -1,7 +1,8 @@
 // Memory, chat sync, Deep Research and scheduled tasks for the web app — the
 // same features and server routes as the Android app (/api/me, /api/research, /api/tasks).
-import { openView, readSSE } from './features.js?v=132';
-import { petChoice, petLook } from './pet.js?v=132';
+import { icon3 } from './icons3.js?v=133';
+import { openView, readSSE } from './features.js?v=133';
+import { petChoice, petLook } from './pet.js?v=133';
 
 let A = null; // helpers from app.js
 const get = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } };
@@ -152,7 +153,7 @@ export function researchCard(r) {
   const icon = (s) => s === 'done' ? '✓' : s === 'failed' ? '!' : s === 'searching' ? '<i class="spin"></i>' : '·';
   const head = { plan: L('Planning the research…', 'သုတေသန အစီအစဉ် ဆွဲနေတယ်…', 'Kantelna ngaihsun lai…'), search: L('Searching the web…', 'Web မှာ ရှာနေတယ်…', 'Web ah zong lai…'), write: L('Writing the report…', 'အစီရင်ခံစာ ရေးနေတယ်…', 'Report gelh lai…'), done: L('Research done', 'သုတေသန ပြီးပါပြီ', 'Kantelna zo hi') }[r.phase] || '';
   box.innerHTML = `<b>${A.esc(head)}</b>` + r.parts.map((p, i) => `<div class="rs ${r.status[i] || ''}"><span class="ri">${icon(r.status[i])}</span><span>${A.esc(p)}</span></div>`).join('') +
-    (r.check ? `<div class="ag-check ok" title="${A.esc(r.check.notes)}">⚖️ ${A.esc(L(`Ultra cross-check: sources compared${r.check.n ? `, ${r.check.n} follow-up search${r.check.n > 1 ? 'es' : ''}` : ''}`, `Ultra စစ်ဆေးမှု: source တွေ နှိုင်းယှဉ်ပြီး${r.check.n ? `၊ ထပ်ရှာ ${r.check.n} ခု` : ''}`, `Ultra etna: source te teh zo${r.check.n ? `, zong behlap ${r.check.n}` : ''}`))}</div>` : '');
+    (r.check ? `<div class="ag-check ok" title="${A.esc(r.check.notes)}">${icon3('⚖')} ${A.esc(L(`Ultra cross-check: sources compared${r.check.n ? `, ${r.check.n} follow-up search${r.check.n > 1 ? 'es' : ''}` : ''}`, `Ultra စစ်ဆေးမှု: source တွေ နှိုင်းယှဉ်ပြီး${r.check.n ? `၊ ထပ်ရှာ ${r.check.n} ခု` : ''}`, `Ultra etna: source te teh zo${r.check.n ? `, zong behlap ${r.check.n}` : ''}`))}</div>` : '');
   return box;
 }
 
@@ -249,12 +250,12 @@ export function agentCard(g) {
   const label = (s) => ({ search: L('Searching', 'ရှာနေ', 'Zong'), read: L('Reading', 'ဖတ်နေ', 'Sim'), code: L('Running', 'Run နေ', 'Run'), plugin: L('Using', 'သုံးနေ', 'Zang'), draft: L('Drafted', 'Draft လုပ်ပြီး', 'Draft bawl'), limit: L('Stopped at the credit limit', 'Credit limit မှာ ရပ်လိုက်ပြီ', 'Credit khaamna ah tawp') })[s.kind] || '';
   box.innerHTML = `<b>${A.esc(head)}</b>` +
     g.steps.map((p, i) => `<div class="rs ${g.phase === 'done' ? 'done' : ''}"><span class="ri">${g.phase === 'done' ? '✓' : i + 1}</span><span>${A.esc(p)}</span></div>`).join('') +
-    (g.log.length ? `<div class="ag-log">${g.log.slice(-6).map((s) => `<span>${KIND_ICON[s.kind] || '•'} ${A.esc(label(s))} ${A.esc(s.t)}</span>`).join('')}</div>` : '') +
+    (g.log.length ? `<div class="ag-log">${g.log.slice(-6).map((s) => `<span>${icon3(KIND_ICON[s.kind] || '•')} ${A.esc(label(s))} ${A.esc(s.t)}</span>`).join('')}</div>` : '') +
     (g.check ? `<div class="ag-check ${g.check.ok ? 'ok' : ''}">${g.check.ok ? '✓ ' + A.esc(L('Checked: nothing important missing', 'စစ်ပြီး: လိုတာ မရှိ', 'Et zo: a kiam om lo')) : '✓ ' + A.esc(L('Checked and added: ', 'စစ်ပြီး ဖြည့်ခဲ့: ', 'Et in behlap: ')) + A.esc(g.check.gaps.join(' · '))}</div>` : '') +
     (g.phase === 'work' ? '<div class="rs searching"><span class="ri"><i class="spin"></i></span><span></span></div>' : '');
   if (g.bg && g.phase === 'work') {
     const n = document.createElement('div'); n.className = 'ag-bgnote';
-    n.innerHTML = `<span>☁️ ${A.esc(g.status === 'queued' ? L('Starting in the background…', 'နောက်ကွယ်မှာ စနေတယ်…', 'Nunglam ah pan lai…') : L('Working in the background — you can close the app. You will get a notification.', 'နောက်ကွယ်မှာ လုပ်နေတယ် — App ပိတ်လို့ရ၊ ပြီးရင် အသိပေးမယ်။', 'Nunglam ah sem lai — app khak thei, a zawh ciangin theisak ding.'))}</span><button class="btn glass">${A.esc(L('Stop', 'ရပ်', 'Tawp'))}</button>`;
+    n.innerHTML = `<span>${icon3('☁')} ${A.esc(g.status === 'queued' ? L('Starting in the background…', 'နောက်ကွယ်မှာ စနေတယ်…', 'Nunglam ah pan lai…') : L('Working in the background — you can close the app. You will get a notification.', 'နောက်ကွယ်မှာ လုပ်နေတယ် — App ပိတ်လို့ရ၊ ပြီးရင် အသိပေးမယ်။', 'Nunglam ah sem lai — app khak thei, a zawh ciangin theisak ding.'))}</span><button class="btn glass">${A.esc(L('Stop', 'ရပ်', 'Tawp'))}</button>`;
     n.querySelector('button').onclick = (e) => { e.currentTarget.disabled = true; A.api(`/agent/jobs/${g.job}/stop`, { method: 'POST' }).catch(() => {}); };
     box.append(n);
   }
@@ -294,10 +295,10 @@ export async function followJob(m, changed) {
 
 /** Ready-made Agent jobs for real needs (tap to fill the box, then change the details). */
 export const AGENT_TEMPLATES = () => [
-  [L('Find a job + cover letter', 'အလုပ်ရှာ + cover letter', 'Nasep zong + cover letter'), L('Find 5 current job openings in Kuala Lumpur for a waiter or kitchen helper that accept Myanmar workers, compare pay and requirements in a table, and draft a short cover letter for the best one.', 'ကွာလာလမ်ပူမှာ မြန်မာအလုပ်သမား လက်ခံတဲ့ စားပွဲထိုး/မီးဖိုချောင်လက်ထောက် အလုပ် ၅ ခု ရှာပြီး လစာနဲ့ လိုအပ်ချက်ကို ဇယားနဲ့ နှိုင်းယှဉ်၊ အကောင်းဆုံးအတွက် cover letter အတို ရေးပေးပါ။', 'Kuala Lumpur ah nasep 5 zong in, table in teh in, cover letter tawm khat gelh in.')],
-  [L('Plan a church event', 'ဘုရားကျောင်း ပွဲ စီစဉ်', 'Biakinn pawi ngaihsut'), L('Plan a youth fellowship day for 60 people next month: budget table, schedule, a shopping list, an announcement in Zomi and English, and a calendar event.', 'နောက်လ လူ ၆၀ အတွက် လူငယ်ပွဲ စီစဉ်ပေးပါ: ဘတ်ဂျက်ဇယား၊ အချိန်ဇယား၊ ဝယ်စရာစာရင်း၊ ဇိုမီ/အင်္ဂလိပ် ကြေညာချက်နဲ့ calendar event။', 'Kha hong tung ding ah tangval pawi ngaihsut in: budget, hun, lei ding, thuzaksakna, calendar.')],
-  [L('Compare prices', 'ဈေးနှုန်း နှိုင်းယှဉ်', 'Man teh'), L('Compare the cheapest ways to send 1,000 MYR to Myanmar this week (fees, rate, speed) and tell me the best one.', 'ဒီအပတ် မလေးရှားကနေ မြန်မာကို 1,000 MYR ပို့ဖို့ အသက်သာဆုံးနည်းတွေ (ကြေး၊ ငွေလဲနှုန်း၊ မြန်နှုန်း) နှိုင်းယှဉ်ပြီး အကောင်းဆုံးကို ပြောပါ။', 'Myanmar ah MYR 1,000 khak ding man teh in.')],
-  [L('Weekly Bible study pack', 'အပတ်စဉ် ကျမ်းစာလေ့လာမှု', 'Kal simin Lai Siangtho sinna'), L('Make a Bible study pack on Psalm 23 for a small group: background, 5 discussion questions, a short memory verse in Tedim and English, and a closing prayer.', 'ဆာလံ ၂၃ အတွက် အုပ်စုလေ့လာမှု ပြင်ပေးပါ: နောက်ခံ၊ ဆွေးနွေးမေးခွန်း ၅ ခု၊ တီးတိန်/အင်္ဂလိပ် အလွတ်ကျက်ကျမ်းချက်နဲ့ ဆုတောင်းချက်။', 'Late 23 sinna bawl in: a tunglam, dotna 5, lai ki phawk ding, thungetna.')],
+  ['💼', L('Find a job + cover letter', 'အလုပ်ရှာ + cover letter', 'Nasep zong + cover letter'), L('Find 5 current job openings in Kuala Lumpur for a waiter or kitchen helper that accept Myanmar workers, compare pay and requirements in a table, and draft a short cover letter for the best one.', 'ကွာလာလမ်ပူမှာ မြန်မာအလုပ်သမား လက်ခံတဲ့ စားပွဲထိုး/မီးဖိုချောင်လက်ထောက် အလုပ် ၅ ခု ရှာပြီး လစာနဲ့ လိုအပ်ချက်ကို ဇယားနဲ့ နှိုင်းယှဉ်၊ အကောင်းဆုံးအတွက် cover letter အတို ရေးပေးပါ။', 'Kuala Lumpur ah nasep 5 zong in, table in teh in, cover letter tawm khat gelh in.')],
+  ['⛪', L('Plan a church event', 'ဘုရားကျောင်း ပွဲ စီစဉ်', 'Biakinn pawi ngaihsut'), L('Plan a youth fellowship day for 60 people next month: budget table, schedule, a shopping list, an announcement in Zomi and English, and a calendar event.', 'နောက်လ လူ ၆၀ အတွက် လူငယ်ပွဲ စီစဉ်ပေးပါ: ဘတ်ဂျက်ဇယား၊ အချိန်ဇယား၊ ဝယ်စရာစာရင်း၊ ဇိုမီ/အင်္ဂလိပ် ကြေညာချက်နဲ့ calendar event။', 'Kha hong tung ding ah tangval pawi ngaihsut in: budget, hun, lei ding, thuzaksakna, calendar.')],
+  ['🛒', L('Compare prices', 'ဈေးနှုန်း နှိုင်းယှဉ်', 'Man teh'), L('Compare the cheapest ways to send 1,000 MYR to Myanmar this week (fees, rate, speed) and tell me the best one.', 'ဒီအပတ် မလေးရှားကနေ မြန်မာကို 1,000 MYR ပို့ဖို့ အသက်သာဆုံးနည်းတွေ (ကြေး၊ ငွေလဲနှုန်း၊ မြန်နှုန်း) နှိုင်းယှဉ်ပြီး အကောင်းဆုံးကို ပြောပါ။', 'Myanmar ah MYR 1,000 khak ding man teh in.')],
+  ['📖', L('Weekly Bible study pack', 'အပတ်စဉ် ကျမ်းစာလေ့လာမှု', 'Kal simin Lai Siangtho sinna'), L('Make a Bible study pack on Psalm 23 for a small group: background, 5 discussion questions, a short memory verse in Tedim and English, and a closing prayer.', 'ဆာလံ ၂၃ အတွက် အုပ်စုလေ့လာမှု ပြင်ပေးပါ: နောက်ခံ၊ ဆွေးနွေးမေးခွန်း ၅ ခု၊ တီးတိန်/အင်္ဂလိပ် အလွတ်ကျက်ကျမ်းချက်နဲ့ ဆုတောင်းချက်။', 'Late 23 sinna bawl in: a tunglam, dotna 5, lai ki phawk ding, thungetna.')],
 ];
 
 // ---- Draft cards: the agent prepares an email or event; nothing happens until the user approves ----
@@ -318,7 +319,7 @@ export function draftCards(m, changed) {
     const email = d.kind === 'email';
     const fields = email ? [['to', L('To', 'သို့', 'Tung'), 'email'], ['subject', L('Subject', 'ခေါင်းစဉ်', 'Thupi'), 'text'], ['body', L('Message', 'စာ', 'Laigelh'), 'area']]
       : [['title', L('Event', 'ပွဲ', 'Hun'), 'text'], ['start', L('Starts', 'စချိန်', 'Pan hun'), 'datetime-local'], ['end', L('Ends', 'ပြီးချိန်', 'Zo hun'), 'datetime-local'], ['location', L('Where', 'နေရာ', 'Mun'), 'text'], ['details', L('Details', 'အသေးစိတ်', 'Kicinna'), 'area']];
-    const head = `<div class="dr-head">${email ? '✉️ ' + A.esc(L('Email draft', 'Email မူကြမ်း', 'Email draft')) : '📅 ' + A.esc(L('Calendar event', 'ပြက္ခဒိန် ပွဲ', 'Calendar hun'))}<span>${d.state === 'done' ? A.esc(L('Opened', 'ဖွင့်ပြီး', 'Hong zo')) : d.state === 'cancelled' ? A.esc(L('Cancelled', 'ပယ်ပြီး', 'Khak zo')) : A.esc(L('Needs your OK', 'သင့်ခွင့်ပြုချက် လို', 'Na phalna kisam'))}</span></div>`;
+    const head = `<div class="dr-head">${email ? icon3('✉') + ' ' + A.esc(L('Email draft', 'Email မူကြမ်း', 'Email draft')) : icon3('📅') + ' ' + A.esc(L('Calendar event', 'ပြက္ခဒိန် ပွဲ', 'Calendar hun'))}<span>${d.state === 'done' ? A.esc(L('Opened', 'ဖွင့်ပြီး', 'Hong zo')) : d.state === 'cancelled' ? A.esc(L('Cancelled', 'ပယ်ပြီး', 'Khak zo')) : A.esc(L('Needs your OK', 'သင့်ခွင့်ပြုချက် လို', 'Na phalna kisam'))}</span></div>`;
     if (d.editing) {
       card.innerHTML = head + fields.map(([k, label, type]) => `<label class="dr-f"><span>${A.esc(label)}</span>${type === 'area' ? `<textarea data-k="${k}" rows="5">${A.esc(d[k] || '')}</textarea>` : `<input data-k="${k}" type="${type}" value="${A.esc(type === 'datetime-local' ? String(d[k] || '').slice(0, 16) : d[k] || '')}">`}</label>`).join('') +
         `<div class="dr-act"><button class="btn dark dr-save">${A.esc(L('Done', 'ပြီးပြီ', 'Zo'))}</button></div>`;
@@ -369,7 +370,7 @@ export function openKnowledge(readDoc) {
       if (!docs.length) { list.innerHTML = `<p class="muted">${A.esc(L('No documents yet.', 'ဖိုင် မရှိသေးပါ။', 'File om nai lo hi.'))}</p>`; return; }
       for (const d of docs) {
         const row = document.createElement('div'); row.className = 'plug';
-        row.innerHTML = `<span class="plug-ic" style="background:#5B6CFF">📄</span><span class="plug-txt"><b>${A.esc(d.name)}</b><span>${Math.round(d.chars / 1000)}k ${A.esc(L('characters', 'စာလုံး', 'laimal'))} · ${d.passages} ${A.esc(L('passages', 'အပိုင်း', 'tawm'))}</span></span><button class="plug-btn">${A.esc(L('Remove', 'ဖျက်', 'Phiat'))}</button>`;
+        row.innerHTML = `<span class="plug-ic" style="background:#5B6CFF">${icon3('📄')}</span><span class="plug-txt"><b>${A.esc(d.name)}</b><span>${Math.round(d.chars / 1000)}k ${A.esc(L('characters', 'စာလုံး', 'laimal'))} · ${d.passages} ${A.esc(L('passages', 'အပိုင်း', 'tawm'))}</span></span><button class="plug-btn">${A.esc(L('Remove', 'ဖျက်', 'Phiat'))}</button>`;
         row.querySelector('button').onclick = async () => { const r = await A.api('/knowledge/' + encodeURIComponent(d.id), { method: 'DELETE' }); if (r.ok) draw((await r.json()).docs || []); };
         list.append(row);
       }
@@ -433,7 +434,7 @@ export async function runDueTasks() {
     if (!shown.length) return;
     for (const x of shown) notify((x.alert ? '🔔 ' : '') + x.title, x.text);
     const w = document.createElement('div');
-    w.innerHTML = `<h3>${A.esc(L('Your scheduled tasks', 'သင့် Scheduled task များ', 'Na task te'))}</h3>` + shown.map((x) => `<div class="task-result"><b>${x.alert ? '🔔 ' : ''}${A.esc(x.title)}</b><div class="md">${A.md(x.text)}</div></div>`).join('');
+    w.innerHTML = `<h3>${A.esc(L('Your scheduled tasks', 'သင့် Scheduled task များ', 'Na task te'))}</h3>` + shown.map((x) => `<div class="task-result"><b>${x.alert ? icon3('🔔') + ' ' : ''}${A.esc(x.title)}</b><div class="md">${A.md(x.text)}</div></div>`).join('');
     A.openSheet(w);
   } catch {}
 }
@@ -448,7 +449,7 @@ export function openTasks() {
       for (const t of list) {
         const card = document.createElement('div'); card.className = 'task-card';
         const days = t.days?.length ? t.days.map((d) => DAYS()[d]).join(', ') : L('Every day', 'နေ့တိုင်း', 'Ni simin');
-        card.innerHTML = `<div class="tc-head"><span><b>${A.esc(t.title)}</b><small>${A.esc(t.time)}${t.hourly ? ' · ' + A.esc(L('hourly', 'နာရီတိုင်း', 'hun simin')) : ''} · ${A.esc(days)}${t.on ? '' : ' · ' + A.esc(L('Off', 'ပိတ်', 'Khak'))}${t.when ? ' · 🔔 ' + A.esc(t.when) : ''}</small></span><button class="pill-btn run">${A.esc(L('Run now', 'အခု လုပ်', 'Tu in sem'))}</button></div>${t.last ? `<div class="md tc-last">${A.md(t.last.text)}</div><small class="muted">${new Date(t.last.at).toLocaleString()}</small>` : ''}<div class="tc-act"><button class="edit">${A.esc(L('Edit', 'ပြင်', 'Khel'))}</button><button class="del">${A.esc(L('Delete', 'ဖျက်', 'Phiat'))}</button></div>`;
+        card.innerHTML = `<div class="tc-head"><span><b>${A.esc(t.title)}</b><small>${A.esc(t.time)}${t.hourly ? ' · ' + A.esc(L('hourly', 'နာရီတိုင်း', 'hun simin')) : ''} · ${A.esc(days)}${t.on ? '' : ' · ' + A.esc(L('Off', 'ပိတ်', 'Khak'))}${t.when ? ' · ' + icon3('🔔') + ' ' + A.esc(t.when) : ''}</small></span><button class="pill-btn run">${A.esc(L('Run now', 'အခု လုပ်', 'Tu in sem'))}</button></div>${t.last ? `<div class="md tc-last">${A.md(t.last.text)}</div><small class="muted">${new Date(t.last.at).toLocaleString()}</small>` : ''}<div class="tc-act"><button class="edit">${A.esc(L('Edit', 'ပြင်', 'Khel'))}</button><button class="del">${A.esc(L('Delete', 'ဖျက်', 'Phiat'))}</button></div>`;
         card.querySelector('.edit').onclick = () => edit(t);
         card.querySelector('.del').onclick = async () => { list = list.filter((x) => x !== t); list = await saveTasks(list).catch(() => list); draw(); };
         card.querySelector('.run').onclick = async (e) => {
@@ -478,7 +479,7 @@ export function openTasks() {
         <small class="muted">${A.esc(L('No day picked = every day', 'နေ့ မရွေးရင် နေ့တိုင်း', 'Ni teel lo = ni simin'))}</small>
         <input class="te-when" maxlength="300" placeholder="${A.esc(L('Alert only when… (optional) e.g. Bitcoin is under $60,000', 'ဒီလိုဖြစ်မှ သတိပေး… (မထည့်လည်းရ) ဥပမာ Bitcoin $60,000 အောက်ရောက်ရင်', 'Hih bang hi leh bek…'))}" value="${A.esc(t?.when || '')}">
         <label class="sw-row"><span><b>${A.esc(L('Every hour', 'နာရီတိုင်း', 'Hun simin'))}</b><small>${A.esc(L('From the time above until midnight', 'အပေါ်က အချိန်ကနေ ညသန်းခေါင်ထိ', 'Hun tung pan'))}</small></span><input type="checkbox" class="te-hourly" ${t?.hourly ? 'checked' : ''}></label>
-        <label class="sw-row"><span><b>🤖 ${A.esc(L('Do it as an Agent', 'Agent အဖြစ် လုပ်', 'Agent bangin sem'))}</b><small>${A.esc(L('Plans, searches, reads your connected accounts and checks itself (paid plans)', 'အစီအစဉ်ဆွဲ၊ ရှာ၊ ချိတ်ထားတဲ့ account ဖတ်ပြီး ပြန်စစ် (ငွေပေး plan)', 'Ngaihsun, zong, sim in et kik hi (pen plan)'))}</small></span><input type="checkbox" class="te-agent" ${t?.agent ? 'checked' : ''}></label>
+        <label class="sw-row"><span><b>${icon3('🤖')} ${A.esc(L('Do it as an Agent', 'Agent အဖြစ် လုပ်', 'Agent bangin sem'))}</b><small>${A.esc(L('Plans, searches, reads your connected accounts and checks itself (paid plans)', 'အစီအစဉ်ဆွဲ၊ ရှာ၊ ချိတ်ထားတဲ့ account ဖတ်ပြီး ပြန်စစ် (ငွေပေး plan)', 'Ngaihsun, zong, sim in et kik hi (pen plan)'))}</small></span><input type="checkbox" class="te-agent" ${t?.agent ? 'checked' : ''}></label>
         <label class="sw-row"><span><b>${A.esc(L('On', 'ဖွင့်', 'Hong'))}</b></span><input type="checkbox" class="te-on" ${t?.on === false ? '' : 'checked'}></label>
         <button class="btn dark te-save">${A.esc(L('Save', 'သိမ်း', 'Khol'))}</button>`;
       w.querySelectorAll('.te-days button').forEach((b) => { b.onclick = () => { const d = +b.dataset.d; if (days.has(d)) days.delete(d); else days.add(d); b.classList.toggle('on'); }; });

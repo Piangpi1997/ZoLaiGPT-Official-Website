@@ -348,4 +348,16 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
   .room-open.has-pet #stage,.room-open.has-pet.in-chat #stage{position:relative}.room-open .pet-box,.room-open.in-chat .pet-box{top:14%;bottom:24%}
   .room-open .sheet.room-sheet{left:var(--side);right:min((100vw - var(--side))*.4,560px);height:auto;max-height:min(90dvh,900px)}.room-open.in-chat .sheet.room-sheet{right:300px}
 }
+/* Our own soft 3D icons (icons3.js), in the place of an emoji: as large as the words around them unless the place says otherwise. */
+.i3{width:1.4em;height:1.4em;object-fit:contain;vertical-align:-.34em;flex:none;display:inline-block;border:0;border-radius:0;background:none;user-select:none;-webkit-user-drag:none}
+.attach-row .tpl-chip{display:inline-flex;align-items:center;gap:5px}
+.attach-row .i3,.msg.user .i3,.md .i3,.bond-head .i3{width:1.4em;height:1.4em;margin:0;padding:0;border-radius:0;display:inline-block;object-fit:contain;background:none}
+.tile .ti:has(.i3){width:52px;height:52px;background:none;margin-bottom:8px}.tile .ti .i3{width:52px;height:52px}
+.tile.big .ti:has(.i3){right:12px;top:50%;width:112px;height:112px;margin-top:-56px;opacity:1}.tile.big .ti .i3{width:112px;height:112px}.tile.big :is(b,small){max-width:calc(100% - 118px)}
+.view-mark:has(.i3){background:none;width:40px;height:40px}.view-mark .i3{width:40px;height:40px}
+.cu-ideas .i3{width:44px;height:44px}.why li{align-items:center;gap:12px}.why .i3{width:34px;height:34px}
+.credit-card .coin .i3{width:72px;height:72px;filter:none}.promo .gift .i3{width:84px;height:84px}
+.wp-big .i3,.tz-hero>span .i3{width:84px;height:84px}.tz-hero>span:has(.i3){background:none}
+.gav .i3{width:1.28em;height:1.28em;vertical-align:0}.pj-ic .i3{width:28px;height:28px}.pj-ic.big .i3{width:36px;height:36px}.pj-emo .i3{width:28px;height:28px}
+.lc-big .i3{width:1.4em;height:1.4em;vertical-align:-.4em}.lc-days .i3{width:28px;height:28px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}}

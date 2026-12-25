@@ -1,11 +1,13 @@
 // Living cards: weather, exchange rates, crypto/stock prices and air quality shown as cards that
 // refresh themselves when the chat is opened again ("Updated 2 min ago").
+import { icon3 } from './icons3.js?v=133';
 let A;
 const L = (en, my, zom) => ({ en, my, zom })[A.lang()] || en;
 const STALE = 10 * 60_000;
 const busy = new Set();
 const SKY = [[/thunder/, '⛈️'], [/snow/, '🌨️'], [/rain|drizzle|shower/, '🌧️'], [/fog/, '🌫️'], [/overcast/, '☁️'], [/partly|mostly clear/, '⛅'], [/clear/, '☀️']];
 const sky = (s = '') => (SKY.find(([r]) => r.test(s)) || [, '🌡️'])[1];
+const skyPic = (s) => icon3(sky(s));
 const num = (n, d = 2) => (Number.isFinite(+n) ? (+n).toLocaleString('en-US', { maximumFractionDigits: Math.abs(+n) >= 100 ? 0 : d }) : '—');
 const keyOf = (c) => c.kind + JSON.stringify(c.args || {});
 
@@ -53,9 +55,9 @@ function inner(c) {
   switch (c.kind) {
     case 'get_weather': return {
       title: d.place, src: d.source,
-      html: `<div class="lc-big">${sky(d.now?.sky)} ${num(d.now?.temp_c, 0)}°C<small>${e(d.now?.sky || '')}</small></div>
-        <div class="lc-sub">${e(L('Feels', 'ခံစားရ', 'Zak'))} ${num(d.now?.feels_c, 0)}° · 💧 ${num(d.now?.humidity, 0)}% · 💨 ${num(d.now?.wind_kmh, 0)} km/h</div>
-        <div class="lc-days">${(d.days || []).slice(0, 5).map((x) => `<div><small>${e(new Date(x.date + 'T00:00').toLocaleDateString(undefined, { weekday: 'short' }))}</small><span>${sky(x.sky)}</span><b>${num(x.max_c, 0)}°</b><small>${num(x.min_c, 0)}°${x.rain_chance ? ` · ${x.rain_chance}%` : ''}</small></div>`).join('')}</div>` };
+      html: `<div class="lc-big">${skyPic(d.now?.sky)} ${num(d.now?.temp_c, 0)}°C<small>${e(d.now?.sky || '')}</small></div>
+        <div class="lc-sub">${e(L('Feels', 'ခံစားရ', 'Zak'))} ${num(d.now?.feels_c, 0)}° · ${icon3('💧')} ${num(d.now?.humidity, 0)}% · ${icon3('💨')} ${num(d.now?.wind_kmh, 0)} km/h</div>
+        <div class="lc-days">${(d.days || []).slice(0, 5).map((x) => `<div><small>${e(new Date(x.date + 'T00:00').toLocaleDateString(undefined, { weekday: 'short' }))}</small><span>${skyPic(x.sky)}</span><b>${num(x.max_c, 0)}°</b><small>${num(x.min_c, 0)}°${x.rain_chance ? ` · ${x.rain_chance}%` : ''}</small></div>`).join('')}</div>` };
     case 'convert_currency': return {
       title: `${d.from} → ${d.to}`, src: 'open.er-api.com',
       html: `<div class="lc-big">${num(d.converted)} <small>${e(d.to || '')}</small></div>

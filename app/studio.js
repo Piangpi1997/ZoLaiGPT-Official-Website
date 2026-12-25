@@ -1,7 +1,8 @@
 // Zolai GPT web app — Studio: Live Interpreter, Audio Overview (podcast), Canvas, Video.
-import { openView, closeView, readSSE, encodeWav } from './features.js?v=132';
-import { loadWords, loadMore, search } from './words.js?v=132';
-import { wordCard, partsCard, wrongCard, cardTap } from './wordcards.js?v=132';
+import { icon3, iconText } from './icons3.js?v=133';
+import { openView, closeView, readSSE, encodeWav } from './features.js?v=133';
+import { loadWords, loadMore, search } from './words.js?v=133';
+import { wordCard, partsCard, wrongCard, cardTap } from './wordcards.js?v=133';
 
 let A; // helpers from app.js: api, lang(), aiLang(), toast, esc, md, openPlans, voice()
 export function initStudio(helpers) { A = helpers; }
@@ -589,7 +590,7 @@ export function openDocHelper() {
   openView(L('Document Helper', 'စာရွက်စာတမ်း အကူ', 'Laikhak huhna'), (body) => {
     body.innerHTML = `<div class="page rc dh">
       <p class="muted">${A.esc(L('Take a photo of a letter, form, bill or notice (or paste its text). Zolai GPT explains it simply: what it says, deadlines and what to do.', 'စာ၊ form၊ ဘေလ် သို့ အသိပေးစာကို ဓာတ်ပုံရိုက် (သို့) စာသား ထည့်ပါ။ ဘာပြောလဲ၊ နောက်ဆုံးရက်၊ ဘာလုပ်ရမလဲ ရိုးရိုး ရှင်းပြမယ်။', 'Laikhak lim la in; a gen dan, ni le na hih ding gen ding.'))}</p>
-      <label class="btn glass dh-pick">📷 ${A.esc(L('Take or choose a photo', 'ဓာတ်ပုံ ရိုက်/ရွေး', 'Lim la'))}<input type="file" accept="image/*" capture="environment" hidden></label>
+      <label class="btn glass dh-pick">${icon3('📷')} ${A.esc(L('Take or choose a photo', 'ဓာတ်ပုံ ရိုက်/ရွေး', 'Lim la'))}<input type="file" accept="image/*" capture="environment" hidden></label>
       <img class="dh-prev" alt="" hidden>
       <textarea class="rc-in dh-text" rows="4" maxlength="30000" placeholder="${A.esc(L('…or paste the text here', '…သို့ စာသား ဒီမှာ ထည့်ပါ', '…a laimal koih in'))}"></textarea>
       <input class="rc-in dh-q" maxlength="500" placeholder="${A.esc(L('Your question (optional), e.g. Do I have to pay?', 'မေးခွန်း (မထည့်လည်းရ)', 'Na dotna'))}">
@@ -612,9 +613,9 @@ export function openDocHelper() {
         const sec = (t, items) => (items?.length ? `<div class="pg-sec">${A.esc(t)}</div><ul class="rc-tips">${items.map((x) => `<li>${A.esc(x)}</li>`).join('')}</ul>` : '');
         out.innerHTML = `<div class="rc-v" style="--c:#1A73E8"><b>${A.esc(d.kind || L('Document', 'စာရွက်စာတမ်း', 'Laikhak'))}</b><p>${A.esc(d.summary)}</p></div>`
           + sec(L('Key points', 'အဓိကအချက်', 'A thupi'), d.points)
-          + (d.dates?.length ? `<div class="pg-sec">${A.esc(L('Dates and deadlines', 'ရက်စွဲ / နောက်ဆုံးရက်', 'Ni te'))}</div><ol class="sp-tl">${d.dates.map((x) => `<li><b>${A.esc(x.when)}</b><span>${A.esc(x.what)}</span>${x.iso ? `<button class="btn glass sm dh-rem" data-i="${d.dates.indexOf(x)}">⏰ ${A.esc(L('Add reminder', 'သတိပေးချက် ထည့်', 'Phawkna koih'))}</button>` : ''}</li>`).join('')}</ol>` : '')
+          + (d.dates?.length ? `<div class="pg-sec">${A.esc(L('Dates and deadlines', 'ရက်စွဲ / နောက်ဆုံးရက်', 'Ni te'))}</div><ol class="sp-tl">${d.dates.map((x) => `<li><b>${A.esc(x.when)}</b><span>${A.esc(x.what)}</span>${x.iso ? `<button class="btn glass sm dh-rem" data-i="${d.dates.indexOf(x)}">${icon3('⏰')} ${A.esc(L('Add reminder', 'သတိပေးချက် ထည့်', 'Phawkna koih'))}</button>` : ''}</li>`).join('')}</ol>` : '')
           + (d.actions?.length ? `<div class="pg-sec">${A.esc(L('What to do', 'ဘာလုပ်ရမလဲ', 'Bang hih ding'))}</div><ol class="rc-tips">${d.actions.map((x) => `<li>${A.esc(x)}</li>`).join('')}</ol>` : '')
-          + (d.careful?.length ? `<div class="rc-v" style="--c:#E37400;margin-top:12px"><b>⚠ ${A.esc(L('Be careful', 'သတိထားပါ', 'Kidawm in'))}</b><p>${d.careful.map(A.esc).join('<br>')}</p></div>` : '')
+          + (d.careful?.length ? `<div class="rc-v" style="--c:#E37400;margin-top:12px"><b>${icon3('⚠')} ${A.esc(L('Be careful', 'သတိထားပါ', 'Kidawm in'))}</b><p>${d.careful.map(A.esc).join('<br>')}</p></div>` : '')
           + `<div class="pg-sec">${A.esc(L('Draft a reply', 'ပြန်စာ ရေး', 'Dawnna laikhak'))}</div>
             <input class="rc-in dh-wish" maxlength="1000" placeholder="${A.esc(L('What do you want to say? (optional)', 'ဘာပြောချင်လဲ (မထည့်လည်းရ)', 'Bang gen nuam na hi a?'))}">
             <div class="dh-langs">${['Malay', 'English', 'Thai', 'Burmese'].map((x) => `<button class="btn glass sm dh-to" data-to="${x}">${x}</button>`).join('')}</div>
@@ -823,7 +824,7 @@ export function openBibleClass(joinCode = '') {
       if (!r.ok) { root.innerHTML = err(r.d, 'Could not open the lesson.') + `<button class="btn glass bc-back">${A.esc(L('Back', 'နောက်သို့', 'Kik'))}</button>`; $('.bc-back', root).onclick = () => show(k); return; }
       const l = r.d;
       const list = (t, xs, tag = 'ul') => (xs?.length ? `<div class="pg-sec">${A.esc(t)}</div><${tag} class="rc-tips">${xs.map((x) => `<li>${A.esc(x)}</li>`).join('')}</${tag}>` : '');
-      root.innerHTML = `<div class="bc-head"><b>${n + 1}. ${A.esc(l.title)}</b><small>📖 ${A.esc(l.passage)}</small></div>
+      root.innerHTML = `<div class="bc-head"><b>${n + 1}. ${A.esc(l.title)}</b><small>${icon3('📖')} ${A.esc(l.passage)}</small></div>
         <div class="md bc-sum">${A.md(l.summary)}</div>
         ${list(L('Key lessons', 'အဓိက သင်ခန်းစာ', 'A thupi'), l.points)}
         ${list(L('Talk about it', 'ဆွေးနွေးရန်', 'Kikum ding'), l.questions, 'ol')}
@@ -978,16 +979,16 @@ const SECTIONS = [
 function analysisHtml(d) {
   const tone = d.score >= 70 ? '#188038' : d.score >= 45 ? '#E37400' : '#C5221F';
   const conf = { low: L('Low confidence', 'ယုံကြည်မှု နည်း', 'Up nuam lo'), medium: L('Medium confidence', 'ယုံကြည်မှု အလယ်အလတ်', 'Up nuam deuh'), high: L('High confidence', 'ယုံကြည်မှု မြင့်', 'Up nuam') }[d.confidence] || '';
-  const sec = (k, ic, en, my, zom) => d[k]?.length ? `<div class="an-sec an-${k}"><div class="pg-sec">${ic} ${A.esc(L(en, my, zom))}</div><ul>${d[k].map((x) => `<li>${A.esc(x)}</li>`).join('')}</ul></div>` : '';
+  const sec = (k, ic, en, my, zom) => d[k]?.length ? `<div class="an-sec an-${k}"><div class="pg-sec">${icon3(ic)} ${A.esc(L(en, my, zom))}</div><ul>${d[k].map((x) => `<li>${A.esc(x)}</li>`).join('')}</ul></div>` : '';
   const s2 = d.second;
   return `<div class="an-head" style="--c:${tone}">
       <div class="an-score" style="--p:${d.score}"><b>${d.score}</b><small>/100</small></div>
       <div><small class="an-title">${A.esc(d.title || '')}</small><p class="an-verdict">${A.esc(d.verdict || '')}</p><span class="an-conf">${A.esc(conf)}</span></div>
     </div>
     ${d.summary ? `<p class="an-sum">${A.esc(d.summary)}</p>` : ''}
-    ${d.claims?.length ? `<div class="pg-sec">🔎 ${A.esc(L('Claim by claim', 'တစ်ချက်ချင်း', 'Khat zel'))}</div>` + d.claims.map((x) => { const r = RATE[x.rating] || RATE.weak; return `<div class="rc-claim" style="--c:${r[0]}"><small>${A.esc(L(r[1], r[2], r[3]))}</small><b>${A.esc(x.claim)}</b>${x.why ? `<span>${A.esc(x.why)}</span>` : ''}</div>`; }).join('') : ''}
+    ${d.claims?.length ? `<div class="pg-sec">${icon3('🔎')} ${A.esc(L('Claim by claim', 'တစ်ချက်ချင်း', 'Khat zel'))}</div>` + d.claims.map((x) => { const r = RATE[x.rating] || RATE.weak; return `<div class="rc-claim" style="--c:${r[0]}"><small>${A.esc(L(r[1], r[2], r[3]))}</small><b>${A.esc(x.claim)}</b>${x.why ? `<span>${A.esc(x.why)}</span>` : ''}</div>`; }).join('') : ''}
     <div class="an-grid">${SECTIONS.map((x) => sec(...x)).join('')}</div>
-    ${s2 ? `<div class="an-second" style="--c:${(AGREE[s2.agree] || AGREE.partly)[0]}"><div class="an-2h"><b>🤝 ${A.esc(L('Second opinion', 'ဒုတိယ အမြင်', 'Ngaihsutna nihna'))} · ${A.esc(s2.model)}</b><span>${A.esc(L(...(AGREE[s2.agree] || AGREE.partly).slice(1)))}</span></div>${s2.summary ? `<p>${A.esc(s2.summary)}</p>` : ''}${s2.notes?.length ? `<ul>${s2.notes.map((x) => `<li>${A.esc(x)}</li>`).join('')}</ul>` : ''}</div>`
+    ${s2 ? `<div class="an-second" style="--c:${(AGREE[s2.agree] || AGREE.partly)[0]}"><div class="an-2h"><b>${icon3('🤝')} ${A.esc(L('Second opinion', 'ဒုတိယ အမြင်', 'Ngaihsutna nihna'))} · ${A.esc(s2.model)}</b><span>${A.esc(L(...(AGREE[s2.agree] || AGREE.partly).slice(1)))}</span></div>${s2.summary ? `<p>${A.esc(s2.summary)}</p>` : ''}${s2.notes?.length ? `<ul>${s2.notes.map((x) => `<li>${A.esc(x)}</li>`).join('')}</ul>` : ''}</div>`
       : d.secondAsked ? `<p class="muted an-note">${A.esc(L('The second opinion could not be loaded this time.', 'ဒုတိယ အမြင် ဒီတစ်ခါ မရပါ။', 'Ngaihsutna nihna ngah lo.'))}</p>` : ''}
     <p class="muted" style="font-size:13px">${A.esc(L('AI analysis can be wrong. Use it to think, not as the final word.', 'AI သုံးသပ်ချက် မှားနိုင်ပါတယ်။ စဉ်းစားဖို့ အကူအညီအဖြစ်သာ သုံးပါ။', 'AI a khial thei hi.'))}</p>`;
 }
@@ -1006,8 +1007,8 @@ export function openAnalyze(text = '', question = '') {
       <p class="muted">${A.esc(L('Paste a plan, article, claim, answer or idea. Zolai GPT takes it apart like an expert reviewer: claims, strengths, weaknesses, risks, the other side and blind spots — and another AI gives a second opinion.', 'Plan၊ ဆောင်းပါး၊ ပြောချက်၊ အဖြေ သို့ အကြံကို ထည့်ပါ။ ကျွမ်းကျင်သူလို ခွဲခြမ်းစိတ်ဖြာပေးမယ် — အချက်တစ်ချက်ချင်း၊ အားသာ/အားနည်းချက်၊ အန္တရာယ်၊ တခြားရှုထောင့်၊ မမြင်ရသေးတာတွေ — နောက် AI တစ်ခုက ဒုတိယ အမြင်ပေးမယ်။', 'Na thu koih in; ensuit ding hi.'))}</p>
       <textarea class="an-in" rows="7" maxlength="40000" placeholder="${A.esc(L('e.g. My plan: open a small tea shop near the university with $3,000…', 'ဥပမာ - တက္ကသိုလ်နား $3,000 နဲ့ လက်ဖက်ရည်ဆိုင် ဖွင့်ဖို့ plan…', 'e.g. Ka plan…'))}"></textarea>
       <input class="an-q" maxlength="500" placeholder="${A.esc(L('Your question (optional): Should I do it?', 'မေးခွန်း (မထည့်လည်းရ) - လုပ်သင့်လား?', 'Na dotna (deih leh)'))}">
-      <div class="an-lens">${LENS.map(([id, ic, en, my, zom]) => `<button class="chip${id === lens ? ' on' : ''}" data-l="${id}">${ic} ${A.esc(L(en, my, zom))}</button>`).join('')}</div>
-      <label class="an-two"><input type="checkbox" ${second ? 'checked' : ''}> <span>🤝 ${A.esc(L('Second opinion from the Skeptic engine', 'Skeptic engine ရဲ့ ဒုတိယ အမြင် (သီးခြား ပြန်စစ်)', 'Skeptic engine ngaihsutna'))}</span></label>
+      <div class="an-lens">${LENS.map(([id, ic, en, my, zom]) => `<button class="chip${id === lens ? ' on' : ''}" data-l="${id}">${icon3(ic)} ${A.esc(L(en, my, zom))}</button>`).join('')}</div>
+      <label class="an-two"><input type="checkbox" ${second ? 'checked' : ''}> <span>${icon3('🤝')} ${A.esc(L('Second opinion from the Skeptic engine', 'Skeptic engine ရဲ့ ဒုတိယ အမြင် (သီးခြား ပြန်စစ်)', 'Skeptic engine ngaihsutna'))}</span></label>
       <button class="btn dark an-go">${A.esc(L('Analyse', 'သုံးသပ်မယ်', 'Ensuit in'))}</button>
       <div class="an-out"></div></div>`;
     const input = $('.an-in', body), q = $('.an-q', body), out = $('.an-out', body), go = $('.an-go', body);
@@ -1030,7 +1031,7 @@ export function openAnalyze(text = '', question = '') {
         share.onclick = async () => { const tx = analysisText(d) + '\n\n' + L('Analysed with Zolai GPT', 'Zolai GPT နဲ့ သုံးသပ်ထား', 'Zolai GPT tawh') + ' · https://zolaigptofficial.com'; try { if (navigator.share) await navigator.share({ text: tx }); else { await navigator.clipboard.writeText(tx); A.toast(L('Copied', 'Copy ပြီး', 'Copy zo')); } } catch {} };
         row.append(copy, share);
         if (A.send) {
-          const chat = document.createElement('button'); chat.className = 'btn glass'; chat.textContent = '💬 ' + L('Discuss in chat', 'Chat မှာ ဆွေးနွေး', 'Chat ah kikum');
+          const chat = document.createElement('button'); chat.className = 'btn glass'; chat.innerHTML = iconText('💬 ' + L('Discuss in chat', 'Chat မှာ ဆွေးနွေး', 'Chat ah kikum'));
           chat.onclick = () => { closeView(); A.send(L('Help me improve this, based on the analysis:', 'ဒီသုံးသပ်ချက်အရ ပိုကောင်းအောင် ကူညီပါ:', 'Hih ensuitna zui in hoihsak in:') + '\n\n' + t.slice(0, 3000) + '\n\n' + analysisText(d).slice(0, 3000)); };
           row.append(chat);
         }
@@ -1105,7 +1106,7 @@ export function openSermon() {
       root.innerHTML = `<div class="bc-head"><b>${A.esc(room.title)}</b><small>${A.esc([room.church, room.source + ' → ' + room.langs.join(', ')].filter(Boolean).join(' · '))}</small></div>
         <div class="sr-share"><div class="sr-qr" aria-label="QR code"></div><div class="sr-codebox"><span>${A.esc(L('Code', 'Code', 'Code'))}</span><b>${A.esc(room.code)}</b><small>${A.esc(link.replace(/^https?:\/\//, ''))}</small>
           <div class="bc-acts"><button class="btn glass sr-copy">${A.esc(L('Copy link', 'Link copy', 'Link copy'))}</button><button class="btn glass sr-big">${A.esc(L('Show big', 'အကြီးပြ', 'Lian in lak'))}</button></div></div></div>
-        ${room.live ? `<div class="sr-mic"><button class="btn dark sr-rec">🎙️ ${A.esc(L('Start listening', 'နားထောင်ခြင်း စ', 'Ngaih kipan'))}</button><span class="sr-status muted"></span></div>
+        ${room.live ? `<div class="sr-mic"><button class="btn dark sr-rec">${icon3('🎙')} ${A.esc(L('Start listening', 'နားထောင်ခြင်း စ', 'Ngaih kipan'))}</button><span class="sr-status muted"></span></div>
         <div class="sr-type"><input class="rc-in sr-text" placeholder="${A.esc(L('…or type what is said and press Enter', '…ဒါမှမဟုတ် ပြောတာကို ရိုက်ပြီး Enter နှိပ်', '…ahih kei leh at in Enter'))}"></div>` : ''}
         <div class="sr-lines"></div>
         ${room.live ? `<div class="bc-acts"><button class="btn glass sr-end">${A.esc(L('End and make the summary', 'ပြီးဆုံးပြီး အကျဉ်းချုပ် လုပ်', 'Zo sak in tomkaina bawl'))}</button></div>` : ''}
@@ -1149,7 +1150,7 @@ export function openSermon() {
       }
       const recBtn = $('.sr-rec', root);
       recBtn.onclick = async () => {
-        if (!stopped) { stopMic(); recBtn.innerHTML = '🎙️ ' + A.esc(L('Start listening', 'နားထောင်ခြင်း စ', 'Ngaih kipan')); setStatus(); return; }
+        if (!stopped) { stopMic(); recBtn.innerHTML = icon3('🎙️') + ' ' + A.esc(L('Start listening', 'နားထောင်ခြင်း စ', 'Ngaih kipan')); setStatus(); return; }
         try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); }
         catch { A.toast(L('Allow the microphone to start.', 'Microphone ခွင့်ပြုပါ။', 'Microphone phal in.')); return; }
         stopped = false; piece(); setStatus();

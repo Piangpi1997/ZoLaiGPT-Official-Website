@@ -1,8 +1,9 @@
 // Zolai GPT web app — Plugins (connectors): live data and apps Zolai GPT can use.
 // The catalog comes from the server (GET /api/plugins); the switched-on list is kept
 // here and sent with each chat as context.plugins.
-import { openView } from './features.js?v=132';
-import { openConnActivity } from './agent.js?v=132';
+import { icon3 } from './icons3.js?v=133';
+import { openView } from './features.js?v=133';
+import { openConnActivity } from './agent.js?v=133';
 
 let A; // helpers from app.js: api, lang(), toast, esc
 export function initPlugins(helpers) { A = helpers; }
@@ -123,7 +124,7 @@ export function openPlugins() {
           const ago = (t) => { if (!t) return L('not used yet', 'မသုံးရသေး', 'zang nai lo'); const m = Math.round((Date.now() - t) / 60000); return m < 60 ? L(`used ${Math.max(1, m)} min ago`, `${Math.max(1, m)} မိနစ်က သုံး`, `min ${Math.max(1, m)} ma`) : m < 1440 ? L(`used ${Math.round(m / 60)} h ago`, `${Math.round(m / 60)} နာရီက သုံး`, `nai ${Math.round(m / 60)} ma`) : L(`used ${Math.round(m / 1440)} d ago`, `${Math.round(m / 1440)} ရက်က သုံး`, `ni ${Math.round(m / 1440)} ma`); };
           for (const l of linked) {
             const row = document.createElement('div'); row.className = 'plug conn-row';
-            row.innerHTML = `<span class="plug-txt"><b>${A.esc(l.id === 'github' ? 'GitHub' : 'Google')} · ${A.esc(l.account || '')}</b><span>🔒 ${A.esc(L('Read only', 'ဖတ်ရုံသာ', 'Sim bek'))} · ${A.esc(ago(l.lastUsed))}</span></span><button class="plug-btn">${A.esc(L('Activity', 'မှတ်တမ်း', 'Zatna'))}</button>`;
+            row.innerHTML = `<span class="plug-txt"><b>${A.esc(l.id === 'github' ? 'GitHub' : 'Google')} · ${A.esc(l.account || '')}</b><span>${icon3('🔒')} ${A.esc(L('Read only', 'ဖတ်ရုံသာ', 'Sim bek'))} · ${A.esc(ago(l.lastUsed))}</span></span><button class="plug-btn">${A.esc(L('Activity', 'မှတ်တမ်း', 'Zatna'))}</button>`;
             row.querySelector('.plug-btn').onclick = () => openConnActivity();
             list.append(row);
           }

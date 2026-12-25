@@ -1,9 +1,10 @@
 // The tab bar (Home, your character, pinned places, More), the More grid and the
 // Characters page — the same as the Android app (feature/shell/Tabs.kt,
 // feature/more/MoreScreen.kt, feature/avatar/CharactersScreen.kt).
-import { CHARACTERS, byId, mountCharacter } from './characters.js?v=132';
-import { rowSheet } from './more.js?v=132';
-import { petPicture, petChoice, petKind, openPetRoom, setPetChoice } from './pet.js?v=132';
+import { TOOL3, pic3 } from './icons3.js?v=133';
+import { CHARACTERS, byId, mountCharacter } from './characters.js?v=133';
+import { rowSheet } from './more.js?v=133';
+import { petPicture, petChoice, petKind, openPetRoom, setPetChoice } from './pet.js?v=133';
 
 let H = null; // helpers from app.js
 const get = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } };
@@ -105,7 +106,7 @@ export function openHub(id) {
     store: () => H.openGemStore(), teams: () => H.openTeams(), computer: () => H.openComputer(), telegram: () => H.openTelegram(), elder: () => H.openElderLine(), mcp: () => H.openMcp(), admin: () => H.openAdmin(),
   }[id];
   const h = HUB.find((x) => x.id === id), g = HUB_GROUPS.find((x) => x[1].includes(id));
-  H.setNextTool?.(h && g ? { id, icon: h.icon, colour: g[2], act: PET_ACT[id] || 'idle' } : null);
+  H.setNextTool?.(h && g ? { id, icon: pic3(TOOL3[id]), colour: g[2], act: PET_ACT[id] || 'idle' } : null);
   if (run) run();
   H.setNextTool?.(null);
 }
@@ -187,7 +188,7 @@ export function openMore() {
 /** One tool: tap to open, hold to pin it to the tab bar. */
 function tile(h, big, pinned, redraw) {
   const b = document.createElement('button'); b.type = 'button'; b.className = 'tile' + (big ? ' big' : ''); b.dataset.tool = h.id;
-  b.innerHTML = `<span class="ti">${h.icon}</span>${pinned ? `<span class="pin">${PIN}</span>` : ''}<b>${H.esc(hubLabel(h))}</b><small>${H.esc(L(...h.note))}</small>`;
+  b.innerHTML = `<span class="ti">${pic3(TOOL3[h.id])}</span>${pinned ? `<span class="pin">${PIN}</span>` : ''}<b>${H.esc(hubLabel(h))}</b><small>${H.esc(L(...h.note))}</small>`;
   let timer = null, held = false;
   const hold = () => {
     held = true;

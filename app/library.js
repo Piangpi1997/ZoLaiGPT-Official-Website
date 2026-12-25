@@ -1,8 +1,9 @@
 // Images (your library) and Projects for the web app, like the Android app.
 // Images live in this browser's IndexedDB (they are too big for localStorage);
 // projects live in localStorage, and a project's chats are ordinary chats tagged with it.
-import { openView, closeView } from './features.js?v=132';
-import { openImageViewer } from './imgedit.js?v=132';
+import { icon3 } from './icons3.js?v=133';
+import { openView, closeView } from './features.js?v=133';
+import { openImageViewer } from './imgedit.js?v=133';
 
 let A = {};
 export function initLibrary(helpers) { A = helpers; }
@@ -99,7 +100,7 @@ function projectSheet(p, done) {
   const box = document.createElement('div'); box.className = 'pj-sheet';
   box.innerHTML = `<h3>${esc(isNew ? L('New project', 'Project အသစ်', 'Project thak') : L('Edit project', 'Project ပြင်', 'Project khel'))}</h3>
     <div class="pj-prev"><span class="pj-ic"></span><input class="pj-name" maxlength="60" placeholder="${esc(L('Project name', 'Project နာမည်', 'Project min'))}"></div>
-    <div class="pj-lbl">${esc(L('Icon', 'Icon', 'Icon'))}</div><div class="pj-emo">${EMOJI.map((e) => `<button data-e="${e}">${e}</button>`).join('')}</div>
+    <div class="pj-lbl">${esc(L('Icon', 'Icon', 'Icon'))}</div><div class="pj-emo">${EMOJI.map((e) => `<button data-e="${e}">${icon3(e)}</button>`).join('')}</div>
     <div class="pj-lbl">${esc(L('Colour', 'အရောင်', 'Meel'))}</div><div class="pj-col">${COLORS.map((c) => `<button data-c="${c}" style="background:${c}"></button>`).join('')}</div>
     <div class="pj-lbl">${esc(L('Instructions for every chat in it', 'အထဲက chat တိုင်းအတွက် ညွှန်ကြားချက်', 'A sung houlimna khempeuh adingin thuhilh'))}</div>
     <textarea class="pj-ins" rows="5" maxlength="4000" placeholder="${esc(L('e.g. You help me write Sunday sermons in Tedim. Keep answers short and cite verses.', 'ဥပမာ - တနင်္ဂနွေ တရားဒေသနာ ရေးဖို့ ကူညီပါ။ အတိုချုပ် ဖြေပြီး ကျမ်းချက် ကိုးကားပါ။', 'Entekna: Sunday thugenna gelh dingin hong huh in.'))}"></textarea>
@@ -140,7 +141,7 @@ export function openProjects() {
       for (const p of list) {
         const n = chatsOf(p).length;
         const row = document.createElement('button'); row.className = 'pj-row';
-        row.innerHTML = `<span class="pj-ic" style="background:${esc(p.color)}">${esc(p.emoji)}</span><div><b></b><small>${n} ${esc(n === 1 ? L('chat', 'chat', 'houlimna') : L('chats', 'chats', 'houlimna'))} · ${esc(ago(p.updated))}</small></div><i>›</i>`;
+        row.innerHTML = `<span class="pj-ic" style="background:${esc(p.color)}">${icon3(p.emoji)}</span><div><b></b><small>${n} ${esc(n === 1 ? L('chat', 'chat', 'houlimna') : L('chats', 'chats', 'houlimna'))} · ${esc(ago(p.updated))}</small></div><i>›</i>`;
         row.querySelector('b').textContent = p.name;
         row.onclick = () => openProject(p);
         box.append(row);
@@ -155,7 +156,7 @@ function openProject(p) {
     const draw = () => {
       const chats = chatsOf(p);
       body.innerHTML = `<div class="page pj">
-        <div class="pj-head"><span class="pj-ic big" style="background:${esc(p.color)}">${esc(p.emoji)}</span><div><b></b><small>${chats.length} ${esc(L('chats', 'chats', 'houlimna'))}</small></div>
+        <div class="pj-head"><span class="pj-ic big" style="background:${esc(p.color)}">${icon3(p.emoji)}</span><div><b></b><small>${chats.length} ${esc(L('chats', 'chats', 'houlimna'))}</small></div>
           <button class="pj-more" aria-label="More">${SV(IC.dots)}</button></div>
         <button class="pj-start">${SV(IC.chat)} ${esc(L('New chat in this project', 'ဒီ project ထဲမှာ chat အသစ်', 'Hih project ah houlimna thak'))}</button>
         <div class="pj-card"><div class="pj-card-h"><b>${esc(L('Instructions', 'ညွှန်ကြားချက်', 'Thuhilh'))}</b><button class="pj-edit">${SV(IC.edit)} ${esc(L('Edit', 'ပြင်', 'Khel'))}</button></div><p class="pj-ins-t"></p></div>
@@ -196,7 +197,7 @@ export function moveToProject(chat, done) {
   box.innerHTML = `<h3>${esc(L('Move to project', 'Project ထဲ ရွှေ့', 'Project ah suan'))}</h3><div class="pj-list"></div>`;
   const wrap = box.querySelector('.pj-list');
   const add = (label, ic, color, run) => { const b = document.createElement('button'); b.className = 'pj-row'; b.innerHTML = `<span class="pj-ic" style="background:${color}">${ic}</span><div><b></b></div>`; b.querySelector('b').textContent = label; b.onclick = () => { run(); A.closeSheet(); done?.(); }; wrap.append(b); };
-  for (const p of list) add(p.name + (chat.project === p.id ? ' ✓' : ''), esc(p.emoji), esc(p.color), () => { chat.project = p.id; chat.gem = gemOf(p); touch(p); });
+  for (const p of list) add(p.name + (chat.project === p.id ? ' ✓' : ''), icon3(p.emoji), esc(p.color), () => { chat.project = p.id; chat.gem = gemOf(p); touch(p); });
   if (chat.project) add(L('Remove from project', 'Project ထဲက ထုတ်', 'Project panin la khia'), '✕', '#6B7280', () => { delete chat.project; chat.gem = null; });
   add(L('New project…', 'Project အသစ်…', 'Project thak…'), '+', '#5B8DEF', () => setTimeout(() => projectSheet(null, (p) => { chat.project = p.id; chat.gem = gemOf(p); done?.(); }), 300));
   A.openSheet(box);
@@ -218,12 +219,12 @@ export function openTeach() {
     A.api('/review').then((r) => r.json()).then((d) => {
       if (!d?.reviewer) return;
       const bar = body.querySelector('.rv-bar');
-      bar.innerHTML = `<button class="rv-open">✅ ${esc(L('Review Zomi fixes', 'Zomi ပြင်ဆင်ချက်များ စစ်ပေး', 'Zomi khelna enkik'))} <b>${d.pending}</b></button>`;
+      bar.innerHTML = `<button class="rv-open">${icon3('✅')} ${esc(L('Review Zomi fixes', 'Zomi ပြင်ဆင်ချက်များ စစ်ပေး', 'Zomi khelna enkik'))} <b>${d.pending}</b></button>`;
       bar.querySelector('.rv-open').onclick = openReview;
     }).catch(() => {});
 
     const intro = () => {
-      root.innerHTML = `<div class="tz-hero"><span>🎙️</span><b>${esc(L('Help Zolai GPT speak Zomi', 'Zolai GPT ကို Zomi စကား သင်ပေးပါ', 'Zolai GPT in Zomi a pau theihna dingin huh in'))}</b>
+      root.innerHTML = `<div class="tz-hero"><span>${icon3('🎙')}</span><b>${esc(L('Help Zolai GPT speak Zomi', 'Zolai GPT ကို Zomi စကား သင်ပေးပါ', 'Zolai GPT in Zomi a pau theihna dingin huh in'))}</b>
         <p>${esc(L('Zolai GPT is building an open Zomi (Tedim) voice and speech dataset, so it can speak Zomi with a real Zomi voice instead of an English accent, and understand spoken Zomi.', 'Zolai GPT က Zomi (Tedim) အသံ dataset ကို တည်ဆောက်နေပါတယ်။ ဒါမှ English လေသံ မဟုတ်ဘဲ Zomi အသံအစစ်နဲ့ ပြောနိုင်ပြီး ပြောတဲ့ Zomi ကိုလည်း နားလည်မှာပါ။', 'Zolai GPT in Zomi aw dataset a bawl hi.'))}</p></div>
         <div class="tz-card"><p>${esc(L('How it works: you read short Zomi sentences from Zomi Daily and Agape Digest. Each recording you choose to send is stored with a private speaker number (not your name or email) and may be used to train Zolai GPT and shared openly for Zomi language research under CC BY 4.0.', 'Zomi Daily နဲ့ Agape Digest ထဲက Zomi စာကြောင်းတိုတွေကို ဖတ်ပေးရပါမယ်။ ပို့လိုက်တဲ့ အသံတိုင်းကို နာမည်၊ email မပါဘဲ private speaker နံပါတ်နဲ့ပဲ သိမ်းပြီး Zolai GPT ကို train လုပ်ဖို့နဲ့ Zomi ဘာသာ သုတေသနအတွက် CC BY 4.0 နဲ့ မျှဝေနိုင်ပါတယ်။', 'Zomi Daily leh Agape Digest panin Zomi thu tomte na sim ding hi.'))}</p>
         <p>${esc(L('Please read only in a quiet place, only your own voice, and do not say personal information. You can stop at any time.', 'တိတ်ဆိတ်တဲ့ နေရာမှာ ကိုယ့်အသံနဲ့ပဲ ဖတ်ပါ။ ကိုယ်ရေးအချက်အလက် မပြောပါနဲ့။ ဘယ်အချိန်မဆို ရပ်လို့ ရပါတယ်။', 'Mun daihah na aw mah tawh sim in.'))}</p></div>
@@ -236,18 +237,18 @@ export function openTeach() {
       const text = edited || prompt?.text || '';
       const big = (icon, title, sub, btn) => `<div class="tz-hero"><span>${icon}</span><b>${esc(title)}</b>${sub ? `<p>${esc(sub)}</p>` : ''}</div>${btn || ''}`;
       if (stage === 'loading') root.innerHTML = '<div class="tz-load"><i></i></div>';
-      else if (stage === 'closed') root.innerHTML = big('⏳', L('Recording is not open yet. Please check back soon.', 'အသံသွင်းတာ မဖွင့်သေးပါ။ နောက်မှ ပြန်လာကြည့်ပါ။', 'Aw khumna hong nai lo.'));
-      else if (stage === 'done') root.innerHTML = big('🎉', L('You have read every sentence. Thank you!', 'စာကြောင်းအားလုံး ဖတ်ပြီးပါပြီ။ ကျေးဇူးတင်ပါတယ်!', 'Thu khempeuh na sim zo hi. Lungdam!'));
-      else if (stage === 'error') { root.innerHTML = big('⚠️', L("Can't load a sentence right now.", 'စာကြောင်း ယူလို့ မရသေးပါ။', 'Thu la thei lo.'), msg, `<button class="tz-go">${esc(L('Try again', 'ပြန်ကြိုးစား', 'Sin kik'))}</button>`); root.querySelector('.tz-go').onclick = () => next(); }
+      else if (stage === 'closed') root.innerHTML = big(icon3('⏳'), L('Recording is not open yet. Please check back soon.', 'အသံသွင်းတာ မဖွင့်သေးပါ။ နောက်မှ ပြန်လာကြည့်ပါ။', 'Aw khumna hong nai lo.'));
+      else if (stage === 'done') root.innerHTML = big(icon3('🎉'), L('You have read every sentence. Thank you!', 'စာကြောင်းအားလုံး ဖတ်ပြီးပါပြီ။ ကျေးဇူးတင်ပါတယ်!', 'Thu khempeuh na sim zo hi. Lungdam!'));
+      else if (stage === 'error') { root.innerHTML = big(icon3('⚠'), L("Can't load a sentence right now.", 'စာကြောင်း ယူလို့ မရသေးပါ။', 'Thu la thei lo.'), msg, `<button class="tz-go">${esc(L('Try again', 'ပြန်ကြိုးစား', 'Sin kik'))}</button>`); root.querySelector('.tz-go').onclick = () => next(); }
       else {
-        root.innerHTML = `<div class="tz-top"><span class="tz-count">🎙️ ${st.given}</span><small>${esc(L('recordings given', 'ပေးပြီးသား အသံ', 'aw na piakte'))}${total ? ' · ' + total.toLocaleString() + ' ' + esc(L('sentences', 'စာကြောင်း', 'thu')) : ''}</small></div>
+        root.innerHTML = `<div class="tz-top"><span class="tz-count">${icon3('🎙')} ${st.given}</span><small>${esc(L('recordings given', 'ပေးပြီးသား အသံ', 'aw na piakte'))}${total ? ' · ' + total.toLocaleString() + ' ' + esc(L('sentences', 'စာကြောင်း', 'thu')) : ''}</small></div>
           <p class="tz-lead">${esc(L('Read the Zomi sentence aloud in your natural Tedim voice, then send it. Every recording helps Zolai GPT speak and understand Zomi better.', 'Zomi စာကြောင်းကို ကိုယ့်ရဲ့ သဘာဝ Tedim အသံနဲ့ ဖတ်ပြီး ပို့ပါ။', 'Zomi thu na aw takpi tawh sim in, tua khit ciangin khak in.'))}</p>
           <div class="tz-sent">${prompt?.topic ? `<small>${esc(prompt.topic)}</small>` : ''}<div class="tz-text"></div>
             <button class="tz-fix">${SV(IC.edit)} ${esc(L('Correct the spelling, then read it', 'စာလုံးပေါင်း ပြင်ပြီးမှ ဖတ်ပါ', 'Laimal khel in'))}</button></div>
           ${msg ? `<div class="tz-msg"></div>` : ''}
           <div class="tz-ctl">
             <button class="tz-skip">${esc(L('Skip', 'ကျော်', 'Khen'))}</button>
-            <button class="tz-mic ${stage}" aria-label="Record"><span class="tz-ring"></span>${stage === 'recording' ? '■' : '🎙️'}</button>
+            <button class="tz-mic ${stage}" aria-label="Record"><span class="tz-ring"></span>${stage === 'recording' ? '■' : icon3('🎙')}</button>
             <button class="tz-play" ${stage === 'recorded' ? '' : 'disabled'}>${esc(audio ? L('Stop', 'ရပ်', 'Tawp') : L('Listen', 'နားထောင်', 'Ngai'))}</button>
           </div>
           <div class="tz-hint">${esc(stage === 'recording' ? L('Recording… tap to stop when you finish the sentence.', 'အသံသွင်းနေတယ်… ပြီးရင် နှိပ်ပြီး ရပ်ပါ။', 'Aw khum lai…') : stage === 'recorded' ? L('Listen back, then send — or record again.', 'ပြန်နားထောင်ပြီး ပို့ပါ — ဒါမှမဟုတ် ပြန်သွင်းပါ။', 'Ngai kik in, khak in.') : stage === 'sending' ? L('Sending…', 'ပို့နေတယ်…', 'Khak lai…') : L('Tap the microphone and read.', 'Mic ကို နှိပ်ပြီး ဖတ်ပါ။', 'Mic nek in sim in.'))}</div>
@@ -302,7 +303,7 @@ export function openTeach() {
       rec = { stop: async () => {
         rec = null; proc.disconnect(); stream.getTracks().forEach((t) => t.stop());
         const rate = ctx.sampleRate; ctx.close().catch(() => {});
-        const { encodeWav } = await import('./features.js?v=132');
+        const { encodeWav } = await import('./features.js?v=133');
         const buf = encodeWav(chunks, rate, 16000);
         const problem = quality(buf);
         if (problem) { stage = 'ready'; msg = problem; wav = null; }
@@ -366,7 +367,7 @@ export function openReview() {
       if (!d?.reviewer) { root.innerHTML = `<p class="muted">${esc(L('Only Zomi reviewers can see this. Ask the owner to add you.', 'Zomi reviewer တွေပဲ မြင်ရပါတယ်။ Owner ကို ထည့်ခိုင်းပါ။', 'Reviewer te bek in mu thei hi.'))}</p>`; return; }
       root.innerHTML = `<p class="muted">${esc(L(`Check each item: is the new version correct, natural Zomi (Tedim)? Fix it if needed. When ${d.need} reviewers approve, it becomes "gold" and Zolai GPT starts using it within minutes. You never see who gave it.`, `ပြင်ထားတဲ့ စာက မှန်ကန်ပြီး သဘာဝကျတဲ့ ဇိုမီ (Tedim) ဖြစ်လား စစ်ပါ။ လိုရင် ပြင်ပါ။ Reviewer ${d.need} ယောက် approve လုပ်ရင် "gold" ဖြစ်ပြီး မိနစ်ပိုင်းအတွင်း Zolai GPT သုံးပါမယ်။ ဘယ်သူပေးလဲ မမြင်ရပါ။`, `Reviewer ${d.need} in a pom ciangin "gold" suak hi.`))}</p>
         <div class="pg-sec">${esc(L('Waiting for review', 'စစ်ရန် ကျန်', 'Enkik ding'))} (${d.pending})</div>
-        <div class="rv-list">${d.items.map((x) => `<div class="lq-item" data-id="${esc(x.id)}"><div class="lq-top"><b>${esc(x.kind)}</b><small>${esc(x.language || '')} · ${x.approvals}/${d.need} ✓</small></div>${x.question ? `<div class="lq-q">${esc(x.question.slice(0, 300))}</div>` : ''}<div class="lq-old">${esc(x.answer.slice(0, 500))}</div><small class="muted">${esc(L('New version (edit if needed):', 'ပြင်ထားတာ (လိုရင် ပြင်ပါ):', 'Thak (khel thei):'))}</small><textarea class="lq-fix" rows="3">${esc(x.after || '')}</textarea>${x.note ? `<small class="muted">${esc(x.note)}</small>` : ''}<div class="lq-a"><button class="btn lq-no">${esc(L('Wrong', 'မှား', 'Khial'))}</button><button class="btn dark lq-ok">${esc(L('Correct', 'မှန်', 'Man'))}</button></div></div>`).join('') || `<p class="muted">🎉 ${esc(L('Nothing to review now. Thank you!', 'စစ်စရာ မရှိသေးပါ။ ကျေးဇူးတင်ပါတယ်!', 'Enkik ding om nai lo. Lungdam!'))}</p>`}</div>
+        <div class="rv-list">${d.items.map((x) => `<div class="lq-item" data-id="${esc(x.id)}"><div class="lq-top"><b>${esc(x.kind)}</b><small>${esc(x.language || '')} · ${x.approvals}/${d.need} ✓</small></div>${x.question ? `<div class="lq-q">${esc(x.question.slice(0, 300))}</div>` : ''}<div class="lq-old">${esc(x.answer.slice(0, 500))}</div><small class="muted">${esc(L('New version (edit if needed):', 'ပြင်ထားတာ (လိုရင် ပြင်ပါ):', 'Thak (khel thei):'))}</small><textarea class="lq-fix" rows="3">${esc(x.after || '')}</textarea>${x.note ? `<small class="muted">${esc(x.note)}</small>` : ''}<div class="lq-a"><button class="btn lq-no">${esc(L('Wrong', 'မှား', 'Khial'))}</button><button class="btn dark lq-ok">${esc(L('Correct', 'မှန်', 'Man'))}</button></div></div>`).join('') || `<p class="muted">${icon3('🎉')} ${esc(L('Nothing to review now. Thank you!', 'စစ်စရာ မရှိသေးပါ။ ကျေးဇူးတင်ပါတယ်!', 'Enkik ding om nai lo. Lungdam!'))}</p>`}</div>
         ${d.owner ? `<div class="pg-sec">${esc(L('Reviewers (owner)', 'Reviewer များ (owner)', 'Reviewer te'))}</div><div class="rv-who"></div><input class="rc-in rv-email" type="email" placeholder="name@gmail.com"><div class="bc-acts"><button class="btn rv-add">${esc(L('Add reviewer', 'Reviewer ထည့်', 'Reviewer guang'))}</button></div>` : ''}`;
       root.querySelectorAll('.lq-ok,.lq-no').forEach((b) => { b.onclick = async () => {
         const it = b.closest('.lq-item'); b.disabled = true;

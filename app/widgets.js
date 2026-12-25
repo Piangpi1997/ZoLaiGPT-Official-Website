@@ -1,6 +1,7 @@
 // Home widgets: the same three widgets as the Android home screen — a hub (greeting, Live, Bible,
 // News, Tasks), a Live orb, and the verse of the day (added by bibleday.js into the same grid).
-import { streak } from './bibleday.js?v=132';
+import { icon3 } from './icons3.js?v=133';
+import { streak } from './bibleday.js?v=133';
 
 const ic = (d) => `<svg viewBox="0 0 24 24">${d}</svg>`;
 const IC = {
@@ -34,7 +35,7 @@ export function homeWidgets(A, host, go) {
   grid.innerHTML = `
     <section class="hw-hub" aria-label="${A.esc(L('Shortcuts', 'အမြန်ခလုတ်များ', 'A manlang'))}">
       <div class="hw-top"><b></b><small></small></div>
-      <div class="hw-meta">${n > 0 ? `<span>🔥 ${n} ${A.esc(L('day streak', 'ရက် ဆက်တိုက်', 'ni zom'))}</span>` : ''}${left != null ? `<span>✦ ${left} credits</span>` : ''}</div>
+      <div class="hw-meta">${n > 0 ? `<span>${icon3('🔥')} ${n} ${A.esc(L('day streak', 'ရက် ဆက်တိုက်', 'ni zom'))}</span>` : ''}${left != null ? `<span>✦ ${left} credits</span>` : ''}</div>
       <div class="hw-acts">
         <button type="button" data-go="live"><i>${IC.live}</i><span>Live</span></button>
         <button type="button" data-go="bible"><i>${IC.bible}</i><span>${A.esc(L('Bible', 'သမ္မာကျမ်း', 'Lai Siangtho'))}</span></button>

@@ -2,18 +2,19 @@
 // Everything goes through the same signed-in /api/* calls as the Android app.
 let A; // helpers from app.js: api, t, tx, lang(), toast, openPlans, el, esc, user(), ask(text)
 
-import { openCrossRefs } from './xrefs.js?v=132';
-import { openTimeline } from './timeline.js?v=132';
-import { openBibleMaps } from './biblemap.js?v=132';
-import { openHarmony } from './harmony.js?v=132';
-import { openPeople } from './people.js?v=132';
-import { recordRead, streak, chaptersRead, openReadingPlans } from './bibleday.js?v=132';
-import { byId as characterById, mountCharacter } from './characters.js?v=132';
-import { petName, petPicture, petChoice } from './pet.js?v=132';
-import { dress } from './toolkit.js?v=132';
-import { openCard } from './card.js?v=132';
-import { tapAt, verseWords, wordByWord } from './lens.js?v=132';
-import { loadWords, withWords } from './words.js?v=132';
+import { icon3, iconText } from './icons3.js?v=133';
+import { openCrossRefs } from './xrefs.js?v=133';
+import { openTimeline } from './timeline.js?v=133';
+import { openBibleMaps } from './biblemap.js?v=133';
+import { openHarmony } from './harmony.js?v=133';
+import { openPeople } from './people.js?v=133';
+import { recordRead, streak, chaptersRead, openReadingPlans } from './bibleday.js?v=133';
+import { byId as characterById, mountCharacter } from './characters.js?v=133';
+import { petName, petPicture, petChoice } from './pet.js?v=133';
+import { dress } from './toolkit.js?v=133';
+import { openCard } from './card.js?v=133';
+import { tapAt, verseWords, wordByWord } from './lens.js?v=133';
+import { loadWords, withWords } from './words.js?v=133';
 export function initFeatures(helpers) { A = helpers; }
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -173,7 +174,7 @@ class Live {
       thinking: L('Thinking…', 'စဉ်းစားနေတယ်…', 'Ngaihsun lai…'), speaking: L('Speaking — just talk to interrupt', 'ပြောနေတယ် — ကြားဖြတ်ပြောလို့ရ', 'Gen lai — gen in a tawp ding'),
       paused: L('Paused', 'ခဏရပ်ထား', 'Tawp kawm'), idle: '',
     }[s] ?? '';
-    this.ui.state.textContent = label && `${{ listening: '👂', hearing: '👂', thinking: '💭', speaking: '💬', paused: '⏸️', start: '👋' }[s] || ''} ${label}`;
+    this.ui.state.innerHTML = label && iconText(`${{ listening: '👂', hearing: '👂', thinking: '💭', speaking: '💬', paused: '⏸️', start: '😊' }[s] || ''} ${label}`);
     this.ui.orb.dataset.state = s;
   }
   line(who, text) {
@@ -574,15 +575,15 @@ export function openBible() {
       menu.hidden = !menu.hidden;
       let st = menu.querySelector('.rd-streak'); if (!st) { st = document.createElement('div'); st.className = 'rd-streak'; menu.prepend(st); }
       const n = streak();
-      st.textContent = `🔥 ${L(`${n}-day streak`, `${n} ရက် ဆက်တိုက်`, `ni ${n} kizom`)} · ${L(`${chaptersRead()} chapters read`, `အခန်း ${chaptersRead()} ဖတ်ပြီး`, `cang ${chaptersRead()} sim zo`)}`;
+      st.innerHTML = iconText(`🔥 ${L(`${n}-day streak`, `${n} ရက် ဆက်တိုက်`, `ni ${n} kizom`)} · ${L(`${chaptersRead()} chapters read`, `အခန်း ${chaptersRead()} ဖတ်ပြီး`, `cang ${chaptersRead()} sim zo`)}`);
     };
     menu.onclick = (e) => { const m = e.target.closest('button')?.dataset.m; menu.hidden = true; if (m === 'marks') marks(); if (m === 'versions') versionsPage(); if (m === 'news') A.openDiscover(true); if (m === 'plans') openReadingPlans(A, (b, c) => { pos = { ...pos, b, c }; load(); }); if (m === 'timeline') openTimeline(A, (b, c) => { pos = { ...pos, b, c }; load(); }); if (m === 'maps') openBibleMaps(A, (b, c) => { pos = { ...pos, b, c }; load(); }); if (m === 'harmony') openHarmony(A, (b, c) => { pos = { ...pos, b, c }; load(); }); if (m === 'people') openPeople(A, (b, c) => { pos = { ...pos, b, c }; load(); }); };
     $('.search', body).onclick = search;
     $('.theme', body).onclick = () => { prefs.theme = { normal: 'sepia', sepia: 'night', night: 'normal' }[prefs.theme]; apply(); };
     $('.tt', body).onclick = settings;
     body.querySelectorAll('.rd-seg button').forEach((b) => { b.onclick = () => { body.querySelectorAll('.rd-seg button').forEach((x) => x.classList.toggle('on', x === b)); if (b.dataset.x === 'listen') listen(); else stopListen(); }; });
-    $('.studyv', body).textContent = '📖 ' + L('Study', 'လေ့လာ', 'Sin');
-    $('.askv', body).textContent = '✨ ' + L('Ask', 'မေးမယ်', 'Dong');
+    $('.studyv', body).innerHTML = iconText('📖 ' + L('Study', 'လေ့လာ', 'Sin'));
+    $('.askv', body).innerHTML = iconText('✨ ' + L('Ask', 'မေးမယ်', 'Dong'));
     $('.copyv', body).textContent = L('Copy', 'Copy', 'Copy');
     $('.markv', body).textContent = L('Save', 'မှတ်မယ်', 'Khol');
     const name = (code) => { const b = bookList?.find((x) => x.code === code); return b ? (pos.v === 'TB77' || pos.v === 'TDB' ? b.zo : b.en) : code; };
@@ -1132,7 +1133,7 @@ export function openPdf() {
       <div class="pdf">
         <div class="pdf-hero"><div class="pdf-ic">PDF</div>
           <p>${L('Translate a whole PDF — up to 1,000 pages — into another language. You get a new PDF back.', 'PDF တစ်အုပ်လုံး (စာမျက်နှာ ၁,၀၀၀ အထိ) ကို ဘာသာပြန်ပြီး PDF အသစ် ပြန်ရပါမယ်။', 'PDF khempeuh (a lai-mai 1,000 dong) let in, PDF thak na ngah ding hi.')}</p></div>
-        <label class="btn gold wide pick"><input type="file" accept="application/pdf,.pdf" hidden><span>📄 ${L('Choose a PDF', 'PDF ရွေးပါ', 'PDF teel in')}</span></label>
+        <label class="btn gold wide pick"><input type="file" accept="application/pdf,.pdf" hidden><span>${icon3('📄')} ${L('Choose a PDF', 'PDF ရွေးပါ', 'PDF teel in')}</span></label>
         <div class="pdf-info muted"></div>
         <label class="field-label" for="pdfTo">${L('Translate into', 'ဘာသာပြန်မယ့် ဘာသာ', 'Kampau ah let ding')}</label>
         <select id="pdfTo">${TARGETS.map((t) => `<option ${t === def ? 'selected' : ''}>${t}</option>`).join('')}</select>

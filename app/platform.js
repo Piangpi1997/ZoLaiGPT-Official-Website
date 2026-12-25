@@ -1,6 +1,7 @@
 // Zolai GPT web app — Gem Store, Team / Church workspaces (with group chat), Telegram and Viber,
 // Bible Study AI, MCP servers, Computer use and the owner's dashboard. Same server routes as the Android app.
-import { openView, readSSE } from './features.js?v=132';
+import { icon3 } from './icons3.js?v=133';
+import { openView, readSSE } from './features.js?v=133';
 
 let A; // helpers from app.js: api, lang(), aiLang(), toast, esc, md, openSheet, closeSheet, startGem
 export function initPlatform(helpers) { A = helpers; }
@@ -298,14 +299,14 @@ function openTeamChat(t) {
   openView(t.name, (body) => {
     body.innerHTML = `<div class="page tchat"><div class="tchat-list"></div>
       <div class="tchat-foot"><textarea class="tchat-in" rows="1" placeholder="${A.esc(L('Message (@ai asks Zolai GPT)', 'စာ (@ai = Zolai GPT ကိုမေး)', 'Thu (@ai = Zolai GPT dong)'))}"></textarea>
-      <button class="btn glass tchat-ask" title="Ask Zolai GPT">✨</button><button class="btn dark tchat-send">${A.esc(L('Send', 'ပို့', 'Khak'))}</button></div></div>`;
+      <button class="btn glass tchat-ask" title="Ask Zolai GPT">${icon3('✨')}</button><button class="btn dark tchat-send">${A.esc(L('Send', 'ပို့', 'Khak'))}</button></div></div>`;
     const list = body.querySelector('.tchat-list'), input = body.querySelector('.tchat-in');
     let last = 0, busy = false, alive = true;
     const draw = (msgs, replace) => {
       if (replace) list.innerHTML = '';
       for (const m of msgs) {
         const d = document.createElement('div'); d.className = 'tchat-msg' + (m.mine ? ' mine' : '') + (m.ai ? ' ai' : '');
-        d.innerHTML = `<small>${A.esc(m.ai ? 'Zolai GPT ✨' : m.name || m.by)} · ${new Date(m.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</small><div class="md"></div>`;
+        d.innerHTML = `<small>${A.esc(m.ai ? 'Zolai GPT' : m.name || m.by)}${m.ai ? ' ' + icon3('✨') : ''} · ${new Date(m.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</small><div class="md"></div>`;
         d.querySelector('.md').innerHTML = A.md(m.text);
         list.append(d); last = Math.max(last, m.at);
       }
@@ -381,7 +382,7 @@ export function openComputer() {
         <div class="cu-safe">${TSVG('<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>')} ${A.esc(L('Safe: it never signs in, pays or sends anything.', 'လုံခြုံ: login၊ ငွေပေးချေ၊ ပို့ခြင်း ဘယ်တော့မှ မလုပ်ပါ။', 'Lungmuang: login, sum piak, khak kei hi.'))}</div></div>
       <div class="cu-box"><textarea class="cu-task" rows="2" placeholder="${A.esc(L('What should I do on the web?', 'Web ပေါ်မှာ ဘာလုပ်ပေးရမလဲ?', 'Web ah bang ka bawl ding hiam?'))}"></textarea>
         <div class="cu-tools"><button class="cu-mic" aria-label="Speak">${TSVG('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>')}</button><span></span><button class="cu-go">${TSVG('<path d="M5 12h14M13 6l6 6-6 6"/>')} ${A.esc(L('Start', 'စမယ်', 'Kipan'))}</button></div></div>
-      <div class="cu-ideas">${IDEAS.map(([e, t]) => `<button data-t="${A.esc(t)}"><b>${e}</b><span>${A.esc(t)}</span></button>`).join('')}</div>
+      <div class="cu-ideas">${IDEAS.map(([e, t]) => `<button data-t="${A.esc(t)}">${icon3(e)}<span>${A.esc(t)}</span></button>`).join('')}</div>
       <div class="cu-run" hidden><div class="cu-head"><b>${A.esc(L('Steps', 'အဆင့်များ', 'Kalsuan te'))}</b><button class="cu-stop">${A.esc(L('Stop', 'ရပ်', 'Khawl'))}</button></div><ol class="cu-steps"></ol></div>
       <div class="cu-result" hidden><div class="md cu-out"></div><div class="cu-acts"><button class="r-copy">${A.esc(L('Copy', 'Copy', 'Copy'))}</button><button class="r-share">${A.esc(L('Share', 'မျှဝေ', 'Share'))}</button><button class="r-chat">${A.esc(L('Continue in chat', 'Chat မှာ ဆက်', 'Chat ah zom'))}</button></div></div>
       ${recent.length ? `<div class="tm-sub">${A.esc(L('Recent', 'မကြာသေးခင်က', 'Tu-in'))}</div><div class="cu-recent">${recent.map((t) => `<button data-t="${A.esc(t)}">${TSVG('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>')}<span>${A.esc(t)}</span></button>`).join('')}</div>` : ''}
@@ -464,7 +465,7 @@ export function openAdmin() {
           <div class="pg-sec">${A.esc(L('Recent errors', 'Error များ', 'Error te'))}</div>
           <div class="adm-t">${u.recentErrors.map((e) => `<div class="rc"><div><b>${A.esc(e.path)} · ${e.status}</b><small>${new Date(e.at).toLocaleTimeString()} ${A.esc(e.who)}</small></div></div>`).join('') || '<p class="muted">—</p>'}</div>
           <div class="pg-sec">${A.esc(L('Busiest accounts (last hour)', 'အသုံးအများဆုံး account များ', 'A zang mi tam'))}</div>
-          <div class="adm-t">${u.busiest.map((b) => `<div class="rc"><div><b>${A.esc(b.email)}</b><small>${b.lastHour} req${u.abuse.some((x) => x.email === b.email) ? ' · ⚠️' : ''}</small></div><button class="pill-btn blk" data-e="${A.esc(b.email)}">${u.blocked.includes(b.email) ? 'Unblock' : 'Block'}</button></div>`).join('') || '<p class="muted">—</p>'}</div>
+          <div class="adm-t">${u.busiest.map((b) => `<div class="rc"><div><b>${A.esc(b.email)}</b><small>${b.lastHour} req${u.abuse.some((x) => x.email === b.email) ? ' · ' + icon3('⚠') : ''}</small></div><button class="pill-btn blk" data-e="${A.esc(b.email)}">${u.blocked.includes(b.email) ? 'Unblock' : 'Block'}</button></div>`).join('') || '<p class="muted">—</p>'}</div>
           <div class="pg-sec">${A.esc(L('App crashes (7 days)', 'App crash (ရက် ၇)', 'Crash'))}</div>
           <div class="adm-t">${(s.crashes?.top || []).map((c) => `<div class="rc"><div><b>${A.esc(c.signature)}</b><small>${A.esc(c.version)}</small></div><span>${c.count}</span></div>`).join('') || '<p class="muted">—</p>'}</div>
           <button class="btn glass adm-tg">Telegram webhook setup</button><button class="btn glass adm-vb">Viber webhook setup</button></div>`;

@@ -1,13 +1,14 @@
 // Zolai GPT web app — Profile (settings), Gems, the "+" attach sheet and the
 // chat menus, as in the Android app.
-import { improveOn, openMyData } from './learn.js?v=132';
-import { PET_CHOICES, petChoice, setPetChoice } from './pet.js?v=132';
-import { openView, closeView } from './features.js?v=132';
-import { openGemStore, shareGem } from './platform.js?v=132';
+import { icon3 } from './icons3.js?v=133';
+import { improveOn, openMyData } from './learn.js?v=133';
+import { PET_CHOICES, petChoice, setPetChoice } from './pet.js?v=133';
+import { openView, closeView } from './features.js?v=133';
+import { openGemStore, shareGem } from './platform.js?v=133';
 let A;
 export function initMore(helpers) { A = helpers; }
 // Shown in Profile (keep in step with sw.js VERSION and the Android versionName).
-const WEB_VERSION = 'v132', ANDROID_VERSION = '4.9.7';
+const WEB_VERSION = 'v133', ANDROID_VERSION = '4.9.8';
 const $ = (s, r = document) => r.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const L = (en, my, zom) => ({ en, my, zom })[A.lang()] || en;
@@ -110,7 +111,7 @@ export function openAttach(h) {
 // ---------- Gems ----------
 export function gemsAll() { return [...store.get('zgapp-gems', []), ...PREMADE]; }
 function avatar(g, size = 44) {
-  const inner = g.emoji ? g.emoji : esc((g.name || '?')[0].toUpperCase());
+  const inner = g.emoji ? icon3(g.emoji) : esc((g.name || '?')[0].toUpperCase());
   return `<span class="gav" style="width:${size}px;height:${size}px;background:${g.color}33;color:${g.color};font-size:${g.emoji ? size * 0.5 : size * 0.4}px">${inner}</span>`;
 }
 export function gemAvatar(g, size) { return avatar(g, size); }
@@ -289,7 +290,7 @@ export function openProfile() {
       else if (r === 'export') exportData();
       else if (r === 'improve') openMyData(draw);
       else if (r === 'news') whatsNew();
-      else if (r === 'teach') { closeView(); import('./library.js?v=132').then((m) => m.openTeach()); }
+      else if (r === 'teach') { closeView(); import('./library.js?v=133').then((m) => m.openTeach()); }
       else if (r === 'family') openFamily(draw);
       else if (r === 'pers') pick(L('AI personality', 'AI ပုံစံ', 'AI ziadan'), PERS.map((k) => [k, persLabel(k)]), v('zgapp-personality', 'Default'), (k) => store.set('zgapp-personality', k));
       else if (r === 'lens') { store.set('zgapp-lens', !v('zgapp-lens', true)); draw(); }
@@ -332,11 +333,12 @@ function meCard(c) {
       <span class="pr-t"><b>${c?.unlimited ? '∞' : esc(left.toLocaleString())} ${esc(L('credits left', 'credits ကျန်', 'credits om lai'))}</b><small>${esc((c?.plan ? c.plan[0].toUpperCase() + c.plan.slice(1) : 'Free') + (days != null ? ' · ' + L(`renews in ${days} days`, `${days} ရက်နေရင် သက်တမ်းတိုး`, `ni ${days} ah thak`) : ''))}</small></span>
       <span class="pr-go">${esc(L('Usage', 'အသုံးပြုမှု', 'Zatna'))} ›</span></button>
     <div class="pscs">${sc('projects', S2('<path d="M3.5 7.5a2 2 0 0 1 2-2h4l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/>'), 'Projects')}${sc('images', S2('<rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="9" cy="10" r="1.8"/><path d="M20.5 16l-5-5-9 9"/>'), L('Images', 'ပုံများ', 'Lim te'))}${sc('notebook', S2('<path d="M9 4h6l-1 6 3 3H7l3-3zM12 13v7"/>'), 'Notebook')}${sc('gems', S2('<path d="M6 4h12l3 5-9 11L3 9z"/><path d="M3 9h18"/>'), 'Gems')}${sc('teams', S2('<circle cx="9" cy="9" r="3"/><circle cx="17" cy="10" r="2.5"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0M14 19a4 4 0 0 1 7 0"/>'), L('Teams', 'Team', 'Team'))}</div>
-    <div class="pstats">${stat(chats.filter((x) => x.updated >= month.getTime()).length, L('chats this month', 'ဒီလ chat', 'tu kha chat'))}${stat(chats.reduce((n, x) => n + x.messages.filter((m) => m.role === 'user').length, 0), L('questions', 'မေးခွန်း', 'dotna'))}${stat(notes, L('pinned notes', 'Pin မှတ်စု', 'pin te'))}${stat('🔥 ' + bibleStreak(), L('Bible streak', 'Bible streak', 'Bible streak'))}</div>`;
+    <div class="pstats">${stat(chats.filter((x) => x.updated >= month.getTime()).length, L('chats this month', 'ဒီလ chat', 'tu kha chat'))}${stat(chats.reduce((n, x) => n + x.messages.filter((m) => m.role === 'user').length, 0), L('questions', 'မေးခွန်း', 'dotna'))}${stat(notes, L('pinned notes', 'Pin မှတ်စု', 'pin te'))}${stat(icon3('🔥') + ' ' + bibleStreak(), L('Bible streak', 'Bible streak', 'Bible streak'))}</div>`;
 }
 function whatsNew() {
   const w = document.createElement('div');
   const items = [
+    ['v133', L('Your pets have changed: bright, plain shapes with two eyes and long, thick fur that swings when they move. They hop, lean, squash, look around and wink, on Home, in chats, in Live, on picture cards, in notifications and, in the Android app, on the phone\'s home screen. They keep their names, their clothes and their level. Over 100 new 3D icons of our own: every tool has one, and you find them on suggestions, weather cards, plans, lists and more. The words did not move, so everything is where you know it.', 'Pet တွေ ပုံစံ ပြောင်းသွားပါပြီ။ အရောင်တောက်တောက်၊ ပုံရိုးရိုး၊ မျက်လုံးလေး နှစ်လုံးနဲ့ အမွေးထူထူရှည်ရှည် အရုပ်လေးတွေ ဖြစ်သွားပြီး လှုပ်ရှားတိုင်း အမွေးတွေပါ လိုက်လှုပ်ပါတယ်။ ခုန်တယ်၊ ယိမ်းတယ်၊ ပြားသွားပြီး ပြန်ကြွလာတယ်၊ ဟိုဒီ ကြည့်တယ်၊ မျက်စိမှိတ်ပြတယ်။ ပင်မစာမျက်နှာ၊ chat၊ Live၊ ပုံကတ်၊ notification နဲ့ Android app မှာဆို ဖုန်းရဲ့ Home screen ပေါ်မှာပါ ဒီပုံစံအသစ်နဲ့ မြင်ရပါမယ်။ နာမည်၊ အဝတ်အစားနဲ့ Level တွေ အရင်အတိုင်း ရှိပါတယ်။ ကိုယ်ပိုင် 3D icon အသစ် ၁၀၀ ကျော် ရပါပြီ။ Tool တိုင်းမှာ ကိုယ်ပိုင် icon ရှိပြီး အကြံပြုကတ်၊ ရာသီဥတုကတ်၊ Plan၊ စာရင်းတွေမှာလည်း တွေ့ရပါမယ်။ နေရာတွေ မပြောင်းထားလို့ အရင်သုံးနေကျအတိုင်း ရှာတွေ့ပါလိမ့်မယ်။')],
     ['v132', L('Nothing is lost any more when you close the page while an answer is being written: your question and what was written so far are there when you come back. Asking again (↻) about a photo keeps the photo, and the download link of a file stays under its answer.', 'အဖြေရေးနေတုန်း စာမျက်နှာ ပိတ်မိသွားရင်လည်း ဘာမှ မပျောက်တော့ပါဘူး။ ပြန်ဖွင့်လိုက်ရင် မေးခွန်းရော ရေးပြီးသလောက် အဖြေပါ ရှိနေပါမယ်။ ဓာတ်ပုံနဲ့ မေးထားတာကို ↻ နဲ့ ပြန်မေးရင် ဓာတ်ပုံ ပါသွားပါတယ်။ File ရဲ့ download link လည်း သူ့အဖြေအောက်မှာ ဆက်ရှိနေပါတယ်။')],
     ['v131', L('Answers are easier to read and to copy. Copy and Share now give clean words without ** and ##; Word, Google Docs and Gmail get the bold letters too. A caption, a letter or a prayer stands on a sheet of its own: change it there, then press the big Copy button. Under each answer there are six buttons at most, and all of them stay on the screen of a small phone; Share and Save as file are in ⋯. Three-column tables fit a phone, and wider ones fade at the edge where you can push them. When a price has changed since the answer, the card shows both. Settings › Text size has four steps now and works in chats.', 'အဖြေတွေ ပိုဖတ်လို့ကောင်း၊ ပိုကူးလို့ ကောင်းသွားပါပြီ။ ကူးတာ၊ မျှဝေတာ လုပ်ရင် ** နဲ့ ## မပါတော့ဘဲ စာသန့်သန့်လေး ရပါမယ်။ Word၊ Google Docs၊ Gmail မှာဆိုရင် စာလုံးမည်းပါ ပါသွားပါမယ်။ Caption၊ ပေးစာ၊ ဆုတောင်းစာတွေက သူ့စာမျက်နှာလေးနဲ့ ပေါ်လာမယ်၊ အဲဒီမှာပဲ ပြင်ပြီး ခလုတ်ကြီး “ကူးယူရန်” ကို နှိပ်လိုက်ရုံပါ။ အဖြေအောက်က ခလုတ်တွေ ၆ ခုပဲ ထားလို့ ဖုန်းသေးသေးမှာလည်း အကုန်မြင်ရပါတယ်။ မျှဝေတာနဲ့ File အဖြစ် သိမ်းတာက ⋯ ထဲမှာပါ။ ကော်လံ ၃ ခု ဇယားက ဖုန်းမျက်နှာပြင်မှာ အံကိုက်ပေါ်ပြီး ပိုကျယ်တဲ့ဇယားက ဘေးဆွဲလို့ရတဲ့ဘက်မှာ မှိန်ပြပါတယ်။ ဖြေပြီးမှ ဈေးပြောင်းသွားရင် ဈေးနှစ်ခုလုံး ပြပါတယ်။ Settings › စာလုံးအရွယ်က ၄ ဆင့် ရှိပြီး chat ထဲမှာပါ အလုပ်လုပ်ပါပြီ။')],
     ['v130', L('Tap a word to see what it means: in an answer, in your own message or in the Bible. You see it in English and Burmese, what the word is made of and a verse that uses it. It works without internet and costs no credits; the AI is asked only when you press its button. In the Bible, the words of the verse you tap stand in a row with their meanings. New in the reading settings (Tt): Word by word puts the meaning under every word of the Tedim Bible, in English, Burmese or both. Bibles you have downloaded now stay when the app gets a new version, and after your first visit the app opens without internet too.', 'စကားလုံးကို နှိပ်လိုက်ရင် အဓိပ္ပာယ် ပေါ်လာပါပြီ — အဖြေထဲမှာ၊ ကိုယ်ပို့ထားတဲ့ စာထဲမှာ၊ သမ္မာကျမ်းစာထဲမှာပါ။ အင်္ဂလိပ်လို မြန်မာလို အဓိပ္ပာယ်၊ စကားလုံးကို ဘာတွေနဲ့ ဖွဲ့ထားလဲ၊ အဲဒီစကားလုံး ပါတဲ့ ကျမ်းပိုဒ်ကိုပါ ပြပေးပါတယ်။ Internet မရှိလည်း ရပြီး credit မကုန်ပါဘူး။ AI ကိုတော့ “AI ကို မေးမယ်” ခလုတ် နှိပ်မှပဲ မေးပါတယ်။ သမ္မာကျမ်းစာထဲမှာ ကျမ်းပိုဒ်ကို နှိပ်ရင် စကားလုံးတွေကို အဓိပ္ပာယ်နဲ့အတူ တန်းစီ ပြပေးပါတယ်။ ဖတ်ပုံ (Tt) ထဲက “လေ့လာဖတ်” ကို ဖွင့်လိုက်ရင် Tedim သမ္မာကျမ်းစာရဲ့ စကားလုံးတိုင်းအောက်မှာ အင်္ဂလိပ်၊ မြန်မာ ဒါမှမဟုတ် နှစ်မျိုးလုံး အဓိပ္ပာယ် ပေါ်လာပါမယ်။ Download လုပ်ထားတဲ့ ကျမ်းစာတွေက app version အသစ် တက်လည်း မပျောက်တော့ပါဘူး။ တစ်ခါ ဖွင့်ဖူးရင် Internet မရှိလည်း app ပွင့်ပါတယ်။')],

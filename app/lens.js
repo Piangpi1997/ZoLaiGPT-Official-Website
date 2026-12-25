@@ -1,7 +1,8 @@
 // Tap a word for its meaning, in answers, in one's own messages and in the Bible. First comes what the dictionary on this device knows: free, and
 // without internet. The AI explains the word in its sentence only when it is asked, because that costs credits.
-import { withWords, pieces, tapped, lookup, search, short, languageOf } from './words.js?v=132';
-import { wordCard, partsCard, wrongCard, versePill, cardTap } from './wordcards.js?v=132';
+import { icon3 } from './icons3.js?v=133';
+import { withWords, pieces, tapped, lookup, search, short, languageOf } from './words.js?v=133';
+import { wordCard, partsCard, wrongCard, versePill, cardTap } from './wordcards.js?v=133';
 
 // Drawn, as in the app: phones show the signs for these differently, or not at all.
 const pic = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
@@ -139,8 +140,8 @@ export function openLens(word, context = '', at = -1, { lang = '', back } = {}) 
   const actions = (none) => {
     const costs = `<small>${A.esc(L('uses credits', 'credit ကုန်မယ်'))}</small>`;
     ai.innerHTML = none
-      ? `<button class="btn dark lens-ask" data-ai><span>✨ ${A.esc(L('Ask the AI', 'AI ကို မေးမယ်'))}</span>${costs}</button>`
-      : `<button class="lens-ask" data-ai><span>✨ ${A.esc(L('Ask the AI what it means here', 'ဒီနေရာမှာ ဘာအဓိပ္ပာယ်လဲ AI ကို မေးမယ်'))}</span>${costs}</button>`;
+      ? `<button class="btn dark lens-ask" data-ai><span>${icon3('✨')} ${A.esc(L('Ask the AI', 'AI ကို မေးမယ်'))}</span>${costs}</button>`
+      : `<button class="lens-ask" data-ai><span>${icon3('✨')} ${A.esc(L('Ask the AI what it means here', 'ဒီနေရာမှာ ဘာအဓိပ္ပာယ်လဲ AI ကို မေးမယ်'))}</span>${costs}</button>`;
     ai.innerHTML += `<div class="lens-a"><button class="btn" data-pin>Pin</button><button class="btn" data-dict>${A.esc(none ? L('Add this word', 'ဒီစကားလုံး ထည့်မယ်', 'Kammal koih') : L('Dictionary', 'အဘိဓာန်', 'Zolai Laibu'))}</button></div>`;
   };
   w.onclick = (e) => {
@@ -189,7 +190,7 @@ async function askAi(word, context, body) {
     return `<div class="lens-r"><span class="lens-l">${flag} ${A.esc(label)}</span><span class="lens-t">${A.esc(text)}</span>${can ? `<button class="icon-btn" data-say="${A.esc(code)}" data-text="${A.esc(text)}" aria-label="Listen">${SOUND}</button>` : ''}<button class="icon-btn" data-copy="${A.esc(text)}" aria-label="Copy">${COPY}</button></div>`;
   };
   const note = `${word} — ${d.meaning}${d.english ? `\nEnglish: ${d.english}` : ''}${d.burmese ? `\nမြန်မာ: ${d.burmese}` : ''}${d.zomi ? `\nZomi: ${d.zomi}` : ''}`;
-  body.innerHTML = `<div class="lens-ai"><small class="muted">✨ AI${d.kind || d.say ? ' · ' + A.esc([d.kind, d.say && `/${d.say}/`].filter(Boolean).join(' · ')) : ''}</small><p class="lens-m">${A.esc(d.meaning)}</p>
+  body.innerHTML = `<div class="lens-ai"><small class="muted">${icon3('✨')} AI${d.kind || d.say ? ' · ' + A.esc([d.kind, d.say && `/${d.say}/`].filter(Boolean).join(' · ')) : ''}</small><p class="lens-m">${A.esc(d.meaning)}</p>
     ${row('🇬🇧', 'English', d.english, 'en')}${row('🇲🇲', 'မြန်မာ', d.burmese, 'my')}${row('🏔️', 'Zomi', d.zomi, 'en')}</div>
     <div class="lens-a"><button class="btn dark" data-ask>${A.esc(L('Ask about this', 'ဒီအကြောင်း မေးမယ်', 'Hih thu dong'))}</button><button class="btn" data-pin="${A.esc(note)}">Pin</button></div>`;
   body.scrollIntoView({ block: 'nearest', behavior: 'smooth' });

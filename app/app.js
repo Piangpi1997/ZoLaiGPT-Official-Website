@@ -2,46 +2,47 @@
 // on iPhone, iPad and any phone. Same Firebase account and same AI server as the
 // app: requests go to /api/* on this site (functions/api), which passes them on
 // with the user's own Firebase ID token. The server checks sign-in, plan and credits.
+import { icon3 } from './icons3.js?v=133';
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import {
   getAuth, onAuthStateChanged, signInWithEmailAndPassword, signInWithPopup,
   GoogleAuthProvider, signOut, sendEmailVerification, reload,
 } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
-import { initFeatures, openLive, openBible, openPdf, closeView, openView, readSSE, setNextTool } from './features.js?v=132';
-import { initScreens, openDiscover, openPlansScreen, prefetchNews } from './screens.js?v=132';
-import { toHtml as md } from './markdown.js?v=132';
-import { renderMath } from './math.js?v=132';
-import { clean, copyAnswer, spoken } from './clean.js?v=132';
-import { initCode, codeCards, draftBoxes } from './code.js?v=132';
-import { openCodingClass } from './coding.js?v=132';
-import { initOffline, openOffline, openVillage } from './offline.js?v=132';
-import { homeVerse } from './bibleday.js?v=132';
-import { homeWidgets } from './widgets.js?v=132';
-import { initLearn, teach, suggestBetter } from './learn.js?v=132';
-import { initLiveCards, addCard, cardsNode } from './livecards.js?v=132';
-import { initLens, openLens } from './lens.js?v=132';
-import { initWordCards } from './wordcards.js?v=132';
-import { initNotebook, openNotebook, pin as pinNote, PIN_IC } from './notebook.js?v=132';
-import { initMemory, openAskChats } from './memory.js?v=132';
-import { initScrubber } from './scrubber.js?v=132';
-import { initMore, openProfile, openGems, openAttach, popMenu, rowSheet, gemAvatar, IC } from './more.js?v=132';
-import { openImageViewer, pictureTo } from './imgedit.js?v=132';
-import { initTabs, renderTabbar, openMore, openCharacters, closeTabPages, currentCharacter, characterId, setOwner, meAvatar, meHandle, meAvatarOn, HUB, openHub } from './tabs.js?v=132';
-import { mountCharacter } from './characters.js?v=132';
-import { track } from './toolkit.js?v=132';
-import { initGlass } from './glass.js?v=132';
-import { initWear } from './wear.js?v=132';
-import { initPet, petAsk, petDone, petSpeak, petOrder, petChoice, petName, petPicture, PAW } from './pet.js?v=132';
-import { initBond, record as bondRecord } from './bond.js?v=132';
-import { initCard } from './card.js?v=132';
-import { tngButton } from './tng.js?v=132';
-import { initStudio, openInterpreter, openPodcast, openCanvas, openVideo, openMusic, openRumorCheck, openDocHelper, openFactCheck, openFamilyTree, openBibleClass, openDictionary, openAnalyze, openSermon, openElderLine } from './studio.js?v=132';
-import { initPlugins, openPlugins, enabledPlugins, afterConnect } from './plugins.js?v=132';
-import { initPlatform, openGemStore, openTeams, openTelegram, openComputer, openAdmin, openMcp, openStudy, activeTeam, isAdmin, shareGem } from './platform.js?v=132';
-import { initUsage, openUsage } from './usage.js?v=132';
-import { stripTerms, takeTerms, wholeEnd, markCites, decorate } from './wikilinks.js?v=132';
-import { initLibrary, openLibrary, openProjects, openTeach, keepImage, moveToProject } from './library.js?v=132';
-import { initAgent, learnOn, addMemories, memoryChanged, memorySwitches, syncChanged, chatDeleted, pullAll, runResearch, researchCard, runDueTasks, openTasks, runAgentTask, agentCard, draftCards, followJob, AGENT_TEMPLATES, knowledgeOn, openKnowledge } from './agent.js?v=132';
+import { initFeatures, openLive, openBible, openPdf, closeView, openView, readSSE, setNextTool } from './features.js?v=133';
+import { initScreens, openDiscover, openPlansScreen, prefetchNews } from './screens.js?v=133';
+import { toHtml as md } from './markdown.js?v=133';
+import { renderMath } from './math.js?v=133';
+import { clean, copyAnswer, spoken } from './clean.js?v=133';
+import { initCode, codeCards, draftBoxes } from './code.js?v=133';
+import { openCodingClass } from './coding.js?v=133';
+import { initOffline, openOffline, openVillage } from './offline.js?v=133';
+import { homeVerse } from './bibleday.js?v=133';
+import { homeWidgets } from './widgets.js?v=133';
+import { initLearn, teach, suggestBetter } from './learn.js?v=133';
+import { initLiveCards, addCard, cardsNode } from './livecards.js?v=133';
+import { initLens, openLens } from './lens.js?v=133';
+import { initWordCards } from './wordcards.js?v=133';
+import { initNotebook, openNotebook, pin as pinNote, PIN_IC } from './notebook.js?v=133';
+import { initMemory, openAskChats } from './memory.js?v=133';
+import { initScrubber } from './scrubber.js?v=133';
+import { initMore, openProfile, openGems, openAttach, popMenu, rowSheet, gemAvatar, IC } from './more.js?v=133';
+import { openImageViewer, pictureTo } from './imgedit.js?v=133';
+import { initTabs, renderTabbar, openMore, openCharacters, closeTabPages, currentCharacter, characterId, setOwner, meAvatar, meHandle, meAvatarOn, HUB, openHub } from './tabs.js?v=133';
+import { mountCharacter } from './characters.js?v=133';
+import { track } from './toolkit.js?v=133';
+import { initGlass } from './glass.js?v=133';
+import { initWear } from './wear.js?v=133';
+import { initPet, petAsk, petDone, petSpeak, petOrder, petChoice, petName, petPicture, FACE } from './pet.js?v=133';
+import { initBond, record as bondRecord } from './bond.js?v=133';
+import { initCard } from './card.js?v=133';
+import { tngButton } from './tng.js?v=133';
+import { initStudio, openInterpreter, openPodcast, openCanvas, openVideo, openMusic, openRumorCheck, openDocHelper, openFactCheck, openFamilyTree, openBibleClass, openDictionary, openAnalyze, openSermon, openElderLine } from './studio.js?v=133';
+import { initPlugins, openPlugins, enabledPlugins, afterConnect } from './plugins.js?v=133';
+import { initPlatform, openGemStore, openTeams, openTelegram, openComputer, openAdmin, openMcp, openStudy, activeTeam, isAdmin, shareGem } from './platform.js?v=133';
+import { initUsage, openUsage } from './usage.js?v=133';
+import { stripTerms, takeTerms, wholeEnd, markCites, decorate } from './wikilinks.js?v=133';
+import { initLibrary, openLibrary, openProjects, openTeach, keepImage, moveToProject } from './library.js?v=133';
+import { initAgent, learnOn, addMemories, memoryChanged, memorySwitches, syncChanged, chatDeleted, pullAll, runResearch, researchCard, runDueTasks, openTasks, runAgentTask, agentCard, draftCards, followJob, AGENT_TEMPLATES, knowledgeOn, openKnowledge } from './agent.js?v=133';
 
 // Public web client configuration (the same as /assets/js/auth.js) — not a secret.
 const firebaseConfig = {
@@ -402,8 +403,8 @@ async function openPlansSheet() {
   const off = c.promo?.percent || 0;
   const disc = (p) => off ? Math.round(p * (100 - off)) / 100 : p;
   const planName = (c.plans || []).find((p) => p.id === c.plan)?.name || (c.plan || 'free').replace(/^./, (x) => x.toUpperCase());
-  body.append(el('div', 'credit-card', `<div><div class="n">${c.unlimited ? '∞' : (c.left ?? 0).toLocaleString()}</div><div style="font-size:20px;margin-top:6px">${esc(t('credits left'))}</div><span class="plan-pill">${esc(planName)}${c.planUntil ? ' · ' + new Date(c.planUntil).toLocaleDateString() : c.plan === 'free' ? ' · one-time credits' : ''}</span></div><div class="coin">🪙</div>`));
-  if (c.promo) body.append(el('div', 'promo', `<div class="gift">🎁</div><div style="font-size:26px;line-height:34px">${esc(c.promo.label.replace(/·.*$/, '').trim() || 'Sale')}</div><div class="pct">${c.promo.percent}% off 🎄</div>${c.promo.until ? `<div style="font-size:13px;color:#f4dfe3">Ends ${new Date(c.promo.until).toLocaleDateString()}</div>` : ''}`));
+  body.append(el('div', 'credit-card', `<div><div class="n">${c.unlimited ? '∞' : (c.left ?? 0).toLocaleString()}</div><div style="font-size:20px;margin-top:6px">${esc(t('credits left'))}</div><span class="plan-pill">${esc(planName)}${c.planUntil ? ' · ' + new Date(c.planUntil).toLocaleDateString() : c.plan === 'free' ? ' · one-time credits' : ''}</span></div><div class="coin">${icon3('🪙')}</div>`));
+  if (c.promo) body.append(el('div', 'promo', `<div class="gift">${icon3('🎁')}</div><div style="font-size:26px;line-height:34px">${esc(c.promo.label.replace(/·.*$/, '').trim() || 'Sale')}</div><div class="pct">${c.promo.percent}% off 🎄</div>${c.promo.until ? `<div style="font-size:13px;color:#f4dfe3">Ends ${new Date(c.promo.until).toLocaleDateString()}</div>` : ''}`));
   let picked = null;
   const items = [...(c.plans || []).filter((p) => p.price > 0).map((p) => ({ ...p, kind: 'plan' })), ...(c.packs || []).map((p) => ({ ...p, kind: 'top-up' }))];
   const list = el('div');
@@ -792,8 +793,8 @@ const SUGGEST = [
 ];
 // Things to tell the pet (shown while it is on): done on this device, no credits.
 const PET_SUGGEST = [
-  [PAW, { en: 'Jump and dance', my: 'ခုန်ပြီး ကပြ', zom: 'Laam in' }],
-  [PAW, { en: 'High five', my: 'လက်ဝါးရိုက်', zom: 'Diang in' }],
+  [FACE, { en: 'Jump and dance', my: 'ခုန်ပြီး ကပြ', zom: 'Laam in' }],
+  [FACE, { en: 'Peekaboo', my: 'တူတူရေ', zom: 'Diang in' }],
 ];
 addEventListener('zg-pet', () => setTimeout(renderSuggest));
 function renderSuggest() {
@@ -1374,8 +1375,8 @@ function drawAttach() {
     const x = el('button', null, '✕'); x.setAttribute('aria-label', 'Turn off Agent mode');
     x.onclick = () => { agentMode = false; hint(t('Ask Zolai GPT')); drawAttach(); };
     c.append(x); row.append(c);
-    if (!input.value.trim()) for (const [label, text] of AGENT_TEMPLATES()) {
-      const b = el('button', 'tpl-chip', esc(label));
+    if (!input.value.trim()) for (const [sign, label, text] of AGENT_TEMPLATES()) {
+      const b = el('button', 'tpl-chip', `${icon3(sign)} ${esc(label)}`);
       b.onclick = () => { input.value = text; input.dispatchEvent(new Event('input')); input.focus(); drawAttach(); };
       row.append(b);
     }
@@ -1409,7 +1410,7 @@ $('#micBtn').onclick = async () => {
       $('#micBtn').classList.remove('rec'); hint(t('Ask Zolai GPT'));
       const rate = ctx.sampleRate; ctx.close().catch(() => {});
       if (!heard) return;
-      const { encodeWav } = await import('./features.js?v=132');
+      const { encodeWav } = await import('./features.js?v=133');
       const form = new FormData();
       form.append('file', new Blob([encodeWav(chunks, rate, 16000)], { type: 'audio/wav' }), 'speech.wav');
       form.append('language', { zom: 'ctd' }[lang] || (AI_LANG[lang] ? lang : 'en'));

@@ -1,6 +1,6 @@
 // Maths in answers: LaTeX between $$…$$, \[…\], \(…\) or $…$ is kept away from Markdown,
 // then drawn with KaTeX (loaded only when an answer has maths).
-import { chemistry } from './formula.js?v=132';
+import { chemistry } from './formula.js?v=133';
 const CODE = /(```[\s\S]*?(?:```|$)|`[^`\n]*`)/g;
 const MATH = /\$\$([\s\S]+?)\$\$|\\\[([\s\S]+?)\\\]|\\\(([\s\S]+?)\\\)|(?<![\\$\w])\$(?=\S)([^$\n]+?)(?<=\S)\$(?![\w$])/g;
 const TOKEN = (i) => `ZGMX${i}XMGZ`;
