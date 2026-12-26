@@ -1,4 +1,4 @@
-// Zolai GPT home v8: aurora canvas, reveals, 3D phone tilt, cursor glow, counters,
+// Zolai GPT home v8: aurora canvas, reveals, page search, cursor glow, counters,
 // typed greetings, Bible steps, screenshot rail and checksum copy. No third-party code.
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const fine = matchMedia('(pointer: fine)').matches;
@@ -17,7 +17,7 @@ else {
 // Aurora: soft moving light blobs on a canvas. Low resolution, paused when hidden or off screen.
 function aurora(canvas) {
   const ctx = canvas.getContext('2d', { alpha: true });
-  if (!ctx) return;
+  if (!ctx || !('ResizeObserver' in window) || !('IntersectionObserver' in window)) return;
   const blobs = [
     { c: [139, 92, 255], x: 0.2, y: 0.25, r: 0.55, sx: 0.00011, sy: 0.00007, p: 0 },
     { c: [34, 211, 238], x: 0.8, y: 0.3, r: 0.45, sx: 0.00008, sy: 0.00012, p: 2 },
@@ -55,19 +55,10 @@ function aurora(canvas) {
 }
 document.querySelectorAll('canvas.x-aurora').forEach(aurora);
 
-// Hero phones tilt toward the pointer.
-const stage = document.querySelector('.x-stage');
-if (stage && fine && !reduce) {
-  let tx = 0, ty = 0, cx = 0, cy = 0, raf = 0;
-  const step = () => {
-    cx += (tx - cx) * 0.08; cy += (ty - cy) * 0.08;
-    stage.style.setProperty('--rx', cx.toFixed(2)); stage.style.setProperty('--ry', cy.toFixed(2));
-    raf = Math.abs(tx - cx) + Math.abs(ty - cy) > 0.02 ? requestAnimationFrame(step) : 0;
-  };
-  addEventListener('pointermove', (e) => {
-    tx = (e.clientX / innerWidth - 0.5) * 16; ty = (e.clientY / innerHeight - 0.5) * 10;
-    if (!raf) raf = requestAnimationFrame(step);
-  }, { passive: true });
+// Animate only while the artwork is visible.
+const halo = document.querySelector('.halo');
+if (halo && 'IntersectionObserver' in window) {
+  new IntersectionObserver(([entry]) => halo.classList.toggle('rest', !entry.isIntersecting)).observe(halo);
 }
 
 // Cursor spotlight on cards.
@@ -113,8 +104,13 @@ for (const q of document.querySelectorAll('.x-lc q[data-say]')) {
   q.append(out, caret);
   const chars = window.Intl?.Segmenter ? [...new Intl.Segmenter(q.lang || 'en', { granularity: 'grapheme' }).segment(text)].map((s) => s.segment) : [...text];
   let i = chars.length, dir = -1, wait = 40;
+  let visible = true;
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; }).observe(q);
+  }
   out.textContent = text;
   setInterval(() => {
+    if (document.hidden || !visible) return;
     if (wait > 0) { wait--; return; }
     i += dir; out.textContent = chars.slice(0, i).join('');
     if (i <= 0) { dir = 1; wait = 6; } else if (i >= chars.length) { dir = -1; wait = 45; }
@@ -148,3 +144,111 @@ copyBtn?.addEventListener('click', async () => {
   try { await navigator.clipboard.writeText(hash); label.textContent = '✓'; } catch { label.textContent = hash.slice(0, 12) + '…'; }
   setTimeout(() => { label.textContent = old; }, 1600);
 });
+
+// Both dialogs use native focus trapping, Escape and focus restoration.
+const finder = document.querySelector('.finder');
+const viewer = document.querySelector('.viewer');
+const trigger = document.querySelector('.find-trigger');
+const input = finder.querySelector('input');
+const results = finder.querySelector('.finder-list');
+const screens = [...rail.querySelectorAll('figure')];
+const picture = viewer.querySelector('img');
+let active = 0;
+function display(index) {
+  active = (index + screens.length) % screens.length;
+  const screen = screens[active];
+  const source = screen.querySelector('img');
+  picture.src = source.src;
+  picture.alt = source.alt;
+  viewer.querySelector('strong').textContent = screen.querySelector('figcaption').textContent;
+  viewer.querySelector('.screen-number').textContent = (active + 1) + ' / ' + screens.length;
+}
+function navigate(event) {
+  if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+    event.preventDefault();
+    display(active + (event.key === 'ArrowLeft' ? -1 : 1));
+  }
+}
+function updateResults() {
+  results.replaceChildren();
+  const query = input.value.trim().toLowerCase();
+  const matches = document.querySelectorAll('main section[id] h2, .x-card h3, .x-fq summary, .x-rail figcaption');
+  for (const label of matches) {
+    const text = label.textContent.trim();
+    if (!text.toLowerCase().includes(query)) continue;
+    const target = label.closest('figure, details, article, section[id]');
+    const a = document.createElement('a');
+    a.href = '#' + (target.id || target.closest('section[id]').id);
+    a.textContent = text;
+    a.addEventListener('click', event => {
+      event.preventDefault();
+      finder.close();
+      if (target.matches('details')) target.open = true;
+      const focus = target.querySelector('button, summary, h3, h2') || target;
+      if (!focus.matches('button, summary')) focus.tabIndex = -1;
+      focus.focus({preventScroll:true});
+      target.scrollIntoView({block:'center', inline:'center'});
+    });
+    results.append(a);
+  }
+  if (!results.childElementCount) {
+    const empty = document.createElement('p');
+    empty.setAttribute('role','status');
+    empty.textContent = document.documentElement.lang === 'my' ? 'ရှာမတွေ့ပါ။' : 'No matches';
+    results.append(empty);
+  }
+  results.scrollTop = 0;
+}
+function openFinder() {
+  if (viewer.open || finder.open) return;
+  input.value = '';
+  input.placeholder = document.documentElement.lang === 'my' ? 'ရှာရန်' : 'Search this page';
+  updateResults();
+  finder.showModal();
+}
+if (typeof finder.showModal === 'function') {
+  trigger.hidden = false;
+  trigger.addEventListener('click',openFinder);
+  document.addEventListener('keydown', e => {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      openFinder();
+    }
+  });
+  input.addEventListener('input',updateResults);
+  finder.querySelector('form').addEventListener('submit', e => {
+    e.preventDefault();
+    results.querySelector('a')?.click();
+  });
+  for (const modal of [viewer,finder]) {
+    modal.querySelector('[data-close]').addEventListener('click', () => modal.close());
+    modal.addEventListener('click', e => {
+      if (e.target !== modal) return;
+      const b = modal.getBoundingClientRect();
+      if (e.clientX < b.left || e.clientX > b.right || e.clientY < b.top || e.clientY > b.bottom) modal.close();
+    });
+  }
+  screens.forEach((figure,i) => {
+    const img = figure.querySelector('img');
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.setAttribute('aria-haspopup','dialog');
+    img.before(button);
+    button.append(img);
+    button.addEventListener('click', () => { display(i); viewer.showModal(); });
+  });
+  viewer.addEventListener('keydown', navigate);
+  viewer.querySelectorAll('[data-step]').forEach(button =>
+    button.addEventListener('click', () => display(active + Number(button.dataset.step))));
+  let touch;
+  picture.addEventListener('touchstart', e => {
+    touch = e.touches.length === 1 ? e.touches[0] : null;
+  }, {passive:true});
+  picture.addEventListener('touchend', e => {
+    if (!touch) return;
+    const dx = e.changedTouches[0].clientX - touch.clientX;
+    const dy = e.changedTouches[0].clientY - touch.clientY;
+    if (Math.abs(dx) > Math.max(48,Math.abs(dy))) display(active - Math.sign(dx));
+    touch = null;
+  });
+}

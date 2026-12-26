@@ -5,7 +5,7 @@
 <meta name="google-adsense-account" content="ca-pub-7075005129832926">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7075005129832926" crossorigin="anonymous"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#05050b">
+<meta name="theme-color" content="#070913">
 <meta name="color-scheme" content="dark">
 <title>Zolai GPT — AI that speaks your language</title>
 <meta name="description" content="Zolai GPT is an AI assistant for English, Myanmar and Zomi (Tedim): chat, create images, talk live, translate PDFs and read the Tedim Bible. Free on Android and the web, which also works on iPhone.">
@@ -28,9 +28,9 @@
 <link rel="preload" href="/assets/fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/space-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/css/site.css?v=21261201b">
-<link rel="stylesheet" href="/assets/css/v8.css?v=2">
-<link rel="preload" href="/assets/home/shot-chat.webp" as="image" type="image/webp">
-<script type="module" src="/assets/js/v8.js?v=1"></script>
+<link rel="stylesheet" href="/assets/css/v8.css?v=3">
+<link rel="preload" href="/assets/home/halo.webp" as="image" type="image/webp">
+<script type="module" src="/assets/js/v8.js?v=3"></script>
 <script type="module" src="/assets/js/site.js?v=21261201b"></script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Zolai GPT Official Website","url":"https://zolaigptofficial.com/","inLanguage":["en","my","ctd"]}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Zolai GPT","url":"https://zolaigptofficial.com/","logo":"https://zolaigptofficial.com/assets/brand/icon-512.png?v=mono","sameAs":["https://www.facebook.com/share/1JczGWfTAx/","https://www.instagram.com/jdpiangpi?cplk=MW5lOG5zZGtqbnRjYw==","https://www.threads.com/@jdpiangpi","https://www.tiktok.com/@thangdeihpiang?_r=1&_t=ZS-9AaqGEJGflQ","https://x.com/joyce3567","https://discord.gg/gawqRWGx","https://www.linkedin.com/in/t-most-2763b3270?utm_source=share_via&utm_content=profile&utm_medium=member_android","https://wa.me/60189745031"]}</script>
@@ -47,45 +47,49 @@
 <a class="brand" href="/" aria-label="Zolai GPT home"><img src="/assets/brand/zolaigpt-mark-white-128.webp" width="34" height="34" alt=""><span>ZoLai<b>GPT</b></span></a>
 <nav class="site-nav" id="site-nav" aria-label="Main"><ul><li><a href="/" aria-current="page"><span data-i="home">Home</span></a></li><li><a href="/apps/"><span data-i="apps">Apps</span></a></li><li><a href="/app/"><span data-i="aichat">AI Chat</span></a></li><li><a href="/guides/"><span data-i="learn">Learn</span></a></li><li><a href="/about/"><span data-i="about">About</span></a></li><li><a href="/contact/"><span data-i="contact">Contact</span></a></li></ul></nav>
 <div class="header-actions">
-<div class="lang-seg" role="group" aria-label="Language"><button type="button" data-language="en" aria-pressed="true" title="English">Eng</button><button type="button" data-language="my" aria-pressed="false" title="မြန်မာ">Myan</button><button type="button" data-language="zom" aria-pressed="false" title="Zomi (Tedim)">Zom</button></div>
-<a class="btn btn--light btn--sm header-cta" href="/app/"><span data-i="h_open">Open app</span></a>
+<button class="find-trigger" type="button" aria-label="Find on this page" aria-haspopup="dialog" aria-keyshortcuts="Control+k Meta+k" hidden>
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" width="20" height="20" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg>
+</button>
+<div class="lang-seg" role="group" aria-label="Language"><button type="button" data-language="en" aria-pressed="true" title="English">EN</button><button type="button" data-language="my" aria-pressed="false" title="မြန်မာ">MY</button><button type="button" data-language="zom" aria-pressed="false" title="Zomi (Tedim)">ZO</button></div>
+<a class="btn btn--light btn--sm header-cta" href="/app/"><span data-i="h_open">Open app</span><span aria-hidden="true">↗︎</span></a>
 <button class="menu-toggle" id="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Open menu"><span></span></button>
 </div>
 </div>
 </div>
 </header>
 
+<dialog class="finder" aria-label="Find on this page">
+<form method="dialog"><input type="search" autocomplete="off" aria-label="Search" placeholder="Search" autofocus>
+<button value="cancel" aria-label="Close" type="button" data-close>×</button></form>
+<div class="finder-list"></div>
+</dialog>
+<dialog class="viewer" aria-labelledby="screen-title">
+<div class="viewer-bar"><strong id="screen-title" aria-live="polite"></strong><button type="button" aria-label="Close" data-close>×</button></div>
+<img class="viewer-img" alt="" width="420" height="891">
+<div class="viewer-bar"><button type="button" data-step="-1" aria-label="Previous screen">←</button><span class="screen-number"></span><button type="button" data-step="1" aria-label="Next screen">→</button></div>
+</dialog>
 <main id="main">
 
 <section class="x-hero" aria-labelledby="hero-title">
-<canvas class="x-aurora" aria-hidden="true"></canvas>
+
 <div class="x-grid" aria-hidden="true"></div>
 <div class="x-wrap x-hero__in">
 <div class="x-hero__copy">
-<a class="x-pill" href="/apps/zolaigpt-android/" data-r><b><span data-i="h_new">NEW</span></b><span>Android v<span data-latest="version">4.8.2</span></span><i aria-hidden="true">→</i></a>
+<a class="x-pill" href="/apps/zolaigpt-android/" data-r><b><span data-i="h_new">NEW</span></b><span>Android<span class="release-number" data-latest="version"></span></span><i aria-hidden="true">→</i></a>
 <h1 id="hero-title" data-r style="--d:.06s"><span data-i="h_t1">AI that speaks</span> <span class="x-grad"><span data-i="h_t2">your language.</span></span></h1>
 <p class="x-lead" data-r style="--d:.12s"><span data-i="h_lead">Chat, create pictures, talk live and read the Tedim Bible — in English, Myanmar and Zomi. One assistant on your Android phone, iPhone and computer.</span></p>
 <div class="x-ctas" data-r style="--d:.18s">
 <a class="x-btn x-btn--main" href="/download/android" data-mag><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.6 9.48l1.84-3.18a.38.38 0 0 0-.66-.38l-1.86 3.22A11.4 11.4 0 0 0 12 8.08c-1.77 0-3.43.4-4.92 1.06L5.22 5.92a.38.38 0 0 0-.66.38L6.4 9.48A10.8 10.8 0 0 0 1 18h22a10.8 10.8 0 0 0-5.4-8.52zM7 15.25a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5zm10 0a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5z"/></svg><span><small><span data-i="h_dls">Free for Android</span></small><span data-i="h_dlb">Download the app</span></span></a>
-<a class="x-btn x-btn--glass" href="/app/" data-mag><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.4 12.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.3-.9-1.7 0-3.3 1-4.2 2.5-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8 1.6 0 2 .8 3.3.8 1.4 0 2.3-1.3 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9 0 0-2.7-1-2.7-4zM13.9 4.9c.7-.9 1.2-2 1-3.2-1 0-2.3.7-3 1.6-.7.8-1.2 2-1.1 3.1 1.2.1 2.3-.6 3.1-1.5z"/></svg><span><small><span data-i="h_wbs">iPhone, iPad and computer</span></small><span data-i="h_wbb">Open the web app</span></span></a>
+<a class="x-btn x-btn--glass" href="/app/" data-mag><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9.25"/><ellipse cx="12" cy="12" rx="4" ry="9.25"/><path d="M3 12h18"/></svg><span><small><span data-i="h_wbs">iPhone, iPad and computer</span></small><span data-i="h_wbb">Open the web app</span></span></a>
 </div>
 <ul class="x-fine" data-r style="--d:.24s"><li><span data-i="h_f1">100 free credits</span></li><li><span data-i="h_f2">No card needed</span></li><li>English · <span lang="my">မြန်မာ</span> · Zomi</li></ul>
 </div>
-<div class="x-stage" data-r style="--d:.2s" aria-hidden="true">
-<div class="x-ring"></div>
-<div class="x-phone x-phone--l"><img src="/assets/v8/bible-read.webp" width="420" height="891" alt="" decoding="async"></div>
-<div class="x-phone x-phone--r"><img src="/assets/v8/translate-pdf.webp" width="420" height="891" alt="" decoding="async"></div>
-<div class="x-phone x-phone--c"><img src="/assets/home/shot-chat.webp" width="390" height="844" alt="" fetchpriority="high"></div>
-<span class="x-chip x-chip--1"><i>🎙</i>Live voice</span>
-<span class="x-chip x-chip--2"><i>📖</i>Tedim Bible</span>
-<span class="x-chip x-chip--3"><i>✦</i><span lang="my">မြန်မာ</span> · Zomi</span>
-<span class="x-chip x-chip--4"><i>🛡</i>SHA-256</span>
+<div class="halo" aria-hidden="true">
+<img class="halo__light" src="/assets/home/halo.webp" width="1280" height="1280" alt="" fetchpriority="high">
+<img class="halo__mark" src="/assets/brand/zolaigpt-mark-white-256.webp" alt="" width="256" height="256">
 </div>
 </div>
-<a class="x-scroll" href="#languages" aria-label="Scroll down"><span></span></a>
 </section>
-
-<div class="x-marq" aria-hidden="true"><div class="x-marq__t"><span>What can I help with?</span><span lang="my">ဘာကူညီပေးရမလဲ</span><span lang="ctd">Bang kong panpih thei diam?</span><span>Create an image</span><span lang="my">ပုံဆွဲပေးပါ</span><span lang="ctd">Lim bawl in</span><span>Translate this PDF</span><span lang="ctd">Johan 3:16 hilhcian in</span><span>What can I help with?</span><span lang="my">ဘာကူညီပေးရမလဲ</span><span lang="ctd">Bang kong panpih thei diam?</span><span>Create an image</span><span lang="my">ပုံဆွဲပေးပါ</span><span lang="ctd">Lim bawl in</span><span>Translate this PDF</span><span lang="ctd">Johan 3:16 hilhcian in</span></div></div>
 
 <section class="x-sec x-stats-sec" aria-label="Zolai GPT in numbers">
 <div class="x-wrap x-stats">
