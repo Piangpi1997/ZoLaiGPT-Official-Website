@@ -308,7 +308,7 @@ const calUrl = (d) => {
   const s = ct(d.start); if (!s) return null;
   let e = ct(d.end);
   if (!e) { const x = new Date(Date.UTC(+s.slice(0, 4), +s.slice(4, 6) - 1, +s.slice(6, 8) + (s.length === 8 ? 1 : 0), s.length === 8 ? 0 : +s.slice(9, 11) + 1, s.length === 8 ? 0 : +s.slice(11, 13))); e = x.toISOString().replace(/[-:]/g, '').slice(0, s.length === 8 ? 8 : 15); }
-  const q = new URLSearchParams({ action: 'TEMPLATE', text: d.title || '', dates: `${s}/${e}`, ...(d.location ? { location: d.location } : {}), ...(d.details ? { details: d.details } : {}) });
+  const q = new URLSearchParams({ action: 'TEMPLATE', text: d.title || '', dates: `${s}/${e}`, ...(d.location ? { location: d.location } : {}), ...(d.details ? { details: d.details } : {}), ...(d.recur ? { recur: d.recur } : {}) });
   return 'https://calendar.google.com/calendar/render?' + q;
 };
 const when = (v) => { const m = String(v || '').match(/^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2}))?/); if (!m) return v || ''; const d = new Date(+m[1], +m[2] - 1, +m[3], +(m[4] || 0), +(m[5] || 0)); return d.toLocaleString(undefined, { dateStyle: 'medium', ...(m[4] ? { timeStyle: 'short' } : {}) }); };
@@ -319,7 +319,7 @@ export function draftCards(m, changed) {
     const email = d.kind === 'email';
     const fields = email ? [['to', L('To', 'သို့', 'Tung'), 'email'], ['subject', L('Subject', 'ခေါင်းစဉ်', 'Thupi'), 'text'], ['body', L('Message', 'စာ', 'Laigelh'), 'area']]
       : [['title', L('Event', 'ပွဲ', 'Hun'), 'text'], ['start', L('Starts', 'စချိန်', 'Pan hun'), 'datetime-local'], ['end', L('Ends', 'ပြီးချိန်', 'Zo hun'), 'datetime-local'], ['location', L('Where', 'နေရာ', 'Mun'), 'text'], ['details', L('Details', 'အသေးစိတ်', 'Kicinna'), 'area']];
-    const head = `<div class="dr-head">${email ? icon3('✉') + ' ' + A.esc(L('Email draft', 'Email မူကြမ်း', 'Email draft')) : icon3('📅') + ' ' + A.esc(L('Calendar event', 'ပြက္ခဒိန် ပွဲ', 'Calendar hun'))}<span>${d.state === 'done' ? A.esc(L('Opened', 'ဖွင့်ပြီး', 'Hong zo')) : d.state === 'cancelled' ? A.esc(L('Cancelled', 'ပယ်ပြီး', 'Khak zo')) : A.esc(L('Needs your OK', 'သင့်ခွင့်ပြုချက် လို', 'Na phalna kisam'))}</span></div>`;
+    const head = `<div class="dr-head">${email ? icon3('✉') + ' ' + A.esc(L('Email draft', 'Email မူကြမ်း', 'Email draft')) : d.kind === 'alarm' ? icon3('⏰') + ' ' + A.esc(L('Alarm', 'နှိုးစက်')) : icon3('📅') + ' ' + A.esc(L('Calendar event', 'ပြက္ခဒိန် ပွဲ', 'Calendar hun'))}<span>${d.state === 'done' ? A.esc(L('Opened', 'ဖွင့်ပြီး', 'Hong zo')) : d.state === 'cancelled' ? A.esc(L('Cancelled', 'ပယ်ပြီး', 'Khak zo')) : A.esc(L('Needs your OK', 'သင့်ခွင့်ပြုချက် လို', 'Na phalna kisam'))}</span></div>`;
     if (d.editing) {
       card.innerHTML = head + fields.map(([k, label, type]) => `<label class="dr-f"><span>${A.esc(label)}</span>${type === 'area' ? `<textarea data-k="${k}" rows="5">${A.esc(d[k] || '')}</textarea>` : `<input data-k="${k}" type="${type}" value="${A.esc(type === 'datetime-local' ? String(d[k] || '').slice(0, 16) : d[k] || '')}">`}</label>`).join('') +
         `<div class="dr-act"><button class="btn dark dr-save">${A.esc(L('Done', 'ပြီးပြီ', 'Zo'))}</button></div>`;
@@ -328,6 +328,7 @@ export function draftCards(m, changed) {
       const rows = email ? [[L('To', 'သို့', 'Tung'), d.to || '—'], [L('Subject', 'ခေါင်းစဉ်', 'Thupi'), d.subject]] : [[L('When', 'ဘယ်အချိန်', 'Hun'), when(d.start) + (d.end ? ' – ' + when(d.end) : '')], [L('Where', 'နေရာ', 'Mun'), d.location]];
       card.innerHTML = head + (email ? '' : `<div class="dr-title">${A.esc(d.title || '')}</div>`) + rows.filter((r) => r[1]).map(([k, v]) => `<div class="dr-row"><span>${A.esc(k)}</span><b>${A.esc(v)}</b></div>`).join('') +
         `<div class="dr-body">${A.esc((email ? d.body : d.details) || '')}</div>` +
+        (d.kind === 'alarm' && !d.state ? `<div class="dr-note">${A.esc(L("A browser cannot set the phone's clock. Add it to your calendar and the calendar reminds you, or ask in the Android app.", 'Browser က ဖုန်းရဲ့ နာရီကို မသတ်မှတ်နိုင်ပါ။ Calendar ထဲ ထည့်ရင် Calendar က သတိပေးပါမယ်။ ဒါမှမဟုတ် Android app ထဲမှာ ခိုင်းပါ။'))}</div>` : '') +
         (d.state ? '' : `<div class="dr-act"><button class="btn glass dr-cancel">${A.esc(L('Cancel', 'မလုပ်တော့', 'Khak'))}</button><button class="btn glass dr-edit">${A.esc(L('Edit', 'ပြင်', 'Khel'))}</button><button class="btn dark dr-ok">${A.esc(email ? L('Open in Gmail', 'Gmail မှာ ဖွင့်', 'Gmail ah hong') : L('Add to Calendar', 'Calendar ထဲ ထည့်', 'Calendar ah koih'))}</button></div>`);
       card.querySelector('.dr-ok')?.addEventListener('click', () => { const u = email ? gmailUrl(d) : calUrl(d); if (!u) return A.toast(L('Check the date and time.', 'ရက်နဲ့ အချိန်ကို စစ်ပါ။', 'Ni leh hun et in.')); window.open(u, '_blank', 'noopener'); d.state = 'done'; changed(); });
       card.querySelector('.dr-edit')?.addEventListener('click', () => { d.editing = true; changed(); });

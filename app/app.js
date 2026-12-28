@@ -3,6 +3,7 @@
 // app: requests go to /api/* on this site (functions/api), which passes them on
 // with the user's own Firebase ID token. The server checks sign-in, plan and credits.
 import { icon3 } from './icons3.js?v=136';
+import { alarmNote, phoneAction, runTimer } from './phone.js?v=136';
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import {
   getAuth, onAuthStateChanged, signInWithEmailAndPassword, signInWithPopup,
@@ -1114,6 +1115,7 @@ function botNode(m, index) {
   if (m.links?.length) {
     const f = el('div', 'links');
     for (const l of m.links) {
+      if (l.icon) { f.append(phoneCard(l)); continue; }
       const a = el('a', 'link-card', `<img src="${fav(hostOf(l.url))}" alt="" onerror="this.remove()"><span><b>${esc(l.title)}</b><br><span class="muted">${esc(hostOf(l.url))}</span></span><span class="go">↗</span>`);
       a.href = l.url; a.target = '_blank'; a.rel = 'noopener'; f.append(a);
     }
@@ -1617,6 +1619,14 @@ function retry(index, once) {
   if (!current.messages.length || current.messages[current.messages.length - 1].role !== 'user') return renderMessages();
   renderMessages(); ask(false, false, true, once);
 }
+/** A map, message, call, song or timer that waits for a tap. */
+function phoneCard(l) {
+  const a = el(l.url ? 'a' : 'button', 'link-card', `<span class="ph-i">${icon3(l.icon)}</span><span><b>${esc(l.title)}</b><br><span class="muted">${esc(l.sub)}</span></span><span class="go">${l.timer ? '▶' : '↗'}</span>`);
+  if (l.url) { a.href = l.url; if (/^https:/.test(l.url)) { a.target = '_blank'; a.rel = 'noopener'; } }
+  else if (l.timer) { a.type = 'button'; const note = a.querySelector('.muted'); a.onclick = () => runTimer(note, l.timer, l.sub, L3('Time is up!', 'အချိန် ပြည့်ပါပြီ!')); }
+  else { a.type = 'button'; a.onclick = () => (navigator.share ? navigator.share({ text: l.share }) : navigator.clipboard.writeText(l.share).then(() => toast(t('Copied')))).catch(() => {}); }
+  return a;
+}
 /** Files (and charts from the Code Interpreter) and app links that come with an answer. */
 function extra(bot, event, d, paint) {
   if (event === 'file' && d.data) {
@@ -1628,6 +1638,9 @@ function extra(bot, event, d, paint) {
     (bot.drafts ||= []).push({ ...d.args });
   } else if (event === 'action' && d.name === 'open_website' && /^https:\/\//.test(d.args?.url || '')) {
     (bot.links ||= []).push({ url: d.args.url, title: d.args.title || hostOf(d.args.url) });
+  } else if (event === 'action') {
+    const made = phoneAction(d.name, d.args, lang);
+    if (made?.draft) (bot.drafts ||= []).push(made.draft); if (made?.link) (bot.links ||= []).push(made.link);
   }
   paint();
 }
@@ -1660,7 +1673,7 @@ async function ask(research = false, agentRun = false, fresh = false, once = nul
     messages: history, resume: half ? true : undefined, mode: once || mode, gem: current.gem ? { name: current.gem.name, instructions: current.gem.instructions } : null,
     context: {
       ...(current.project ? { project: { id: current.project, name: current.gem?.name || 'Project' } } : {}),
-      savedInfo: ctxOff('memory') ? [] : store.get('zgapp-saved', []), learn: !ctxOff('memory') && learnOn(),
+      savedInfo: [alarmNote(history.filter((m) => m.role === 'user').at(-1)?.text), ...(ctxOff('memory') ? [] : store.get('zgapp-saved', []))].filter(Boolean), learn: !ctxOff('memory') && learnOn(),
       language: current.opts?.lang || AI_LANG[lang], userName: user?.displayName || undefined,
       length: current.opts?.length || undefined, noWeb: current.opts?.web === 'off' || undefined,
       localTime: now.toLocaleString('en-GB', { dateStyle: 'full', timeStyle: 'short' }),
@@ -1687,7 +1700,7 @@ async function ask(research = false, agentRun = false, fresh = false, once = nul
       return;
     }
     bot.pending = false;
-    if (!bot.text && !bot.error && !bot.drafts) bot.error = t('failed');
+    if (!bot.text && !bot.error && !bot.drafts && !bot.links) bot.error = t('failed');
     controller = null; updateSend(); updateLast(); current.updated = Date.now(); saveChats();
     if (!credits?.unlimited) loadCredits();
     return;
